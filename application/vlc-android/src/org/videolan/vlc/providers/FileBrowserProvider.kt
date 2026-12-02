@@ -1,23 +1,3 @@
-/*****************************************************************************
- * FileBrowserProvider.kt
- *****************************************************************************
- * Copyright © 2018 VLC authors and VideoLAN
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
- *****************************************************************************/
-
 package org.videolan.vlc.providers
 
 import android.content.Context
@@ -48,12 +28,17 @@ import java.io.File
 open class FileBrowserProvider(
         context: Context,
         dataset: LiveDataset<MediaLibraryItem>,
-        url: String?, private val filePicker: Boolean = false,
-        private val showDummyCategory: Boolean = true, sort:Int, desc:Boolean) : BrowserProvider(context, dataset,
-        url, sort, desc), Observer<MutableList<UsbDevice>> {
+        url: String?,
+        private val filePicker: Boolean = false,
+        private val showDummyCategory: Boolean = true,
+        sort: Int,
+        desc: Boolean
+) : BrowserProvider(context, dataset, url, sort, desc), Observer<MutableList<UsbDevice>> {
 
     private var storagePosition = -1
     private var otgPosition = -1
+    private var isObservingDevices = false
+    private var storageObserver: Observer<Boolean>? = null
 
     init {
         fetch()
@@ -64,42 +49,54 @@ open class FileBrowserProvider(
         }.launchIn(this)
     }
 
-    private lateinit var storageObserver : Observer<Boolean>
-
     override suspend fun browseRootImpl() {
         loading.postValue(true)
-        var storageAccess = false
-        val internalmemoryTitle = context.getString(R.string.internal_memory)
+        storagePosition = -1
+        otgPosition = -1
+
+        val internalMemoryTitle = context.getString(R.string.internal_memory)
         val browserStorage = context.getString(R.string.browser_storages)
-        val storages = DirectoryRepository.getInstance(context).getMediaDirectories()
-        val devices = mutableListOf<MediaLibraryItem>()
-        if (!filePicker && showDummyCategory) devices.add(DummyItem(browserStorage))
-        for (mediaDirLocation in storages) {
-            val file = File(mediaDirLocation)
-            if (!file.exists() || !file.canRead()) continue
-            storageAccess = true
-            val directory = MLServiceLocator.getAbstractMediaWrapper(AndroidUtil.PathToUri(mediaDirLocation))
-            directory.type = MediaWrapper.TYPE_DIR
-            if (AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY == mediaDirLocation) {
-                directory.setDisplayTitle(internalmemoryTitle)
-                storagePosition = devices.size
-            } else {
-                val deviceName = FileUtils.getStorageTag(directory.title)
-                if (deviceName != null) directory.setDisplayTitle(deviceName)
-                directory.addStateFlags(MediaLibraryItem.FLAG_STORAGE)
+
+        val (devices, storageAccess) = withContext(coroutineContextProvider.IO) {
+            var hasAccess = false
+            val storages = DirectoryRepository.getInstance(context).getMediaDirectories()
+            val list = mutableListOf<MediaLibraryItem>()
+            if (!filePicker && showDummyCategory) list.add(DummyItem(browserStorage))
+
+            for (mediaDirLocation in storages) {
+                val file = File(mediaDirLocation)
+                if (!file.exists() || !file.canRead()) continue
+                hasAccess = true
+                val directory = MLServiceLocator.getAbstractMediaWrapper(AndroidUtil.PathToUri(mediaDirLocation))
+                directory.type = MediaWrapper.TYPE_DIR
+                if (AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY == mediaDirLocation) {
+                    directory.setDisplayTitle(internalMemoryTitle)
+                    storagePosition = list.size
+                } else {
+                    val deviceName = FileUtils.getStorageTag(directory.title)
+                    if (deviceName != null) directory.setDisplayTitle(deviceName)
+                    directory.addStateFlags(MediaLibraryItem.FLAG_STORAGE)
+                }
+                list.add(directory)
             }
-            devices.add(directory)
+            Pair(list, hasAccess)
         }
-        if (AndroidUtil.isMarshMallowOrLater && !storageAccess) {
-            storageObserver = Observer { if (it == true) launch { browseRoot() } }
-            StoragePermissionsDelegate.storageAccessGranted.observeForever(storageObserver)
+
+        if (AndroidUtil.isMarshMallowOrLater && !storageAccess && storageObserver == null) {
+            val observer = Observer<Boolean> { granted ->
+                if (granted == true) launch { browseRoot() }
+            }
+            storageObserver = observer
+            StoragePermissionsDelegate.storageAccessGranted.observeForever(observer)
         }
+
         // For first launch, storage access may not already be granted
         if (!storageAccess) {
             loading.postValue(false)
             dataset.value = arrayListOf()
             return
         }
+
         if (VlcMigrationHelper.isLolliPopOrLater && !ExternalMonitor.devices.isEmpty()) {
             val otg = MLServiceLocator.getAbstractMediaWrapper("otg://".toUri()).apply {
                 title = context.getString(R.string.otg_device_title)
@@ -108,41 +105,25 @@ open class FileBrowserProvider(
             otgPosition = devices.size
             devices.add(otg)
         }
+
         dataset.value = devices
-        // observe devices & favorites
-        ExternalMonitor.devices.observeForever(this@FileBrowserProvider)
+
+        if (!isObservingDevices) {
+            ExternalMonitor.devices.observeForever(this@FileBrowserProvider)
+            isObservingDevices = true
+        }
+
         loading.postValue(false)
-        //no headers in root
+        // no headers in root
         headers.clear()
     }
 
-    override suspend fun requestBrowsing(url: String?, eventListener: MediaBrowser.EventListener, interact : Boolean) = withContext(coroutineContextProvider.IO) {
+    override suspend fun requestBrowsing(url: String?, eventListener: MediaBrowser.EventListener, interact: Boolean) = withContext(coroutineContextProvider.IO) {
         initBrowser()
-        if (url != null) {
-            val uri = if (url.startsWith("/")) AndroidUtil.PathToUri(url) else url.toUri()
-            if (uri.scheme == "file") {
-                val dir = uri.path?.let { File(it) }
-                val children = dir?.listFiles()
-                if (children != null) {
-                    val libVlc = org.videolan.resources.VLCInstance.getInstance(context)
-                    val mediaFactory = org.videolan.libvlc.FactoryManager.getFactory(org.videolan.libvlc.interfaces.IMediaFactory.factoryId) as org.videolan.libvlc.interfaces.IMediaFactory
-                    children.forEachIndexed { index, child ->
-                        if (!org.videolan.tools.Settings.showHiddenFiles && child.name.startsWith(".")) return@forEachIndexed
-                        val childUri = AndroidUtil.PathToUri(child.absolutePath)
-                        val media = mediaFactory.getFromUri(libVlc, childUri)
-                        eventListener.onMediaAdded(index, media)
-                        media.release()
-                    }
-                    eventListener.onBrowseEnd()
-                    return@withContext Unit
-                }
-            }
-            mediabrowser?.let {
-                it.changeEventListener(eventListener)
-                it.browse(uri, getFlags(interact))
-            }
+        mediabrowser?.let {
+            it.changeEventListener(eventListener)
+            if (url != null) it.browse(url.toUri(), getFlags(interact))
         }
-        Unit
     }
 
     override fun browse(url: String?) {
@@ -164,47 +145,51 @@ open class FileBrowserProvider(
         return when {
             url == "otg://" || url.startsWith("content:") -> {
                 val result = ArrayList<MediaWrapper>()
-                launch {
-                    val files = withContext(coroutineContextProvider.IO) {
-                        @Suppress("UNCHECKED_CAST")
-                        getDocumentFiles(context, url.toUri().path?.substringAfterLast(':')
-                                ?: "") as? MutableList<MediaLibraryItem> ?: mutableListOf()
-                    }.map { it as MediaWrapper }
+                val files = withContext(coroutineContextProvider.IO) {
+                    @Suppress("UNCHECKED_CAST")
+                    getDocumentFiles(context, url.toUri().path?.substringAfterLast(':') ?: "") as? MutableList<MediaLibraryItem> ?: mutableListOf()
+                }.filterIsInstance<MediaWrapper>()
 
-                    result.addAll(files.filter { it.itemType == MediaWrapper.TYPE_MEDIA })
-                    files.filter { it.itemType == MediaWrapper.TYPE_DIR }.forEach {
-                        result.addAll(browseByUrl(it.uri.toString()))
-                    }
+                result.addAll(files.filter { it.itemType == MediaWrapper.TYPE_MEDIA })
+                files.filter { it.itemType == MediaWrapper.TYPE_DIR }.forEach {
+                    result.addAll(browseByUrl(it.uri.toString()))
                 }
                 result.toList()
             }
-
-            else -> super.browseUrl(url).toList().map { it as MediaWrapper }
+            else -> super.browseUrl(url).filterIsInstance<MediaWrapper>()
         }
     }
 
     override fun release() {
-        if (url == null) {
+        if (isObservingDevices) {
             ExternalMonitor.devices.removeObserver(this)
-            if (this::storageObserver.isInitialized) {
-                StoragePermissionsDelegate.storageAccessGranted.removeObserver(storageObserver)
-            }
+            isObservingDevices = false
+        }
+        storageObserver?.let {
+            StoragePermissionsDelegate.storageAccessGranted.removeObserver(it)
+            storageObserver = null
         }
         super.release()
     }
 
     override fun onChanged(list: MutableList<UsbDevice>) {
+        val currentSize = dataset.value.size
         if (list.isNullOrEmpty()) {
-            if (otgPosition != -1) {
+            if (otgPosition in 0 until currentSize) {
                 dataset.remove(otgPosition)
-                otgPosition = -1
             }
+            otgPosition = -1
         } else if (otgPosition == -1) {
             val otg = MLServiceLocator.getAbstractMediaWrapper("otg://".toUri()).apply {
                 title = context.getString(R.string.otg_device_title)
                 type = MediaWrapper.TYPE_DIR
             }
-            otgPosition = storagePosition+1
+            val insertIndex = when {
+                storagePosition in 0 until currentSize -> storagePosition + 1
+                !filePicker && showDummyCategory && currentSize > 0 -> 1
+                else -> currentSize
+            }
+            otgPosition = insertIndex
             dataset.add(otgPosition, otg)
         }
     }
