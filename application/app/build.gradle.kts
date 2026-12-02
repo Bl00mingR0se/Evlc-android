@@ -46,6 +46,19 @@ android {
     }
 
     signingConfigs {
+        // Debug builds are signed with one fixed, debug-only key that is kept in the repository, so a
+        // new debug build installs over the previous one instead of failing with a signature conflict.
+        // (Without it the Android Gradle Plugin makes a new random debug key on every CI runner.)
+        // This is not a release key: never use it for anything that gets published.
+        getByName("debug") {
+            val fixedDebugKey = rootProject.file(".github/signing/debug.keystore")
+            if (fixedDebugKey.exists()) {
+                storeFile = fixedDebugKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         create("release") {
             if (providers.gradleProperty("keyStoreFile").isPresent) {
                 storeFile = file(providers.gradleProperty("keyStoreFile").get())

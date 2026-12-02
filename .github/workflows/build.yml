@@ -13,9 +13,10 @@ name: Build E-VLC debug APK (arm64-v8a)
 # Result: the workflow artifact "evlc-arm64-v8a-debug-apk", and a pre-release with a fixed tag
 # (an .apk link opens straight from a phone, an artifact is a zip file).
 #
-# The APK is signed with the debug key in .github/signing/debug.keystore, so a new build installs
-# over the previous one without uninstalling it. That key is only for these test builds;
-# never put a release signing key in the repository.
+# The APK is signed with the debug key in .github/signing/debug.keystore (the "debug" signing config
+# in application/app/build.gradle.kts points at it), so a new build installs over the previous one
+# without uninstalling it. That key is only for these test builds; never put a release signing
+# key in the repository. A step below checks which key the APK really carries.
 #
 # A short status and log is pushed to the "ci-logs" branch during and after every run
 # (.github/scripts/push-ci-log.sh), so a build can be followed without the Actions web page.
@@ -87,8 +88,8 @@ jobs:
               || echo "WARNING: could not add extra swap"
             free -h
 
-            # Fixed debug signing key: Android Gradle Plugin signs debug builds with
-            # ~/.android/debug.keystore when that file exists (it only creates a random one if it is missing).
+            # Fixed debug signing key. The app's own "debug" signing config points at the copy in the
+            # repository; this copy is where Android tools look for the default debug key, as a fallback.
             echo "### debug signing key"
             echo "HOME=$HOME ANDROID_USER_HOME=${ANDROID_USER_HOME:-<unset>} ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>}"
             for d in "$HOME/.android" "${ANDROID_USER_HOME:-}" "${ANDROID_SDK_HOME:+$ANDROID_SDK_HOME/.android}"; do
@@ -212,6 +213,32 @@ jobs:
             done
           } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
 
+      # The fixed debug key (.github/signing/debug.keystore) is what lets a new build install over the
+      # previous one. Reported, not fatal: an APK with another key still installs, but it cannot update
+      # an installed E-VLC debug app (Android reports a signature conflict).
+      - name: Check the APK is signed with the fixed debug key
+        continue-on-error: true
+        run: |
+          set -u
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          want="$(keytool -list -keystore "$GITHUB_WORKSPACE/.github/signing/debug.keystore" -storepass android 2>/dev/null | sed -n 's/.*(SHA-256): //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f' || true)"
+          got="$("$bt/apksigner" verify --print-certs "$apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
+          {
+            if [ -n "$want" ] && [ "$got" = "$want" ]; then
+              echo "signing key: the fixed E-VLC debug key ($got); a new build updates the installed one"
+            else
+              echo "signing key: NOT the fixed debug key (expected ${want:-?}, the APK has ${got:-?})"
+              echo "::warning::the APK is not signed with the fixed debug key, so it cannot update an installed E-VLC debug app"
+              echo "debug.keystore files on this runner:"
+              for f in $(find "$HOME" /home /root -name debug.keystore 2>/dev/null | sort -u); do
+                echo "  $f"
+                keytool -list -keystore "$f" -storepass android 2>/dev/null | grep -E 'fingerprint' | head -n 1 || true
+              done
+            fi
+          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+          [ -n "$want" ] && [ "$got" = "$want" ]
+
       - name: Upload the APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
@@ -221,18 +248,26 @@ jobs:
           retention-days: 14
 
       # A release asset is a plain .apk link, easier to download on a phone than a zipped artifact.
+      # Only the newest commit of the branch is published, so re-running an old run (or a run that
+      # finishes after a newer push) can never replace the "latest" APK with an older build.
       - name: Publish the APK as a pre-release
         continue-on-error: true
         run: |
           set -eu
           tag="evlc-debug-latest"
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)"
+          if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::notice::Release not updated: this run built ${GITHUB_SHA::7}, but $GITHUB_REF_NAME is now at ${tip::7}"
+            exit 0
+          fi
+          subject="$(git log -1 --format=%s "$GITHUB_SHA" || true)"
           gh release delete "$tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
           gh release create "$tag" apk-out/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "E-VLC debug build #${GITHUB_RUN_NUMBER} (arm64-v8a)" \
-            --notes "Debug build of E-VLC (VLC 4 engine, arm64-v8a) from commit ${GITHUB_SHA}. Debug-signed: for testing only."
+            --title "E-VLC debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64-v8a)" \
+            --notes "Debug build of E-VLC (VLC 4 engine, arm64-v8a) from commit ${GITHUB_SHA::7}: ${subject}. Debug-signed: for testing only."
 
       - name: Publish the log to the ci-logs branch
         if: ${{ !cancelled() }}
