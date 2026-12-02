@@ -118,10 +118,31 @@ open class FileBrowserProvider(
 
     override suspend fun requestBrowsing(url: String?, eventListener: MediaBrowser.EventListener, interact : Boolean) = withContext(coroutineContextProvider.IO) {
         initBrowser()
-        mediabrowser?.let {
-            it.changeEventListener(eventListener)
-            if (url != null) it.browse(url.toUri(), getFlags(interact))
+        if (url != null) {
+            val uri = if (url.startsWith("/")) AndroidUtil.PathToUri(url) else url.toUri()
+            if (uri.scheme == "file") {
+                val dir = uri.path?.let { File(it) }
+                val children = dir?.listFiles()
+                if (children != null) {
+                    val libVlc = org.videolan.resources.VLCInstance.getInstance(context)
+                    val mediaFactory = org.videolan.libvlc.FactoryManager.getFactory(org.videolan.libvlc.interfaces.IMediaFactory.factoryId) as org.videolan.libvlc.interfaces.IMediaFactory
+                    children.forEachIndexed { index, child ->
+                        if (!org.videolan.tools.Settings.showHiddenFiles && child.name.startsWith(".")) return@forEachIndexed
+                        val childUri = AndroidUtil.PathToUri(child.absolutePath)
+                        val media = mediaFactory.getFromUri(libVlc, childUri)
+                        eventListener.onMediaAdded(index, media)
+                        media.release()
+                    }
+                    eventListener.onBrowseEnd()
+                    return@withContext Unit
+                }
+            }
+            mediabrowser?.let {
+                it.changeEventListener(eventListener)
+                it.browse(uri, getFlags(interact))
+            }
         }
+        Unit
     }
 
     override fun browse(url: String?) {
