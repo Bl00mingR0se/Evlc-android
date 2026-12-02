@@ -13,7 +13,7 @@ plugins {
     alias(libs.plugins.vanniktech.maven.publish) apply false
 }
 
-val vlcMajorVersionVal = if (providers.gradleProperty("forceVlc4").orNull?.toBoolean() == true) 4 else 3
+val vlcMajorVersionVal = 4
 val versionCodeVal = 3800070
 
 // Remote Access release tags, shared with buildsystem/compile-remoteaccess.sh
