@@ -99,11 +99,12 @@ android {
 
     splits {
         abi {
-            val taskNames = gradle.startParameter.taskNames
-            val isReleaseBuild = taskNames.any { it.lowercase().contains(Regex("assemble.*release")) }
-            isEnable = isReleaseBuild
+            // E-VLC is built for arm64-v8a only (every current phone): debug and release builds
+            // both give one APK, named ...-arm64-v8a.apk, instead of a universal one.
+            isEnable = true
             reset()
-            include("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 

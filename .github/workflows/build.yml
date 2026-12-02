@@ -1,0 +1,241 @@
+name: Build E-VLC debug APK (arm64-v8a)
+
+# Builds the E-VLC debug APK (VLC 4 engine) for arm64-v8a on a GitHub-hosted runner.
+# It follows VideoLAN's own "continuous-app-build-v4" job (buildsystem/gitlab/.gitlab-ci.yml):
+#
+#   buildsystem/compile-remoteaccess.sh --download --main   the Remote Access web UI (pinned release)
+#   buildsystem/compile.sh --init -vlc4                     libvlcjni and VLC sources, Gradle wrapper
+#   ./gradlew assembleDebug -PforceVlc4=true
+#
+# The app module (application/app/build.gradle.kts) only splits out arm64-v8a, so the build gives
+# one APK, named ...-debug-arm64-v8a.apk.
+#
+# Result: the workflow artifact "evlc-arm64-v8a-debug-apk", and a pre-release with a fixed tag
+# (an .apk link opens straight from a phone, an artifact is a zip file).
+#
+# The APK is signed with the debug key in .github/signing/debug.keystore, so a new build installs
+# over the previous one without uninstalling it. That key is only for these test builds;
+# never put a release signing key in the repository.
+#
+# A short status and log is pushed to the "ci-logs" branch during and after every run
+# (.github/scripts/push-ci-log.sh), so a build can be followed without the Actions web page.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the ci-logs branch and publish the pre-release
+
+concurrency:
+  group: evlc-debug-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build arm64-v8a debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CI_LOG_BRANCH: ci-logs
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Announce run start on the log branch
+        env:
+          JOB_STATUS: started
+        run: bash .github/scripts/push-ci-log.sh started
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare runner
+        run: |
+          set -eu
+          {
+            echo "### machine"
+            nproc
+            free -h
+            swapon --show || true
+            echo "### disk before cleanup"
+            df -h / || true
+
+            # Free disk: VLC sources, Gradle caches and build outputs need several GB.
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/julia* /opt/az \
+              "${AGENT_TOOLSDIRECTORY:-/nonexistent}/CodeQL" || true
+            sudo docker image prune --all --force > /dev/null 2>&1 || true
+            echo "### disk after cleanup"
+            df -h / || true
+
+            # More swap: the build (Gradle 4 GB + Kotlin 2 GB + native tools) needs more than the
+            # runner's 7 GB of RAM plus its 3 GB of swap.
+            echo "### extra swap"
+            { sudo fallocate -l 6G /extra.swap && sudo chmod 600 /extra.swap \
+                && sudo mkswap /extra.swap > /dev/null && sudo swapon /extra.swap; } \
+              || echo "WARNING: could not add extra swap"
+            free -h
+
+            # Fixed debug signing key: Android Gradle Plugin signs debug builds with
+            # ~/.android/debug.keystore when that file exists (it only creates a random one if it is missing).
+            echo "### debug signing key"
+            echo "HOME=$HOME ANDROID_USER_HOME=${ANDROID_USER_HOME:-<unset>} ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>}"
+            for d in "$HOME/.android" "${ANDROID_USER_HOME:-}" "${ANDROID_SDK_HOME:+$ANDROID_SDK_HOME/.android}"; do
+              [ -n "$d" ] || continue
+              mkdir -p "$d"
+              cp "$GITHUB_WORKSPACE/.github/signing/debug.keystore" "$d/debug.keystore"
+              echo "installed: $d/debug.keystore"
+            done
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
+              | grep -E 'Keystore type|androiddebugkey|fingerprint' || true
+
+            # libvlcjni's get-vlc.sh applies patches to the VLC sources with `git am`, which needs an identity.
+            git config --global user.name  "E-VLC CI"
+            git config --global user.email "ci@e-vlc.invalid"
+
+            # Android environment expected by buildsystem/compile.sh
+            sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            ndk="${ANDROID_NDK_HOME:-${ANDROID_NDK:-}}"
+            if [ ! -f "$ndk/source.properties" ]; then
+              ndk="$(ls -d "$sdk"/ndk/*/ 2>/dev/null | sort -V | tail -n 1 || true)"
+              ndk="${ndk%/}"
+            fi
+            [ -f "$ndk/source.properties" ] || { echo "ERROR: no Android NDK found under $sdk/ndk"; exit 1; }
+            echo "ANDROID_SDK=$sdk" >> "$GITHUB_ENV"
+            echo "ANDROID_NDK=$ndk" >> "$GITHUB_ENV"
+            echo "### android"
+            echo "ANDROID_SDK=$sdk"
+            echo "ANDROID_NDK=$ndk"
+            grep '^Pkg.Revision' "$ndk/source.properties" || true
+            ls "$sdk/platforms" "$sdk/build-tools" 2>/dev/null || true
+
+            # Let Gradle install missing SDK pieces if it needs to.
+            if [ ! -w "$sdk" ] || [ ! -w "$sdk/licenses" ]; then
+              sudo chown -R "$(id -u):$(id -g)" "$sdk" || true
+            fi
+            yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+            echo "### java"
+            java -version 2>&1
+            echo "JAVA_HOME=${JAVA_HOME:-}"
+          } 2>&1 | tee "$RUNNER_TEMP/prepare.log"
+
+      - name: Build debug APK
+        env:
+          JOB_STATUS: running
+        run: |
+          set -eu
+          log="$RUNNER_TEMP/build.log"
+          : > "$log"
+
+          # While the build runs, publish the end of its log every few minutes so a long
+          # build can be followed from outside. Detached from this step's output so it
+          # cannot keep the step open; stopped when the step ends.
+          (
+            sleep 60
+            while true; do
+              bash "$GITHUB_WORKSPACE/.github/scripts/push-ci-log.sh" running || true
+              sleep 240
+            done
+          ) > /dev/null 2>&1 < /dev/null &
+          heartbeat=$!
+          trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
+
+          {
+            echo "### $(date -u +%T) remote access web UI (pinned release)"
+            ./buildsystem/compile-remoteaccess.sh --download --main
+
+            echo "### $(date -u +%T) compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)"
+            ./buildsystem/compile.sh --init -vlc4
+
+            # compile.sh leaves Gradle daemons running (one of them from the runner's own Gradle,
+            # which only printed a version); free their memory before the real build.
+            pkill -f GradleDaemon || true
+            sleep 3
+
+            echo "### $(date -u +%T) gradlew assembleDebug"
+            ./gradlew assembleDebug -PforceVlc4=true --console=plain --stacktrace \
+              -Pkotlin.daemon.jvmargs=-Xmx2g
+
+            echo "### $(date -u +%T) build finished"
+          } 2>&1 | tee -a "$log"
+
+      - name: Collect the arm64-v8a APK
+        run: |
+          set -eu
+          mkdir -p apk-out
+          echo "APK files the build produced:"
+          find application -path '*/build/outputs/apk/*' -name '*.apk' -print
+          find application -path '*/build/outputs/apk/*' -name '*arm64-v8a*.apk' -exec cp -v {} apk-out/ \;
+          ls -lh apk-out | tee "$RUNNER_TEMP/apk-list.txt"
+          [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 1 ] \
+            || { echo "ERROR: expected exactly one arm64-v8a APK, see the list above"; exit 1; }
+
+      # The point of the ABI filter: the APK must not hold native libraries of any other CPU type.
+      # Reported, not fatal: an APK with extra ABIs still installs, but the log will say so.
+      - name: Check the APK holds arm64-v8a native libraries only
+        continue-on-error: true
+        run: |
+          set -eu
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          abis="$(unzip -Z1 "$apk" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
+          abis="${abis% }"
+          echo "native library folders in the APK: ${abis:-<none>}" | tee -a "$RUNNER_TEMP/apk-list.txt"
+          if [ "$abis" != "arm64-v8a" ]; then
+            echo "::warning::the APK holds native libraries for: ${abis:-nothing}; expected arm64-v8a only"
+            echo "WARNING: not arm64-v8a only" >> "$RUNNER_TEMP/apk-list.txt"
+            exit 1
+          fi
+
+      # Informational: package name, Android versions, CPU types and signature of what was built.
+      - name: Describe the APK
+        continue-on-error: true
+        run: |
+          set -u
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          {
+            for apk in apk-out/*.apk; do
+              echo "### $apk"
+              "$bt/aapt2" dump badging "$apk" 2>&1 | grep -E "^package:|[Ss]dkVersion|^native-code|^application-label:" | cut -c 1-300
+              "$bt/apksigner" verify --verbose --print-certs "$apk" 2>&1 | grep -E "Verifies|certificate DN|SHA-256 digest" | head -6
+            done
+          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+
+      - name: Upload the APK (workflow artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: evlc-arm64-v8a-debug-apk
+          path: apk-out/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # A release asset is a plain .apk link, easier to download on a phone than a zipped artifact.
+      - name: Publish the APK as a pre-release
+        continue-on-error: true
+        run: |
+          set -eu
+          tag="evlc-debug-latest"
+          gh release delete "$tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create "$tag" apk-out/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "E-VLC debug build #${GITHUB_RUN_NUMBER} (arm64-v8a)" \
+            --notes "Debug build of E-VLC (VLC 4 engine, arm64-v8a) from commit ${GITHUB_SHA}. Debug-signed: for testing only."
+
+      - name: Publish the log to the ci-logs branch
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: bash .github/scripts/push-ci-log.sh finished
