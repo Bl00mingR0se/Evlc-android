@@ -125,10 +125,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     private val completionHandler : CompletionHandler = object : CompletionHandler {
         override fun invoke(cause: Throwable?) {
-            if (mediabrowser != null) AppScope.launch(coroutineContextProvider.IO) { // use global scope because current is cancelled
+            if (mediabrowser != null) AppScope.launch(coroutineContextProvider.IO) {
                 try {
                     mediabrowser?.release()
-                } catch (e: IllegalStateException) {
+                } catch (_: IllegalStateException) {
                 }
                 mediabrowser = null
             }
@@ -150,7 +150,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                 Release -> withContext(coroutineContextProvider.IO) {
                     try {
                         mediabrowser?.release()
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                     }
                     mediabrowser = null
                 }
@@ -161,8 +161,9 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     protected open fun initBrowser() {
         if (mediabrowser == null) {
-            registerCreator { MediaBrowser(VLCInstance.getInstance(context), null, browserHandler) }
-            mediabrowser = get(this)
+            // Instantiate per-provider MediaBrowser directly instead of sharing a global
+            // DependencyProvider singleton across concurrent BrowserProvider instances.
+            mediabrowser = MediaBrowser(VLCInstance.getInstance(context), null, browserHandler)
             if (!showOnlyMultimedia) mediabrowser?.setIgnoreFileTypes(".")
         }
     }
@@ -211,7 +212,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
      * @param files the files to sort
      */
     fun sort(files: MutableList<MediaLibraryItem>) {
-        getComparator(if (isComparatorAboutFilename())  files.determineMaxNbOfDigits() else 0)?.let { files.apply { this.sortWith(it) } } ?: if (desc) files.apply { reverse() } else { }
+        getComparator(if (isComparatorAboutFilename()) files.determineMaxNbOfDigits() else 0)?.let { files.apply { this.sortWith(it) } } ?: if (desc) files.apply { reverse() } else { }
     }
 
     suspend fun browseUrl(url: String): List<MediaLibraryItem> {
@@ -224,7 +225,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         val children = filesFlow(url).toList()
         val medias = ArrayList<MediaLibraryItem>()
         val directories = ArrayList<MediaWrapper>()
-        children.map { MLServiceLocator.getAbstractMediaWrapper(it) }.forEach {
+        children.map { wrapMedia(it) }.forEach {
             when (it.type) {
                 MediaWrapper.TYPE_AUDIO, MediaWrapper.TYPE_VIDEO -> medias.add(it)
                 MediaWrapper.TYPE_DIR -> directories.add(it)
@@ -259,13 +260,15 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             override fun onMediaRemoved(index: Int, media: IMedia) {}
         }
         requestBrowsing(url, listener, interact)
-        awaitClose { if (url != null) AppScope.launch(coroutineContextProvider.IO) {
-            mediabrowser?.changeEventListener(null) }
+        awaitClose {
+            if (url != null) AppScope.launch(coroutineContextProvider.IO) {
+                mediabrowser?.changeEventListener(null)
+            }
         }
     }.buffer(Channel.UNLIMITED)
 
     open fun addMedia(media: MediaLibraryItem) {
-        getComparator(if (isComparatorAboutFilename())  dataset.value.determineMaxNbOfDigits() else 0)?.let { dataset.add(media, it) } ?: dataset.add(media)
+        getComparator(if (isComparatorAboutFilename()) dataset.value.determineMaxNbOfDigits() else 0)?.let { dataset.add(media, it) } ?: dataset.add(media)
     }
 
     open fun refresh() {
@@ -303,18 +306,17 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         val directories: MutableList<MediaWrapper> = ArrayList()
         val files: MutableList<MediaWrapper> = ArrayList()
         foldersContentMap.clear()
-        coroutineScope { // allow child coroutine to be cancelled without closing the actor.
-            parsingJob = launch (coroutineContextProvider.IO) {
+        coroutineScope {
+            parsingJob = launch(coroutineContextProvider.IO) {
                 initBrowser()
                 var currentParsedPosition = -1
                 loop@ while (++currentParsedPosition < currentMediaList.size) {
                     if (!isActive) break@loop
-                    //skip media that are not browsable
                     val item = currentMediaList[currentParsedPosition]
                     val current = when (item.itemType) {
                         MediaLibraryItem.TYPE_MEDIA -> {
                             val mw = item as MediaWrapper
-                            if (mw.type != MediaWrapper.TYPE_DIR && mw.type != MediaWrapper.TYPE_PLAYLIST){
+                            if (mw.type != MediaWrapper.TYPE_DIR && mw.type != MediaWrapper.TYPE_PLAYLIST) {
                                 if (mw.length == 0L) {
                                     parseMediaSize(mw)?.let {
                                         withContext(coroutineContextProvider.Main) {
@@ -322,7 +324,6 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                                             descriptionUpdate.value = Pair(currentParsedPosition, item.description)
                                         }
                                     }
-
                                 }
                                 continue@loop
                             }
@@ -333,7 +334,6 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                             MLServiceLocator.getAbstractMediaWrapper((item as Storage).uri).apply { type = MediaWrapper.TYPE_DIR }
                         else -> continue@loop
                     }
-                    // retrieve subitems
                     val mediaList = filesFlow(current.uri.toString(), false).toList()
                     for (media in mediaList) {
                         val mw = findMedia(media) ?: continue
@@ -341,9 +341,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                             val type = mw.type
                             if (type == MediaWrapper.TYPE_DIR) directories.add(mw)
                             else files.add(mw)
-                        } else if (mw is Storage) directories.add(MLServiceLocator.getAbstractMediaWrapper(media))
+                        } else if (mw is Storage) {
+                            directories.add(wrapMedia(media))
+                        }
                     }
-                    // all subitems are in
                     getDescription(directories.size, files.size).takeIf { it.isNotEmpty() }?.let {
                         val position = currentParsedPosition
                         withContext(coroutineContextProvider.Main) {
@@ -363,11 +364,27 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         parsingJob = null
     }
 
-    private fun parseMediaSize(mw:MediaWrapper):Long? {
+    private fun parseMediaSize(mw: MediaWrapper): Long? {
         mw.uri?.path?.let {
-            return File(it).length()
+            val file = File(it)
+            if (file.isDirectory) return null
+            return file.length()
         }
         return null
+    }
+
+    private fun wrapMedia(media: IMedia): MediaWrapper {
+        val mw = MLServiceLocator.getAbstractMediaWrapper(media)
+        if (mw.type != MediaWrapper.TYPE_DIR) {
+            val uri = mw.uri
+            val isDirByType = media.type == IMedia.Type.Directory
+            val isDirByUri = uri?.toString()?.endsWith("/") == true ||
+                (uri?.scheme == "file" && uri.path?.let { File(it).isDirectory } == true)
+            if (isDirByType || isDirByUri) {
+                mw.type = MediaWrapper.TYPE_DIR
+            }
+        }
+        return mw
     }
 
     fun hasSubfolders(media: MediaWrapper): Boolean = foldersContentMap.get(media)?.map { it as MediaWrapper }?.filter { it.type == MediaWrapper.TYPE_DIR }?.size ?: 0 > 0
@@ -376,15 +393,15 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     open fun getDescription(folderCount: Int, mediaFileCount: Int): String {
         val res = context.resources
         val texts = ArrayList<String>()
-        if (folderCount > 0)  texts.add("$folderCount $folderReplacementMarker")
+        if (folderCount > 0) texts.add("$folderCount $folderReplacementMarker")
         if (mediaFileCount > 0) texts.add("$mediaFileCount $fileReplacementMarker")
-        if(texts.isEmpty()) texts.add(res.getString(R.string.empty_directory))
+        if (texts.isEmpty()) texts.add(res.getString(R.string.empty_directory))
         return TextUtils.separatedString(texts.toTypedArray())
     }
 
     protected open suspend fun findMedia(media: IMedia): MediaLibraryItem? {
         val mw: MediaWrapper = try {
-            MLServiceLocator.getAbstractMediaWrapper(media)
+            wrapMedia(media)
         } catch (e: Exception) {
             Log.e(TAG, "Unable to generate the media wrapper. It usually happen when the IMedia fields have some encoding issues", e)
             return null
@@ -432,9 +449,9 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         refresh()
     }
 
-    protected fun getList(url: String) =  prefetchLists[url]
+    protected fun getList(url: String) = prefetchLists[url]
 
-    protected fun removeList(url: String) =  prefetchLists.remove(url)
+    protected fun removeList(url: String) = prefetchLists.remove(url)
 
     fun saveList(media: MediaWrapper) = foldersContentMap[media]?.let { if (it.isNotEmpty()) prefetchLists[media.location] = it }
 
