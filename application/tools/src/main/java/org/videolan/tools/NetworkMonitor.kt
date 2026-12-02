@@ -2,11 +2,9 @@ package org.videolan.tools
 
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.core.content.getSystemService
@@ -25,31 +23,57 @@ class NetworkMonitor(private val context: Context) : DefaultLifecycleObserver {
         get() = connectionFlow.value.run { connected && !mobile }
     val lanAllowed : Boolean
         get() = connectionFlow.value.run { connected && (!mobile || vpn) }
-    val receiver = object : BroadcastReceiver() {
-        @SuppressLint("MissingPermission")
-        override fun onReceive(context: Context?, intent: Intent?) {
-            when (intent?.action) {
-                ConnectivityManager.CONNECTIVITY_ACTION -> {
-                    val networkInfo = cm.activeNetworkInfo
-                    val isConnected = networkInfo != null && networkInfo.isConnected
-                    val isMobile = isConnected && networkInfo!!.type == ConnectivityManager.TYPE_MOBILE
-                    val isVPN = isConnected && updateVPNStatus()
-                    connectionFlow.value = Connection(isConnected, isMobile, isVPN)
-                }
 
-            }
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            updateNetworkState()
+        }
+
+        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+            updateNetworkState()
+        }
+
+        override fun onLost(network: Network) {
+            updateNetworkState()
         }
     }
 
     init {
+        updateNetworkState()
         ProcessLifecycleOwner.get().lifecycle.addObserver(this@NetworkMonitor)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun updateNetworkState() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val activeNetwork = cm.activeNetwork
+            val caps = activeNetwork?.let { cm.getNetworkCapabilities(it) }
+            val isConnected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            val isMobile = isConnected &&
+                caps!!.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+                !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            val isVPN = isConnected && (caps!!.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || updateVPNStatus())
+            connectionFlow.value = Connection(isConnected, isMobile, isVPN)
+        } else {
+            @Suppress("DEPRECATION")
+            val networkInfo = cm.activeNetworkInfo
+            @Suppress("DEPRECATION")
+            val isConnected = networkInfo != null && networkInfo.isConnected
+            @Suppress("DEPRECATION")
+            val isMobile = isConnected && networkInfo!!.type == ConnectivityManager.TYPE_MOBILE
+            val isVPN = isConnected && updateVPNStatus()
+            connectionFlow.value = Connection(isConnected, isMobile, isVPN)
+        }
     }
 
     override fun onStart(owner: LifecycleOwner) {
         if (registered) return
         registered = true
-        val networkFilter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
-        context.registerReceiver(receiver, networkFilter)
+        updateNetworkState()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            cm.registerDefaultNetworkCallback(networkCallback)
+        }
     }
 
     override fun onStop(owner: LifecycleOwner) = stop()
@@ -57,7 +81,12 @@ class NetworkMonitor(private val context: Context) : DefaultLifecycleObserver {
     fun stop() {
         if (!registered) return
         registered = false
-        context.unregisterReceiver(receiver)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                cm.unregisterNetworkCallback(networkCallback)
+            } catch (_: IllegalArgumentException) {
+            }
+        }
     }
 
     protected fun finalize() {
@@ -69,7 +98,7 @@ class NetworkMonitor(private val context: Context) : DefaultLifecycleObserver {
     private fun updateVPNStatus(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             for (network in cm.allNetworks) {
-                val nc = cm.getNetworkCapabilities(network) ?: return false
+                val nc = cm.getNetworkCapabilities(network) ?: continue
                 if (nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return true
             }
             return false
