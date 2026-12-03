@@ -99,7 +99,8 @@ object FileUtils {
      * Convert file:// uri from real path to emulated FS path.
      */
     fun convertLocalUri(uri: Uri): Uri {
-        return if (uri.scheme != "file" || !uri.path!!.startsWith("/sdcard")) uri else uri.toString().replace("/sdcard", AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY).toUri()
+        val path = uri.path ?: return uri
+        return if (uri.scheme != "file" || !path.startsWith("/sdcard")) uri else uri.toString().replace("/sdcard", AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY).toUri()
     }
 
     @WorkerThread
@@ -264,7 +265,8 @@ object FileUtils {
 
     @WorkerThread
     fun deleteFile(uri: Uri): Boolean {
-        if (isExternalStorageManager() || !VlcMigrationHelper.isLolliPopOrLater || uri.path!!.startsWith(AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY)) return deleteFile(uri.path)
+        val path = uri.path ?: return false
+        if (isExternalStorageManager() || !VlcMigrationHelper.isLolliPopOrLater || path.startsWith(AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY)) return deleteFile(path)
         val docFile = findFile(uri)
         if (docFile != null)
             try {
@@ -519,128 +521,4 @@ object FileUtils {
         val data = ByteArray(BUFFER)
         val fi = FileInputStream(inputFile)
         BufferedInputStream(fi, BUFFER).use { origin ->
-            var count = origin.read(data, 0, BUFFER)
-
-            while (count != -1) {
-                crc32.update(data, 0, count)
-                count = origin.read(data, 0, BUFFER)
-            }
-        }
-        return crc32.value
-    }
-
-    @Throws(Exception::class)
-    fun convertStreamToString(`is`: InputStream): String {
-        val reader = BufferedReader(InputStreamReader(`is`))
-        val sb = StringBuilder()
-        var line = reader.readLine()
-        while (line != null) {
-            sb.append(line).append("\n")
-            line = reader.readLine()
-        }
-        reader.close()
-        return sb.toString()
-    }
-
-    @Throws(Exception::class)
-    fun getStringFromFile(filePath: String): String {
-        val fl = File(filePath)
-        val fin = FileInputStream(fl)
-        val ret = convertStreamToString(fin)
-        //Make sure you close all streams.
-        fin.close()
-        return ret
-    }
-
-    fun getSoundFontExtensions() = arrayOf("sf2", "sf3")
-
-    /**
-     * Get the size of a folder (recursively) or a file.
-     *
-     * @param file the folder or file to measure
-     * @return the size in bytes
-     */
-    fun getFolderSize(file: File): Long {
-        var size: Long = 0
-        if (file.isDirectory) {
-            val files = file.listFiles()
-            if (files != null) {
-                for (f in files) {
-                    size += getFolderSize(f)
-                }
-            }
-        } else {
-            size = file.length()
-        }
-        return size
-    }
-
-    /**
-     * Get the number of files in a folder (recursively).
-     *
-     * @param file the folder to scan
-     * @return the number of files
-     */
-    fun getFileCount(file: File): Int {
-        var count = 0
-        if (file.isDirectory) {
-            val files = file.listFiles()
-            if (files != null) {
-                for (f in files) {
-                    count += getFileCount(f)
-                }
-            }
-        } else {
-            count = 1
-        }
-        return count
-    }
-}
-
-fun String?.getParentFolder(): String? {
-    if (this == null || this == "/") return this
-    var parentPath: String = this
-    if (parentPath.endsWith("/"))
-        parentPath = parentPath.substring(0, parentPath.length - 1)
-    val index = parentPath.lastIndexOf('/')
-    if (index > 0) {
-        parentPath = parentPath.substring(0, index)
-    } else if (index == 0)
-        parentPath = "/"
-    return parentPath
-}
-
-fun String.encodeMrlWithTrailingSlash():String {
-    val encoded = Tools.encodeVLCMrl(this)
-    return if (encoded.endsWith("/")) encoded else encoded.addTrailingSlashIfNeeded()
-}
-
-fun Uri?.isSoundFont():Boolean {
-    this?.lastPathSegment?.lowercase()?.let { lastPathSegment ->
-        FileUtils.getSoundFontExtensions().forEach {
-            if (lastPathSegment.endsWith(it)) return true
-        }
-    }
-    return false
-}
-
-fun Uri?.isSettingsOrEq():Boolean {
-    this?.lastPathSegment?.lowercase()?.let { lastPathSegment ->
-        if (BuildConfig.DEBUG) Log.d("FilePicker", "Uri: $this -> $lastPathSegment")
-        if (lastPathSegment.lowercase().endsWith(".json")) return true
-    }
-    return false
-}
-
-fun InputStream.toByteArray(): ByteArray {
-    val buffer = ByteArrayOutputStream()
-
-    var nRead: Int
-    val data = ByteArray(16384)
-
-    while (this.read(data, 0, data.size).also { nRead = it } != -1) {
-        buffer.write(data, 0, nRead)
-    }
-
-    return buffer.toByteArray()
-}
+     
