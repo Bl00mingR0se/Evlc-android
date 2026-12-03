@@ -71,6 +71,16 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
         showFragment(viewModel.currentFragment)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (viewModel.currentFragment == FragmentName.ASK_PERMISSION && viewModel.permissionAlreadyAsked) {
+            Permissions.emptyCache()
+            showFragment(
+                if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.NO_PERMISSION
+            )
+        }
+    }
+
     fun showFragment(fragmentName:FragmentName, backward:Boolean = false) {
         val fragment = supportFragmentManager.getFragment(Bundle(), fragmentName.name) ?:
         when (fragmentName) {
@@ -128,9 +138,12 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Permissions.FINE_STORAGE_PERMISSION_REQUEST_CODE) {
+            Permissions.emptyCache()
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 viewModel.permissionAlreadyAsked = true
                 onNext()
+            } else {
+                showFragment(FragmentName.NO_PERMISSION)
             }
         }
     }
@@ -148,8 +161,9 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
                     ), Permissions.FINE_STORAGE_PERMISSION_REQUEST_CODE
                 )
                 return@launch
-            } else getStoragePermission(withDialog = false, onlyMedia = onlyMedia)
-            onNext()
+            } else {
+                getStoragePermission(withDialog = false, onlyMedia = onlyMedia)
+            }
         }
     }
 
@@ -166,21 +180,27 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
 
     override fun onNext() {
         when(viewModel.currentFragment) {
-            FragmentName.WELCOME -> if (Permissions.canReadStorage(this)) showFragment(FragmentName.SCAN) else showFragment(FragmentName.ASK_PERMISSION)
-            FragmentName.ASK_PERMISSION -> {
-//                if (viewModel.permissionType == PermissionType.MEDIA && Permissions.isStoragePermissionIncomplete(
-//                        this
-//                    )
-//                ) askPermission()
-//                else
-                    if (viewModel.permissionType != PermissionType.NONE && !viewModel.permissionAlreadyAsked) askPermission() else showFragment(
-                    if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.NO_PERMISSION
-                )
+            FragmentName.WELCOME -> {
+                Permissions.emptyCache()
+                if (Permissions.canReadStorage(this)) showFragment(FragmentName.SCAN) else showFragment(FragmentName.ASK_PERMISSION)
             }
-            FragmentName.NO_PERMISSION -> showFragment(if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.THEME)
+            FragmentName.ASK_PERMISSION -> {
+                if (viewModel.permissionType != PermissionType.NONE && !viewModel.permissionAlreadyAsked) {
+                    askPermission()
+                } else {
+                    Permissions.emptyCache()
+                    showFragment(
+                        if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.NO_PERMISSION
+                    )
+                }
+            }
+            FragmentName.NO_PERMISSION -> {
+                Permissions.emptyCache()
+                showFragment(if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.THEME)
+            }
             FragmentName.NOTIFICATION_PERMISSION -> if(!Permissions.canSendNotifications(applicationContext) && !viewModel.notificationPermissionAlreadyAsked) askNotificationPermission() else showFragment(FragmentName.THEME)
             FragmentName.SCAN -> if (Build.VERSION.SDK_INT > Build.VERSION_CODES.S && !Permissions.canSendNotifications(applicationContext)) showFragment(FragmentName.NOTIFICATION_PERMISSION) else showFragment(FragmentName.THEME)
-            else ->  onDone()
+            else -> onDone()
         }
         if (viewModel.currentFragment == FragmentName.THEME) nextButton.text = getString(R.string.done)
     }
