@@ -80,7 +80,6 @@ import org.videolan.vlc.util.getFilenameDescComp
 import org.videolan.vlc.util.getTvAscComp
 import org.videolan.vlc.util.getTvDescComp
 import org.videolan.vlc.util.isBrowserMedia
-import org.videolan.vlc.util.isMedia
 import java.io.File
 
 const val TAG = "VLC/BrowserProvider"
@@ -197,8 +196,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         if (url == null) coroutineScope {
             discoveryJob = launch(coroutineContextProvider.Main) { filesFlow(url).collect { findMedia(it)?.let { item -> addMedia(item) } } }
         } else {
-            val rawFiles = filesFlow(url).mapNotNull { findMedia(it) }.toList()
-            val files = (if (rawFiles.isEmpty()) listLocalChildren(url) else rawFiles).toMutableList()
+            val files = listItems(url).toMutableList()
             sort(files)
             dataset.value = files
             computeHeaders(files)
@@ -224,10 +222,13 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     private suspend fun browseUrlImpl(url: String): List<MediaLibraryItem> {
-        val children = filesFlow(url).toList()
+        // libvlc reports nothing for local folders: read them directly, so that adding a local
+        // folder to the play queue or to a playlist finds its media
+        val children = filesFlow(url).toList().map { wrapMedia(it) }
+            .ifEmpty { listLocalChildren(url).filterIsInstance<MediaWrapper>() }
         val medias = ArrayList<MediaLibraryItem>()
         val directories = ArrayList<MediaWrapper>()
-        children.map { wrapMedia(it) }.forEach {
+        children.forEach {
             when (it.type) {
                 MediaWrapper.TYPE_AUDIO, MediaWrapper.TYPE_VIDEO -> medias.add(it)
                 MediaWrapper.TYPE_DIR -> directories.add(it)
@@ -240,8 +241,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open suspend fun refreshImpl() {
-        val rawFiles = filesFlow().mapNotNull { findMedia(it) }.toList()
-        val files = (if (rawFiles.isEmpty() && url != null) listLocalChildren(url) else rawFiles).toMutableList()
+        val files = listItems(url).toMutableList()
         sort(files)
         dataset.value = files
         computeHeaders(files)
@@ -249,7 +249,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         loading.postValue(false)
     }
 
-            @OptIn(ExperimentalCoroutinesApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
@@ -270,23 +270,46 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         }
     }.buffer(Channel.UNLIMITED)
 
+    /**
+     * The items of [url] as the browser shows them: what libvlc reports or, when it reports nothing
+     * for a local folder (libvlc 4.0.0-eap29 lists no `file://` folders), the folder read directly.
+     */
+    private suspend fun listItems(url: String?, interact: Boolean = true): List<MediaLibraryItem> {
+        val items = filesFlow(url, interact).mapNotNull { findMedia(it) }.toList()
+        return if (items.isEmpty() && url != null) listLocalChildren(url) else items
+    }
+
+    /**
+     * The local folder behind a `file://` [url], or null when [url] has another scheme or is not
+     * a readable directory.
+     */
+    protected fun resolveLocalDirectory(url: String?): File? {
+        if (url == null || !url.startsWith("file://")) return null
+        return File(Uri.decode(url.removePrefix("file://"))).takeIf { it.isDirectory && it.canRead() }
+    }
+
+    /** Whether [uri] is a `file://` uri of a local folder. */
+    protected fun isLocalDirectory(uri: Uri?) = uri?.scheme == "file" && uri.path?.let { File(it).isDirectory } == true
+
+    /**
+     * Pure-Java listing of the folder behind a `file://` [url], for when libvlc reports no children.
+     * Empty for other schemes.
+     */
     protected open fun listLocalChildren(url: String): List<MediaLibraryItem> {
-        if (!url.startsWith("file://")) return emptyList()
-        val path = Uri.decode(url.removePrefix("file://"))
-        val dir = File(path)
-        val children = dir.listFiles() ?: return emptyList()
-        if (!dir.exists() || !dir.canRead()) return emptyList()
+        val children = resolveLocalDirectory(url)?.listFiles() ?: return emptyList()
         val result = ArrayList<MediaLibraryItem>(children.size)
         for (child in children) {
             if (!Settings.showHiddenFiles && child.name.startsWith(".")) continue
-            val uri = Uri.fromFile(child)
-            val mw = MLServiceLocator.getAbstractMediaWrapper(uri)
+            val mw = MLServiceLocator.getAbstractMediaWrapper(Uri.fromFile(child))
             if (child.isDirectory) mw.type = MediaWrapper.TYPE_DIR
-            if (!mw.isMedia() && showOnlyMultimedia && !mw.isBrowserMedia()) continue
+            if (isFilteredOut(mw)) continue
             result.add(mw)
         }
         return result
     }
+
+    /** Whether the "show only multimedia files" setting hides [mw] (folders and playlists stay visible). */
+    private fun isFilteredOut(mw: MediaWrapper) = showOnlyMultimedia && !mw.isBrowserMedia()
 
     open fun addMedia(media: MediaLibraryItem) {
         getComparator(if (isComparatorAboutFilename()) dataset.value.determineMaxNbOfDigits() else 0)?.let { dataset.add(media, it) } ?: dataset.add(media)
@@ -355,29 +378,12 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                             MLServiceLocator.getAbstractMediaWrapper((item as Storage).uri).apply { type = MediaWrapper.TYPE_DIR }
                         else -> continue@loop
                     }
-                                        val mediaList = filesFlow(current.uri.toString(), false).toList()
-                    if (mediaList.isEmpty() && current.uri.scheme == "file") {
-                        for (localItem in listLocalChildren(current.uri.toString())) {
-                            if (localItem is MediaWrapper) {
-                                if (localItem.type == MediaWrapper.TYPE_DIR) directories.add(localItem)
-                                else files.add(localItem)
-                            } else if (localItem is Storage) {
-                                directories.add(MLServiceLocator.getAbstractMediaWrapper(localItem.uri).apply { type = MediaWrapper.TYPE_DIR })
-                            }
-                        }
-                    } else {
-                        for (media in mediaList) {
-                            val mw = findMedia(media) ?: continue
-                            if (mw is MediaWrapper) {
-                                val type = mw.type
-                                if (type == MediaWrapper.TYPE_DIR) directories.add(mw)
-                                else files.add(mw)
-                            } else if (mw is Storage) {
-                                directories.add(wrapMedia(media))
-                            }
+                    for (child in listItems(current.uri.toString(), false)) {
+                        when (child) {
+                            is MediaWrapper -> if (child.type == MediaWrapper.TYPE_DIR) directories.add(child) else files.add(child)
+                            is Storage -> directories.add(MLServiceLocator.getAbstractMediaWrapper(child.uri).apply { type = MediaWrapper.TYPE_DIR })
                         }
                     }
-
                     getDescription(directories.size, files.size).takeIf { it.isNotEmpty() }?.let {
                         val position = currentParsedPosition
                         withContext(coroutineContextProvider.Main) {
@@ -411,8 +417,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         if (mw.type != MediaWrapper.TYPE_DIR) {
             val uri = mw.uri
             val isDirByType = media.type == IMedia.Type.Directory
-            val isDirByUri = uri?.toString()?.endsWith("/") == true ||
-                (uri?.scheme == "file" && uri.path?.let { File(it).isDirectory } == true)
+            val isDirByUri = uri?.toString()?.endsWith("/") == true || isLocalDirectory(uri)
             if (isDirByType || isDirByUri) {
                 mw.type = MediaWrapper.TYPE_DIR
             }
@@ -440,11 +445,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             return null
         }
         media.release()
-        if (!mw.isMedia()) {
-            if (!showOnlyMultimedia || mw.isBrowserMedia()) return mw
-            if (mw.isBrowserMedia()) return mw
-            else if (showOnlyMultimedia) return null
-        }
+        if (isFilteredOut(mw)) return null
         val uri = mw.uri
         if ((mw.type == MediaWrapper.TYPE_AUDIO || mw.type == MediaWrapper.TYPE_VIDEO)) return withContext(coroutineContextProvider.IO) {
             medialibrary.getMedia(uri).apply { if (this != null && this.artworkURL.isNullOrEmpty() && mw.artworkURL?.isNotEmpty() == true) this.artworkURL = mw.artworkURL } ?: mw
