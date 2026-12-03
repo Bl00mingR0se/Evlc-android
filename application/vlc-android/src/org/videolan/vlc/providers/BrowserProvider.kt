@@ -194,7 +194,6 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open suspend fun browseImpl(url: String? = null) {
-        protected open suspend fun browseImpl(url: String? = null) {
         if (url == null) coroutineScope {
             discoveryJob = launch(coroutineContextProvider.Main) { filesFlow(url).collect { findMedia(it)?.let { item -> addMedia(item) } } }
         } else {
@@ -356,17 +355,29 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                             MLServiceLocator.getAbstractMediaWrapper((item as Storage).uri).apply { type = MediaWrapper.TYPE_DIR }
                         else -> continue@loop
                     }
-                    val mediaList = filesFlow(current.uri.toString(), false).toList()
-                    for (media in mediaList) {
-                        val mw = findMedia(media) ?: continue
-                        if (mw is MediaWrapper) {
-                            val type = mw.type
-                            if (type == MediaWrapper.TYPE_DIR) directories.add(mw)
-                            else files.add(mw)
-                        } else if (mw is Storage) {
-                            directories.add(wrapMedia(media))
+                                        val mediaList = filesFlow(current.uri.toString(), false).toList()
+                    if (mediaList.isEmpty() && current.uri.scheme == "file") {
+                        for (localItem in listLocalChildren(current.uri.toString())) {
+                            if (localItem is MediaWrapper) {
+                                if (localItem.type == MediaWrapper.TYPE_DIR) directories.add(localItem)
+                                else files.add(localItem)
+                            } else if (localItem is Storage) {
+                                directories.add(MLServiceLocator.getAbstractMediaWrapper(localItem.uri).apply { type = MediaWrapper.TYPE_DIR })
+                            }
+                        }
+                    } else {
+                        for (media in mediaList) {
+                            val mw = findMedia(media) ?: continue
+                            if (mw is MediaWrapper) {
+                                val type = mw.type
+                                if (type == MediaWrapper.TYPE_DIR) directories.add(mw)
+                                else files.add(mw)
+                            } else if (mw is Storage) {
+                                directories.add(wrapMedia(media))
+                            }
                         }
                     }
+
                     getDescription(directories.size, files.size).takeIf { it.isNotEmpty() }?.let {
                         val position = currentParsedPosition
                         withContext(coroutineContextProvider.Main) {
