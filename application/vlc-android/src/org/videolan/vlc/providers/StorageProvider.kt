@@ -101,6 +101,20 @@ class StorageProvider(
         }
     }
 
+    override fun listLocalChildren(url: String): List<MediaLibraryItem> {
+        if (!url.startsWith("file://")) return emptyList()
+        val path = Uri.decode(url.removePrefix("file://"))
+        val dir = File(path)
+        val children = dir.listFiles() ?: return emptyList()
+        if (!dir.exists() || !dir.canRead()) return emptyList()
+        val result = ArrayList<MediaLibraryItem>()
+        for (child in children) {
+            if (!child.isDirectory || child.name.startsWith(".")) continue
+            result.add(Storage(Uri.fromFile(child)))
+        }
+        return result
+    }
+
     override suspend fun findMedia(media: IMedia): MediaLibraryItem? {
         val uri = media.uri
         val isDir = media.type == IMedia.Type.Directory ||
