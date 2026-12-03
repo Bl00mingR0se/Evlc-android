@@ -27,8 +27,14 @@ class OnboardingScanningFragment : OnboardingFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val customizeButton = view.findViewById<Button>(R.id.customizeButton)
+        val scanningEnableSwitch = view.findViewById<SwitchMaterial>(R.id.scanningEnableSwitch)
         titleView = view.findViewById(R.id.scanning_title)
-        view.findViewById<SwitchMaterial>(R.id.scanningEnableSwitch).setOnCheckedChangeListener { _, isChecked ->
+
+        viewModel.scanStorages = scanningEnableSwitch.isChecked
+        customizeButton.isEnabled = scanningEnableSwitch.isChecked
+        preferences.putSingle(KEY_MEDIALIBRARY_SCAN, if (scanningEnableSwitch.isChecked) ML_SCAN_ON else ML_SCAN_OFF)
+
+        scanningEnableSwitch.setOnCheckedChangeListener { _, isChecked ->
             preferences.putSingle(KEY_MEDIALIBRARY_SCAN, if (isChecked) ML_SCAN_ON else ML_SCAN_OFF)
             viewModel.scanStorages = isChecked
             customizeButton.isEnabled = isChecked
@@ -48,4 +54,3 @@ class OnboardingScanningFragment : OnboardingFragment() {
         fun newInstance() = OnboardingScanningFragment()
     }
 }
-
