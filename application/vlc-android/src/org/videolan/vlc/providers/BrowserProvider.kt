@@ -51,7 +51,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.videolan.libvlc.Media
 import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.MediaBrowser
 import org.videolan.libvlc.util.MediaBrowser.EventListener
@@ -195,10 +194,12 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open suspend fun browseImpl(url: String? = null) {
+        protected open suspend fun browseImpl(url: String? = null) {
         if (url == null) coroutineScope {
             discoveryJob = launch(coroutineContextProvider.Main) { filesFlow(url).collect { findMedia(it)?.let { item -> addMedia(item) } } }
         } else {
-            val files = filesFlow(url).mapNotNull { findMedia(it) }.toList().toMutableList()
+            val rawFiles = filesFlow(url).mapNotNull { findMedia(it) }.toList()
+            val files = (if (rawFiles.isEmpty()) listLocalChildren(url) else rawFiles).toMutableList()
             sort(files)
             dataset.value = files
             computeHeaders(files)
@@ -240,7 +241,8 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open suspend fun refreshImpl() {
-        val files = filesFlow().mapNotNull { findMedia(it) }.toList() as MutableList<MediaLibraryItem>
+        val rawFiles = filesFlow().mapNotNull { findMedia(it) }.toList()
+        val files = (if (rawFiles.isEmpty() && url != null) listLocalChildren(url) else rawFiles).toMutableList()
         sort(files)
         dataset.value = files
         computeHeaders(files)
@@ -248,30 +250,14 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         loading.postValue(false)
     }
 
-        @OptIn(ExperimentalCoroutinesApi::class)
+            @OptIn(ExperimentalCoroutinesApi::class)
     private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
-        var emittedCount = 0
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
-                emittedCount++
                 if (!isClosedForSend) trySend(media.apply { retain() })
             }
 
             override fun onBrowseEnd() {
-                if (emittedCount == 0 && url != null && url.startsWith("file://")) {
-                    val path = Uri.decode(url.removePrefix("file://"))
-                    val dir = File(path)
-                    val children = dir.listFiles()
-                    if (dir.exists() && dir.canRead() && !children.isNullOrEmpty()) {
-                        val libVlc = VLCInstance.getInstance(context)
-                        for (child in children) {
-                            if (!Settings.showHiddenFiles && child.name.startsWith(".")) continue
-                            val childUri = Uri.fromFile(child)
-                            val media = Media(libVlc, childUri)
-                            if (!isClosedForSend) trySend(media)
-                        }
-                    }
-                }
                 if (!isClosedForSend) close()
             }
 
@@ -284,6 +270,24 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             }
         }
     }.buffer(Channel.UNLIMITED)
+
+    protected open fun listLocalChildren(url: String): List<MediaLibraryItem> {
+        if (!url.startsWith("file://")) return emptyList()
+        val path = Uri.decode(url.removePrefix("file://"))
+        val dir = File(path)
+        val children = dir.listFiles() ?: return emptyList()
+        if (!dir.exists() || !dir.canRead()) return emptyList()
+        val result = ArrayList<MediaLibraryItem>(children.size)
+        for (child in children) {
+            if (!Settings.showHiddenFiles && child.name.startsWith(".")) continue
+            val uri = Uri.fromFile(child)
+            val mw = MLServiceLocator.getAbstractMediaWrapper(uri)
+            if (child.isDirectory) mw.type = MediaWrapper.TYPE_DIR
+            if (!mw.isMedia() && showOnlyMultimedia && !mw.isBrowserMedia()) continue
+            result.add(mw)
+        }
+        return result
+    }
 
     open fun addMedia(media: MediaLibraryItem) {
         getComparator(if (isComparatorAboutFilename()) dataset.value.determineMaxNbOfDigits() else 0)?.let { dataset.add(media, it) } ?: dataset.add(media)
