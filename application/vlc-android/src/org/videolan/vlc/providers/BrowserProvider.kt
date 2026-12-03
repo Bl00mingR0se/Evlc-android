@@ -21,6 +21,7 @@
 package org.videolan.vlc.providers
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.videolan.libvlc.Media
 import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.MediaBrowser
 import org.videolan.libvlc.util.MediaBrowser.EventListener
@@ -246,14 +248,30 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         loading.postValue(false)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+        @OptIn(ExperimentalCoroutinesApi::class)
     private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
+        var emittedCount = 0
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
+                emittedCount++
                 if (!isClosedForSend) trySend(media.apply { retain() })
             }
 
             override fun onBrowseEnd() {
+                if (emittedCount == 0 && url != null && url.startsWith("file://")) {
+                    val path = Uri.decode(url.removePrefix("file://"))
+                    val dir = File(path)
+                    val children = dir.listFiles()
+                    if (dir.exists() && dir.canRead() && !children.isNullOrEmpty()) {
+                        val libVlc = VLCInstance.getInstance(context)
+                        for (child in children) {
+                            if (!Settings.showHiddenFiles && child.name.startsWith(".")) continue
+                            val childUri = Uri.fromFile(child)
+                            val media = Media(libVlc, childUri)
+                            if (!isClosedForSend) trySend(media)
+                        }
+                    }
+                }
                 if (!isClosedForSend) close()
             }
 
