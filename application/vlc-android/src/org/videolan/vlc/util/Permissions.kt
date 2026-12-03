@@ -124,20 +124,30 @@ object Permissions {
     }
 
     fun canReadStorage(context: Context, skipCache: Boolean = false): Boolean {
+        if (!AndroidUtil.isMarshMallowOrLater || isExternalStorageManager()) {
+            cache[PermissionType.STORAGE] = Pair(System.currentTimeMillis(), true)
+            return true
+        }
         if (!skipCache) {
             return getFromCache(context, PermissionType.STORAGE)
         }
-        val result =  !AndroidUtil.isMarshMallowOrLater ||
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) isExternalStorageManager() || isAnyFileFinePermissionGranted(context)
-                else ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.READ_EXTERNAL_STORAGE
-                ) == PackageManager.PERMISSION_GRANTED || isExternalStorageManager()
+        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            isAnyFileFinePermissionGranted(context)
+        } else {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+        }
         cache.put(PermissionType.STORAGE, Pair(System.currentTimeMillis(), result))
         return result
     }
 
     fun canReadVideos(context: Context, skipCache: Boolean = false): Boolean {
+        if (isExternalStorageManager()) {
+            cache[PermissionType.VIDEO] = Pair(System.currentTimeMillis(), true)
+            return true
+        }
         if (!skipCache) {
             return getFromCache(context, PermissionType.VIDEO)
         }
@@ -145,17 +155,21 @@ object Permissions {
                 (ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.READ_EXTERNAL_STORAGE
-                ) == PackageManager.PERMISSION_GRANTED || isExternalStorageManager()) ||
+                ) == PackageManager.PERMISSION_GRANTED) ||
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.READ_MEDIA_VIDEO
-                ) == PackageManager.PERMISSION_GRANTED || isExternalStorageManager()))
+                ) == PackageManager.PERMISSION_GRANTED))
         cache.put(PermissionType.VIDEO, Pair(System.currentTimeMillis(), result))
         return result
 
     }
 
     fun canReadAudios(context: Context, skipCache: Boolean = false): Boolean {
+        if (isExternalStorageManager()) {
+            cache[PermissionType.AUDIO] = Pair(System.currentTimeMillis(), true)
+            return true
+        }
         if (!skipCache) {
             return getFromCache(context, PermissionType.AUDIO)
         }
@@ -163,11 +177,11 @@ object Permissions {
                 (ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.READ_EXTERNAL_STORAGE
-                ) == PackageManager.PERMISSION_GRANTED || isExternalStorageManager()) ||
+                ) == PackageManager.PERMISSION_GRANTED) ||
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.READ_MEDIA_AUDIO
-                ) == PackageManager.PERMISSION_GRANTED || isExternalStorageManager()))
+                ) == PackageManager.PERMISSION_GRANTED))
         cache.put(PermissionType.AUDIO, Pair(System.currentTimeMillis(), result))
         return result
 
