@@ -101,9 +101,13 @@ class StorageProvider(
         }
     }
 
-    override suspend fun findMedia(media: IMedia) = media.takeIf { it.isStorage() }?.let { Storage(it.uri) }
+    override suspend fun findMedia(media: IMedia): MediaLibraryItem? {
+        val uri = media.uri
+        val isDir = media.type == IMedia.Type.Directory ||
+            (uri?.scheme == "file" && uri.path?.let { File(it).isDirectory } == true)
+        media.release()
+        return if (isDir && uri != null) Storage(uri) else null
+    }
 
     override fun computeHeaders(value: List<MediaLibraryItem>) {}
 }
-
-private fun IMedia.isStorage() = type == IMedia.Type.Directory
