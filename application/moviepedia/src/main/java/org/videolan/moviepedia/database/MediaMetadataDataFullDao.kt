@@ -29,9 +29,12 @@ import androidx.paging.DataSource
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomWarnings
 import androidx.sqlite.db.SupportSQLiteQuery
 import org.videolan.moviepedia.database.models.MediaMetadataWithImages
 
+// Silences Room's "relation without @Transaction" warning: these reads are kept exactly as they are.
+@SuppressWarnings(RoomWarnings.RELATION_QUERY_WITHOUT_TRANSACTION)
 @Dao
 interface MediaMetadataDataFullDao {
 

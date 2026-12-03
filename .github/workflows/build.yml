@@ -269,8 +269,31 @@ jobs:
             --title "E-VLC debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64-v8a)" \
             --notes "Debug build of E-VLC (VLC 4 engine, arm64-v8a) from commit ${GITHUB_SHA::7}: ${subject}. Debug-signed: for testing only."
 
+      # The number of warnings the build printed, so a clean-up can be checked with numbers instead of
+      # by reading thousands of log lines. The details stay in the job log; the counts are published
+      # with the rest of the log (warning-counts.txt on the ci-logs branch).
+      - name: Count the build warnings
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          [ -f "$log" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          count() { grep -c -E -e "$1" "$log" || true; }
+          {
+            echo "Warnings in the build log (run #${GITHUB_RUN_NUMBER}, ${GITHUB_SHA::7})"
+            echo "  Kotlin: lines starting with 'w: '          $(count '^w: ')"
+            echo "    of which Room/KSP ('w: [ksp]')            $(count '^w: \[ksp\]')"
+            echo "  javac: lines containing 'warning:'          $(count 'warning:')"
+            echo "    of which '[options]' (source/target 8)    $(count 'warning: \[options\]')"
+            echo "  Android Gradle Plugin source/target notices $(count 'has deprecated support for compiling with source/target')"
+            echo "  errors: lines starting with 'e: '           $(count '^e: ')"
+            echo "Before the clean-up (run #25): Kotlin 438 (22 ksp), javac 47 (39 options), AGP notices 12, errors 0"
+          } | tee "$RUNNER_TEMP/ci-extra/warning-counts.txt"
+
       - name: Publish the log to the ci-logs branch
         if: ${{ !cancelled() }}
         env:
           JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/ci-extra
         run: bash .github/scripts/push-ci-log.sh finished

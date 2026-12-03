@@ -111,6 +111,9 @@ allprojects {
     tasks.withType<JavaCompile>().configureEach {
         sourceCompatibility = rootProject.extra["targetJVM"].toString()
         targetCompatibility = rootProject.extra["targetJVM"].toString()
+        // E-VLC keeps the Java 8 target of VLC for Android on purpose; Java 21 then warns "source value 8
+        // is obsolete" in every module, which only buries the real messages in the build log
+        options.compilerArgs.add("-Xlint:-options")
     }
     afterEvaluate {
         val androidExt = extensions.findByName("android")

@@ -29,12 +29,15 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RoomWarnings
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import org.videolan.vlc.mediadb.models.EqualizerBand
 import org.videolan.vlc.mediadb.models.EqualizerEntry
 import org.videolan.vlc.mediadb.models.EqualizerWithBands
 
+// Silences Room's "relation without @Transaction" warning: these reads are kept exactly as they are.
+@SuppressWarnings(RoomWarnings.RELATION_QUERY_WITHOUT_TRANSACTION)
 @Dao
 interface EqualizerDao {
     @Transaction

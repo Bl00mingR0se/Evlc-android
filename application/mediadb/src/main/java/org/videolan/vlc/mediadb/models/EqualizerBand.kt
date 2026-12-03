@@ -27,7 +27,11 @@ package org.videolan.vlc.mediadb.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.RoomWarnings
 
+// Room 2.6 warns about a foreign key without an index. Adding one changes the database schema (it
+// needs a migration), so the warning is silenced here on purpose.
+@SuppressWarnings(RoomWarnings.MISSING_INDEX_ON_FOREIGN_KEY_CHILD)
 @Entity(
         tableName = "equalizer_band",
         primaryKeys = ["index", "equalizer_entry"],

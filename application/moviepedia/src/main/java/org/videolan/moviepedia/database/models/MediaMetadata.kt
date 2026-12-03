@@ -35,6 +35,9 @@ private const val MEDIA_METADATA_IMAGE_TABLE_NAME = "media_metadata_image"
 private const val MEDIA_METADATA_PERSON_TABLE_NAME = "media_metadata_person"
 private const val MEDIA_METADATA_PERSON_JOIN_TABLE_NAME = "media_person_join"
 
+// Room 2.6 warns about a foreign key without an index. Adding one changes the database schema (it
+// needs a migration), so the warning is silenced here on purpose.
+@SuppressWarnings(RoomWarnings.MISSING_INDEX_ON_FOREIGN_KEY_CHILD)
 @Entity(tableName = MEDIA_METADATA_TABLE_NAME, foreignKeys = [ForeignKey(entity = MediaMetadata::class, parentColumns = ["moviepedia_id"], childColumns = ["show_id"])])
 data class MediaMetadata(
         @PrimaryKey
@@ -119,6 +122,9 @@ fun MediaMetadataWithImages.tvEpisodeSubtitle(): String {
     }
 }
 
+// Room 2.6 warns about a foreign key without an index. Adding one changes the database schema (it
+// needs a migration), so the warning is silenced here on purpose.
+@SuppressWarnings(RoomWarnings.MISSING_INDEX_ON_FOREIGN_KEY_CHILD)
 @Entity(tableName = MEDIA_METADATA_PERSON_JOIN_TABLE_NAME,
         primaryKeys = ["mediaId", "personId", "type"],
         foreignKeys = [ForeignKey(entity = MediaMetadata::class,
@@ -167,6 +173,9 @@ data class Person(
         val image: String?
 )
 
+// Room 2.6 warns about a foreign key without an index. Adding one changes the database schema (it
+// needs a migration), so the warning is silenced here on purpose.
+@SuppressWarnings(RoomWarnings.MISSING_INDEX_ON_FOREIGN_KEY_CHILD)
 @Entity(tableName = MEDIA_METADATA_IMAGE_TABLE_NAME, primaryKeys = ["url", "media_id"], foreignKeys = [ForeignKey(entity = MediaMetadata::class, parentColumns = ["moviepedia_id"], childColumns = ["media_id"])])
 data class MediaImage(
         @ColumnInfo(name = "url")

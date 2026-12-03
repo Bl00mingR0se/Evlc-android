@@ -29,6 +29,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RoomWarnings
 import org.videolan.moviepedia.database.models.MediaPersonJoin
 import org.videolan.moviepedia.database.models.Person
 import org.videolan.moviepedia.database.models.PersonType
@@ -53,6 +54,8 @@ interface MediaPersonJoinDao {
            ON media_metadata_person.moviepedia_id=media_person_join.personId
            WHERE media_person_join.mediaId=:moviepediaId AND media_person_join.type=:type
            """)
+    // the join query also returns the join table's columns, which Person does not map: expected
+    @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     fun getActorsForMediaLive(moviepediaId: String, type: PersonType): LiveData<List<Person>>
 
     @Query("""
@@ -61,5 +64,7 @@ interface MediaPersonJoinDao {
            ON media_metadata_person.moviepedia_id=media_person_join.personId
            WHERE media_person_join.mediaId=:moviepediaId AND media_person_join.type=:type
            """)
+    // the join query also returns the join table's columns, which Person does not map: expected
+    @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     fun getActorsForMedia(moviepediaId: String, type: PersonType): List<Person>
 }
