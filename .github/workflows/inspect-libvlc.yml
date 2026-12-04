@@ -1,0 +1,57 @@
+name: Inspect libvlc API
+
+# A helper that is run by hand (Actions > Inspect libvlc API > Run workflow). It downloads the libvlc
+# library that E-VLC builds against and publishes its public Java API, plus the option names found in
+# its native library, on the branch "libvlc-api", so that code can be written against what really is
+# there instead of guessing. It does not build the app.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the libvlc-api branch
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download libvlc and dump its API
+        run: |
+          set -eu
+          ver=$(sed -nE 's/.*"libvlcVersion"\] = if \(vlcMajorVersionVal == 3\) "[^"]*" else "([^"]*)".*/\1/p' build.gradle.kts)
+          echo "libvlc version: $ver"
+          [ -n "$ver" ]
+          out="$RUNNER_TEMP/api"; aar="$RUNNER_TEMP/aar"
+          mkdir -p "$out" "$aar"
+          curl -fsSL -o "$aar/libvlc.aar" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$ver/libvlc-all-$ver.aar"
+          unzip -q -o "$aar/libvlc.aar" classes.jar 'jni/arm64-v8a/*' -d "$aar"
+          echo "libvlc-all $ver" > "$out/VERSION.txt"
+          jar="$aar/classes.jar"
+          unzip -Z1 "$jar" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' | sort > "$out/classes.txt"
+          # the public API of every libvlc class (anonymous classes left out)
+          classes=$(grep -E '^org\.videolan\.' "$out/classes.txt" | grep -vE '\$[0-9]+$')
+          # shellcheck disable=SC2086
+          javap -classpath "$jar" -public $classes > "$out/api.txt" 2>&1 || true
+          # option names that live in the native library (audio output, recording, network, ...)
+          so=$(ls "$aar"/jni/arm64-v8a/libvlc.so)
+          strings -a "$so" | grep -E '^(audiotrack|android-audio|spdif|passthrough|record|sout-record|network-caching|live-caching|http-reconnect|aout)[a-z0-9-]*$' | sort -u > "$out/native-option-names.txt" || true
+          wc -l "$out"/*.txt
+
+      - name: Publish the result
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_BRANCH: libvlc-api
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/api
+        run: bash .github/scripts/push-ci-log.sh finished
