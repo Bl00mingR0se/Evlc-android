@@ -33,7 +33,7 @@ jobs:
           [ -n "$ver" ]
           out="$RUNNER_TEMP/api"; aar="$RUNNER_TEMP/aar"
           mkdir -p "$out" "$aar"
-          curl -fsSL -o "$aar/libvlc.aar" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$ver/libvlc-all-$ver.aar"
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 -o "$aar/libvlc.aar" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$ver/libvlc-all-$ver.aar"
           unzip -q -o "$aar/libvlc.aar" classes.jar 'jni/arm64-v8a/*' -d "$aar"
           echo "libvlc-all $ver" > "$out/VERSION.txt"
           jar="$aar/classes.jar"
@@ -48,7 +48,7 @@ jobs:
           # the bytecode of the MediaPlayer class (shows what its methods really do)
           javap -classpath "$jar" -p -c org.videolan.libvlc.MediaPlayer > "$out/MediaPlayer.javap.txt" 2>&1 || true
           # the Java sources, when the library publishes them
-          if curl -fsSL -o "$aar/sources.jar" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$ver/libvlc-all-$ver-sources.jar"; then
+          if curl -fsSL --retry 2 --retry-all-errors --retry-delay 3 -o "$aar/sources.jar" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$ver/libvlc-all-$ver-sources.jar"; then
             mkdir -p "$aar/src" && unzip -q -o "$aar/sources.jar" -d "$aar/src"
             for f in org/videolan/libvlc/MediaPlayer.java org/videolan/libvlc/interfaces/IMediaPlayer.java org/videolan/libvlc/interfaces/IMedia.java; do
               [ -f "$aar/src/$f" ] && cp "$aar/src/$f" "$out/$(basename "$f").txt"
