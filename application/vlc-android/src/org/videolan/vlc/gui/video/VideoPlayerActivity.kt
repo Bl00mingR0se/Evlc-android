@@ -273,6 +273,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         private set
     private var isPlaying = false
     private var loadingImageView: ImageView? = null
+    private var loadingProgressTextView: TextView? = null
     var enableCloneMode: Boolean = false
     lateinit var orientationMode: PlayerOrientationMode
 
@@ -574,6 +575,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
         /* Loading view */
         loadingImageView = findViewById(R.id.player_overlay_loading)
+        loadingProgressTextView = findViewById(R.id.player_overlay_loading_progress)
         overlayDelegate.dimStatusBar(true)
         handler.sendEmptyMessageDelayed(LOADING_ANIMATION, LOADING_ANIMATION_DELAY.toLong())
 
@@ -680,6 +682,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 } else if ((AndroidDevices.isAndroidTv || isTalkbackIsEnabled()) && isShowing && !isLocked) {
                     overlayDelegate.hideOverlay(true)
                 } else {
+                    stopIfLiveStream()
                     exitOK()
                 }
             }
@@ -1465,6 +1468,23 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         }
     }
 
+    /**
+     * The Stop button of a stream (see PlaybackService.isStream): it stops the stream and closes the
+     * video player. It is the normal stop, not stop(systemExit = true), which releases the media player for good.
+     */
+    private fun stopStream() {
+        service?.stop()
+        exitOK()
+    }
+
+    /**
+     * Backing out of a live stream stops it for good, so that it cannot go on as audio in the background.
+     * A stream that is still buffering is not "started" yet, so the usual stop on exit can miss it.
+     */
+    private fun stopIfLiveStream() {
+        service?.let { if (it.isLiveStream) it.stop() }
+    }
+
     override fun seek(delta: Int) {
         touchDelegate.seekDelta(delta)
     }
@@ -1684,6 +1704,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 MediaPlayer.Event.SeekableChanged -> overlayDelegate.updateSeekable(event.seekable)
                 MediaPlayer.Event.PausableChanged -> overlayDelegate.updatePausable(event.pausable)
                 MediaPlayer.Event.Buffering -> {
+                    updateLoadingProgress(event.buffering)
                     if (isPlaying) {
                         if (event.buffering == 100f)
                             stopLoading()
@@ -2028,6 +2049,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 delayDelegate.showSubsDelaySetting()
                 overlayDelegate.hideOverlay(false)
             }
+            R.id.player_stream_stop -> stopStream()
             R.id.player_screenshot -> {
                 overlayDelegate.hideOverlay(false)
                 takeScreenshot()
@@ -2476,6 +2498,20 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         isLoading = false
         loadingImageView.setInvisible()
         loadingImageView?.clearAnimation()
+        loadingProgressTextView.setInvisible()
+    }
+
+    /**
+     * Shows how far the buffering has got under the loading cone: a network stream is buffered ahead
+     * (see VLCOptions.isNetworkStream), which can take a while. Hidden once the buffer is full.
+     */
+    private fun updateLoadingProgress(buffering: Float) {
+        if (!isLoading || buffering >= 100f) {
+            loadingProgressTextView.setInvisible()
+            return
+        }
+        loadingProgressTextView?.text = getString(R.string.loading) + " " + buffering.toInt() + "%"
+        loadingProgressTextView.setVisible()
     }
 
     fun onClickDismissTips(@Suppress("UNUSED_PARAMETER") v: View) {

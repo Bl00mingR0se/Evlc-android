@@ -496,6 +496,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     private suspend fun doUpdate() {
         if (isVisible && playlistModel.switchToVideo()) return
         updatePlayPause()
+        updateStopButton()
         updateShuffleMode()
         updateRepeatMode()
         binding.audioMediaSwitcher.updateMedia(playlistModel.service)
@@ -553,6 +554,16 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         binding.audioRewind10.contentDescription = resources.getQuantityString(R.plurals.talkback_action_rewind, Settings.audioJumpDelay, Settings.audioJumpDelay)
         updateBackground()
 
+    }
+
+    /** The Stop button of the mini player: stops a stream (network, live) and closes the player. */
+    fun onStopButtonClick(view: View?) {
+        onStopClick(view)
+    }
+
+    /** The mini player only shows its Stop button for a stream, which is not something to resume. */
+    private fun updateStopButton() {
+        binding.headerStop.visibility = if (playlistModel.service?.isStream == true) View.VISIBLE else View.GONE
     }
 
     private var wasPlaying = true

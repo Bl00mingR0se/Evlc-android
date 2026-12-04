@@ -24,6 +24,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -290,6 +291,18 @@ object VLCOptions {
         return ret
     }
 
+    /** The schemes of the network streams. */
+    private val NETWORK_STREAM_SCHEMES = setOf("http", "https", "rtsp", "rtmp", "rtp", "udp", "mms", "mmsh")
+
+    /** How much of a network stream is buffered before it starts, so that a weak connection does not stall it. */
+    private const val NETWORK_STREAM_PRE_ROLL_MS = 60_000
+
+    /** Whether [uri] is a network stream: http, https, rtsp, rtmp, rtp, udp, mms or mmsh. */
+    fun isNetworkStream(uri: Uri?): Boolean {
+        val scheme = uri?.scheme?.lowercase() ?: return false
+        return scheme in NETWORK_STREAM_SCHEMES
+    }
+
     fun setMediaOptions(media: IMedia, context: Context, flags: Int, hasRenderer: Boolean) {
         val noHardwareAcceleration = flags and MediaWrapper.MEDIA_NO_HWACCEL != 0
         val noVideo = flags and MediaWrapper.MEDIA_VIDEO == 0
@@ -316,6 +329,15 @@ object VLCOptions {
         if (noVideo) media.addOption(":no-video")
         if (paused) media.addOption(":start-paused")
         if (!prefs.getBoolean(KEY_SUBTITLES_AUTOLOAD, true)) media.addOption(":sub-language=none")
+
+        if (isNetworkStream(media.uri)) {
+            // The stream is buffered ahead, so that a weak connection does not stall it. A network caching
+            // value chosen in the advanced settings is kept, and reconnecting lets a dropped http stream
+            // pick up again instead of ending.
+            if (prefs.getInt(KEY_NETWORK_CACHING_VALUE, 0) <= 0) media.addOption(":network-caching=$NETWORK_STREAM_PRE_ROLL_MS")
+            media.addOption(":live-caching=$NETWORK_STREAM_PRE_ROLL_MS")
+            media.addOption(":http-reconnect")
+        }
 
         if (hasRenderer) {
             media.addOption(":sout-chromecast-audio-passthrough=" + prefs.getBoolean(KEY_CASTING_PASSTHROUGH, true))

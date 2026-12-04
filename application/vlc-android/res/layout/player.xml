@@ -83,6 +83,21 @@
                 android:visibility="invisible"
                 app:srcCompat="@drawable/ic_cone_o" />
 
+        <!-- How far the buffering has got (VideoPlayerActivity.updateLoadingProgress) -->
+        <TextView
+                android:id="@+id/player_overlay_loading_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="128dp"
+                android:shadowColor="@color/blacktransparent"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="8"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:visibility="invisible" />
+
         <androidx.appcompat.widget.ViewStubCompat
                 android:id="@+id/player_info_stub"
                 android:layout_width="wrap_content"

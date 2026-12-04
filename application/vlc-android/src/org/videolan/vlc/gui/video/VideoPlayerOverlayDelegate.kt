@@ -665,6 +665,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             R.drawable.ic_player_forward_10_disabled)
         if (!player.isLocked)
             hudBinding.playerOverlaySeekbar.isEnabled = seekable
+        updateStreamStopButton()
     }
 
     fun setListeners(enabled: Boolean) {
@@ -883,6 +884,17 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         hudRightBinding.playerScreenshot.setOnClickListener(player)
     }
 
+    /**
+     * The Stop button of the HUD is only for streams (network, live), which are not something to resume:
+     * it stops the stream and closes the player.
+     */
+    fun updateStreamStopButton(show: Boolean = player.isShowing) {
+        if (!::hudRightBinding.isInitialized) return
+        hudRightBinding.playerStreamStop.visibility =
+            if (show && !player.isLocked && player.service?.isStream == true) View.VISIBLE else View.GONE
+        hudRightBinding.playerStreamStop.setOnClickListener(player)
+    }
+
     private fun initPlaylistUi() {
         if (!::playlistAdapter.isInitialized) {
             playlistAdapter = PlaylistAdapter(player)
@@ -967,6 +979,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
             hudRightBinding.playlistToggle.visibility = if (show && player.service?.hasPlaylist() == true) View.VISIBLE else View.GONE
             hudRightBinding.playerScreenshot.visibility = if (!player.isLocked && Settings.getInstance(player).getString(SCREENSHOT_MODE, "0") in arrayOf("1", "3")) View.VISIBLE else View.GONE
+            updateStreamStopButton(show)
             hudRightBinding.playerOverlayNavmenu.visibility = if (player.menuIdx >= 0) View.VISIBLE else View.GONE
             hudRightBinding.sleepQuickAction.visibility = if (show && PlaybackService.playerSleepTime.value != null) View.VISIBLE else View.GONE
 

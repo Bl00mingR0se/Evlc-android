@@ -428,6 +428,22 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         @MainThread
         get() = playlistManager.player.seekable
 
+    /**
+     * Whether the current media is a network stream, or a source that cannot be sought and has no
+     * duration. Such a stream is not something to resume, so it gets a Stop button.
+     */
+    val isStream: Boolean
+        @MainThread
+        get() = VLCOptions.isNetworkStream(currentMediaWrapper?.uri) || (!isSeekable && length <= 0L)
+
+    /**
+     * A [isStream] that is live: it has no duration or cannot be sought, so there is nothing to resume.
+     * Backing out of it stops it, instead of letting it go on as audio in the background.
+     */
+    val isLiveStream: Boolean
+        @MainThread
+        get() = isStream && (!isSeekable || length <= 0L)
+
     val isPausable: Boolean
         @MainThread
         get() = playlistManager.player.pausable
