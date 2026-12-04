@@ -1,0 +1,15 @@
+total 102M
+-rw-r--r-- 1 runner runner 102M Dec  4 23:27 VLC-Android-4.0.0-preview---3800070-debug-arm64-v8a.apk
+native library folders in the APK: arm64-v8a
+### apk-out/VLC-Android-4.0.0-preview---3800070-debug-arm64-v8a.apk
+package: name='org.videolan.vlc.debug' versionCode='13800076' versionName='4.0.0-preview - 3800070' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'23'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.READ_LOGS' maxSdkVersion='18'
+application-label:'VLC'
+native-code: 'arm64-v8a'
+Verifies
+Signer #1 certificate DN: CN=E-VLC Debug, O=E-VLC, C=US
+Signer #1 certificate SHA-256 digest: 4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31
+Signer #1 public key SHA-256 digest: 61ee6a89554e0484b1ef864958021ebf03e9945b9f2babe830387b3bbf02eae7
+signing key: the fixed E-VLC debug key (4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31); a new build updates the installed one

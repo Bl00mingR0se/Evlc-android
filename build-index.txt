@@ -1,0 +1,7 @@
+1:### 23:19:55 remote access web UI (pinned release)
+6:### 23:19:59 compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)
+889:BUILD SUCCESSFUL in 1m 32s
+929:### 23:22:53 gradlew assembleDebug
+1814:w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:44:8 'class RSInvalidStateException : RSRuntimeException' is deprecated. Deprecated in Java.
+2242:BUILD SUCCESSFUL in 4m 27s
+2245:### 23:27:21 build finished

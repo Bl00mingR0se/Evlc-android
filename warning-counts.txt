@@ -1,0 +1,8 @@
+Warnings in the build log (run #27, 885c1ac)
+  Kotlin: lines starting with 'w: '          416
+    of which Room/KSP ('w: [ksp]')            0
+  javac: lines containing 'warning:'          6
+    of which '[options]' (source/target 8)    0
+  Android Gradle Plugin source/target notices 0
+  errors: lines starting with 'e: '           0
+Before the clean-up (run #25): Kotlin 438 (22 ksp), javac 47 (39 options), AGP notices 12, errors 0

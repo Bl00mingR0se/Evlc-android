@@ -1,0 +1,1500 @@
+> Configure project :medialibrary
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.r8.optimizedResourceShrinking=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.nonFinalResIds=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:16:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:28:21: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:30:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:31:23: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:32:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:33:26: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:34:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:35:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:38:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:41:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:42:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/medialibrary/build.gradle.kts:61:9: 'var renderScript: Boolean?' is deprecated. This property and renderScript support will be removed in AGP 10.0.
+
+> Configure project :application:app
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/app/build.gradle.kts:13:1: 'fun Project.android(configure: Action<BaseAppModuleExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.ApplicationExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/app/build.gradle.kts:135:90: 'interface OutputFile : Any, VariantOutput' is deprecated. Deprecated in Java.
+
+> Configure project :application:donations
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/build.gradle.kts:11:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:live-plot-graph
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/live-plot-graph/build.gradle.kts:5:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:mediadb
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/mediadb/build.gradle.kts:6:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:moviepedia
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/build.gradle.kts:13:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:remote-access-client
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-client/build.gradle.kts:30:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-client/build.gradle.kts:49:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Configure project :application:remote-access-server
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/build.gradle.kts:7:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/build.gradle.kts:35:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Configure project :application:resources
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/resources/build.gradle.kts:14:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/resources/build.gradle.kts:47:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/resources/build.gradle.kts:50:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/resources/build.gradle.kts:53:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Configure project :application:television
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/build.gradle.kts:10:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:tools
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/build.gradle.kts:5:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+
+> Configure project :application:vlc-android
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:103:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:189:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:190:23: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:191:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:192:26: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:193:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:194:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:197:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:198:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:201:17: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:202:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:205:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:206:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:209:18: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:210:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:211:20: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build.gradle.kts:216:9: 'var renderScript: Boolean?' is deprecated. This property and renderScript support will be removed in AGP 10.0.
+
+> Task :wrapper
+
+[Incubating] Problems report is available at: file:///home/runner/work/Evlc-android/Evlc-android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 32s
+10 actionable tasks: 10 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+
+------------------------------------------------------------
+Gradle 9.6.0
+------------------------------------------------------------
+
+Build time:    2026-06-18 23:19:03 UTC
+Revision:      3f750f03d77e42327c5f9fcb9992110088330a32
+
+Kotlin:        2.3.21
+Groovy:        4.0.32
+Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+Launcher JVM:  21.0.13.1 (Eclipse Adoptium 21.0.13.1+2-LTS)
+Daemon JVM:    /usr/lib/jvm/temurin-21-jdk-amd64 (no Daemon JVM specified, using current Java home)
+OS:            Linux 7.0.0-1018-aws amd64
+
+VLC sources: not found, cloning
+Cloning into 'vlc'...
+VLC sources: resetting to the VLC_TESTED_HASH commit (c84ef1eda4f14f8b57a5b266b51c843cf51ed28b)
+HEAD is now at c84ef1eda4 CI: update the Android Docker image to use NDK29
+VLC sources: applying custom patches
+Applying: compat: Workaround sendmsg bug on android
+Applying: network: tls: Handle errors from older kernels
+Applying: access_output: file: Add error dialog for write/open
+Applying: input: es_out: set video exclusive
+Applying: stream_ReadLine: increase line length limit
+Applying: input: display discoverer/preparsers logs
+VLC sources: Checking VLC_TESTED_HASH and patches presence
+NOTE: checks can be bypass by adding '-b' option to this script.
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0001-compat-Workaround-sendmsg-bug-on-android.patch
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0002-network-tls-Handle-errors-from-older-kernels.patch
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0003-access_output-file-Add-error-dialog-for-write-open.patch
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0004-input-es_out-set-video-exclusive.patch
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0005-stream_ReadLine-increase-line-length-limit.patch
+Checking presence of patch /home/runner/work/Evlc-android/Evlc-android/libvlcjni/buildsystem/../libvlc/patches/0006-input-display-discoverer-preparsers-logs.patch
+### 23:22:53 gradlew assembleDebug
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+
+> Configure project :medialibrary
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.r8.optimizedResourceShrinking=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.nonFinalResIds=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+
+> Configure project :application:app
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+
+> Task :application:moviepedia:preBuild UP-TO-DATE
+> Task :application:moviepedia:preDebugBuild UP-TO-DATE
+> Task :medialibrary:preBuild UP-TO-DATE
+> Task :medialibrary:preDebugBuild UP-TO-DATE
+> Task :application:live-plot-graph:preBuild UP-TO-DATE
+> Task :application:vlc-android:preBuild UP-TO-DATE
+> Task :application:live-plot-graph:preDebugBuild UP-TO-DATE
+> Task :application:vlc-android:preDebugBuild UP-TO-DATE
+> Task :application:live-plot-graph:packageDebugRenderscript NO-SOURCE
+> Task :application:mediadb:preBuild UP-TO-DATE
+> Task :application:mediadb:preDebugBuild UP-TO-DATE
+> Task :application:mediadb:packageDebugRenderscript NO-SOURCE
+> Task :application:resources:preBuild UP-TO-DATE
+> Task :application:resources:preDebugBuild UP-TO-DATE
+> Task :application:resources:packageDebugRenderscript NO-SOURCE
+> Task :application:tools:preBuild UP-TO-DATE
+> Task :application:tools:preDebugBuild UP-TO-DATE
+> Task :application:tools:packageDebugRenderscript NO-SOURCE
+> Task :application:live-plot-graph:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:live-plot-graph:generateDebugBuildConfig
+> Task :application:live-plot-graph:generateDebugResources
+> Task :application:live-plot-graph:packageDebugResources
+> Task :application:live-plot-graph:processDebugNavigationResources
+> Task :application:live-plot-graph:parseDebugLocalResources
+> Task :application:tools:generateDebugResources
+> Task :application:tools:packageDebugResources
+> Task :application:tools:processDebugNavigationResources
+> Task :application:tools:parseDebugLocalResources
+> Task :application:tools:generateDebugRFile
+> Task :application:live-plot-graph:generateDebugRFile
+> Task :medialibrary:checkDebugAarMetadata
+> Task :application:tools:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :medialibrary:compileDebugAidl NO-SOURCE
+> Task :medialibrary:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:tools:generateDebugBuildConfig
+
+> Task :medialibrary:compileDebugRenderscript
+RenderScript APIs are deprecated starting in Android 12. RenderScript support will be removed in AGP 10.0. See the following link for a guide to migrate from RenderScript: https://developer.android.com/guide/topics/renderscript/migrate
+
+> Task :medialibrary:dataBindingMergeDependencyArtifactsDebug
+> Task :medialibrary:generateDebugResources
+> Task :medialibrary:packageDebugResources
+> Task :medialibrary:dataBindingGenBaseClassesDebug
+> Task :medialibrary:dataBindingTriggerDebug
+> Task :medialibrary:processDebugNavigationResources
+> Task :medialibrary:parseDebugLocalResources
+> Task :medialibrary:generateDebugRFile
+> Task :medialibrary:compileDebugKotlin NO-SOURCE
+> Task :application:vlc-android:dataBindingMergeDependencyArtifactsDebug
+
+> Task :application:vlc-android:compileDebugRenderscript
+RenderScript APIs are deprecated starting in Android 12. RenderScript support will be removed in AGP 10.0. See the following link for a guide to migrate from RenderScript: https://developer.android.com/guide/topics/renderscript/migrate
+
+> Task :application:vlc-android:generateDebugResValues
+> Task :application:vlc-android:generateDebugResources
+> Task :medialibrary:mergeDebugJniLibFolders
+> Task :medialibrary:mergeDebugNativeLibs NO-SOURCE
+> Task :medialibrary:javaPreCompileDebug
+> Task :medialibrary:stripDebugDebugSymbols NO-SOURCE
+
+> Task :application:vlc-android:packageDebugResources
+line 1:40 token recognition error at: '@{'
+line 1:115 token recognition error at: '}'
+
+> Task :application:vlc-android:dataBindingGenBaseClassesDebug
+> Task :application:live-plot-graph:javaPreCompileDebug
+> Task :application:mediadb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:mediadb:generateDebugResources
+> Task :application:mediadb:packageDebugResources
+> Task :application:mediadb:processDebugNavigationResources
+> Task :application:mediadb:parseDebugLocalResources
+> Task :application:resources:generateDebugResources
+> Task :application:app:preBuild UP-TO-DATE
+> Task :application:app:preDebugBuild UP-TO-DATE
+> Task :application:app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :application:app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:resources:packageDebugResources
+> Task :application:resources:processDebugNavigationResources
+> Task :application:resources:parseDebugLocalResources
+> Task :application:mediadb:javaPreCompileDebug
+> Task :application:resources:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:resources:generateDebugBuildConfig
+> Task :application:resources:javaPreCompileDebug
+> Task :application:vlc-android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:resources:generateDebugRFile
+> Task :application:mediadb:generateDebugRFile
+> Task :application:vlc-android:dataBindingTriggerDebug
+> Task :application:vlc-android:generateDebugBuildConfig
+> Task :application:vlc-android:processDebugNavigationResources
+> Task :application:vlc-android:parseDebugLocalResources
+
+> Task :medialibrary:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :application:vlc-android:generateDebugRFile
+> Task :application:moviepedia:generateDebugResources
+> Task :application:moviepedia:packageDebugResources
+> Task :application:moviepedia:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:moviepedia:dataBindingTriggerDebug
+> Task :application:moviepedia:generateDebugBuildConfig
+> Task :application:moviepedia:processDebugNavigationResources
+> Task :application:moviepedia:parseDebugLocalResources
+> Task :application:vlc-android:compileDebugAidl
+> Task :application:vlc-android:javaPreCompileDebug
+> Task :application:remote-access-client:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:remote-access-client:webCopy
+> Task :application:tools:javaPreCompileDebug
+> Task :application:remote-access-client:preBuild
+> Task :application:remote-access-client:preDebugBuild
+> Task :application:remote-access-client:generateDebugResValues
+> Task :application:remote-access-client:generateDebugResources
+> Task :application:remote-access-client:packageDebugResources
+> Task :application:remote-access-client:processDebugNavigationResources
+> Task :application:remote-access-client:parseDebugLocalResources
+> Task :application:remote-access-client:generateDebugRFile
+> Task :application:remote-access-client:compileDebugKotlin NO-SOURCE
+> Task :application:remote-access-client:javaPreCompileDebug
+> Task :application:remote-access-client:compileDebugJavaWithJavac NO-SOURCE
+> Task :application:remote-access-client:bundleLibCompileToJarDebug
+> Task :application:remote-access-server:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:remote-access-server:preBuild UP-TO-DATE
+> Task :application:remote-access-server:preDebugBuild UP-TO-DATE
+> Task :application:remote-access-server:generateDebugResources
+> Task :application:moviepedia:generateDebugRFile
+> Task :application:moviepedia:javaPreCompileDebug
+> Task :application:television:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:television:preBuild UP-TO-DATE
+> Task :application:television:preDebugBuild UP-TO-DATE
+> Task :application:television:generateDebugResources
+> Task :application:television:packageDebugResources
+> Task :application:television:dataBindingTriggerDebug
+> Task :application:television:processDebugNavigationResources
+> Task :application:television:parseDebugLocalResources
+> Task :application:remote-access-server:packageDebugResources
+> Task :application:remote-access-server:dataBindingTriggerDebug
+> Task :application:remote-access-server:generateDebugBuildConfig
+> Task :application:remote-access-server:processDebugNavigationResources
+> Task :application:remote-access-server:parseDebugLocalResources
+> Task :medialibrary:copyDebugJniLibsProjectAndLocalJars
+> Task :application:remote-access-server:generateDebugRFile
+> Task :application:remote-access-server:javaPreCompileDebug
+> Task :application:app:generateDebugResources
+> Task :application:television:generateDebugRFile
+> Task :application:television:javaPreCompileDebug
+> Task :application:live-plot-graph:generateDebugAssets UP-TO-DATE
+> Task :application:live-plot-graph:mergeDebugAssets
+> Task :application:mediadb:generateDebugAssets UP-TO-DATE
+> Task :application:mediadb:mergeDebugAssets
+> Task :application:moviepedia:generateDebugAssets UP-TO-DATE
+> Task :application:moviepedia:mergeDebugAssets
+> Task :application:remote-access-client:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:extractDebugAnnotations
+> Task :medialibrary:extractDeepLinksForAarDebug
+> Task :medialibrary:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:mergeDebugAssets
+> Task :medialibrary:mergeDebugGeneratedProguardFiles
+> Task :application:remote-access-client:mergeDebugAssets
+> Task :application:remote-access-server:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:mergeDebugConsumerProguardFiles
+> Task :application:remote-access-server:mergeDebugAssets
+> Task :application:resources:generateDebugAssets UP-TO-DATE
+> Task :application:resources:mergeDebugAssets
+> Task :application:television:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:packageDebugRenderscript
+> Task :application:television:mergeDebugAssets
+> Task :application:tools:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:prepareDebugArtProfile
+> Task :application:tools:mergeDebugAssets
+> Task :application:vlc-android:generateDebugAssets UP-TO-DATE
+> Task :medialibrary:prepareLintJarForPublish
+> Task :application:vlc-android:mergeDebugAssets
+> Task :application:remote-access-client:bundleLibRuntimeToJarDebug
+> Task :medialibrary:processDebugJavaRes
+> Task :medialibrary:processDebugManifest
+> Task :medialibrary:writeDebugAarMetadata
+> Task :application:remote-access-client:processDebugJavaRes NO-SOURCE
+> Task :medialibrary:mergeDebugJavaResource
+> Task :medialibrary:syncDebugLibJars
+> Task :medialibrary:bundleDebugAar
+> Task :medialibrary:assembleDebug
+> Task :application:live-plot-graph:writeDebugAarMetadata
+> Task :application:mediadb:writeDebugAarMetadata
+> Task :application:moviepedia:writeDebugAarMetadata
+> Task :application:remote-access-client:writeDebugAarMetadata
+> Task :application:remote-access-server:writeDebugAarMetadata
+> Task :application:resources:writeDebugAarMetadata
+> Task :application:television:writeDebugAarMetadata
+> Task :application:tools:writeDebugAarMetadata
+> Task :application:vlc-android:writeDebugAarMetadata
+> Task :application:live-plot-graph:extractDeepLinksDebug
+> Task :application:live-plot-graph:processDebugManifest
+> Task :application:mediadb:extractDeepLinksDebug
+> Task :application:moviepedia:extractDeepLinksDebug
+> Task :application:mediadb:processDebugManifest
+> Task :application:moviepedia:processDebugManifest
+> Task :application:remote-access-server:extractDeepLinksDebug
+> Task :application:remote-access-client:extractDeepLinksDebug
+> Task :application:remote-access-server:processDebugManifest
+> Task :application:resources:extractDeepLinksDebug
+> Task :application:remote-access-client:processDebugManifest
+> Task :application:television:extractDeepLinksDebug
+> Task :application:resources:processDebugManifest
+> Task :application:tools:extractDeepLinksDebug
+> Task :application:television:processDebugManifest
+> Task :application:tools:processDebugManifest
+> Task :application:vlc-android:extractDeepLinksDebug
+> Task :application:live-plot-graph:mapDebugSourceSetPaths
+> Task :application:vlc-android:processDebugManifest
+> Task :application:mediadb:mapDebugSourceSetPaths
+> Task :application:mediadb:compileDebugLibraryResources
+> Task :application:live-plot-graph:compileDebugLibraryResources
+> Task :application:moviepedia:mapDebugSourceSetPaths
+> Task :application:remote-access-client:mapDebugSourceSetPaths
+> Task :application:remote-access-client:compileDebugLibraryResources
+> Task :application:remote-access-server:mapDebugSourceSetPaths
+> Task :application:moviepedia:compileDebugLibraryResources
+> Task :application:resources:mapDebugSourceSetPaths
+> Task :application:remote-access-server:compileDebugLibraryResources
+> Task :application:television:mapDebugSourceSetPaths
+> Task :application:television:compileDebugLibraryResources
+> Task :application:tools:mapDebugSourceSetPaths
+> Task :application:app:dataBindingTriggerDebug
+> Task :application:app:packageDebugResources
+> Task :application:app:processDebugNavigationResources
+
+> Task :application:app:mergeDebugResources
+/home/runner/work/Evlc-android/Evlc-android/application/resources/build/intermediates/packaged_res/debug/packageDebugResources/values-in/values-in.xml:795:4: Multiple substitutions specified in non-positional format of string resource string/talkback_media_content_description. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Evlc-android/Evlc-android/application/resources/build/intermediates/packaged_res/debug/packageDebugResources/values-in/values-in.xml:798:4: Multiple substitutions specified in non-positional format of string resource string/talkback_out_of. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Evlc-android/Evlc-android/application/resources/build/intermediates/packaged_res/debug/packageDebugResources/values-in/values-in.xml:803:4: Multiple substitutions specified in non-positional format of string resource string/talkback_subtitle_dowload_item. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Evlc-android/Evlc-android/application/resources/build/intermediates/packaged_res/debug/packageDebugResources/values-in/values-in.xml:806:4: Multiple substitutions specified in non-positional format of string resource string/talkback_track_index. Did you mean to add the formatted="false" attribute?
+
+> Task :application:app:parseDebugLocalResources
+> Task :application:resources:compileDebugLibraryResources
+> Task :application:tools:compileDebugLibraryResources
+> Task :application:vlc-android:mapDebugSourceSetPaths
+> Task :application:app:generateDebugRFile
+> Task :application:app:generateDebugAssets UP-TO-DATE
+> Task :application:app:javaPreCompileDebug
+> Task :application:live-plot-graph:mergeDebugJniLibFolders
+> Task :application:live-plot-graph:mergeDebugNativeLibs NO-SOURCE
+> Task :application:live-plot-graph:copyDebugJniLibsProjectOnly
+> Task :application:mediadb:mergeDebugJniLibFolders
+> Task :application:mediadb:mergeDebugNativeLibs NO-SOURCE
+> Task :application:mediadb:copyDebugJniLibsProjectOnly
+> Task :application:vlc-android:compileDebugLibraryResources
+> Task :application:moviepedia:mergeDebugJniLibFolders
+> Task :application:remote-access-client:mergeDebugJniLibFolders
+> Task :application:moviepedia:mergeDebugNativeLibs NO-SOURCE
+> Task :application:remote-access-client:mergeDebugNativeLibs NO-SOURCE
+> Task :application:moviepedia:copyDebugJniLibsProjectOnly
+> Task :application:remote-access-client:copyDebugJniLibsProjectOnly
+> Task :application:resources:mergeDebugJniLibFolders
+> Task :application:remote-access-server:mergeDebugJniLibFolders
+> Task :application:resources:mergeDebugNativeLibs NO-SOURCE
+> Task :application:remote-access-server:mergeDebugNativeLibs NO-SOURCE
+> Task :application:resources:copyDebugJniLibsProjectOnly
+> Task :application:remote-access-server:copyDebugJniLibsProjectOnly
+> Task :application:television:mergeDebugJniLibFolders
+> Task :application:tools:mergeDebugJniLibFolders
+> Task :application:television:mergeDebugNativeLibs NO-SOURCE
+> Task :application:tools:mergeDebugNativeLibs NO-SOURCE
+> Task :application:television:copyDebugJniLibsProjectOnly
+> Task :application:tools:copyDebugJniLibsProjectOnly
+> Task :application:donations:preBuild UP-TO-DATE
+> Task :application:donations:preDebugBuild UP-TO-DATE
+> Task :application:vlc-android:mergeDebugJniLibFolders
+> Task :application:vlc-android:mergeDebugNativeLibs NO-SOURCE
+> Task :application:vlc-android:copyDebugJniLibsProjectOnly
+> Task :application:app:mergeDebugAssets
+> Task :application:app:compressDebugAssets
+> Task :application:live-plot-graph:checkDebugAarMetadata
+> Task :application:donations:checkDebugAarMetadata
+> Task :application:live-plot-graph:stripDebugDebugSymbols NO-SOURCE
+> Task :application:live-plot-graph:copyDebugJniLibsProjectAndLocalJars
+> Task :application:live-plot-graph:extractDeepLinksForAarDebug
+> Task :application:live-plot-graph:prepareDebugArtProfile
+> Task :application:live-plot-graph:prepareLintJarForPublish
+> Task :application:mediadb:checkDebugAarMetadata
+> Task :application:donations:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :application:donations:dataBindingMergeDependencyArtifactsDebug
+> Task :application:donations:generateDebugResources
+> Task :application:donations:compileDebugAidl
+> Task :application:mediadb:stripDebugDebugSymbols NO-SOURCE
+> Task :application:mediadb:copyDebugJniLibsProjectAndLocalJars
+> Task :application:mediadb:extractDeepLinksForAarDebug
+> Task :application:mediadb:prepareDebugArtProfile
+> Task :application:donations:packageDebugResources
+> Task :application:mediadb:prepareLintJarForPublish
+> Task :application:donations:dataBindingGenBaseClassesDebug
+> Task :application:donations:dataBindingTriggerDebug
+> Task :application:donations:generateDebugBuildConfig
+> Task :application:donations:processDebugNavigationResources
+> Task :application:donations:parseDebugLocalResources
+> Task :application:donations:generateDebugRFile
+> Task :application:donations:javaPreCompileDebug
+> Task :application:donations:mergeDebugJniLibFolders
+> Task :application:donations:mergeDebugNativeLibs NO-SOURCE
+> Task :application:donations:stripDebugDebugSymbols NO-SOURCE
+> Task :application:donations:copyDebugJniLibsProjectAndLocalJars
+> Task :application:donations:extractDeepLinksForAarDebug
+> Task :application:donations:generateDebugAssets UP-TO-DATE
+> Task :application:donations:mergeDebugAssets
+> Task :application:donations:prepareDebugArtProfile
+> Task :application:donations:prepareLintJarForPublish
+> Task :application:donations:processDebugManifest
+> Task :application:donations:writeDebugAarMetadata
+> Task :application:remote-access-client:checkDebugAarMetadata
+> Task :application:remote-access-client:stripDebugDebugSymbols NO-SOURCE
+> Task :application:remote-access-client:copyDebugJniLibsProjectAndLocalJars
+> Task :application:moviepedia:checkDebugAarMetadata
+> Task :application:moviepedia:stripDebugDebugSymbols NO-SOURCE
+> Task :application:moviepedia:copyDebugJniLibsProjectAndLocalJars
+> Task :application:remote-access-client:extractDebugAnnotations
+> Task :application:remote-access-client:extractDeepLinksForAarDebug
+> Task :application:moviepedia:extractDeepLinksForAarDebug
+> Task :application:remote-access-client:mergeDebugGeneratedProguardFiles
+> Task :application:moviepedia:prepareDebugArtProfile
+> Task :application:moviepedia:prepareLintJarForPublish
+> Task :application:remote-access-client:mergeDebugConsumerProguardFiles
+> Task :application:remote-access-client:prepareDebugArtProfile
+> Task :application:remote-access-client:prepareLintJarForPublish
+> Task :application:remote-access-client:mergeDebugJavaResource
+> Task :application:remote-access-client:syncDebugLibJars
+> Task :application:remote-access-client:bundleDebugAar
+> Task :application:remote-access-client:assembleDebug
+> Task :application:resources:checkDebugAarMetadata
+> Task :application:resources:stripDebugDebugSymbols NO-SOURCE
+> Task :application:resources:copyDebugJniLibsProjectAndLocalJars
+> Task :application:resources:extractDeepLinksForAarDebug
+> Task :application:resources:prepareDebugArtProfile
+> Task :application:resources:prepareLintJarForPublish
+> Task :application:remote-access-server:checkDebugAarMetadata
+> Task :application:remote-access-server:stripDebugDebugSymbols NO-SOURCE
+> Task :application:remote-access-server:copyDebugJniLibsProjectAndLocalJars
+> Task :application:remote-access-server:extractDeepLinksForAarDebug
+> Task :application:remote-access-server:prepareDebugArtProfile
+> Task :application:remote-access-server:prepareLintJarForPublish
+> Task :application:tools:checkDebugAarMetadata
+> Task :application:tools:stripDebugDebugSymbols NO-SOURCE
+> Task :application:tools:copyDebugJniLibsProjectAndLocalJars
+> Task :application:tools:extractDeepLinksForAarDebug
+> Task :application:tools:prepareDebugArtProfile
+> Task :application:tools:prepareLintJarForPublish
+> Task :application:vlc-android:checkDebugAarMetadata
+> Task :application:vlc-android:stripDebugDebugSymbols NO-SOURCE
+> Task :application:vlc-android:copyDebugJniLibsProjectAndLocalJars
+> Task :application:vlc-android:extractDeepLinksForAarDebug
+> Task :application:vlc-android:packageDebugRenderscript
+> Task :application:vlc-android:prepareDebugArtProfile
+> Task :application:vlc-android:prepareLintJarForPublish
+> Task :libvlcjni:libvlc:preBuild UP-TO-DATE
+> Task :libvlcjni:libvlc:preDebugBuild UP-TO-DATE
+> Task :application:television:checkDebugAarMetadata
+> Task :application:television:stripDebugDebugSymbols NO-SOURCE
+> Task :application:television:copyDebugJniLibsProjectAndLocalJars
+> Task :application:television:extractDeepLinksForAarDebug
+> Task :application:television:prepareDebugArtProfile
+> Task :application:television:prepareLintJarForPublish
+> Task :libvlcjni:libvlc:checkDebugAarMetadata
+> Task :libvlcjni:libvlc:hrtfsCopy
+> Task :libvlcjni:libvlc:luaMetaCopy
+> Task :libvlcjni:libvlc:luaModuleCopy
+> Task :libvlcjni:libvlc:luaPlaylistCopy
+> Task :libvlcjni:libvlc:mergeDebugJniLibFolders
+> Task :libvlcjni:libvlc:mergeDebugNativeLibs NO-SOURCE
+> Task :libvlcjni:libvlc:stripDebugDebugSymbols NO-SOURCE
+> Task :libvlcjni:libvlc:copyDebugJniLibsProjectAndLocalJars
+> Task :libvlcjni:libvlc:generateDebugBuildConfig
+> Task :libvlcjni:libvlc:generateDebugResValues
+> Task :libvlcjni:libvlc:generateDebugResources
+> Task :libvlcjni:libvlc:packageDebugResources
+> Task :libvlcjni:libvlc:processDebugNavigationResources
+> Task :libvlcjni:libvlc:extractDeepLinksForAarDebug
+> Task :libvlcjni:libvlc:generateDebugAssets UP-TO-DATE
+> Task :libvlcjni:libvlc:parseDebugLocalResources
+> Task :libvlcjni:libvlc:mergeDebugAssets
+> Task :libvlcjni:libvlc:javaPreCompileDebug
+> Task :libvlcjni:libvlc:generateDebugRFile
+> Task :libvlcjni:libvlc:prepareDebugArtProfile
+> Task :libvlcjni:libvlc:extractDebugAnnotations
+> Task :application:app:generateDebugGlobalSynthetics
+
+> Task :libvlcjni:libvlc:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :libvlcjni:libvlc:mergeDebugGeneratedProguardFiles
+> Task :libvlcjni:libvlc:mergeDebugConsumerProguardFiles
+> Task :libvlcjni:libvlc:prepareLintJarForPublish
+> Task :libvlcjni:libvlc:processDebugManifest
+> Task :libvlcjni:libvlc:processDebugJavaRes NO-SOURCE
+> Task :libvlcjni:libvlc:mergeDebugJavaResource
+> Task :libvlcjni:libvlc:syncDebugLibJars
+> Task :libvlcjni:libvlc:writeDebugAarMetadata
+> Task :libvlcjni:libvlc:bundleDebugAar
+> Task :libvlcjni:libvlc:assembleDebug
+
+> Task :application:tools:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/KotlinExtensions.kt:132:53 'val activeNetworkInfo: NetworkInfo?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/KotlinExtensions.kt:132:72 'val isConnected: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/LocaleUtils.kt:19:44 'field locale: Locale!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/LocaleUtils.kt:101:28 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/LocaleUtils.kt:107:16 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/tools/src/main/java/org/videolan/tools/NetworkMonitor.kt:100:32 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+
+> Task :application:tools:compileDebugJavaWithJavac
+> Task :application:tools:bundleLibCompileToJarDebug
+> Task :application:app:checkDebugDuplicateClasses
+> Task :application:tools:bundleLibRuntimeToJarDebug
+> Task :application:tools:processDebugJavaRes
+> Task :application:live-plot-graph:compileDebugKotlin
+> Task :application:live-plot-graph:compileDebugJavaWithJavac
+> Task :application:live-plot-graph:bundleLibCompileToJarDebug
+> Task :application:live-plot-graph:bundleLibRuntimeToJarDebug
+> Task :application:live-plot-graph:processDebugJavaRes
+> Task :application:app:desugarDebugFileDependencies
+> Task :application:resources:compileDebugKotlin
+
+> Task :application:donations:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/src/main/java/org/videolan/vlc/donations/VLCBilling.kt:96:63 The corresponding parameter in the supertype 'QueryInventoryFinishedListener' is named 'inv'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/src/main/java/org/videolan/vlc/donations/util/IabHelper.kt:330:49 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/src/main/java/org/videolan/vlc/donations/util/IabHelper.kt:571:17 Condition is always 'false'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/src/main/java/org/videolan/vlc/donations/util/IabHelper.kt:653:17 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/donations/src/main/java/org/videolan/vlc/donations/util/IabHelper.kt:666:17 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+
+> Task :application:resources:compileDebugJavaWithJavac
+> Task :application:resources:bundleLibCompileToJarDebug
+> Task :application:donations:compileDebugJavaWithJavac
+> Task :application:resources:bundleLibRuntimeToJarDebug
+> Task :application:app:l8DexDesugarLibDebug
+> Task :application:resources:processDebugJavaRes
+> Task :application:donations:extractDebugAnnotations
+> Task :application:donations:mergeDebugGeneratedProguardFiles
+> Task :application:donations:mergeDebugConsumerProguardFiles
+> Task :application:donations:processDebugJavaRes
+> Task :application:live-plot-graph:extractDebugAnnotations
+> Task :application:live-plot-graph:mergeDebugGeneratedProguardFiles
+> Task :application:live-plot-graph:mergeDebugConsumerProguardFiles
+> Task :application:donations:mergeDebugJavaResource
+> Task :application:live-plot-graph:mergeDebugJavaResource
+> Task :application:live-plot-graph:syncDebugLibJars
+> Task :application:donations:syncDebugLibJars
+> Task :application:live-plot-graph:bundleDebugAar
+> Task :application:live-plot-graph:assembleDebug
+> Task :application:donations:bundleDebugAar
+> Task :application:donations:assembleDebug
+> Task :application:tools:extractDebugAnnotations
+> Task :application:tools:mergeDebugGeneratedProguardFiles
+> Task :application:tools:mergeDebugConsumerProguardFiles
+> Task :application:resources:extractDebugAnnotations
+> Task :application:resources:mergeDebugGeneratedProguardFiles
+> Task :application:resources:mergeDebugConsumerProguardFiles
+> Task :application:tools:mergeDebugJavaResource
+> Task :application:resources:mergeDebugJavaResource
+> Task :application:tools:syncDebugLibJars
+> Task :application:resources:syncDebugLibJars
+> Task :application:tools:bundleDebugAar
+> Task :application:tools:assembleDebug
+> Task :application:resources:bundleDebugAar
+> Task :application:resources:assembleDebug
+> Task :application:mediadb:kspDebugKotlin
+
+> Task :application:mediadb:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/mediadb/src/main/java/org/videolan/vlc/database/Migrations.kt:265:26 The corresponding parameter in the supertype 'Migration' is named 'db'. This may cause problems when calling this function with named arguments.
+
+> Task :application:app:mergeExtDexDebug
+> Task :application:mediadb:compileDebugJavaWithJavac
+> Task :application:mediadb:bundleLibCompileToJarDebug
+> Task :application:vlc-android:kspDebugKotlin
+> Task :application:mediadb:processDebugJavaRes
+> Task :application:mediadb:extractDebugAnnotations
+> Task :application:mediadb:mergeDebugGeneratedProguardFiles
+> Task :application:mediadb:mergeDebugConsumerProguardFiles
+> Task :application:mediadb:bundleLibRuntimeToJarDebug
+> Task :application:mediadb:mergeDebugJavaResource
+> Task :application:mediadb:syncDebugLibJars
+> Task :application:mediadb:bundleDebugAar
+> Task :application:mediadb:assembleDebug
+> Task :application:vlc-android:kaptGenerateStubsDebugKotlin
+> Task :application:app:checkDebugAarMetadata
+> Task :application:app:mapDebugSourceSetPaths
+> Task :application:app:compileDebugNavigationResources
+> Task :application:app:createDebugCompatibleScreenManifests
+> Task :application:app:extractDeepLinksDebug
+> Task :application:app:processDebugMainManifest
+
+> Task :application:vlc-android:kaptDebugKotlin
+line 1:40 token recognition error at: '@{'
+line 1:115 token recognition error at: '}'
+
+> Task :application:app:processDebugManifest
+> Task :application:app:mergeDebugJniLibFolders
+> Task :application:app:processDebugManifestForPackage
+> Task :application:app:mergeDebugNativeLibs
+
+> Task :application:app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libc++_shared.so, libmla.so, libvlc.so, libvlcjni.so. Run with --info option to learn more.
+
+> Task :application:app:validateSigningDebug
+> Task :application:app:writeDebugAppMetadata
+> Task :application:app:writeDebugSigningConfigVersions
+warn: removing resource org.videolan.vlc.debug:string/allow_storage_manager_description without required default value.
+warn: removing resource org.videolan.vlc.debug:string/allow_storage_manager_explanation without required default value.
+warn: removing resource org.videolan.vlc.debug:string/allow_storage_manager_title without required default value.
+warn: removing resource org.videolan.vlc.debug:string/confirm_delete_files without required default value.
+warn: removing resource org.videolan.vlc.debug:string/confirm_delete_folders without required default value.
+warn: removing resource org.videolan.vlc.debug:string/confirm_delete_several_media without required default value.
+warn: removing resource org.videolan.vlc.debug:string/encountered_error_message without required default value.
+warn: removing resource org.videolan.vlc.debug:string/encountered_error_title without required default value.
+warn: removing resource org.videolan.vlc.debug:string/playback_speed_summary without required default value.
+warn: removing resource org.videolan.vlc.debug:string/playback_speed_title without required default value.
+warn: removing resource org.videolan.vlc.debug:string/presets without required default value.
+warn: removing resource org.videolan.vlc.debug:string/seek_backward_content_description without required default value.
+warn: removing resource org.videolan.vlc.debug:string/seek_forward_content_description without required default value.
+warn: removing resource org.videolan.vlc.debug:string/subs_download_error without required default value.
+warn: removing resource org.videolan.vlc.debug:string/talkback_action_forward without required default value.
+warn: removing resource org.videolan.vlc.debug:string/talkback_action_rewind without required default value.
+
+> Task :application:app:processDebugResources
+
+> Task :application:vlc-android:kaptDebugKotlin
+/home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build/tmp/kapt3/stubs/debug/org/videolan/vlc/util/KextensionsKt.java:102: warning: Application namespace for attribute app:asyncText will be ignored.
+    public static final void asyncText(@org.jetbrains.annotations.NotNull()
+                             ^
+/home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build/tmp/kapt3/stubs/debug/org/videolan/vlc/util/KextensionsKt.java:108: warning: Application namespace for attribute app:asyncText will be ignored.
+    public static final void asyncTextItem(@org.jetbrains.annotations.NotNull()
+                             ^
+/home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build/tmp/kapt3/stubs/debug/org/videolan/vlc/util/KextensionsKt.java:122: warning: Application namespace for attribute app:browserDescription will be ignored.
+    public static final void browserDescription(@org.jetbrains.annotations.NotNull()
+                             ^
+/home/runner/work/Evlc-android/Evlc-android/application/vlc-android/build/tmp/kapt3/stubs/debug/org/videolan/vlc/util/KextensionsKt.java:175: warning: Application namespace for attribute app:presenceDescription will be ignored.
+    public static final void presenceDescription(@org.jetbrains.annotations.NotNull()
+                             ^
+
+> Task :application:moviepedia:dataBindingMergeDependencyArtifactsDebug
+> Task :application:remote-access-server:dataBindingMergeDependencyArtifactsDebug
+> Task :application:remote-access-server:dataBindingGenBaseClassesDebug
+> Task :application:moviepedia:dataBindingGenBaseClassesDebug
+
+> Task :application:vlc-android:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/MediaSessionCallback.kt:98:34 'static fun getDefaultAdapter(): BluetoothAdapter!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt:1165:41 'static field FLAG_HANDLES_MEDIA_BUTTONS: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt:1165:90 'static field FLAG_HANDLES_TRANSPORT_CONTROLS: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt:1177:54 'static field FLAG_HANDLES_TRANSPORT_CONTROLS: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:24:8 'class IntentService : Service' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:57:32 'constructor(p0: String!): IntentService' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:57:32 'class IntentService : Service' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:69:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:70:15 'fun onCreate(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:74:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:119:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/RecommendationsService.kt:121:15 'fun onDestroy(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/StartActivity.kt:128:17 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/StartActivity.kt:343:17 'fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AudioPlayerContainerActivity.kt:405:64 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AudioPlayerContainerActivity.kt:406:65 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AudioPlayerContainerActivity.kt:407:62 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AudioPlayerContainerActivity.kt:427:171 'static field BEHAVIOR_SHOW_BARS_BY_TOUCH: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AudioPlayerContainerActivity.kt:778:40 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/AuthorsActivity.kt:62:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/BaseActivity.kt:225:33 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/BaseActivity.kt:228:20 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/BaseActivity.kt:234:75 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/BaseFragment.kt:62:9 'fun setHasOptionsMenu(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/BaseFragment.kt:138:37 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/EqualizerSettingsActivity.kt:163:17 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/EqualizerSettingsActivity.kt:169:17 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/EqualizerSettingsActivity.kt:185:33 Condition is always 'false'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/EqualizerSettingsActivity.kt:185:62 Condition is always 'false'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/EqualizerSettingsActivity.kt:257:96 'val position: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/HeaderMediaListActivity.kt:46:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/HeaderMediaListActivity.kt:199:25 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/HeaderMediaListActivity.kt:645:28 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/HistoryFragment.kt:141:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/HistoryFragment.kt:143:15 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/InfoActivity.kt:163:47 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:63:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:129:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:131:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:136:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:138:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:140:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:142:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:147:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:149:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/LibrariesActivity.kt:151:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:125:28 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:142:31 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:151:28 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:161:31 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:165:31 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:170:31 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/MoreFragment.kt:191:31 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/PlaylistFragment.kt:35:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/PlaylistFragment.kt:130:46 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/SearchActivity.kt:60:65 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/SecondaryActivity.kt:145:59 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/SecondaryActivity.kt:151:13 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/SecondaryActivity.kt:157:58 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumTracksAdapter.kt:35:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumTracksAdapter.kt:63:40 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumTracksAdapter.kt:104:43 'static fun getActionMasked(p0: MotionEvent!): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumsSongsFragment.kt:34:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumsSongsFragment.kt:164:25 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumsSongsFragment.kt:169:25 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioAlbumsSongsFragment.kt:342:73 Unchecked cast of 'MedialibraryProvider<out MediaLibraryItem>' to 'MedialibraryProvider<MediaWrapper>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:39:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:40:8 'class PagedListAdapter<T : Any, VH : RecyclerView.ViewHolder> : RecyclerView.Adapter<VH>' is deprecated. PagedListAdapter is deprecated and has been replaced by PagingDataAdapter.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:85:5 'class PagedListAdapter<T : Any, VH : RecyclerView.ViewHolder> : RecyclerView.Adapter<VH>' is deprecated. PagedListAdapter is deprecated and has been replaced by PagingDataAdapter.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:259:53 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:259:96 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt:309:43 'static fun getActionMasked(p0: MotionEvent!): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserFragment.kt:37:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserFragment.kt:288:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserFragment.kt:292:87 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserFragment.kt:473:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserFragment.kt:492:73 Unchecked cast of 'MedialibraryProvider<out MediaLibraryItem>' to 'MedialibraryProvider<MediaWrapper>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:190:87 'val isScreenOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:223:28 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:227:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:277:9 'var userVisibleHint: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:655:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt:946:81 'fun vibrate(p0: Long): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayerAnimator.kt:125:36 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlaylistTipsDelegate.kt:393:34 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlaylistTipsDelegate.kt:393:65 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlaylistTipsDelegate.kt:393:102 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioTipsDelegate.kt:212:32 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioTipsDelegate.kt:212:63 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioTipsDelegate.kt:212:100 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/BaseBrowserFragment.kt:797:41 Check for instance is always 'false'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/FileBrowserFragment.kt:130:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/FileBrowserFragment.kt:133:15 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/FileBrowserFragment.kt:153:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MLStorageBrowserFragment.kt:188:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MLStorageBrowserFragment.kt:189:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MLStorageBrowserFragment.kt:197:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MLStorageBrowserFragment.kt:257:32 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MainBrowserFragment.kt:139:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MainBrowserFragment.kt:140:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MainBrowserFragment.kt:149:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MainBrowserFragment.kt:179:27 'fun onOptionsItemSelected(p0: MenuItem): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MediaBrowserFragment.kt:223:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MediaBrowserFragment.kt:224:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MediaBrowserFragment.kt:233:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MediaBrowserFragment.kt:273:30 'fun onOptionsItemSelected(p0: MenuItem): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/MediaBrowserFragment.kt:275:34 'fun onOptionsItemSelected(p0: MenuItem): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/NetworkBrowserFragment.kt:74:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/NetworkBrowserFragment.kt:76:15 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/NetworkBrowserFragment.kt:89:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/StorageBrowserFragment.kt:110:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/browser/StorageFragmentDelegate.kt:62:28 'constructor(): Handler' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/AboutVersionDialog.kt:101:32 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/AboutVersionDialog.kt:102:15 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt:132:54 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/PickTimeFragment.kt:162:34 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SavePlaylistDialog.kt:164:48 'fun getSerializable(p0: String?): Serializable?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SavePlaylistDialog.kt:164:83 Unchecked cast of 'Serializable?' to 'ArrayList<Playlist>?'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SavePlaylistDialog.kt:231:69 Unchecked cast of 'List<MediaLibraryItem>' to 'ArrayList<Playlist>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SubtitlesAdapter.kt:39:36 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SubtitlesAdapter.kt:44:36 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/SubtitlesAdapter.kt:65:21 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/UpdateDialog.kt:94:21 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/UpdateDialog.kt:122:19 'static field CPU_ABI: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/VLCBottomSheetDialogFragment.kt:84:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/dialogs/VlcDialog.kt:52:9 'var retainInstance: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/AudioUtil.kt:105:48 'static fun getContentUriForPath(p0: String): Uri?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/BitmapUtil.kt:299:49 'static fun insertImage(p0: ContentResolver!, p1: String!, p2: String!, p3: String!): String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/BookmarkListDelegate.kt:86:35 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt:41:34 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt:73:43 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/FeedbackUtil.kt:191:40 'fun getInstallerPackageName(p0: String): String?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/FloatingActionButtonBehavior.kt:92:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/FloatingActionButtonBehavior.kt:93:15 'fun onNestedScroll(p0: CoordinatorLayout, p1: FloatingActionButton, p2: View, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/ImageLoader.kt:287:24 'static fun setBackground(p0: @NonNull() View, p1: @Nullable() Drawable?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerBehavior.kt:106:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerBehavior.kt:109:19 'fun onStopNestedScroll(p0: CoordinatorLayout, p1: V & Any, p2: View): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerBehavior.kt:126:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerBehavior.kt:129:19 'fun onNestedPreScroll(p0: CoordinatorLayout, p1: V & Any, p2: View, p3: Int, p4: Int, p5: IntArray): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerOptionsDelegate.kt:341:13 Check for instance is always 'true'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:42:8 'class Allocation : BaseObj' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:43:8 'class Element : BaseObj' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:44:8 'class RSInvalidStateException : RSRuntimeException' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:45:8 'class RenderScript : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:46:8 'class ScriptIntrinsicBlur : ScriptIntrinsic' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:551:37 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt:1074:24 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/VectorDrawableUtil.kt:399:13 Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/VectorDrawableUtil.kt:401:13 Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/BaseHeadlessFragment.kt:40:9 'var retainInstance: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/BaseHeadlessFragment.kt:44:9 'var retainInstance: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/OtgAccess.kt:59:29 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/OtgAccess.kt:72:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/OtgAccess.kt:74:20 'fun onActivityResult(p0: Int, p1: Int, p2: Intent?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/WriteExternalDelegate.kt:45:21 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/WriteExternalDelegate.kt:61:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/helpers/hf/WriteExternalDelegate.kt:62:15 'fun onActivityResult(p0: Int, p1: Int, p2: Intent?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingScanningFragment.kt:49:22 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingThemeFragment.kt:67:145 'static field MODE_NIGHT_AUTO: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingViewModel.kt:13:127 'static field MODE_NIGHT_AUTO: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/BasePreferenceFragment.kt:74:28 'fun setTargetFragment(p0: Fragment?, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/BasePreferenceFragment.kt:80:20 'fun setTargetFragment(p0: Fragment?, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesActivity.kt:106:17 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesActivity.kt:162:22 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAdvanced.kt:374:17 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAdvanced.kt:384:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAdvanced.kt:385:15 'fun onActivityResult(p0: Int, p1: Int, p2: Intent?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:54:9 'fun setHasOptionsMenu(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:70:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:73:22 'fun onOptionsItemSelected(p0: MenuItem): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:76:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:78:15 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:81:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAndroidAuto.kt:83:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAudio.kt:125:17 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAudio.kt:131:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesAudio.kt:132:15 'fun onActivityResult(p0: Int, p1: Int, p2: Intent?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:58:9 'fun setHasOptionsMenu(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:82:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:84:22 'fun onOptionsItemSelected(p0: MenuItem): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:87:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:89:15 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:92:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesRemoteAccess.kt:94:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/PreferencesUi.kt:101:43 'static field MODE_NIGHT_AUTO: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/search/PreferenceParser.kt:498:96 Unchecked cast of 'Any' to 'ArrayList<String>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/preferences/search/PreferenceSearchActivity.kt:77:245 'field locale: Locale!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/PopupManager.kt:40:8 'class GestureDetectorCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/PopupManager.kt:116:31 'constructor(p0: @NonNull() Context, p1: @NonNull() GestureDetector.OnGestureListener): GestureDetectorCompat' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoBrowserFragment.kt:121:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoBrowserFragment.kt:122:15 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoDelayDelegate.kt:126:101 'var isBluetoothA2dpOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoDelayDelegate.kt:126:142 'var isBluetoothScoOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt:39:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt:185:9 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt:239:25 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoListAdapter.kt:36:8 'class PagedListAdapter<T : Any, VH : RecyclerView.ViewHolder> : RecyclerView.Adapter<VH>' is deprecated. PagedListAdapter is deprecated and has been replaced by PagingDataAdapter.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoListAdapter.kt:60:5 'class PagedListAdapter<T : Any, VH : RecyclerView.ViewHolder> : RecyclerView.Adapter<VH>' is deprecated. PagedListAdapter is deprecated and has been replaced by PagingDataAdapter.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:362:87 'val isScreenOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:365:80 Condition is always 'true'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:485:23 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:622:23 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:622:38 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:644:20 'static fun getWindowInsetsController(p0: @NonNull() View): @Nullable() WindowInsetsControllerCompat?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:646:50 'static field BEHAVIOR_SHOW_BARS_BY_SWIPE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:750:9 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:803:13 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:813:59 'fun requestVisibleBehind(p0: Boolean): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:867:21 'fun enterPictureInPictureMode(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:869:18 'fun enterPictureInPictureMode(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:881:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:882:15 'fun onVisibleBehindCanceled(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:893:27 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:893:42 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:1077:35 'var isBluetoothA2dpOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:1077:69 'var isBluetoothScoOn: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:1825:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:1826:15 'fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean): Unit' is deprecated. Deprecated in android.app.Activity.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2145:31 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2145:68 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2146:27 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2147:33 'static field SYSTEM_UI_FLAG_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2150:26 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2215:20 'fun inKeyguardRestrictedInputMode(): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2380:26 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2388:35 'val width: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2388:51 'val height: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerActivity.kt:2528:24 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOrientationDelegate.kt:190:28 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:336:26 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:411:31 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:411:68 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:414:63 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:415:38 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:415:84 'static field SYSTEM_UI_FLAG_LOW_PROFILE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:415:119 'static field SYSTEM_UI_FLAG_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:416:85 'static field SYSTEM_UI_FLAG_IMMERSIVE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:417:45 'static field SYSTEM_UI_FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:419:65 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:420:45 'static field SYSTEM_UI_FLAG_VISIBLE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:420:76 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:428:33 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt:1125:16 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoTipsDelegate.kt:413:32 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoTipsDelegate.kt:413:63 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/VideoTouchDelegate.kt:123:89 'static fun setQuickScaleEnabled(p0: @NonNull() ScaleGestureDetector, p1: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/BenchActivity.kt:214:28 'fun getSerializableExtra(p0: String!): Serializable?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/BenchActivity.kt:216:51 'fun getSerializableExtra(p0: String!): Serializable?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/BenchActivity.kt:326:42 'static field SYSTEM_UI_FLAG_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/BenchActivity.kt:326:81 'static field SYSTEM_UI_FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/BenchActivity.kt:327:31 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/video/benchmark/StartActivityOnCrash.kt:30:106 'static field MODE_WORLD_READABLE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/AccessibleSeekBar.kt:21:150 'static fun obtain(): AccessibilityEvent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/AutoFitRecyclerView.kt:77:26 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/AutoFitRecyclerView.kt:78:36 'val width: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/FastScroller.kt:227:63 'fun onDetachedFromWindow(p0: RecyclerView!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/FastScroller.kt:391:28 The corresponding parameter in the supertype 'Observer' is named 'value'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/NumberPickerPreference.kt:61:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:35:8 'class GestureDetectorCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:48:34 'class GestureDetectorCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:89:33 'class GestureDetectorCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:118:62 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:118:77 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:133:129 'static field TYPE_PHONE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:152:25 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/gui/view/PopupLayout.kt:152:40 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:4:8 'class ProgressDialog : AlertDialog' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:68:27 'static fun startActivity(p0: @NonNull() Context, p1: @NonNull() Intent, p2: @Nullable() Bundle?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:81:41 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:405:38 'class ProgressDialog : AlertDialog' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:433:26 'class ProgressDialog : AlertDialog' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:433:41 'static fun show(p0: Context!, p1: CharSequence!, p2: CharSequence!, p3: Boolean): ProgressDialog!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/MediaUtils.kt:510:37 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/PlayerController.kt:34:34 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/PlayerController.kt:34:68 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/PlayerController.kt:34:68 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/media/PlayerController.kt:309:32 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/BrowserProvider.kt:256:22 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/BrowserProvider.kt:260:22 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/BrowserProvider.kt:504:68 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/FileBrowserProvider.kt:175:28 The corresponding parameter in the supertype 'Observer' is named 'value'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/NetworkProvider.kt:97:28 The corresponding parameter in the supertype 'Observer' is named 'value'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/MedialibraryProvider.kt:34:8 'class PositionalDataSource<T : Any> : DataSource<Int, T>' is deprecated. PositionalDataSource is deprecated and has been replaced by PagingSource.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/MedialibraryProvider.kt:101:78 'fun <Key : Any, Value : Any> DataSource.Factory<Key, Value>.toLiveData(config: PagedList.Config, initialLoadKey: Key? = ..., boundaryCallback: PagedList.BoundaryCallback<Value>? = ..., fetchExecutor: Executor = ...): LiveData<PagedList<Value>>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/MedialibraryProvider.kt:219:32 'class PositionalDataSource<T : Any> : DataSource<Int, T>' is deprecated. PositionalDataSource is deprecated and has been replaced by PagingSource.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/repository/ExternalSubRepository.kt:49:16 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/repository/ExternalSubRepository.kt:67:9 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/AutoUpdate.kt:82:23 'static field CPU_ABI: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Browserutils.kt:65:37 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/FeatureFlagManager.kt:51:52 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/FeatureFlagManager.kt:51:78 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/FlagSet.kt:50:24 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Array<(out) T! (of class FlagSet<T : Enum<T>, Flag>)>?'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/FrameRateManager.kt:122:26 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:124:32 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:351:52 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:351:67 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:356:52 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:356:67 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt:447:80 'fun launchWhenStarted(block: suspend CoroutineScope.() -> Unit): Job' is deprecated. launchWhenStarted is deprecated as it can lead to wasted resources in some cases. Replace with suspending repeatOnLifecycle to run the block whenever the Lifecycle state is at least Lifecycle.State.STARTED.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/LocaleUtil.kt:98:29 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/Permissions.kt:92:29 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/ThumbnailsProvider.kt:88:65 'static fun createVideoThumbnail(p0: String, p1: Int): Bitmap?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/ThumbnailsProvider.kt:88:113 'class Thumbnails : Any, BaseColumns' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/ThumbnailsProvider.kt:88:124 'static field MINI_KIND: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/TvChannels.kt:64:36 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/TvChannels.kt:96:9 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/VersionMigration.kt:212:108 'static field MODE_NIGHT_AUTO: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/VoiceSearchParams.kt:72:34 'class Playlists : Any, BaseColumns, MediaStore.Audio.PlaylistsColumns' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/VoiceSearchParams.kt:72:44 'static field ENTRY_CONTENT_TYPE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/VoiceSearchParams.kt:74:60 'static field EXTRA_MEDIA_PLAYLIST: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/WhatsNewAnnouncements.kt:55:27 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/WhatsNewAnnouncements.kt:71:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/WhatsNewAnnouncements.kt:72:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/WhatsNewAnnouncements.kt:73:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/util/WhatsNewAnnouncements.kt:88:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/viewmodels/BaseModel.kt:73:26 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/viewmodels/SubtitlesModel.kt:225:46 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/widget/MiniPlayerAppWidgetProvider.kt:342:57 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/widget/MiniPlayerAppWidgetProvider.kt:342:72 'fun getMetrics(p0: DisplayMetrics!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/widget/utils/WidgetCache.kt:56:153 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/vlc-android/src/org/videolan/vlc/widget/utils/WidgetUtils.kt:292:23 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+
+> Task :application:vlc-android:compileDebugJavaWithJavac
+> Task :application:vlc-android:processDebugJavaRes
+> Task :application:vlc-android:extractDebugAnnotations
+> Task :application:vlc-android:bundleLibCompileToJarDebug
+> Task :application:vlc-android:mergeDebugGeneratedProguardFiles
+> Task :application:vlc-android:bundleLibRuntimeToJarDebug
+> Task :application:vlc-android:mergeDebugConsumerProguardFiles
+> Task :application:vlc-android:mergeDebugJavaResource
+> Task :application:vlc-android:syncDebugLibJars
+> Task :application:vlc-android:bundleDebugAar
+> Task :application:vlc-android:assembleDebug
+
+> Task :application:remote-access-server:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/RemoteAccessService.kt:62:36 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ObsoleteCoroutinesApi' or '@OptIn(kotlinx.coroutines.ObsoleteCoroutinesApi::class)'
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/RemoteAccessService.kt:63:23 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ObsoleteCoroutinesApi' or '@OptIn(kotlinx.coroutines.ObsoleteCoroutinesApi::class)'
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/RemoteAccessService.kt:73:48 The corresponding parameter in the supertype 'Observer' is named 'value'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/TranslationMapping.kt:44:30 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/routing/RemoteAccessRoutingUtils.kt:252:16 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'DateFormat?'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/routing/RemoteAccessRoutingUtils.kt:256:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'DateFormat?'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/routing/RemoteAccessRoutingUtils.kt:256:42 Java type mismatch: inferred type is 'Date?', but 'Date' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/remote-access-server/src/main/java/org/videolan/vlc/remoteaccessserver/ssl/SecretGenerator.kt:30:8 'class KeyPairGeneratorSpec : Any, AlgorithmParameterSpec' is deprecated. Deprecated in Java.
+
+> Task :application:moviepedia:kspDebugKotlin
+> Task :application:moviepedia:kaptGenerateStubsDebugKotlin
+> Task :application:remote-access-server:compileDebugJavaWithJavac
+> Task :application:remote-access-server:bundleLibCompileToJarDebug
+> Task :application:remote-access-server:processDebugJavaRes
+> Task :application:remote-access-server:bundleLibRuntimeToJarDebug
+> Task :application:remote-access-server:extractDebugAnnotations
+> Task :application:remote-access-server:mergeDebugGeneratedProguardFiles
+> Task :application:remote-access-server:mergeDebugConsumerProguardFiles
+> Task :application:remote-access-server:mergeDebugJavaResource
+> Task :application:remote-access-server:syncDebugLibJars
+> Task :application:remote-access-server:bundleDebugAar
+> Task :application:remote-access-server:assembleDebug
+> Task :application:moviepedia:kaptDebugKotlin
+> Task :application:television:dataBindingMergeDependencyArtifactsDebug
+> Task :application:television:dataBindingGenBaseClassesDebug
+
+> Task :application:moviepedia:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/models/identify/IdentifyBatchResult.kt:31:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/models/identify/IdentifyBatchResult.kt:33:9 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/models/identify/IdentifyResult.kt:141:80 Java type mismatch: inferred type is 'Date?', but 'Date' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingMovieProvider.kt:30:8 'class LivePagedListBuilder<Key : Any, Value : Any> : Any' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingMovieProvider.kt:31:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingMovieProvider.kt:38:38 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingMovieProvider.kt:41:31 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingMovieProvider.kt:44:9 'constructor<Key : Any, Value : Any>(dataSourceFactory: DataSource.Factory<Key, Value>, config: PagedList.Config): LivePagedListBuilder<Key, Value>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingProvider.kt:31:8 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingProvider.kt:40:38 'class PagedList<T : Any> : AbstractList<T>' is deprecated. PagedList is deprecated and has been replaced by PagingData.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingProvider.kt:68:46 'val dataSource: DataSource<*, MediaMetadataWithImages>' is deprecated. DataSource is deprecated and has been replaced by PagingSource. PagedList offers indirect ways of controlling fetch ('loadAround()', 'retry()') so that you should not need to access the DataSource/PagingSource.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingProvider.kt:70:31 'val dataSource: DataSource<*, MediaMetadataWithImages>' is deprecated. DataSource is deprecated and has been replaced by PagingSource. PagedList offers indirect ways of controlling fetch ('loadAround()', 'retry()') so that you should not need to access the DataSource/PagingSource.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/provider/MediaScrapingProvider.kt:72:30 'val dataSource: DataSource<*, MediaMetadataWithImages>' is deprecated. DataSource is deprecated and has been replaced by PagingSource. PagedList offers indirect ways of controlling fetch ('loadAround()', 'retry()') so that you should not need to access the DataSource/PagingSource.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/repository/MoviepediaApiRepository.kt:42:76 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/repository/MoviepediaApiRepository.kt:47:43 The corresponding parameter in the supertype 'MediaResolverApi' is named 'filesToIndex'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/moviepedia/src/main/java/org/videolan/moviepedia/repository/MoviepediaApiRepository.kt:50:81 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+
+> Task :application:moviepedia:compileDebugJavaWithJavac
+> Task :application:moviepedia:bundleLibCompileToJarDebug
+> Task :application:moviepedia:bundleLibRuntimeToJarDebug
+> Task :application:moviepedia:processDebugJavaRes
+> Task :application:moviepedia:extractDebugAnnotations
+> Task :application:moviepedia:mergeDebugGeneratedProguardFiles
+> Task :application:moviepedia:mergeDebugConsumerProguardFiles
+> Task :application:moviepedia:mergeDebugJavaResource
+> Task :application:moviepedia:syncDebugLibJars
+> Task :application:moviepedia:bundleDebugAar
+> Task :application:moviepedia:assembleDebug
+> Task :application:television:kspDebugKotlin
+
+> Task :application:television:compileDebugKotlin
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/MainActivity.kt:81:33 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/compose/Navigation.kt:33:30 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/compose/Navigation.kt:42:29 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/compose/Navigation.kt:48:29 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/compose/composable/lists/AudioList.kt:216:97 Unchecked cast of 'MedialibraryProvider<out MediaLibraryItem>' to 'MedialibraryProvider<MediaWrapper>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/compose/composable/lists/AudioList.kt:301:79 Unchecked cast of 'MedialibraryProvider<out MediaLibraryItem>' to 'MedialibraryProvider<MediaWrapper>'.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/preferences/PreferencesActivity.kt:66:13 'fun startActivityForResult(intent: Intent, requestCode: Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/preferences/PreferencesActivity.kt:70:98 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/preferences/PreferencesActivity.kt:122:13 'fun onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/ui/preferences/SettingsViewModel.kt:96:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to property.
+- To opt in to applying to both value parameter and property, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/util/TVSearchProvider.kt:79:49 Type argument for reified type parameter 'T' was inferred to the intersection of ['Comparable<*>' & 'Serializable']. Reification of an intersection type results in the common supertype being used. This may lead to subtle issues and an explicit type argument is encouraged. This will become an error in a future release.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/util/TVSearchProvider.kt:89:61 Type argument for reified type parameter 'T' was inferred to the intersection of ['Comparable<*>' & 'Serializable']. Reification of an intersection type results in the common supertype being used. This may lead to subtle issues and an explicit type argument is encouraged. This will become an error in a future release.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/util/TVSearchProvider.kt:100:65 Type argument for reified type parameter 'T' was inferred to the intersection of ['Comparable<*>' & 'Serializable']. Reification of an intersection type results in the common supertype being used. This may lead to subtle issues and an explicit type argument is encouraged. This will become an error in a future release.
+w: file:///home/runner/work/Evlc-android/Evlc-android/application/television/src/main/java/org/videolan/television/viewmodel/MediaInfoViewModel.kt:53:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+
+> Task :application:television:compileDebugJavaWithJavac
+warning: The following options were not recognized by any processor: '[dagger.hilt.internal.useAggregatingRootProcessor, dagger.fastInit, dagger.hilt.android.internal.disableAndroidSuperclassValidation, dagger.hilt.android.internal.projectType]'
+1 warning
+
+> Task :application:app:dataBindingMergeDependencyArtifactsDebug
+> Task :application:app:dataBindingGenBaseClassesDebug
+> Task :application:television:processDebugJavaRes
+> Task :application:television:extractDebugAnnotations
+> Task :application:television:mergeDebugJavaResource
+> Task :application:television:transformDebugClassesWithAsm
+> Task :application:television:mergeDebugGeneratedProguardFiles
+> Task :application:television:bundleLibRuntimeToJarDebug
+> Task :application:television:bundleLibCompileToJarDebug
+> Task :application:television:mergeDebugConsumerProguardFiles
+> Task :application:television:syncDebugLibJars
+> Task :application:television:bundleDebugAar
+> Task :application:television:assembleDebug
+> Task :application:app:kspDebugKotlin
+> Task :application:app:compileDebugKotlin
+
+> Task :application:app:compileDebugJavaWithJavac
+warning: The following options were not recognized by any processor: '[dagger.hilt.internal.useAggregatingRootProcessor, dagger.fastInit, dagger.hilt.android.internal.disableAndroidSuperclassValidation, dagger.hilt.android.internal.projectType]'
+1 warning
+
+> Task :application:app:hiltAggregateDepsDebug
+> Task :application:app:hiltJavaCompileDebug
+> Task :application:app:processDebugJavaRes
+> Task :application:app:transformDebugClassesWithAsm
+> Task :application:app:dexBuilderDebug
+> Task :application:app:mergeDebugJavaResource
+> Task :application:app:mergeProjectDexDebug
+> Task :application:app:mergeLibDexDebug
+> Task :application:app:packageDebug
+> Task :application:app:createDebugApkListingFileRedirect
+> Task :application:app:assembleDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/Evlc-android/Evlc-android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 27s
+439 actionable tasks: 430 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+### 23:27:21 build finished
