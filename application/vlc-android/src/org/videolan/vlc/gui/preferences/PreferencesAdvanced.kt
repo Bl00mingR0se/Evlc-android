@@ -58,6 +58,7 @@ import org.videolan.resources.VLCInstance
 import org.videolan.tools.BitmapCache
 import org.videolan.tools.DAV1D_THREAD_NUMBER
 import org.videolan.tools.KEY_AOUT
+import org.videolan.tools.KEY_ATMOS_ROUTING_INFO
 import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_LAST_PLAYLIST
 import org.videolan.tools.KEY_CURRENT_AUDIO
@@ -83,6 +84,7 @@ import org.videolan.tools.RESULT_RESTART
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
 import org.videolan.vlc.R
+import org.videolan.vlc.media.AtmosCapabilityDetector
 import org.videolan.vlc.gui.DebugLogActivity
 import org.videolan.vlc.gui.browser.EXTRA_MRL
 import org.videolan.vlc.gui.browser.FilePickerActivity
@@ -221,6 +223,16 @@ class PreferencesAdvanced : BasePreferenceFragment(), SharedPreferences.OnShared
             needToRestartOnResume = false
         }
         super.onResume()
+        updateAtmosInfo()
+    }
+
+    /** Says what the audio output in use can do with compressed Dolby audio, which is what the Atmos routing goes by */
+    private fun updateAtmosInfo() {
+        val info = findPreference<Preference>(KEY_ATMOS_ROUTING_INFO) ?: return
+        val caps = AtmosCapabilityDetector(requireContext()).detectNow()
+        fun mark(supported: Boolean) = if (supported) "\u2713" else "\u2717"
+        val route = getString(caps.route.labelRes) + if (caps.routeName.isNotEmpty()) " (${caps.routeName})" else ""
+        info.summary = getString(R.string.atmos_routing_info_summary, route, mark(caps.eac3Joc), mark(caps.ac4), mark(caps.trueHd), mark(caps.mat))
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {

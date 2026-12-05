@@ -210,6 +210,7 @@ import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
 import org.videolan.vlc.gui.helpers.UiTools.showPinIfNeeded
 import org.videolan.vlc.gui.helpers.hf.StoragePermissionsDelegate
 import org.videolan.vlc.interfaces.IPlaybackSettingsController
+import org.videolan.vlc.media.AtmosRoutePlan
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.WaitConfirmation
@@ -274,6 +275,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     private var isPlaying = false
     private var loadingImageView: ImageView? = null
     private var loadingProgressTextView: TextView? = null
+    private var atmosBadgeTextView: TextView? = null
+    private val atmosRouteObserver = Observer<AtmosRoutePlan> { updateAtmosBadge() }
     var enableCloneMode: Boolean = false
     lateinit var orientationMode: PlayerOrientationMode
 
@@ -576,6 +579,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         /* Loading view */
         loadingImageView = findViewById(R.id.player_overlay_loading)
         loadingProgressTextView = findViewById(R.id.player_overlay_loading_progress)
+        atmosBadgeTextView = findViewById(R.id.player_atmos_badge)
         overlayDelegate.dimStatusBar(true)
         handler.sendEmptyMessageDelayed(LOADING_ANIMATION, LOADING_ANIMATION_DELAY.toLong())
 
@@ -1696,10 +1700,13 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                         handler.sendEmptyMessageDelayed(CHECK_VIDEO_TRACKS, 1000)
                     }
                 }
-                MediaPlayer.Event.ESSelected -> if (event.esChangedType == IMedia.Track.Type.Video) {
-                    val vt = service.currentVideoTrack
-                    if (vt != null)
-                        fov = if (vt.getProjection() == IMedia.VideoTrack.Projection.Rectangular) 0f else DEFAULT_FOV
+                MediaPlayer.Event.ESSelected -> {
+                    if (event.esChangedType == IMedia.Track.Type.Video) {
+                        val vt = service.currentVideoTrack
+                        if (vt != null)
+                            fov = if (vt.getProjection() == IMedia.VideoTrack.Projection.Rectangular) 0f else DEFAULT_FOV
+                    }
+                    if (event.esChangedType == IMedia.Track.Type.Audio) updateAtmosBadge()
                 }
                 MediaPlayer.Event.SeekableChanged -> overlayDelegate.updateSeekable(event.seekable)
                 MediaPlayer.Event.PausableChanged -> overlayDelegate.updatePausable(event.pausable)
@@ -1747,6 +1754,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         stopLoading()
         overlayDelegate.updateOverlayPausePlay()
         updateNavStatus()
+        updateAtmosBadge()
         if (!mw.hasFlag(MediaWrapper.MEDIA_PAUSED) && Settings.videoHudDelay != -1)
             handler.sendEmptyMessageDelayed(FADE_OUT, Settings.videoHudDelay.toLong() * 1000)
         else {
@@ -2514,6 +2522,22 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         loadingProgressTextView.setVisible()
     }
 
+    /**
+     * Shows a Dolby Atmos badge, with the way the sound is routed (HDMI passthrough, device decoder or PCM),
+     * along with the controls when the audio track in use is an Atmos one.
+     */
+    fun updateAtmosBadge(controlsShown: Boolean = isShowing) {
+        val badge = atmosBadgeTextView ?: return
+        val service = service
+        val route = service?.atmosRoute?.value
+        if (controlsShown && service != null && route != null && service.isAtmosAudioSelected()) {
+            badge.text = getString(R.string.atmos_hud_format, getString(R.string.atmos_badge), route.label(this))
+            badge.setVisible()
+        } else {
+            badge.setGone()
+        }
+    }
+
     fun onClickDismissTips(@Suppress("UNUSED_PARAMETER") v: View) {
         tipsDelegate.close()
     }
@@ -2579,10 +2603,12 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             }
             service.addCallback(this)
             service.playlistManager.waitForConfirmation.observe(this, resumeDialogObserver)
+            service.atmosRoute.observe(this, atmosRouteObserver)
             //if (isTalkbackIsEnabled()) overlayDelegate.showOverlayTimeout(OVERLAY_INFINITE)
         } else if (this.service != null) {
             this.service?.removeCallback(this)
             this.service?.playlistManager?.waitForConfirmation?.removeObserver(resumeDialogObserver)
+            this.service?.atmosRoute?.removeObserver(atmosRouteObserver)
             this.service = null
             handler.sendEmptyMessage(AUDIO_SERVICE_CONNECTION_FAILED)
             removeDownloadedSubtitlesObserver()

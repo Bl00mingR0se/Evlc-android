@@ -33,4 +33,7 @@ interface VlcTrack {
     fun getProjection():Int
     fun getFrameRateDen():Int
     fun getFrameRateNum():Int
+
+    /** Is it a Dolby Atmos audio track? Only libvlc 4 tells, see its VlcTrackImpl */
+    fun isAtmos(): Boolean = false
 }

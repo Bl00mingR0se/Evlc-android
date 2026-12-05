@@ -85,6 +85,10 @@ class TrackAdapter(private val tracks: Array<VlcTrack>, var selectedTrack: VlcTr
             binding.contentDescription = context.getString(R.string.talkback_track, trackTypePrefix, if (trackDescription.getId() == "-1") context.getString(R.string.disable_track) else trackDescription.getName(), if (selected) context.getString(R.string.selected) else "")
             binding.selected = selected
             binding.executePendingBindings()
+            if (trackDescription.isAtmos()) {
+                val name = trackDescription.getName().orEmpty()
+                if (!name.contains("atmos", ignoreCase = true)) binding.trackTitle.text = context.getString(R.string.atmos_track_title, name)
+            }
         }
     }
 }

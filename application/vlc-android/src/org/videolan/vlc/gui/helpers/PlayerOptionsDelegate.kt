@@ -398,7 +398,8 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
     }
 
     private fun togglePassthrough() {
-        val enabled = !VLCOptions.isAudioDigitalOutputEnabled(settings)
+        // what is really going on counts, the routing may be automatic (see AtmosRoutingPolicy)
+        val enabled = !service.isDigitalOutputActive
         if (service.setAudioDigitalOutputEnabled(enabled)) {
             ptBinding.optionIcon.setImageResource(if (enabled) R.drawable.ic_passthrough_on
             else UiTools.getResourceFromAttribute(activity, R.attr.ic_passthrough))

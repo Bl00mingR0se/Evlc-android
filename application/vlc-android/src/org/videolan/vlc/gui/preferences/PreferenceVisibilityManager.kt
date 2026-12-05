@@ -34,6 +34,8 @@ import org.videolan.resources.AndroidDevices
 import org.videolan.tools.AUDIO_DUCKING
 import org.videolan.tools.BROWSER_SHOW_HIDDEN_FILES
 import org.videolan.tools.KEY_AOUT
+import org.videolan.tools.KEY_ATMOS_ROUTING_INFO
+import org.videolan.tools.KEY_ATMOS_ROUTING_MODE
 import org.videolan.tools.KEY_APP_THEME
 import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_RESUME_CARD
@@ -95,7 +97,7 @@ object PreferenceVisibilityManager {
         POPUP_FORCE_LEGACY -> AndroidDevices.pipAllowed
         RESUME_PLAYBACK -> AndroidDevices.isPhone && !forTv
         KEY_AOUT -> VlcMigrationHelper.getAudioOutputFromDevice() == VlcMigrationHelper.AudioOutput.ALL
-        KEY_AUDIO_DIGITAL_OUTPUT -> sharedPreferences.getString(KEY_AOUT, "0") != "2"
+        KEY_AUDIO_DIGITAL_OUTPUT, KEY_ATMOS_ROUTING_MODE, KEY_ATMOS_ROUTING_INFO -> sharedPreferences.getString(KEY_AOUT, "0") != "2"
         KEY_SUBTITLES_BACKGROUND_COLOR, KEY_SUBTITLES_BACKGROUND_COLOR_OPACITY -> sharedPreferences.getBoolean(KEY_SUBTITLES_BACKGROUND, false)
         KEY_SUBTITLES_SHADOW_COLOR, KEY_SUBTITLES_SHADOW_COLOR_OPACITY -> sharedPreferences.getBoolean(KEY_SUBTITLES_SHADOW, true)
         KEY_SUBTITLES_OUTLINE_COLOR, KEY_SUBTITLES_OUTLINE_COLOR_OPACITY -> sharedPreferences.getBoolean(KEY_SUBTITLES_OUTLINE, true)

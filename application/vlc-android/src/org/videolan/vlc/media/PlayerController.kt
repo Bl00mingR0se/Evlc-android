@@ -37,6 +37,12 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     val speed by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Float>().apply { value = 1.0F } }
     private val slaveRepository by lazy { SlaveRepository.getInstance(context) }
 
+    /** How compressed Dolby audio has to be routed ([AtmosRoutingPolicy]). Kept so that a new libvlc player gets it too. */
+    @Volatile var audioRoutePlan: AtmosRoutePlan? = null
+        private set
+    /** The libvlc output device [applyAudioRoute] forced on the current libvlc player, if any */
+    private var forcedAudioDevice: String? = null
+
     var mediaplayer = newMediaPlayer()
         private set
     var switchToVideo = false
@@ -159,6 +165,40 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun setAudioDigitalOutputEnabled(enabled: Boolean) = !mediaplayer.isReleased && mediaplayer.setAudioDigitalOutputEnabled(enabled)
 
+    /**
+     * Tells libvlc how to route the audio, now and for the players created later. libvlc is only touched when
+     * it is not set up that way already, so this can be called on every change.
+     *
+     * libvlc has two ways to send compressed audio out: by itself, following the audio outputs (digital output
+     * enabled), or to a device that is forced. Forcing a device stops libvlc from following the outputs and
+     * from accepting a change of the digital output until the device is given back, hence the order of the calls.
+     *
+     * @return false if libvlc did not accept the change
+     */
+    @MainThread
+    fun applyAudioRoute(plan: AtmosRoutePlan): Boolean {
+        audioRoutePlan = plan
+        val player = mediaplayer
+        if (player.isReleased) return false
+        val forced = plan.forcedDevice
+        if (forced != null) {
+            if (forcedAudioDevice == forced) return true
+            val accepted = player.setAudioOutputDevice(forced)
+            forcedAudioDevice = if (accepted) forced else null
+            // a refused device makes libvlc stop following the audio outputs: give them back
+            if (!accepted) player.setAudioOutputDevice(null)
+            return accepted
+        }
+        if (forcedAudioDevice != null) {
+            player.setAudioOutputDevice(null)
+            forcedAudioDevice = null
+        }
+        return player.setAudioDigitalOutputEnabled(plan.digitalOutput)
+    }
+
+    /** Is the audio track in use a Dolby Atmos one? */
+    fun isAtmosAudioSelected() = !mediaplayer.isReleased && mediaplayer.hasMedia() && mediaplayer.getSelectedAudioTrack()?.isAtmos() == true
+
     fun getAudioDelay() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.audioDelay else 0L
 
     fun getSpuDelay() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.spuDelay else 0L
@@ -228,8 +268,12 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     private fun newMediaPlayer() : MediaPlayer {
         return MediaPlayer(VLCInstance.getInstance(context)).apply {
-            setAudioDigitalOutputEnabled(VLCOptions.isAudioDigitalOutputEnabled(settings))
+            val plan = audioRoutePlan
+            setAudioDigitalOutputEnabled(plan?.digitalOutput ?: VLCOptions.isAudioDigitalOutputEnabled(settings))
             VLCOptions.getAout(settings)?.let { setAudioOutput(it) }
+            // a forced device goes after the output module, the plan is applied to the new player from scratch
+            forcedAudioDevice = null
+            plan?.forcedDevice?.let { if (setAudioOutputDevice(it)) forcedAudioDevice = it }
             setRenderer(PlaybackService.renderer.value)
             this.vlcVout.addCallback(this@PlayerController)
         }

@@ -566,6 +566,19 @@
         <item>2</item>
     </string-array>
 
+    <string-array name="atmos_routing_entries">
+        <item>@string/atmos_routing_auto</item>
+        <item>@string/atmos_routing_hdmi</item>
+        <item>@string/atmos_routing_device</item>
+        <item>@string/atmos_routing_disabled</item>
+    </string-array>
+    <string-array name="atmos_routing_values" translatable="false">
+        <item>auto</item>
+        <item>hdmi_passthrough</item>
+        <item>device_dsp</item>
+        <item>disabled</item>
+    </string-array>
+
     <string-array name="casting_quality">
         <item>@string/casting_quality_high</item>
         <item>@string/casting_quality_medium</item>

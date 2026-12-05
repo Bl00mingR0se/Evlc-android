@@ -999,7 +999,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudRightBinding.audioDelayQuickAction.text = "${(player.service?.audioDelay ?: 0L) / 1000L} ms"
 
         }
-
+        player.updateAtmosBadge(show)
     }
 
     fun updatePlaybackSpeedChip() {

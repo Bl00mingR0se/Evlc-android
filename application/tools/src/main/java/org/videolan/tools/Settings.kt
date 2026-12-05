@@ -377,6 +377,10 @@ const val ENABLE_ANDROID_AUTO_SEEK_BUTTONS = "enable_android_auto_seek_buttons"
 const val KEY_CUSTOM_LIBVLC_OPTIONS = "custom_libvlc_options"
 const val KEY_SUBTITLES_COLOR = "subtitles_color"
 const val KEY_AUDIO_DIGITAL_OUTPUT = "audio_digital_output"
+/** How compressed Dolby audio (E-AC-3 / Atmos) is routed: auto, hdmi_passthrough, device_dsp or disabled */
+const val KEY_ATMOS_ROUTING_MODE = "atmos_routing_mode"
+/** Read-only line of the advanced settings that shows what the audio output in use can do */
+const val KEY_ATMOS_ROUTING_INFO = "atmos_routing_info"
 const val KEY_ENABLE_TIME_STRETCHING_AUDIO = "enable_time_stretching_audio"
 const val KEY_SUBTITLE_TEXT_ENCODING = "subtitle_text_encoding"
 const val KEY_ENABLE_FRAME_SKIP = "enable_frame_skip"
