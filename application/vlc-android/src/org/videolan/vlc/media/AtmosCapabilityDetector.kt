@@ -34,7 +34,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import org.videolan.vlc.R
 
@@ -171,8 +170,7 @@ object AtmosRoutingPolicy {
 
 /**
  * Watches the audio outputs (an [AudioDeviceCallback]) and asks the platform what the output in use
- * can play directly: [AudioManager.getDirectPlaybackSupport] on Android 13+,
- * [AudioTrack.isDirectPlaybackSupported] on Android 10+.
+ * can play directly via [AudioTrack.isDirectPlaybackSupported] on Android 10+.
  */
 class AtmosCapabilityDetector(context: Context) {
     private val audioManager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -235,12 +233,12 @@ class AtmosCapabilityDetector(context: Context) {
             AtmosCapabilities(
                     route = route,
                     routeName = device?.productName?.toString()?.trim().orEmpty(),
-                    eac3Joc = probe(am, AudioFormat.ENCODING_E_AC3_JOC, AudioFormat.CHANNEL_OUT_5POINT1),
-                    ac4 = probe(am, AudioFormat.ENCODING_AC4, AudioFormat.CHANNEL_OUT_5POINT1),
-                    trueHd = probe(am, AudioFormat.ENCODING_DOLBY_TRUEHD, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND),
-                    mat = probe(am, AudioFormat.ENCODING_DOLBY_MAT, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND),
-                    eac3 = probe(am, AudioFormat.ENCODING_E_AC3, AudioFormat.CHANNEL_OUT_5POINT1),
-                    ac3 = probe(am, AudioFormat.ENCODING_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
+                    eac3Joc = probe(AudioFormat.ENCODING_E_AC3_JOC, AudioFormat.CHANNEL_OUT_5POINT1),
+                    ac4 = probe(AudioFormat.ENCODING_AC4, AudioFormat.CHANNEL_OUT_5POINT1),
+                    trueHd = probe(AudioFormat.ENCODING_DOLBY_TRUEHD, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND),
+                    mat = probe(AudioFormat.ENCODING_DOLBY_MAT, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND),
+                    eac3 = probe(AudioFormat.ENCODING_E_AC3, AudioFormat.CHANNEL_OUT_5POINT1),
+                    ac3 = probe(AudioFormat.ENCODING_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
             )
         } catch (t: Throwable) {
             Log.w(TAG, "Cannot detect the audio output capabilities", t)
@@ -276,22 +274,17 @@ class AtmosCapabilityDetector(context: Context) {
         else -> AudioRouteType.OTHER
     }
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun supportsDirectPlaybackApi33(am: AudioManager, format: AudioFormat): Boolean {
-        return am.getDirectPlaybackSupport(format, MEDIA_ATTRIBUTES) != AudioManager.DIRECT_PLAYBACK_NOT_SUPPORTED
-    }
-
     /** Can the output in use take [encoding] as is (decoded by the output itself, or by the sink behind it)? */
-    private fun probe(am: AudioManager, encoding: Int, channelMask: Int): Boolean = try {
+    private fun probe(encoding: Int, channelMask: Int): Boolean = try {
         val format = AudioFormat.Builder()
                 .setEncoding(encoding)
                 .setSampleRate(PROBE_SAMPLE_RATE)
                 .setChannelMask(channelMask)
                 .build()
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> supportsDirectPlaybackApi33(am, format)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> AudioTrack.isDirectPlaybackSupported(format, MEDIA_ATTRIBUTES)
-            else -> false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            AudioTrack.isDirectPlaybackSupported(format, MEDIA_ATTRIBUTES)
+        } else {
+            false
         }
     } catch (t: Throwable) {
         false
