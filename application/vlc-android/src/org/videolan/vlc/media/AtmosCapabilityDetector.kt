@@ -34,6 +34,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import org.videolan.vlc.R
 
@@ -275,6 +276,11 @@ class AtmosCapabilityDetector(context: Context) {
         else -> AudioRouteType.OTHER
     }
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun supportsDirectPlaybackApi33(am: AudioManager, format: AudioFormat): Boolean {
+        return am.getDirectPlaybackSupport(format, MEDIA_ATTRIBUTES) != AudioManager.DIRECT_PLAYBACK_NOT_SUPPORTED
+    }
+
     /** Can the output in use take [encoding] as is (decoded by the output itself, or by the sink behind it)? */
     private fun probe(am: AudioManager, encoding: Int, channelMask: Int): Boolean = try {
         val format = AudioFormat.Builder()
@@ -283,8 +289,7 @@ class AtmosCapabilityDetector(context: Context) {
                 .setChannelMask(channelMask)
                 .build()
         when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                am.getDirectPlaybackSupport(format, MEDIA_ATTRIBUTES) != AudioManager.DIRECT_PLAYBACK_NOT_SUPPORTED
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> supportsDirectPlaybackApi33(am, format)
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> AudioTrack.isDirectPlaybackSupported(format, MEDIA_ATTRIBUTES)
             else -> false
         }
