@@ -775,6 +775,8 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         NotificationHelper.createNotificationChannels(applicationContext)
         settings = Settings.getInstance(this)
         playlistManager = PlaylistManager(this)
+        // A recording left behind by an app that was closed while recording is saved like the others
+        lifecycleScope.launch(Dispatchers.IO) { RecordingManager.recoverLeftovers(applicationContext) }
         Util.checkCpuCompatibility(this)
 
         medialibrary = Medialibrary.getInstance()
@@ -1826,12 +1828,22 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     @MainThread
     private suspend fun reopenCurrentMedia() {
         val live = isLiveStream
+        // A stream that shows its video must reopen with the video, or it would come back as audio only
+        val flags = if (isVideoPlaying) MediaWrapper.MEDIA_VIDEO else 0
+        val videoResume = playlistManager.videoResumeStatus
+        val audioResume = playlistManager.audioResumeStatus
         if (!live) {
             playlistManager.savedTime = getTime()
             playlistManager.videoResumeStatus = ResumeStatus.ALWAYS
             playlistManager.audioResumeStatus = ResumeStatus.ALWAYS
         }
-        playlistManager.playIndex(playlistManager.currentIndex, 0, forceResume = true, forceRestart = live)
+        try {
+            playlistManager.playIndex(playlistManager.currentIndex, flags, forceResume = true, forceRestart = live)
+        } finally {
+            // Only this reopening carries on from the same moment, not the next media
+            playlistManager.videoResumeStatus = videoResume
+            playlistManager.audioResumeStatus = audioResume
+        }
     }
 
     fun setVideoTrackEnabled(enabled: Boolean) = playlistManager.setVideoTrackEnabled(enabled)

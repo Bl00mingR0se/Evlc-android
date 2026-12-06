@@ -20,6 +20,9 @@ import java.util.Locale
  */
 object RecordingManager {
 
+    /** A file that did not change for this long is not being recorded anymore */
+    private const val LEFTOVER_AGE_MS = 2 * 60 * 1000L
+
     /** A recording in progress. [file] is where libvlc writes it, in the storage of the app. */
     class Session(val uri: String, val title: String, val file: File, val startedAt: Long)
 
@@ -56,11 +59,25 @@ object RecordingManager {
         return created
     }
 
-    /** The libvlc options that make the player write [media] to the recording file while it plays it. */
+    /**
+     * The libvlc options that make the player write [media] to the recording file while it plays it.
+     * `file{append}` keeps what is already recorded if the player opens the same stream again during the recording.
+     */
     fun mediaOptions(media: MediaWrapper): List<String> {
         val current = session ?: return emptyList()
         if (current.uri != media.uri.toString()) return emptyList()
-        return listOf(":sout=#duplicate{dst=display,dst=std{access=file,mux=ts,dst=${current.file.absolutePath}}}")
+        return listOf(":sout=#duplicate{dst=display,dst=std{access=file{append},mux=ts,dst=${current.file.absolutePath}}}")
+    }
+
+    /**
+     * Hands over the recordings that were left in the storage of the app, because the app was closed or crashed
+     * while recording: they are moved to the recordings folder like the others.
+     */
+    fun recoverLeftovers(context: Context) {
+        val dir = recordingsDir(context) ?: return
+        val recent = System.currentTimeMillis() - LEFTOVER_AGE_MS
+        dir.listFiles { file -> file.isFile && file.extension == "ts" && file != session?.file && file.lastModified() < recent }
+                ?.forEach { RecordingExportWorker.enqueue(context.applicationContext, it) }
     }
 
     /** A recording only lasts as long as the playback of the media it was started for. */

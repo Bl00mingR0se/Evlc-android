@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -81,12 +82,13 @@ class RecordingExportWorker(context: Context, params: WorkerParameters) : Corout
         private const val KEY_PATH = "path"
         private const val MAX_ATTEMPTS = 5
 
+        /** One job per file: handing the same file over twice does not save it twice. */
         fun enqueue(context: Context, file: File) {
             val request = OneTimeWorkRequestBuilder<RecordingExportWorker>()
                     .setInputData(workDataOf(KEY_PATH to file.absolutePath))
                     .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.SECONDS)
                     .build()
-            WorkManager.getInstance(context).enqueue(request)
+            WorkManager.getInstance(context).enqueueUniqueWork("recording-${file.name}", ExistingWorkPolicy.KEEP, request)
         }
     }
 }
