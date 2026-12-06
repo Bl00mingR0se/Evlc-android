@@ -68,6 +68,7 @@ import org.videolan.vlc.media.PLAYLIST_AUDIO_REPEAT_MODE_KEY
 import org.videolan.vlc.media.PLAYLIST_VIDEO_REPEAT_MODE_KEY
 import org.videolan.vlc.media.PREVIOUS_LIMIT_DELAY
 import org.videolan.vlc.media.PlaybackServiceCallback
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaylistOrchestrator
@@ -138,6 +139,7 @@ class PlaybackController(
     }
 
     fun stop(systemExit: Boolean = false, video: Boolean = false) {
+        RecordingManager.finish(ctx)
         playlistManager.clearABRepeat()
         if (playlistManager.stopAfter != -1) settings.putSingle(AUDIO_STOP_AFTER, playlistManager.stopAfter)
         playlistManager.stopAfter = -1
@@ -251,6 +253,7 @@ class PlaybackController(
         }
 
         val mw = playQueue.getMedia(playlistManager.currentIndex) ?: return
+        RecordingManager.onPlayback(ctx, mw)
         val mediaFromMl = medialibrary.getMedia(mw.uri)
         if (mediaFromMl != null) mw.time = mediaFromMl.time
 
@@ -310,6 +313,7 @@ class PlaybackController(
             media.addOption(":start-time=${start / 1000L}")
             media.addOption(":no-sout-chromecast-video")
             VLCOptions.setMediaOptions(media, ctx, flags or mw.flags, PlaybackService.hasRenderer())
+            if (!player.hasRenderer) RecordingManager.mediaOptions(mw).forEach { media.addOption(it) }
 
             if (playlistManager.isBenchmark) {
                 media.addOption(":no-audio")

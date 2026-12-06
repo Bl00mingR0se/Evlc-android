@@ -255,6 +255,7 @@ dependencies {
     api(libs.androidx.lifecycle.livedata.ktx)
     api(libs.androidx.lifecycle.common.java8)
     api(libs.androidx.room.runtime)
+    implementation(libs.androidx.work.runtime.ktx)
     api(libs.androidx.window)
     api(libs.androidx.media)
     api(libs.androidx.gridlayout)

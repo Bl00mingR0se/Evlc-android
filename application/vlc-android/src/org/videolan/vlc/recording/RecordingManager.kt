@@ -1,0 +1,92 @@
+package org.videolan.vlc.recording
+
+import android.content.Context
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Records the stream that is being played to a `.ts` file while it keeps playing on screen.
+ *
+ * libvlc writes the file itself: the media is opened with a stream output that sends it both to the screen
+ * and to the file (`#duplicate{dst=display,dst=std{access=file,mux=ts,dst=...}}`), nothing is re-encoded.
+ * The options only apply when a media is opened, so starting or stopping a recording reopens the stream:
+ * the caller restarts the playback after [start] and [finish].
+ * A finished recording is handed to [RecordingExportWorker], which moves it to the recordings folder.
+ */
+object RecordingManager {
+
+    /** A recording in progress. [file] is where libvlc writes it, in the storage of the app. */
+    class Session(val uri: String, val title: String, val file: File, val startedAt: Long)
+
+    @Volatile
+    private var session: Session? = null
+    private val activeData = MutableLiveData<Session?>(null)
+
+    /** The recording in progress, null when nothing is being recorded. For the screens that show it. */
+    val active: LiveData<Session?> get() = activeData
+
+    val isRecording: Boolean get() = session != null
+
+    fun isRecordingFor(media: MediaWrapper) = session?.uri == media.uri.toString()
+
+    /** Streams can be recorded; a file of the device already is a file. */
+    fun canRecord(media: MediaWrapper): Boolean {
+        val scheme = media.uri.scheme?.lowercase() ?: return false
+        return scheme != "file" && scheme != "content"
+    }
+
+    /**
+     * Starts recording [media]. It only applies once the playback of [media] is restarted.
+     * @return null when [media] can't be recorded or there is no place to write the recording
+     */
+    fun start(context: Context, media: MediaWrapper): Session? {
+        if (!canRecord(media)) return null
+        val dir = recordingsDir(context) ?: return null
+        val now = System.currentTimeMillis()
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now))
+        val title = media.title?.takeIf { it.isNotBlank() } ?: media.uri.host ?: "stream"
+        val created = Session(media.uri.toString(), title, File(dir, "${stamp}_${safeName(title)}.ts"), now)
+        session = created
+        activeData.postValue(created)
+        return created
+    }
+
+    /** The libvlc options that make the player write [media] to the recording file while it plays it. */
+    fun mediaOptions(media: MediaWrapper): List<String> {
+        val current = session ?: return emptyList()
+        if (current.uri != media.uri.toString()) return emptyList()
+        return listOf(":sout=#duplicate{dst=display,dst=std{access=file,mux=ts,dst=${current.file.absolutePath}}}")
+    }
+
+    /** A recording only lasts as long as the playback of the media it was started for. */
+    fun onPlayback(context: Context, media: MediaWrapper) {
+        val current = session ?: return
+        if (current.uri != media.uri.toString()) finish(context)
+    }
+
+    /** Ends the recording in progress, if any, and hands the file over to be moved to the recordings folder. */
+    fun finish(context: Context) {
+        val finished = session ?: return
+        session = null
+        activeData.postValue(null)
+        RecordingExportWorker.enqueue(context.applicationContext, finished.file)
+    }
+
+    /** Where the recordings are written before they are moved to their folder */
+    fun recordingsDir(context: Context): File? {
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "recordings")
+        return if (dir.isDirectory || dir.mkdirs()) dir else null
+    }
+
+    /** The file name is part of the stream output options: keep it free of the characters that have a meaning there. */
+    private fun safeName(title: String) = title
+            .replace(Regex("[^A-Za-z0-9._-]+"), "_")
+            .trim('_', '.')
+            .take(60)
+            .ifEmpty { "stream" }
+}

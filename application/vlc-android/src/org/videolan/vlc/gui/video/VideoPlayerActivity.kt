@@ -216,6 +216,7 @@ import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.WaitConfirmation
 import org.videolan.vlc.media.persistence.ResumeStatus
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.ExternalSubRepository
 import org.videolan.vlc.repository.SlaveRepository
 import org.videolan.vlc.util.ContextOption
@@ -279,6 +280,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     private var atmosBadgeTextView: TextView? = null
     private val atmosRouteObserver = Observer<AtmosRoutePlan> { updateAtmosBadge() }
     private var switchPillTextView: TextView? = null
+    private var recPillTextView: TextView? = null
     private val linkedMediaObserver = Observer<LinkedMedia?> { updateSwitchPill() }
     var enableCloneMode: Boolean = false
     lateinit var orientationMode: PlayerOrientationMode
@@ -584,6 +586,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         loadingProgressTextView = findViewById(R.id.player_overlay_loading_progress)
         atmosBadgeTextView = findViewById(R.id.player_atmos_badge)
         switchPillTextView = findViewById<TextView>(R.id.player_switch_pill)?.also { pill -> pill.setOnClickListener { switchToLinkedAudio() } }
+        recPillTextView = findViewById(R.id.player_rec_pill)
+        RecordingManager.active.observe(this) { recording -> if (recording != null) recPillTextView?.setVisible() else recPillTextView?.setGone() }
         overlayDelegate.dimStatusBar(true)
         handler.sendEmptyMessageDelayed(LOADING_ANIMATION, LOADING_ANIMATION_DELAY.toLong())
 

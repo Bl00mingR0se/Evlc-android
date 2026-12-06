@@ -1538,4 +1538,15 @@
     <string name="guide_search_hint">Search channels</string>
     <string name="guide_now_line">Now: %1$s (until %2$s)</string>
     <string name="guide_next_line">Next: %1$s (%2$s)</string>
+    <string name="record_start">Record stream</string>
+    <string name="record_stop">Stop recording</string>
+    <string name="record_folder_title">Recordings folder</string>
+    <string name="record_folder_saved">Recordings are saved to %1$s</string>
+    <string name="record_folder_no_picker">No app on this device can pick a folder</string>
+    <string name="recording_started">Recording. It is saved to %1$s when you stop.</string>
+    <string name="recording_stopped">Recording stopped, saving it</string>
+    <string name="recording_unavailable">This can not be recorded</string>
+    <string name="recording_saved">Recording saved</string>
+    <string name="recording_kept">The recording could not be moved to your folder. It stays in the storage of the app.</string>
+    <string name="recording_indicator">REC</string>
 </resources>

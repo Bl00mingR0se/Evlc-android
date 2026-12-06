@@ -137,6 +137,27 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
+        <!-- Shown while the stream is being recorded (RecordingManager) -->
+        <TextView
+                android:id="@+id/player_rec_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="16dp"
+                android:layout_marginBottom="176dp"
+                android:background="@drawable/bg_atmos_badge"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_record"
+                android:gravity="center_vertical"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/recording_indicator"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
         <androidx.appcompat.widget.ViewStubCompat
                 android:id="@+id/player_info_stub"
                 android:layout_width="wrap_content"

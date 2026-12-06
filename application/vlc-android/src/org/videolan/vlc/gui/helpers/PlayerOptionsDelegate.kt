@@ -43,10 +43,13 @@ import org.videolan.vlc.gui.dialogs.VLCBottomSheetDialogFragment
 import org.videolan.vlc.gui.dialogs.VideoControlsSettingsDialog
 import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
 import org.videolan.vlc.gui.helpers.hf.PinCodeDelegate
+import org.videolan.vlc.gui.helpers.hf.RecordingFolderPicker.Companion.pickRecordingFolder
 import org.videolan.vlc.gui.helpers.hf.checkPIN
 import org.videolan.vlc.gui.view.TvFocusFrameLayout
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.media.PlayerController
+import org.videolan.vlc.recording.RecordingDestination
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.util.TextUtils
 import org.videolan.vlc.util.getScreenHeight
 import org.videolan.vlc.util.isTalkbackIsEnabled
@@ -79,6 +82,8 @@ private const val ID_AUDIO_CONTROL_SETTING = 20L
 private const val ID_SAFE_MODE_LOCK = 21L
 private const val ID_SAFE_MODE_UNLOCK = 22L
 private const val ID_SHARE = 23L
+private const val ID_RECORD = 24L
+private const val ID_RECORD_FOLDER = 25L
 @SuppressLint("ShowToast")
 class PlayerOptionsDelegate(val activity: FragmentActivity, val service: PlaybackService, private val showABReapeat:Boolean = true)  {
 
@@ -107,6 +112,13 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         if (!isChromecast) options.add(PlayerOption(ID_PLAYBACK_SPEED, R.drawable.ic_speed, res.getString(R.string.playback_speed)))
         options.add(PlayerOption(ID_JUMP_TO, R.drawable.ic_jumpto, res.getString(R.string.jump_to_time)))
         options.add(PlayerOption(ID_EQUALIZER, R.drawable.ic_equalizer, res.getString(R.string.equalizer)))
+        service.currentMediaWrapper?.let { media ->
+            if (!isChromecast && RecordingManager.canRecord(media)) {
+                val recording = RecordingManager.isRecordingFor(media)
+                options.add(PlayerOption(ID_RECORD, R.drawable.ic_record, res.getString(if (recording) R.string.record_stop else R.string.record_start)))
+                options.add(PlayerOption(ID_RECORD_FOLDER, R.drawable.ic_folder, res.getString(R.string.record_folder_title)))
+            }
+        }
         if (video) {
             if (primary && !Settings.showTvUi && service.audioTracksCount > 0)
                 options.add(PlayerOption(ID_PLAY_AS_AUDIO, R.drawable.ic_playasaudio_on, res.getString(R.string.play_as_audio)))
@@ -226,6 +238,14 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
                 setShuffle()
             }
             ID_PASSTHROUGH -> togglePassthrough()
+            ID_RECORD -> {
+                hide()
+                toggleRecording()
+            }
+            ID_RECORD_FOLDER -> {
+                hide()
+                activity.pickRecordingFolder()
+            }
             ID_ABREPEAT -> {
                 hide()
                 service.playlistManager.toggleABRepeat()
@@ -394,6 +414,21 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
                 PlaybackStateCompat.REPEAT_MODE_ALL -> R.string.repeat_all
                 else -> R.string.repeat_none
             })
+        }
+    }
+
+    /** Starts recording the stream to a file, or stops the recording in progress */
+    private fun toggleRecording() {
+        activity.lifecycleScope.launch {
+            if (RecordingManager.isRecording) {
+                service.stopRecording()
+                toast.setText(R.string.recording_stopped)
+            } else if (service.startRecording()) {
+                toast.setText(res.getString(R.string.recording_started, RecordingDestination.describe(activity)))
+            } else {
+                toast.setText(R.string.recording_unavailable)
+            }
+            toast.show()
         }
     }
 

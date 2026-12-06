@@ -190,6 +190,7 @@ import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaybackServiceCallback
 import org.videolan.vlc.media.TrackVideoLinks
 import org.videolan.vlc.media.persistence.ResumeStatus
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.util.AccessControl
 import org.videolan.vlc.util.FlagSet
 import org.videolan.vlc.util.LifecycleAwareScheduler
@@ -1797,6 +1798,40 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         playlistManager.playIndex(index, 0, forceResume = true)
         updateLinkedMedia()
         return true
+    }
+
+    /**
+     * Starts recording the current stream to a `.ts` file while it keeps playing (see [RecordingManager]).
+     * The stream is reopened for the recording to apply.
+     *
+     * @return false when the current media can't be recorded
+     */
+    @MainThread
+    suspend fun startRecording(): Boolean {
+        val current = currentMediaWrapper ?: return false
+        if (hasRenderer() || RecordingManager.start(applicationContext, current) == null) return false
+        reopenCurrentMedia()
+        return true
+    }
+
+    /** Ends the recording in progress: the file is closed and moved to the recordings folder. */
+    @MainThread
+    suspend fun stopRecording() {
+        if (!RecordingManager.isRecording) return
+        RecordingManager.finish(applicationContext)
+        reopenCurrentMedia()
+    }
+
+    /** Plays the current media again, from the live edge of a live stream or from where it was otherwise. */
+    @MainThread
+    private suspend fun reopenCurrentMedia() {
+        val live = isLiveStream
+        if (!live) {
+            playlistManager.savedTime = getTime()
+            playlistManager.videoResumeStatus = ResumeStatus.ALWAYS
+            playlistManager.audioResumeStatus = ResumeStatus.ALWAYS
+        }
+        playlistManager.playIndex(playlistManager.currentIndex, 0, forceResume = true, forceRestart = live)
     }
 
     fun setVideoTrackEnabled(enabled: Boolean) = playlistManager.setVideoTrackEnabled(enabled)
