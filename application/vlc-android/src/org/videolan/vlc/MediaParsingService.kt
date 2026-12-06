@@ -97,6 +97,7 @@ import org.videolan.tools.localBroadcastManager
 import org.videolan.tools.removeFileScheme
 import org.videolan.vlc.gui.FeedbackActivity
 import org.videolan.vlc.gui.helpers.NotificationHelper
+import org.videolan.vlc.media.ScanQuarantine
 import org.videolan.vlc.repository.DirectoryRepository
 import org.videolan.vlc.util.FileUtils
 import org.videolan.vlc.util.TextUtils
@@ -173,6 +174,7 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
         NotificationHelper.createNotificationChannels(applicationContext)
         if (AndroidUtil.isOOrLater) forceForeground()
         medialibrary = Medialibrary.getInstance()
+        ScanQuarantine.watch(applicationContext)
         medialibrary.addDeviceDiscoveryCb(this@MediaParsingService)
         val filter = IntentFilter()
         filter.addAction(ACTION_PAUSE_SCAN)
@@ -328,6 +330,8 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
     }
 
     private suspend fun initMedialib(parse: Boolean, context: Context, shouldInit: Boolean, upgrade: Boolean, removeDevices: Boolean) {
+        // The folders of the files that crashed earlier scans are left out before anything else is asked of the library
+        ScanQuarantine.enforce(context, medialibrary)
         checkNewDevicesForDialog(context, parse, removeDevices)
         if (upgrade) medialibrary.forceParserRetry()
         medialibrary.start()
@@ -499,6 +503,7 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
     private fun exitCommand() {
         if (!medialibrary.isWorking && !serviceLock && !discoverTriggered) {
             lastNotificationTime = 0L
+            ScanQuarantine.scanStateChanged(applicationContext, false)
             if (wakeLock.isHeld) try {
                 wakeLock.release()
             } catch (t: Throwable) {
@@ -557,6 +562,10 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
                         exitCommand()
                         return
                     }
+                    // The native library may start reading files as soon as it is initialised, so the scan marker
+                    // has to be on disk before that. The way the last run ended is judged first.
+                    ScanQuarantine.recoverFromAbort(context)
+                    ScanQuarantine.markScan(context, true)
                     addDevices(context, action.parse)
                     val initCode = medialibrary.init(context)
                     medialibrary.setLibVLCInstance((VLCInstance.getInstance(context) as LibVLC).instance)
@@ -589,11 +598,13 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
                     if (wakeLock.isHeld) wakeLock.release()
                     scanPaused = true
                     medialibrary.pauseBackgroundOperations()
+                    ScanQuarantine.scanStateChanged(context, false)
                 }
                 ACTION_RESUME_SCAN -> {
                     if (!wakeLock.isHeld) wakeLock.acquire()
                     medialibrary.resumeBackgroundOperations()
                     scanPaused = false
+                    ScanQuarantine.scanStateChanged(context, true)
                 }
             }
             notificationActor.trySend(Show(lastDone, lastScheduled))

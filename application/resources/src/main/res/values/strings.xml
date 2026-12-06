@@ -1571,4 +1571,14 @@
     <string name="record_toast_cancelled">Scheduled recording cancelled</string>
     <string name="guide_marker_scheduled">Scheduled</string>
     <string name="permission_list_needed">Access to your media is needed to play this list. Allow it, then try again.</string>
+    <string name="scan_quarantine_title">Quarantined media files</string>
+    <string name="scan_quarantine_none">None. A file that crashes the library scan twice in a row is listed here</string>
+    <plurals name="scan_quarantine_count">
+        <item quantity="one">%1$d file is set aside. Tap to see it or to clear the list</item>
+        <item quantity="other">%1$d files are set aside. Tap to see them or to clear the list</item>
+    </plurals>
+    <string name="scan_quarantine_dialog">These files crashed the library scan more than once in a row. The scan skips them by leaving their folders out of the library. A file in the top folder of a library root cannot be skipped this way.\n\n%1$s\n\nClear the list when you have repaired or replaced the files. The folders are scanned again then.</string>
+    <string name="scan_quarantine_clear">Clear the list</string>
+    <string name="scan_quarantine_cleared">Quarantine list cleared. The folders are scanned again</string>
+    <string name="scan_quarantine_toast">The library scan crashed twice on %1$s. The file is quarantined, see Advanced settings</string>
 </resources>

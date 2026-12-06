@@ -85,6 +85,7 @@ import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
 import org.videolan.vlc.R
 import org.videolan.vlc.media.AtmosCapabilityDetector
+import org.videolan.vlc.media.ScanQuarantine
 import org.videolan.vlc.gui.DebugLogActivity
 import org.videolan.vlc.gui.browser.EXTRA_MRL
 import org.videolan.vlc.gui.browser.FilePickerActivity
@@ -224,6 +225,38 @@ class PreferencesAdvanced : BasePreferenceFragment(), SharedPreferences.OnShared
         }
         super.onResume()
         updateAtmosInfo()
+        updateQuarantineInfo()
+    }
+
+    /** Says how many media files the library scan has put aside because they crashed it */
+    private fun updateQuarantineInfo() {
+        val entry = findPreference<Preference>(ScanQuarantine.KEY_PREFERENCE) ?: return
+        val count = ScanQuarantine.count(requireContext())
+        entry.summary = if (count == 0) getString(R.string.scan_quarantine_none)
+        else resources.getQuantityString(R.plurals.scan_quarantine_count, count, count)
+    }
+
+    /** Lists the quarantined files and lets the user clear the list once the files are repaired or replaced */
+    private fun showQuarantine() {
+        val files = ScanQuarantine.files(requireContext())
+        val builder = android.app.AlertDialog.Builder(requireActivity()).setTitle(R.string.scan_quarantine_title)
+        if (files.isEmpty()) {
+            builder.setMessage(R.string.scan_quarantine_none).setPositiveButton(R.string.ok, null)
+        } else {
+            builder.setMessage(getString(R.string.scan_quarantine_dialog, files.joinToString("\n")))
+                    .setPositiveButton(R.string.scan_quarantine_clear) { _, _ -> clearQuarantine() }
+                    .setNegativeButton(R.string.cancel, null)
+        }
+        builder.show()
+    }
+
+    private fun clearQuarantine() {
+        val appContext = requireContext().applicationContext
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { ScanQuarantine.clear(appContext) }
+            updateQuarantineInfo()
+            Toast.makeText(appContext, R.string.scan_quarantine_cleared, Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Says what the audio output in use can do with compressed Dolby audio, which is what the Atmos routing goes by */
@@ -239,6 +272,10 @@ class PreferencesAdvanced : BasePreferenceFragment(), SharedPreferences.OnShared
         if (preference.key == null)
             return false
         when (preference.key) {
+            ScanQuarantine.KEY_PREFERENCE -> {
+                showQuarantine()
+                return true
+            }
             "debug_logs" -> {
                 val intent = Intent(requireContext(), DebugLogActivity::class.java)
                 startActivity(intent)
