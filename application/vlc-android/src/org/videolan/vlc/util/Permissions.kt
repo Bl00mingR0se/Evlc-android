@@ -187,6 +187,12 @@ object Permissions {
 
     }
 
+    /** True when the three media permissions of Android 13+ (Photos and videos, Music and audio) are granted, always true before. */
+    fun hasAllMediaPermissions(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || (
+            hasAudioPermission(context) && hasVideoPermission(context) &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+            )
+
     fun hasAudioPermission(context: Context) = (
             ContextCompat.checkSelfPermission(
                 context,

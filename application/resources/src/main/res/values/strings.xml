@@ -1570,4 +1570,5 @@
     <string name="record_toast_scheduled">%1$s will be recorded at %2$s</string>
     <string name="record_toast_cancelled">Scheduled recording cancelled</string>
     <string name="guide_marker_scheduled">Scheduled</string>
+    <string name="permission_list_needed">Access to your media is needed to play this list. Allow it, then try again.</string>
 </resources>

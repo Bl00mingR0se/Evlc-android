@@ -82,6 +82,7 @@ import org.videolan.resources.EXTRA_REMOVE_DEVICE
 import org.videolan.resources.EXTRA_UPGRADE
 import org.videolan.resources.NotificationIds
 import org.videolan.resources.VLCInstance
+import org.videolan.resources.util.canReadStorage
 import org.videolan.resources.util.dbExists
 import org.videolan.resources.util.launchForeground
 import org.videolan.resources.util.registerReceiverCompat
@@ -223,10 +224,17 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
             exitCommand()
             return START_NOT_STICKY
         }
+        // Scanning without the permission to read the storage can only fail: end the command cleanly instead of
+        // handing paths to the medialibrary (ACTION_INIT stays, it sets the library up without scanning)
+        if (intent.action != ACTION_INIT && !canReadStorage(applicationContext)) {
+            Log.w("MediaParsingService", "No permission to read the storage, ${intent.action} is ignored")
+            exitCommand()
+            return START_NOT_STICKY
+        }
         when (intent.action) {
             ACTION_INIT -> {
                 val upgrade = intent.getBooleanExtra(EXTRA_UPGRADE, false)
-                val parse = intent.getBooleanExtra(EXTRA_PARSE, true)
+                val parse = intent.getBooleanExtra(EXTRA_PARSE, true) && canReadStorage(applicationContext)
                 val removeDevices = intent.getBooleanExtra(EXTRA_REMOVE_DEVICE, false)
                 setupMedialibrary(upgrade, parse, removeDevices)
             }

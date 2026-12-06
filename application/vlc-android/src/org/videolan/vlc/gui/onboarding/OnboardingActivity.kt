@@ -3,7 +3,6 @@ package org.videolan.vlc.gui.onboarding
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -74,10 +73,8 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
     override fun onResume() {
         super.onResume()
         if (viewModel.currentFragment == FragmentName.ASK_PERMISSION && viewModel.permissionAlreadyAsked) {
-            Permissions.emptyCache()
-            showFragment(
-                if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.NO_PERMISSION
-            )
+            // Back from the page of the settings (or from the first system prompt): the next permission comes now
+            if (viewModel.permissionStep == PermissionStep.ALL_FILES) askMediaPermissions() else finishPermissionSteps()
         }
     }
 
@@ -138,33 +135,50 @@ class OnboardingActivity : AppCompatActivity(), OnboardingFragmentListener {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Permissions.FINE_STORAGE_PERMISSION_REQUEST_CODE) {
-            Permissions.emptyCache()
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                viewModel.permissionAlreadyAsked = true
-                onNext()
-            } else {
-                showFragment(FragmentName.NO_PERMISSION)
-            }
+            // Whatever was answered, access to part of the media is enough to go on
+            finishPermissionSteps()
         }
     }
 
+    /**
+     * The permissions are asked one after the other, always in this order:
+     * 1. the access to all the files (a page of the system settings; before Android 13 the storage permission),
+     *    when the user chose to give it,
+     * 2. the media permissions of Android 13+: Photos and videos, then Music and audio.
+     * Nearby devices (Bluetooth) is not asked here: it is asked later, when headphones are connected.
+     * Step 2 starts when the user is back from step 1 ([onResume]), and the result goes to [onRequestPermissionsResult].
+     */
     private fun askPermission() {
-        lifecycleScope.launch {
-            val onlyMedia = viewModel.permissionType == PermissionType.MEDIA
-            viewModel.permissionAlreadyAsked = true
-            if (onlyMedia && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ActivityCompat.requestPermissions(
-                    this@OnboardingActivity, arrayOf<String>(
-                        Manifest.permission.READ_MEDIA_AUDIO,
-                        Manifest.permission.READ_MEDIA_IMAGES,
-                        Manifest.permission.READ_MEDIA_VIDEO
-                    ), Permissions.FINE_STORAGE_PERMISSION_REQUEST_CODE
-                )
-                return@launch
-            } else {
-                getStoragePermission(withDialog = false, onlyMedia = onlyMedia)
-            }
+        viewModel.permissionAlreadyAsked = true
+        val type = viewModel.permissionType
+        if (type == PermissionType.ALL || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            viewModel.permissionStep = PermissionStep.ALL_FILES
+            lifecycleScope.launch { getStoragePermission(withDialog = false, onlyMedia = type == PermissionType.MEDIA) }
+        } else {
+            askMediaPermissions()
         }
+    }
+
+    /** Step 2: the media permissions, when Android has them (13+) and some are missing. Otherwise the sequence is over. */
+    private fun askMediaPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Permissions.hasAllMediaPermissions(this)) {
+            viewModel.permissionStep = PermissionStep.MEDIA
+            ActivityCompat.requestPermissions(
+                this, arrayOf(
+                    Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_AUDIO
+                ), Permissions.FINE_STORAGE_PERMISSION_REQUEST_CODE
+            )
+        } else {
+            finishPermissionSteps()
+        }
+    }
+
+    private fun finishPermissionSteps() {
+        viewModel.permissionStep = PermissionStep.DONE
+        Permissions.emptyCache()
+        showFragment(if (Permissions.canReadStorage(applicationContext)) FragmentName.SCAN else FragmentName.NO_PERMISSION)
     }
 
     private fun askNotificationPermission() {

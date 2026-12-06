@@ -3,10 +3,12 @@ package org.videolan.vlc.media
 import android.app.Activity
 import android.app.ProgressDialog
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.widget.Toast
 import android.util.Log
 import androidx.annotation.WorkerThread
 import androidx.appcompat.app.AppCompatActivity
@@ -121,6 +123,37 @@ object MediaUtils {
         } else true
     }
 
+    /**
+     * Playing a list of the library (Play all, Shuffle, an album, a playlist...) opens many files at once, and the player
+     * cannot read them when the permission to read the storage is missing. This is checked before the list starts: when
+     * the permission is missing the user is asked for it (the screen of the start-up) and the list is not started, with a
+     * short message, so that no file is opened without access.
+     * Streams and documents picked with the system picker need no permission: a list made of them only is not checked.
+     *
+     * @param list the media that are going to be played, when they are known
+     * @return true when the list can be started
+     */
+    private fun canStartList(context: Context?, list: List<MediaWrapper>? = null): Boolean {
+        if (context == null) return false
+        if (list != null && list.none { it.uri?.scheme == "file" }) return true
+        if (Permissions.canReadStorage(context, true)) return true
+        Log.w(TAG, "The permission to read the storage is missing: the list is not started")
+        AppScope.launch(Dispatchers.Main) {
+            Toast.makeText(context.applicationContext, R.string.permission_list_needed, Toast.LENGTH_LONG).show()
+            findFragmentActivity(context)?.let { Permissions.checkReadStoragePermission(it, false, true) }
+        }
+        return false
+    }
+
+    private fun findFragmentActivity(context: Context): FragmentActivity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is FragmentActivity) return current
+            current = current.baseContext
+        }
+        return null
+    }
+
     fun loadlastPlaylist(context: Context?, type: Int) {
         if (context == null) return
         SuspendDialogCallback(context) { service -> service.loadLastPlaylist(type) }
@@ -128,6 +161,7 @@ object MediaUtils {
 
     fun appendMedia(context: Context?, media: List<MediaWrapper>?, showSnackbar:((String)-> Unit)? = null) {
         if (media == null || media.isEmpty() || context == null) return
+        if (!canStartList(context, media)) return
         SuspendDialogCallback(context) { service ->
             service.append(media)
             context.let {
@@ -149,6 +183,7 @@ object MediaUtils {
 
     fun insertNext(context: Context?, media: Array<MediaWrapper>?, showSnackbar:((String)-> Unit)? = null) {
         if (media == null || context == null) return
+        if (!canStartList(context, media.asList())) return
         SuspendDialogCallback(context) { service ->
             service.insertNext(media)
             context.let {
@@ -205,6 +240,7 @@ object MediaUtils {
     }
 
     fun playAlbums(context: Context?, provider: MedialibraryProvider<Album>, position: Int, shuffle: Boolean) = context?.scope?.launch {
+        if (!canStartList(context)) return@launch
         provider.loadPagedList(context, {
             mutableListOf<MediaWrapper>().apply {
                 for (album in provider.getAll()) album.tracks?.let { addAll(it) }
@@ -218,6 +254,7 @@ object MediaUtils {
     }
 
     fun playAll(context: Activity?, provider: MedialibraryProvider<MediaWrapper>, position: Int, shuffle: Boolean, forceAudio: Boolean = false) = context?.scope?.launch {
+        if (!canStartList(context)) return@launch
         provider.loadPagedList(context, {
             provider.getAll().toList()
         }, { l, service ->
@@ -230,6 +267,7 @@ object MediaUtils {
     }
 
     fun playAllTracks(context: Context?, provider: VideoGroupsProvider, mediaToPlay: MediaWrapper?, shuffle: Boolean, forceAudio: Boolean = false) = context?.scope?.launch {
+        if (!canStartList(context)) return@launch
         provider.loadPagedList(context, {
             provider.getAll().flatMap {
                 it.media(Medialibrary.SORT_DEFAULT, false, Settings.includeMissing, false, it.mediaCount(), 0).toList()
@@ -244,6 +282,7 @@ object MediaUtils {
     }
 
     fun playAllTracks(context: Context?, provider: FoldersProvider, position: Int, shuffle: Boolean, forceAudio: Boolean = false) = context?.scope?.launch {
+        if (!canStartList(context)) return@launch
         SuspendDialogCallback(context) { service ->
             val count = withContext(Dispatchers.IO) { provider.getTotalCount() }
             fun play(list: List<MediaWrapper>) {
@@ -280,6 +319,7 @@ object MediaUtils {
     @JvmOverloads
     fun openList(context: Context?, list: List<MediaWrapper>, position: Int, shuffle: Boolean = false) {
         if (list.isEmpty() || context == null) return
+        if (!canStartList(context, list)) return
         SuspendDialogCallback(context) { service ->
             val realPos = if (shuffle) SecureRandom().nextInt(list.size)
             else position
@@ -293,7 +333,9 @@ object MediaUtils {
         if (playlistId == -1L || context == null) return
         SuspendDialogCallback(context) { service ->
            val playlist =  context.getFromMl { getPlaylist(playlistId, Settings.includeMissing, false) }
-            service.load(playlist.getPagedTracks(playlist.getRealTracksCount(Settings.includeMissing, false), 0, Settings.includeMissing, false), position)
+            val tracks = playlist.getPagedTracks(playlist.getRealTracksCount(Settings.includeMissing, false), 0, Settings.includeMissing, false)
+            if (!canStartList(context, tracks.orEmpty().toList())) return@SuspendDialogCallback
+            service.load(tracks, position)
             if (shuffle && !service.isShuffling) service.shuffle()
         }
     }

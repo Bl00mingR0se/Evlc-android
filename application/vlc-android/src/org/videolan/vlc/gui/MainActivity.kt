@@ -85,6 +85,7 @@ import org.videolan.vlc.interfaces.IRefreshable
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.reloadLibrary
 import org.videolan.vlc.util.AutoUpdate
+import org.videolan.vlc.util.BluetoothPermission
 import org.videolan.vlc.util.Permissions
 import org.videolan.vlc.util.Util
 import org.videolan.vlc.util.WhatsNewManager
@@ -113,6 +114,8 @@ class MainActivity : ContentActivity(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Util.checkCpuCompatibility(this)
+        // Nearby devices is asked when Bluetooth headphones are connected, not at the onboarding
+        BluetoothPermission.watch(this)
         /*** Start initializing the UI  */
         setContentView(R.layout.main)
         initAudioPlayerContainerActivity()
