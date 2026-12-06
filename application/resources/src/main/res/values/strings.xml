@@ -882,6 +882,7 @@
     <string name="atmos_output_device">Device Dolby decoder</string>
     <string name="atmos_output_device_unavailable">PCM (device decoder unavailable)</string>
     <string name="atmos_output_pcm">PCM (libvlc)</string>
+    <string name="atmos_output_stereo">Stereo downmix (libvlc)</string>
     <string name="atmos_route_hdmi">HDMI / ARC</string>
     <string name="atmos_route_usb">USB audio</string>
     <string name="atmos_route_wired">Wired output</string>

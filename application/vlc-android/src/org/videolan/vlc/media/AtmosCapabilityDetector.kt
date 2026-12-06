@@ -81,7 +81,11 @@ data class AtmosCapabilities(
         val trueHd: Boolean = false,
         val mat: Boolean = false,
         val eac3: Boolean = false,
-        val ac3: Boolean = false
+        val ac3: Boolean = false,
+        /** The most channels the output in use takes, 0 when the platform does not say */
+        val maxChannels: Int = 0,
+        /** The output in use takes two channels at most (see [isStereoOnly]) */
+        val stereoOnly: Boolean = false
 ) {
     val isHdmi get() = route == AudioRouteType.HDMI
 
@@ -98,7 +102,19 @@ enum class AtmosOutputPath(@StringRes val labelRes: Int) {
     DEVICE_DECODER(R.string.atmos_output_device),
 
     /** libvlc decodes it and sends PCM (the device's own audio effects, if any, still apply) */
-    PCM(R.string.atmos_output_pcm)
+    PCM(R.string.atmos_output_pcm),
+
+    /** libvlc decodes it and mixes it down to stereo itself: the output takes two channels at most */
+    STEREO_DOWNMIX(R.string.atmos_output_stereo)
+}
+
+/**
+ * Can the output take no more than two channels? Speakers, headphones and Bluetooth audio always do. For the other
+ * outputs (HDMI sinks, USB audio, ...) the platform has to say so: an empty list of channel counts says nothing.
+ */
+internal fun isStereoOnly(route: AudioRouteType, maxChannels: Int): Boolean = when (route) {
+    AudioRouteType.SPEAKER, AudioRouteType.WIRED, AudioRouteType.BLUETOOTH -> true
+    AudioRouteType.HDMI, AudioRouteType.USB, AudioRouteType.OTHER -> maxChannels in 1..2
 }
 
 /**
@@ -129,11 +145,14 @@ data class AtmosRoutePlan(
 /** Turns the user's choice and what the output can do into an [AtmosRoutePlan]. No Android dependency but the string resources. */
 object AtmosRoutingPolicy {
 
+    /** The libvlc output device that takes up to 2 channels: libvlc mixes everything else down to stereo itself */
+    const val STEREO_DEVICE = "stereo"
+
     /**
      * @param digitalCapable false when libvlc does not use the AudioTrack output: digital output only exists there
      */
     fun plan(mode: AtmosRoutingMode, caps: AtmosCapabilities, digitalCapable: Boolean = true): AtmosRoutePlan {
-        if (!digitalCapable || mode == AtmosRoutingMode.DISABLED) return pcm(mode, caps, unavailable = false)
+        if (!digitalCapable || mode == AtmosRoutingMode.DISABLED) return pcm(mode, caps, unavailable = false, deviceCanBeSet = digitalCapable)
         return when (mode) {
             AtmosRoutingMode.HDMI_PASSTHROUGH -> hdmi(mode, caps, unavailable = !caps.isHdmi)
             AtmosRoutingMode.DEVICE_DSP -> device(mode, caps, forced = true)
@@ -145,8 +164,19 @@ object AtmosRoutingPolicy {
     private fun hdmi(mode: AtmosRoutingMode, caps: AtmosCapabilities, unavailable: Boolean) = AtmosRoutePlan(
             mode, AtmosOutputPath.HDMI_PASSTHROUGH, digitalOutput = true, forcedDevice = null, route = caps.route, unavailable = unavailable)
 
-    private fun pcm(mode: AtmosRoutingMode, caps: AtmosCapabilities, unavailable: Boolean) = AtmosRoutePlan(
-            mode, AtmosOutputPath.PCM, digitalOutput = false, forcedDevice = null, route = caps.route, unavailable = unavailable)
+    /**
+     * libvlc decodes and sends PCM. When the output takes two channels at most, libvlc is told to use its "stereo"
+     * device: it then mixes 5.1 and 7.1 down to stereo itself, centre channel (the dialogue) included. Left to follow
+     * the outputs it can pick its "pcm" device, because another output that is plugged in takes compressed audio, and
+     * leave the downmix to the platform, which on some devices keeps the front channels only.
+     *
+     * @param deviceCanBeSet false when the libvlc output in use has no such devices (OpenSL ES: it only has stereo anyway)
+     */
+    private fun pcm(mode: AtmosRoutingMode, caps: AtmosCapabilities, unavailable: Boolean, deviceCanBeSet: Boolean = true): AtmosRoutePlan {
+        val downmix = deviceCanBeSet && caps.stereoOnly
+        return AtmosRoutePlan(mode, if (downmix) AtmosOutputPath.STEREO_DOWNMIX else AtmosOutputPath.PCM,
+                digitalOutput = false, forcedDevice = if (downmix) STEREO_DEVICE else null, route = caps.route, unavailable = unavailable)
+    }
 
     /** Raw IEC 61937 framing stays off: the device decoder takes the compressed stream if the platform says it can, else it is PCM */
     private fun device(mode: AtmosRoutingMode, caps: AtmosCapabilities, forced: Boolean): AtmosRoutePlan {
@@ -230,9 +260,12 @@ class AtmosCapabilityDetector(context: Context) {
         return try {
             val device = currentDevice(am)
             val route = classify(device?.type)
+            val maxChannels = device?.channelCounts?.maxOrNull() ?: 0
             AtmosCapabilities(
                     route = route,
                     routeName = device?.productName?.toString()?.trim().orEmpty(),
+                    maxChannels = maxChannels,
+                    stereoOnly = isStereoOnly(route, maxChannels),
                     eac3Joc = probe(AudioFormat.ENCODING_E_AC3_JOC, AudioFormat.CHANNEL_OUT_5POINT1),
                     ac4 = probe(AudioFormat.ENCODING_AC4, AudioFormat.CHANNEL_OUT_5POINT1),
                     trueHd = probe(AudioFormat.ENCODING_DOLBY_TRUEHD, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND),

@@ -260,7 +260,13 @@ object VLCOptions {
         if (hwaout == VlcMigrationHelper.AudioOutput.OPENSLES)
             aout = AOUT_OPENSLES
 
-        return if (aout == AOUT_OPENSLES) "opensles" else if (aout == AOUT_AUDIOTRACK) "audiotrack" else null /* aaudio is the default */
+        // E-VLC: the audio output setting left alone means AudioTrack on Android 13 and later (see PlaybackProfileResolver),
+        // only OpenSL ES, picked in the settings, is another choice
+        return when (aout) {
+            AOUT_OPENSLES -> "opensles"
+            AOUT_AUDIOTRACK -> "audiotrack"
+            else -> PlaybackProfileResolver.defaultAudioOutput() /* null: libvlc picks, aaudio is its default for PCM */
+        }
     }
 
     private fun getDeblocking(deblocking: Int): Int {

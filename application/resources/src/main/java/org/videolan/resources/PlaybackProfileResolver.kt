@@ -30,7 +30,9 @@ package org.videolan.resources
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import android.util.Log
+import org.videolan.tools.KEY_AOUT
 import org.videolan.tools.KEY_HARDWARE_ACCELERATION
 import org.videolan.tools.KEY_PLAYBACK_PROFILE
 import org.videolan.tools.KEY_VIDEO_MATCH_FRAME_RATE
@@ -290,6 +292,29 @@ object PlaybackProfileResolver {
         return deviceProfile(context, prefs).matchRefreshRate
     }
 
+    // ---- audio output
+
+    /** The libvlc short name of the AudioTrack audio output */
+    const val AOUT_AUDIOTRACK_NAME = "audiotrack"
+
+    /**
+     * The libvlc audio output the player is given when the audio output setting was left alone: AudioTrack on Android 13
+     * and later, nothing before (libvlc picks: AAudio for PCM, AudioTrack for compressed audio).
+     * AudioTrack is the libvlc output that can send compressed audio out, which AAudio cannot. A choice of the user
+     * (OpenSL ES) is not decided here, see VLCOptions.getAout.
+     *
+     * @return the name of the output, null to leave it to libvlc
+     */
+    fun defaultAudioOutput(sdkInt: Int = Build.VERSION.SDK_INT): String? =
+            if (sdkInt >= Build.VERSION_CODES.TIRAMISU) AOUT_AUDIOTRACK_NAME else null
+
+    /** What the settings show for the audio output in use */
+    private fun describeAudioOutput(prefs: SharedPreferences): String {
+        val aout = VLCOptions.getAout(prefs) ?: return "libvlc automatic (AAudio for PCM, AudioTrack for compressed audio)"
+        if (aout != AOUT_AUDIOTRACK_NAME) return aout
+        return if (defaultAudioOutput() != null && prefs.getString(KEY_AOUT, "0") != "1") "AudioTrack (default from Android 13)" else "AudioTrack"
+    }
+
     // ---- what the settings show
 
     /** A line for the video settings that says what was decided for this device, so that it can be checked without a log */
@@ -302,7 +327,8 @@ object PlaybackProfileResolver {
                 "video output: ${device.vout ?: "libvlc default"}, resolution: ${device.preferredResolution?.let { "${it}p" } ?: "libvlc default"}, " +
                 "refresh rate matching: ${if (device.matchRefreshRate) "on" else "off"}, Dolby Vision bridge: $bridge)\n" +
                 "GPU: ${caps.hardware.glRenderer.ifBlank { "unknown" }} - chip: ${caps.hardware.socManufacturer} ${caps.hardware.socModel}".trim() +
-                "\nScreen: ${caps.display.describe()}"
+                "\nScreen: ${caps.display.describe()}" +
+                "\nAudio output: ${describeAudioOutput(prefs)}"
     }
 
     private fun logOnce(message: String) {

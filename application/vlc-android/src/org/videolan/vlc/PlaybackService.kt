@@ -221,6 +221,7 @@ import java.util.Calendar
 import kotlin.math.absoluteValue
 
 private const val TAG = "VLC/PlaybackService"
+private const val ATMOS_ROUTER_TAG = "VLC/AtmosRouter"
 
 class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineScope, SchedulerCallback, PlaybackServiceCallback {
     override val context: Context get() = this
@@ -2137,9 +2138,15 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         val mode = AtmosRoutingMode.fromPref(settings.getString(KEY_ATMOS_ROUTING_MODE, AtmosRoutingMode.AUTO.prefValue))
         // like libvlc, digital output is only there with the AudioTrack output (the default output counts)
         val digitalCapable = VLCOptions.getAout(settings)?.contains("audiotrack") ?: true
-        val plan = AtmosRoutingPolicy.plan(mode, atmosDetector.capabilities, digitalCapable)
+        val caps = atmosDetector.capabilities
+        val plan = AtmosRoutingPolicy.plan(mode, caps, digitalCapable)
         val accepted = playlistManager.player.applyAudioRoute(plan)
-        if (atmosRoute.value != plan) atmosRoute.value = plan
+        if (atmosRoute.value != plan) {
+            Log.i(ATMOS_ROUTER_TAG, "mode=${mode.prefValue} route=${caps.route}${if (caps.routeName.isEmpty()) "" else " (${caps.routeName})"} " +
+                    "maxChannels=${caps.maxChannels} stereoOnly=${caps.stereoOnly} -> ${plan.path} device=${plan.forcedDevice ?: "follows the outputs"} " +
+                    "digitalOutput=${plan.digitalOutput} accepted=$accepted${if (plan.unavailable) " (the chosen mode is not available here)" else ""}")
+            atmosRoute.value = plan
+        }
         return accepted
     }
 
