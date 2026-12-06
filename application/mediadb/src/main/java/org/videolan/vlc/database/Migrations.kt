@@ -277,6 +277,13 @@ val migration_37_38 = object:Migration(37, 38) {
     }
 }
 
+/** Adds the custom TV guides of the Streams screen (Phase 5). The SQL must match what Room generates for [org.videolan.vlc.mediadb.models.CustomGuide]. */
+val migration_38_39 = object:Migration(38, 39) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("CREATE TABLE IF NOT EXISTS `custom_guide` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `logo_uri` TEXT, `m3u_url` TEXT NOT NULL, `xmltv_url` TEXT, `last_synced` INTEGER NOT NULL)")
+    }
+}
+
 @OptIn(DelicateCoroutinesApi::class)
 fun populateDB(context: Context) = GlobalScope.launch(Dispatchers.IO) {
     val uris = listOf(AndroidDevices.MediaFolders.EXTERNAL_PUBLIC_MOVIES_DIRECTORY_URI,

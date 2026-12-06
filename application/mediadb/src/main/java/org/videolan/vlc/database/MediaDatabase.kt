@@ -31,6 +31,7 @@ import org.videolan.tools.SingletonHolder
 import org.videolan.vlc.mediadb.Converters
 import org.videolan.vlc.mediadb.models.BrowserFav
 import org.videolan.vlc.mediadb.models.CustomDirectory
+import org.videolan.vlc.mediadb.models.CustomGuide
 import org.videolan.vlc.mediadb.models.EqualizerBand
 import org.videolan.vlc.mediadb.models.EqualizerEntry
 import org.videolan.vlc.mediadb.models.ExternalSub
@@ -40,7 +41,7 @@ import org.videolan.vlc.mediadb.models.Widget
 
 private const val DB_NAME = "vlc_database"
 
-@Database(entities = [ExternalSub::class, Slave::class, BrowserFav::class, CustomDirectory::class, Widget::class, EqualizerBand::class, EqualizerEntry::class, TrackVideoLink::class], version = 38, exportSchema = false)
+@Database(entities = [ExternalSub::class, Slave::class, BrowserFav::class, CustomDirectory::class, Widget::class, EqualizerBand::class, EqualizerEntry::class, TrackVideoLink::class, CustomGuide::class], version = 39, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class MediaDatabase: RoomDatabase() {
     abstract fun externalSubDao(): ExternalSubDao
@@ -50,6 +51,7 @@ abstract class MediaDatabase: RoomDatabase() {
     abstract fun customDirectoryDao(): CustomDirectoryDao
     abstract fun equalizerDao(): EqualizerDao
     abstract fun trackVideoLinkDao(): TrackVideoLinkDao
+    abstract fun customGuideDao(): CustomGuideDao
 
     companion object : SingletonHolder<MediaDatabase, Context>({ buildDatabase(it.applicationContext) })
 }
@@ -65,7 +67,7 @@ private fun buildDatabase(context: Context) = Room.databaseBuilder(context.appli
                 migration_25_26, migration_26_27, migration_27_28, migration_28_29,
                 migration_29_30, migration_30_31, migration_31_32, migration_32_33,
                 migration_33_34, migration_34_35, migration_35_36, migration_36_37,
-                migration_37_38)
+                migration_37_38, migration_38_39)
         .addCallback(object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) { if (!AndroidDevices.isTv) populateDB(context) }
         })

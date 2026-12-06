@@ -1516,4 +1516,26 @@
     <string name="switch_to_video">Switch to video</string>
     <string name="switch_to_audio">Switch to audio</string>
     <string name="switch_video_failed">The linked media can\'t be opened</string>
+    <string name="guides">TV guides</string>
+    <string name="guide_add">Add a TV guide</string>
+    <string name="guide_edit">Edit guide</string>
+    <string name="guide_refresh">Reload guide</string>
+    <string name="guide_remove">Remove guide</string>
+    <string name="guide_name">Name</string>
+    <string name="guide_m3u_url">Channel list address (M3U)</string>
+    <string name="guide_xmltv_url">Programme listing address (XMLTV, optional)</string>
+    <string name="guide_logo_choose">Choose logo</string>
+    <string name="guide_logo_remove">Remove logo</string>
+    <string name="guide_logo_no_picker">No app on this device can pick a picture</string>
+    <string name="guide_name_required">Enter a name</string>
+    <string name="guide_url_invalid">Enter a web address starting with http:// or https://</string>
+    <string name="guide_remove_confirm">Remove the guide %1$s? Nothing else is deleted.</string>
+    <string name="guide_reload_scheduled">The guide is downloaded again the next time you open it</string>
+    <string name="guide_load_failed">The guide could not be loaded: %1$s</string>
+    <string name="guide_no_channels">This list has no channels</string>
+    <string name="guide_no_programmes">No programme information for this channel</string>
+    <string name="guide_all_groups">All channels</string>
+    <string name="guide_search_hint">Search channels</string>
+    <string name="guide_now_line">Now: %1$s (until %2$s)</string>
+    <string name="guide_next_line">Next: %1$s (%2$s)</string>
 </resources>

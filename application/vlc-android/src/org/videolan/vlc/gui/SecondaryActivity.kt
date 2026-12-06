@@ -62,6 +62,7 @@ import org.videolan.vlc.gui.browser.KEY_JUMP_TO
 import org.videolan.vlc.gui.browser.KEY_MEDIA
 import org.videolan.vlc.gui.browser.MLStorageBrowserFragment
 import org.videolan.vlc.gui.browser.NetworkBrowserFragment
+import org.videolan.vlc.gui.guide.GuideChannelsFragment
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.network.MRLPanelFragment
 import org.videolan.vlc.gui.video.VideoGridFragment
@@ -206,6 +207,14 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
             }
             ABOUT -> fragment = AboutFragment()
             STREAMS -> fragment = MRLPanelFragment()
+            GUIDE_CHANNELS -> {
+                fragment = GuideChannelsFragment().apply {
+                    arguments = bundleOf(
+                        GuideChannelsFragment.KEY_GUIDE_ID to
+                                intent.getLongExtra(GuideChannelsFragment.KEY_GUIDE_ID, 0L)
+                    )
+                }
+            }
             HISTORY -> fragment = HistoryFragment()
             VIDEO_GROUP_LIST -> {
                 fragment = VideoGridFragment().apply {
@@ -240,6 +249,7 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
         const val ALBUMS_SONGS = "albumsSongs"
         const val ABOUT = "about"
         const val STREAMS = "streams"
+        const val GUIDE_CHANNELS = "guide_channels"
         const val HISTORY = "history"
         const val VIDEO_GROUP_LIST = "videoGroupList"
         const val STORAGE_BROWSER = "storage_browser"
