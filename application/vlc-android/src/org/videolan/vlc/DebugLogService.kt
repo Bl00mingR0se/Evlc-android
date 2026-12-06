@@ -51,6 +51,7 @@ import org.videolan.tools.getContextWithLocale
 import org.videolan.vlc.gui.DebugLogActivity
 import org.videolan.vlc.gui.helpers.FeedbackUtil
 import org.videolan.vlc.gui.helpers.NotificationHelper
+import org.videolan.vlc.media.FrozenStateWatcher
 import java.io.BufferedWriter
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -269,6 +270,7 @@ class DebugLogService : Service(), Logcat.Callback, Runnable {
 
         private var bound = false
         private var iDebugLogService: IDebugLogService? = null
+        private var watchedBinder: IBinder? = null
         private val handler = Handler(Looper.getMainLooper())
         private var isStarted = false
 
@@ -300,6 +302,9 @@ class DebugLogService : Service(), Logcat.Callback, Runnable {
             override fun onServiceConnected(name: ComponentName, service: IBinder) {
                 synchronized(this@Client) {
                     iDebugLogService = IDebugLogService.Stub.asInterface(service)
+                    // This service runs in its own process: the system freezes it with the app, it is logged (Android 16+)
+                    watchedBinder = service
+                    FrozenStateWatcher.watch(service, "the debug log service")
                     try {
                         iDebugLogService!!.registerCallback(iDebugLogServiceCallbackStub)
                     } catch (e: RemoteException) {
@@ -387,6 +392,8 @@ class DebugLogService : Service(), Logcat.Callback, Runnable {
 
         fun release() {
             if (bound) {
+                FrozenStateWatcher.unwatch(watchedBinder)
+                watchedBinder = null
                 synchronized(this) {
                     if (iDebugLogService != null) {
                         try {

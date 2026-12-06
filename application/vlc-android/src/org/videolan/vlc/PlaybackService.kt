@@ -184,6 +184,7 @@ import org.videolan.vlc.media.AtmosCapabilityDetector
 import org.videolan.vlc.media.AtmosRoutePlan
 import org.videolan.vlc.media.AtmosRoutingMode
 import org.videolan.vlc.media.AtmosRoutingPolicy
+import org.videolan.vlc.media.FreezeGuard
 import org.videolan.vlc.media.MediaSessionBrowser
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
@@ -786,6 +787,8 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         playlistManager = PlaylistManager(this)
         // A recording left behind by an app that was closed while recording is saved like the others
         lifecycleScope.launch(Dispatchers.IO) { RecordingManager.recoverLeftovers(applicationContext) }
+        // Why the earlier processes of the app ended, in the log (the system may have killed one that it had frozen)
+        lifecycleScope.launch(Dispatchers.IO) { FreezeGuard.logPreviousExits(applicationContext) }
         Util.checkCpuCompatibility(this)
 
         medialibrary = Medialibrary.getInstance()

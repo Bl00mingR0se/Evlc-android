@@ -23,6 +23,7 @@ import org.videolan.tools.*
 import org.videolan.vlc.*
 import org.videolan.vlc.gui.dialogs.VideoTracksDialog
 import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
 import kotlin.math.absoluteValue
@@ -36,6 +37,28 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     val progress by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Progress>().apply { value = Progress() } }
     val speed by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Float>().apply { value = 1.0F } }
     private val slaveRepository by lazy { SlaveRepository.getInstance(context) }
+
+    /**
+     * Gives up the audio output of an audio playback that stays paused in the background, so that it is not open in a
+     * process that the system freezes, and takes it up again when the playback goes on.
+     */
+    val freezeGuard = FreezeGuard(context, this)
+
+    /**
+     * What it takes to open again the media of a player that was released while paused ([releaseForIdle]).
+     *
+     * @property uri the address of the media that was loaded in the player
+     * @property timeMs the position of the playback, in milliseconds, at which it goes on
+     * @property length the length of the media, in milliseconds
+     * @property rate the playback speed
+     */
+    class IdleSnapshot(val uri: String, timeMs: Long, val length: Long, val rate: Float) {
+        @Volatile var timeMs: Long = timeMs
+    }
+
+    /** Not null from the release of an idle player ([releaseForIdle]) until the playback is opened again or stopped */
+    @Volatile var idleSnapshot: IdleSnapshot? = null
+        private set
 
     /** How compressed Dolby audio has to be routed ([AtmosRoutingPolicy]). Kept so that a new libvlc player gets it too. */
     @Volatile var audioRoutePlan: AtmosRoutePlan? = null
@@ -84,6 +107,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     private var mediaplayerEventListener: MediaPlayerEventListener? = null
     internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
         mediaplayerEventListener = listener
+        // A media is opened: whatever was idle is not anymore
+        idleSnapshot = null
+        freezeGuard.onPlaying()
         resetPlaybackState(time, media.duration)
         mediaplayer.setEventListener(null)
         withContext(Dispatchers.IO) { if (!mediaplayer.isReleased) mediaplayer.media = media.apply { if (hasRenderer) parse() } }
@@ -120,11 +146,66 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         release(mp)
     }
 
+    /**
+     * Releases the player of an audio playback that is paused and gives it a new, empty one, while what the user
+     * sees stays: the playback is still paused, at the same position. [FreezeGuard] does it when the audio stayed
+     * paused in the background, because a process that the system freezes must not hold an open audio output.
+     * [PlaybackController.play][org.videolan.vlc.media.player.PlaybackController.play] opens the media again at
+     * [IdleSnapshot.timeMs] when the playback goes on.
+     *
+     * @return what it takes to open the media again, null when the player is not in a state to be released
+     */
+    @MainThread
+    fun releaseForIdle(): IdleSnapshot? {
+        val old = mediaplayer
+        if (!canReleaseForIdle()) return null
+        val uri = old.media?.uri?.toString() ?: return null
+        val time = try {
+            old.time
+        } catch (e: Exception) {
+            -1L
+        }
+        val position = if (time > 0L) time else getCurrentTime()
+        val snapshot = IdleSnapshot(uri, position, getLength(), getRate())
+        val volume = old.volume
+        val state = playbackState
+        disposePlayer(old)
+        mediaplayer = newMediaPlayer()
+        if (volume > 100) mediaplayer.volume = volume
+        // The playback is released, not stopped: it stays paused, at the same position
+        playbackState = state
+        lastTime = position
+        updateProgress(position, snapshot.length)
+        idleSnapshot = snapshot
+        return snapshot
+    }
+
+    /** True for an audio playback that is paused and can be opened again where it was: not a video, a stream that cannot seek, a cast or a recording. */
+    private fun canReleaseForIdle() = isPaused() && !mediaplayer.isReleased && mediaplayer.hasMedia() && seekable
+            && !hasRenderer && !RecordingManager.isRecording && !isVideoPlaying() && getVideoTracksCount() == 0
+
+    /** A seek while the player is released: it changes where the playback goes on, nothing else. */
+    private fun seekIdle(snapshot: IdleSnapshot, time: Long) {
+        val target = if (snapshot.length > 0L) time.coerceIn(0L, snapshot.length) else time.coerceAtLeast(0L)
+        snapshot.timeMs = target
+        lastTime = target
+        updateProgress(newTime = target)
+    }
+
     fun setPosition(position: Float) {
+        idleSnapshot?.let {
+            // Without a length a position in percent means nothing
+            if (it.length > 0L) seekIdle(it, (position * it.length).toLong())
+            return
+        }
         if (seekable && mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.position = position
     }
 
     fun setTime(time: Long, fast:Boolean = false) {
+        idleSnapshot?.let {
+            seekIdle(it, time)
+            return
+        }
         if (seekable && mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.setTime(time, fast)
     }
 
@@ -203,7 +284,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun getSpuDelay() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.spuDelay else 0L
 
-    fun getRate() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased && playbackState != PlaybackStateCompat.STATE_STOPPED) mediaplayer.rate else 1.0f
+    fun getRate() = idleSnapshot?.rate ?: if (mediaplayer.hasMedia() && !mediaplayer.isReleased && playbackState != PlaybackStateCompat.STATE_STOPPED) mediaplayer.rate else 1.0f
 
     fun setSpuDelay(delay: Long) = !mediaplayer.isReleased && mediaplayer.hasMedia() && mediaplayer.setSpuDelay(delay)
 
@@ -240,6 +321,12 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun release(player: MediaPlayer = mediaplayer) {
+        disposePlayer(player)
+        setPlaybackStopped()
+    }
+
+    /** Releases [player] and the media that it plays, the state of the playback is left as it is. */
+    private fun disposePlayer(player: MediaPlayer) {
         player.setEventListener(null)
         if (isVideoPlaying()) player.vlcVout.detachViews()
         releaseMedia()
@@ -252,7 +339,6 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
                 }
             } else player.release()
         }
-        setPlaybackStopped()
     }
 
     fun setSlaves(media: IMedia, mw: MediaWrapper) = launch {
@@ -286,6 +372,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun getCurrentTime() = progress.value?.time ?: 0L
+
+    /** The position of the player in milliseconds, the one where the playback goes on when the player was released while idle */
+    fun getRealTime(): Long = idleSnapshot?.timeMs ?: mediaplayer.time
 
     fun getLength() = progress.value?.length ?: 0L
 
@@ -371,8 +460,14 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         launch(Dispatchers.Main.immediate) {
             for (event in eventChannel) {
                 when (event.type) {
-                    MediaPlayer.Event.Playing -> playbackState = PlaybackStateCompat.STATE_PLAYING
-                    MediaPlayer.Event.Paused -> playbackState = PlaybackStateCompat.STATE_PAUSED
+                    MediaPlayer.Event.Playing -> {
+                        playbackState = PlaybackStateCompat.STATE_PLAYING
+                        freezeGuard.onPlaying()
+                    }
+                    MediaPlayer.Event.Paused -> {
+                        playbackState = PlaybackStateCompat.STATE_PAUSED
+                        freezeGuard.onPaused()
+                    }
                     MediaPlayer.Event.EncounteredError -> setPlaybackStopped()
                     MediaPlayer.Event.PausableChanged -> pausable = event.pausable
                     MediaPlayer.Event.SeekableChanged -> seekable = event.seekable
@@ -403,6 +498,8 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     private fun setPlaybackStopped() {
+        idleSnapshot = null
+        freezeGuard.onStopped()
         playbackState = PlaybackStateCompat.STATE_STOPPED
         updateProgress(0L, 0L)
         lastTime = 0L

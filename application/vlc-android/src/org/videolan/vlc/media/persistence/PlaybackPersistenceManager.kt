@@ -193,7 +193,7 @@ class PlaybackPersistenceManager(
         if (mediaItem.uri.scheme.isSchemeFD()) return@outerLaunch
         if (settings.getBoolean(KEY_INCOGNITO, false)) return@outerLaunch
 
-        val time = player.mediaplayer.time
+        val time = player.getRealTime()
         val length = player.getLength()
         val canSwitchToVideo = player.canSwitchToVideo()
 

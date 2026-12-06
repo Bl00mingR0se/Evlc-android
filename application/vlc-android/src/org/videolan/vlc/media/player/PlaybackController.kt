@@ -27,6 +27,8 @@ package org.videolan.vlc.media.player
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.widget.Toast
@@ -99,7 +101,19 @@ class PlaybackController(
     private val mediaFactory = FactoryManager.getFactory(IMediaFactory.factoryId) as IMediaFactory
 
     fun play() {
-        if (playQueue.hasMedia()) player.play()
+        if (!playQueue.hasMedia()) return
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Handler(Looper.getMainLooper()).post { play() }
+            return
+        }
+        // An audio playback that stayed paused in the background has no player anymore, or a stale one (FreezeGuard):
+        // the media is opened again with a new player, at the position where it was paused
+        val resumeAt = player.freezeGuard.prepareResume()
+        if (resumeAt != null) {
+            playlistManager.launch { playIndex(playlistManager.currentIndex, forceResume = true, startTimeOverride = resumeAt) }
+        } else {
+            player.play()
+        }
     }
 
     fun pause() {
@@ -230,7 +244,12 @@ class PlaybackController(
         PlaylistManager.showAudioPlayer.value = PlayerController.playbackState != PlaybackStateCompat.STATE_STOPPED && (item !== null || !player.isVideoPlaying())
     }
 
-    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false) {
+    /**
+     * @param startTimeOverride when it is not negative, the position in milliseconds at which the media starts: the
+     * playback goes on where it was paused after the player was released ([FreezeGuard]). It is not a new playback:
+     * the play count and the metadata of the media are not handled again.
+     */
+    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false, startTimeOverride: Long = -1L) {
         FontCache.await(service.context) {
             service.showToast(service.getString(R.string.font_cache_building), Toast.LENGTH_LONG)
         }
@@ -289,7 +308,8 @@ class PlaybackController(
                     return
                 }
             } else {
-                start = if (forceRestart || playlistManager.audioResumeStatus == ResumeStatus.NEVER) 0L else playlistManager.getStartTime(mw)
+                start = if (startTimeOverride >= 0L) startTimeOverride
+                else if (forceRestart || playlistManager.audioResumeStatus == ResumeStatus.NEVER) 0L else playlistManager.getStartTime(mw)
                 if (start == 0L && (forceRestart || playlistManager.audioResumeStatus == ResumeStatus.NEVER)) playlistManager.savedTime = 0L
                 if (!forceResume && playlistManager.audioResumeStatus == ResumeStatus.ASK && start > 0 && isAppStarted()) {
                     val confirmation = WaitConfirmation(mw.title, index, flags)
@@ -327,7 +347,7 @@ class PlaybackController(
             player.startPlayback(media, eventHandler, start)
             player.setSlaves(media, mw)
             if (browserAudioActive) player.setVolume(0)
-            playlistManager.newMedia = true
+            playlistManager.newMedia = startTimeOverride < 0L
             playlistManager.determinePrevAndNextIndices()
             service.onNewPlayback()
             if (Settings.tvUI && !wasPlaying && settings.getBoolean(KEY_AUDIO_FORCE_OPEN_PLAYER, false)) {
@@ -345,6 +365,7 @@ class PlaybackController(
     }
 
     fun onServiceDestroyed() {
+        player.freezeGuard.detach()
         player.release()
     }
 
