@@ -1811,9 +1811,22 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     @MainThread
     suspend fun startRecording(): Boolean {
         val current = currentMediaWrapper ?: return false
-        if (hasRenderer() || RecordingManager.start(applicationContext, current) == null) return false
+        if (hasRenderer()) return false
+        val recording = RecordingManager.start(applicationContext, current) ?: return false
         reopenCurrentMedia()
+        watchRecording(recording)
         return true
+    }
+
+    /** A recording that writes nothing is not working: it is ended with a message, instead of looking as if it was. */
+    private fun watchRecording(recording: RecordingManager.Session) {
+        lifecycleScope.launch {
+            delay(RecordingManager.NOTHING_WRITTEN_AFTER_MS)
+            if (RecordingManager.isEmpty(recording)) {
+                showToast(getString(R.string.recording_nothing), android.widget.Toast.LENGTH_LONG)
+                stopRecording()
+            }
+        }
     }
 
     /** Ends the recording in progress: the file is closed and moved to the recordings folder. */

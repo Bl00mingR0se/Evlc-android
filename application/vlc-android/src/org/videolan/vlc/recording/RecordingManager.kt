@@ -23,6 +23,9 @@ object RecordingManager {
     /** A file that did not change for this long is not being recorded anymore */
     private const val LEFTOVER_AGE_MS = 2 * 60 * 1000L
 
+    /** A recording that has written nothing after this long is not working (the streams are buffered before they play) */
+    const val NOTHING_WRITTEN_AFTER_MS = 25_000L
+
     /** A recording in progress. [file] is where libvlc writes it, in the storage of the app. */
     class Session(val uri: String, val title: String, val file: File, val startedAt: Long)
 
@@ -36,6 +39,20 @@ object RecordingManager {
     val isRecording: Boolean get() = session != null
 
     fun isRecordingFor(media: MediaWrapper) = session?.uri == media.uri.toString()
+
+    /** True when [recording] is still in progress and nothing was written to its file: the recording does not work. */
+    fun isEmpty(recording: Session) = session === recording && recording.file.length() == 0L
+
+    /**
+     * The player failed while a recording was in progress, which may be because of the recording: it is ended
+     * (what was written, if anything, is still saved).
+     * @return true when a recording was in progress, so that the caller plays the stream again without it
+     */
+    fun abandon(context: Context): Boolean {
+        if (session == null) return false
+        finish(context)
+        return true
+    }
 
     /** Streams can be recorded; a file of the device already is a file. */
     fun canRecord(media: MediaWrapper): Boolean {

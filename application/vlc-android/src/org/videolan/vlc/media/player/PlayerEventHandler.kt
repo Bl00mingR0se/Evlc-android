@@ -45,6 +45,7 @@ import org.videolan.vlc.media.PlaybackServiceCallback
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaylistOrchestrator
+import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
 
@@ -140,6 +141,13 @@ class PlayerEventHandler(
                 }
             }
             MediaPlayer.Event.EncounteredError -> {
+                if (RecordingManager.abandon(service.context)) {
+                    // The recording may be what the stream could not play with: try once more without it
+                    service.showToast(service.getString(R.string.recording_failed), Toast.LENGTH_LONG, true)
+                    val flags = if (player.isVideoPlaying()) MediaWrapper.MEDIA_VIDEO else 0
+                    playlistManager.playIndex(playlistManager.currentIndex, flags, forceResume = true, forceRestart = true)
+                    return
+                }
                 val location: String? = try {
                     playlistManager.getCurrentMedia()?.location
                 } catch (e: NullPointerException) {
