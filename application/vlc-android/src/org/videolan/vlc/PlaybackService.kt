@@ -828,6 +828,8 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         restartPlayer.observe(this, Observer { restartPlaylistManager() })
         headSetDetection.observe(this, Observer { detectHeadset(it) })
         equalizer.observe(this, Observer { setEqualizer(it) })
+        // Whenever the current media changes (new list, next track, a switch), check whether it is linked to a video or an audio track
+        PlaylistManager.currentPlayedMedia.observe(this, Observer { updateLinkedMedia() })
         startAtmosRouting()
         serviceFlow.value = this
         mediaBrowserCompat = MediaBrowserInstance.getInstance(this)
