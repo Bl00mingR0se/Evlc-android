@@ -49,6 +49,8 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
         val showAudioPlayer = MutableLiveData<Boolean>().apply { value = false }
         val currentPlayedMedia = MutableLiveData<MediaWrapper?>().apply { value = null }
         val playingState = MutableLiveData<Boolean>().apply { value = false }
+        /** What the current media can be switched to (its linked music video or audio track), see [PlaybackService.updateLinkedMedia] */
+        val linkedMedia = MutableLiveData<LinkedMedia?>().apply { value = null }
         // The playback will periodically modify the media by saving its meta
         // When playing audio, it will have no impact on UI but will trigger the media modified ML callback
         // On slow devices, it will trigger an unwanted "refresh animation". This flag prevents it
@@ -414,6 +416,29 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
         playQueue.insertItem(position, mw)
     }
 
+
+    /**
+     * Replaces the media at [position] by [replacement] and leaves the rest of the queue as it is.
+     * Both items stand for the same song (audio track <-> music video), so the queue listener is
+     * detached meanwhile: it would otherwise read the swap as a removal of the current media and skip it.
+     *
+     * @return false when there is no media at [position]
+     */
+    @MainThread
+    fun replaceItem(position: Int, replacement: MediaWrapper): Boolean {
+        if (!isValidPosition(position)) return false
+        playQueue.removeEventListener(this)
+        try {
+            playQueue.insertItem(position, replacement)
+            playQueue.remove(position + 1)
+        } finally {
+            playQueue.addEventListener(this)
+        }
+        // Publish the new current media (the setter posts it)
+        if (position == currentIndex) currentIndex = position
+        notifyUpdate()
+        return true
+    }
 
     @MainThread
     fun remove(position: Int) = playQueue.remove(position)

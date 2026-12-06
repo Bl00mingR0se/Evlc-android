@@ -1000,6 +1000,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
         }
         player.updateAtmosBadge(show)
+        player.updateSwitchPill(show)
     }
 
     fun updatePlaybackSpeedChip() {

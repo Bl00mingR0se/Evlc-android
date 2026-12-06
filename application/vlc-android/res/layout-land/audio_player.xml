@@ -281,6 +281,20 @@
                         app:chipIconTint="?attr/audio_chips_text_color"
                         app:iconStartPadding="8dp"
                         tools:text="12h55AM" />
+
+                <!-- "Switch to video": shown when the playing track is linked to a music video (AudioPlayer.showChips) -->
+                <com.google.android.material.chip.Chip
+                        android:id="@+id/switch_media_quick_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/switch_to_video"
+                        android:textColor="?attr/audio_chips_text_color"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="?attr/audio_chips_color"
+                        app:chipIcon="@drawable/ic_video"
+                        app:chipIconTint="?attr/audio_chips_text_color"
+                        app:iconStartPadding="8dp"
+                        tools:visibility="visible" />
             </com.google.android.material.chip.ChipGroup>
 
             <com.google.android.material.textfield.TextInputLayout

@@ -118,6 +118,8 @@ import org.videolan.vlc.util.ContextOption.CTX_FAV_REMOVE
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
+import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
+import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
 import org.videolan.vlc.util.ContextOption.CTX_PLAY_ALL
 import org.videolan.vlc.util.ContextOption.CTX_PLAY_NEXT
 import org.videolan.vlc.util.ContextOption.CTX_RENAME
@@ -461,6 +463,7 @@ open class HeaderMediaListActivity : AudioPlayerContainerActivity(), IEventsHand
                     if (media.type == MediaWrapper.TYPE_STREAM || (media.type == MediaWrapper.TYPE_ALL && isSchemeHttpOrHttps(media.uri.scheme)))
                         addAll(CTX_COPY, CTX_RENAME)
                     if (media.type == MediaWrapper.TYPE_AUDIO) {
+                        add(CTX_LINK_VIDEO)
                         add(CTX_GO_TO_ARTIST)
                         if (BuildConfig.DEBUG) Log.d("CtxPrep", "Artist id is: ${media.artistId}, album artist is: ${media.albumArtistId}")
                         if (media.artistId != media.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
@@ -575,6 +578,7 @@ open class HeaderMediaListActivity : AudioPlayerContainerActivity(), IEventsHand
         val media = audioBrowserAdapter.getItemByPosition(position) as MediaWrapper? ?: return
         when (option) {
             CTX_INFORMATION -> showInfoDialog(media)
+            CTX_LINK_VIDEO -> linkToVideo(media)
             CTX_DELETE -> lifecycleScope.launch { removeItem(position, media) }
             CTX_APPEND -> MediaUtils.appendMedia(this, media.tracks)
             CTX_PLAY_NEXT -> MediaUtils.insertNext(this, media.tracks)

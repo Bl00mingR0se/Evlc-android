@@ -115,6 +115,28 @@
                 android:textSize="12sp"
                 android:visibility="gone" />
 
+        <!-- "Switch to audio" for a video that is linked to an audio track, shown with the controls (VideoPlayerActivity.updateSwitchPill) -->
+        <TextView
+                android:id="@+id/player_switch_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="176dp"
+                android:background="@drawable/bg_atmos_badge"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_play_as_audio"
+                android:drawableTint="@color/white"
+                android:gravity="center_vertical"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/switch_to_audio"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
         <androidx.appcompat.widget.ViewStubCompat
                 android:id="@+id/player_info_stub"
                 android:layout_width="wrap_content"

@@ -211,6 +211,7 @@ import org.videolan.vlc.gui.helpers.UiTools.showPinIfNeeded
 import org.videolan.vlc.gui.helpers.hf.StoragePermissionsDelegate
 import org.videolan.vlc.interfaces.IPlaybackSettingsController
 import org.videolan.vlc.media.AtmosRoutePlan
+import org.videolan.vlc.media.LinkedMedia
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.WaitConfirmation
@@ -277,6 +278,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     private var loadingProgressTextView: TextView? = null
     private var atmosBadgeTextView: TextView? = null
     private val atmosRouteObserver = Observer<AtmosRoutePlan> { updateAtmosBadge() }
+    private var switchPillTextView: TextView? = null
+    private val linkedMediaObserver = Observer<LinkedMedia?> { updateSwitchPill() }
     var enableCloneMode: Boolean = false
     lateinit var orientationMode: PlayerOrientationMode
 
@@ -580,6 +583,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         loadingImageView = findViewById(R.id.player_overlay_loading)
         loadingProgressTextView = findViewById(R.id.player_overlay_loading_progress)
         atmosBadgeTextView = findViewById(R.id.player_atmos_badge)
+        switchPillTextView = findViewById<TextView>(R.id.player_switch_pill)?.also { pill -> pill.setOnClickListener { switchToLinkedAudio() } }
         overlayDelegate.dimStatusBar(true)
         handler.sendEmptyMessageDelayed(LOADING_ANIMATION, LOADING_ANIMATION_DELAY.toLong())
 
@@ -2538,6 +2542,22 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         }
     }
 
+    /**
+     * Shows the "Switch to audio" button, along with the controls, when the video in use is linked to an audio track.
+     */
+    fun updateSwitchPill(controlsShown: Boolean = isShowing) {
+        val pill = switchPillTextView ?: return
+        if (controlsShown && PlaylistManager.linkedMedia.value?.toVideo == false) pill.setVisible() else pill.setGone()
+    }
+
+    /** Replaces the video by the audio track it is linked to, from the same moment, and leaves the video player. */
+    private fun switchToLinkedAudio() {
+        val service = service ?: return
+        lifecycleScope.launch {
+            if (service.switchToLinkedMedia()) switchToAudioMode(true)
+        }
+    }
+
     fun onClickDismissTips(@Suppress("UNUSED_PARAMETER") v: View) {
         tipsDelegate.close()
     }
@@ -2604,11 +2624,13 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             service.addCallback(this)
             service.playlistManager.waitForConfirmation.observe(this, resumeDialogObserver)
             service.atmosRoute.observe(this, atmosRouteObserver)
+            PlaylistManager.linkedMedia.observe(this, linkedMediaObserver)
             //if (isTalkbackIsEnabled()) overlayDelegate.showOverlayTimeout(OVERLAY_INFINITE)
         } else if (this.service != null) {
             this.service?.removeCallback(this)
             this.service?.playlistManager?.waitForConfirmation?.removeObserver(resumeDialogObserver)
             this.service?.atmosRoute?.removeObserver(atmosRouteObserver)
+            PlaylistManager.linkedMedia.removeObserver(linkedMediaObserver)
             this.service = null
             handler.sendEmptyMessage(AUDIO_SERVICE_CONNECTION_FAILED)
             removeDownloadedSubtitlesObserver()

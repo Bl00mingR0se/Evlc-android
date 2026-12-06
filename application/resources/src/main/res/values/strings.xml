@@ -1506,4 +1506,14 @@
     <string name="doc_url" translatable="false">https://docs.videolan.me/vlc-user/android/</string>
     <string name="scroll_to_top">Scroll to top</string>
     <string name="edit_play_queue">Edit play queue</string>
+    <string name="link_to_video">Link to video</string>
+    <string name="link_video_current">Linked to %1$s</string>
+    <string name="link_video_choose_another">Choose another video</string>
+    <string name="link_video_remove">Remove link</string>
+    <string name="link_video_saved">Video linked: %1$s</string>
+    <string name="link_video_removed">Video link removed</string>
+    <string name="link_video_no_picker">No app on this device can pick a video</string>
+    <string name="switch_to_video">Switch to video</string>
+    <string name="switch_to_audio">Switch to audio</string>
+    <string name="switch_video_failed">The linked media can\'t be opened</string>
 </resources>

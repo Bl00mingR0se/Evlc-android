@@ -188,6 +188,8 @@ import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaybackServiceCallback
+import org.videolan.vlc.media.TrackVideoLinks
+import org.videolan.vlc.media.persistence.ResumeStatus
 import org.videolan.vlc.util.AccessControl
 import org.videolan.vlc.util.FlagSet
 import org.videolan.vlc.util.LifecycleAwareScheduler
@@ -1422,6 +1424,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         updateMetadata()
         updateWidget()
         broadcastMetadata()
+        updateLinkedMedia()
     }
 
     override fun onMediaListChanged() {
@@ -1737,6 +1740,61 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         notifyTrackChanged()
         PlaylistManager.showAudioPlayer.value = !isVideoPlaying && !forPopup
         showNotification()
+    }
+
+    /**
+     * Looks up the audio track <-> music video link of the current media and publishes it in
+     * [PlaylistManager.linkedMedia], which the players observe to show their "Switch to video" / "Switch to audio" button.
+     * Called when the current media changes, and when a link is made or removed.
+     */
+    fun updateLinkedMedia() {
+        val uri = currentMediaWrapper?.uri
+        if (uri == null) {
+            PlaylistManager.linkedMedia.postValue(null)
+            return
+        }
+        lifecycleScope.launch {
+            val found = TrackVideoLinks.find(applicationContext, uri)
+            // The media may have changed while the database was read
+            if (currentMediaWrapper?.uri == uri) PlaylistManager.linkedMedia.value = found
+        }
+    }
+
+    private var lastLinkedSwitch = 0L
+
+    /**
+     * Swaps the current media for its linked counterpart (the music video of the playing audio track, or the audio
+     * track of the playing video) and carries on from the same moment of the song, shifted by the offset of the link.
+     * Only the current item of the play queue is replaced, the rest of the queue is kept.
+     *
+     * @return false when nothing was switched: the media is not linked, the linked file cannot be opened any more,
+     * or a switch was made a moment ago (a double tap)
+     */
+    @MainThread
+    suspend fun switchToLinkedMedia(): Boolean {
+        val now = System.currentTimeMillis()
+        if (now - lastLinkedSwitch < 1500L) return false
+        val current = currentMediaWrapper ?: return false
+        val index = playlistManager.currentIndex
+        val found = TrackVideoLinks.find(applicationContext, current.uri) ?: return false
+        val position = getTime()
+        val replacement = withContext(Dispatchers.IO) {
+            if (found.canOpen(applicationContext)) found.createCounterpart(position) else null
+        }
+        if (replacement == null) {
+            showToast(getString(R.string.switch_video_failed), android.widget.Toast.LENGTH_LONG)
+            return false
+        }
+        if (!playlistManager.replaceItem(index, replacement)) return false
+        lastLinkedSwitch = now
+        // Carry on from the same moment, whatever the "resume playback" settings say
+        if (found.toVideo) playlistManager.videoResumeStatus = ResumeStatus.ALWAYS
+        else playlistManager.audioResumeStatus = ResumeStatus.ALWAYS
+        playlistManager.savedTime = replacement.time
+        playlistManager.videoBackground = false
+        playlistManager.playIndex(index, 0, forceResume = true)
+        updateLinkedMedia()
+        return true
     }
 
     fun setVideoTrackEnabled(enabled: Boolean) = playlistManager.setVideoTrackEnabled(enabled)

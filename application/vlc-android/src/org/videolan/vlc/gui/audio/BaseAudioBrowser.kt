@@ -100,6 +100,8 @@ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
+import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
+import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
 import org.videolan.vlc.util.ContextOption.CTX_PLAY
 import org.videolan.vlc.util.ContextOption.CTX_PLAY_AS_AUDIO
 import org.videolan.vlc.util.ContextOption.CTX_PLAY_NEXT
@@ -455,6 +457,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
         val flags: FlagSet<ContextOption> = when (item.itemType) {
             MediaLibraryItem.TYPE_MEDIA -> {
                 createCtxTrackFlags().apply {
+                    if ((item as? MediaWrapper)?.type == MediaWrapper.TYPE_AUDIO) add(CTX_LINK_VIDEO)
                     if ((item as? MediaWrapper)?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                     if ((item as? MediaWrapper)?.artistId != (item as? MediaWrapper)?.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
                 }
@@ -550,6 +553,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
                 i.flags = i.flags or Intent.FLAG_ACTIVITY_NO_HISTORY
                 startActivity(i)
             }
+            CTX_LINK_VIDEO -> (media as? MediaWrapper)?.let { requireActivity().linkToVideo(it) }
             CTX_DELETE -> removeItem(media)
             CTX_APPEND -> MediaUtils.appendMedia(requireActivity(), media.tracks)
             CTX_PLAY_NEXT -> MediaUtils.insertNext(requireActivity(), media.tracks)

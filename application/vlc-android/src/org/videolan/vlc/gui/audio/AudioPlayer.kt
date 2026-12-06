@@ -136,6 +136,8 @@ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
+import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
+import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
 import org.videolan.vlc.util.ContextOption.CTX_REMOVE_FROM_PLAYLIST
 import org.videolan.vlc.util.ContextOption.CTX_SET_RINGTONE
 import org.videolan.vlc.util.ContextOption.CTX_SHARE
@@ -202,6 +204,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         playlistModel = PlaylistModel.get(this)
         playlistModel.progress.observe(this@AudioPlayer) { it?.let { updateProgress(it) } }
         playlistModel.speed.observe(this@AudioPlayer) { showChips() }
+        PlaylistManager.linkedMedia.observe(this@AudioPlayer) { showChips() }
         playlistModel.filteringState.observe(this@AudioPlayer) {
             callback.longPressDragEnable = !it
             if (isTablet() || AndroidDevices.isTv) {
@@ -335,6 +338,10 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
             showChips()
             true
         }
+        binding.switchMediaQuickAction.setOnClickListener {
+            val service = playlistModel.service ?: return@setOnClickListener
+            lifecycleScope.launch { service.switchToLinkedMedia() }
+        }
 
         binding.songTitle?.setOnClickListener { coverMediaSwitcherListener.onTextClicked() }
         binding.songSubtitle?.setOnClickListener { coverMediaSwitcherListener.onTextClicked() }
@@ -379,12 +386,14 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     fun isTablet() = requireActivity().isTablet()
 
     fun showChips() {
-        if (playlistModel.speed.value == 1.0F && PlaybackService.playerSleepTime.value == null) {
+        val canSwitchToVideo = PlaylistManager.linkedMedia.value?.toVideo == true
+        if (playlistModel.speed.value == 1.0F && PlaybackService.playerSleepTime.value == null && !canSwitchToVideo) {
             binding.playbackChips.setGone()
         } else {
             binding.playbackChips.setVisible()
             binding.playbackSpeedQuickAction.setGone()
             binding.sleepQuickAction.setGone()
+            if (canSwitchToVideo) binding.switchMediaQuickAction.setVisible() else binding.switchMediaQuickAction.setGone()
             playlistModel.speed.value?.let {
                 if (it != 1.0F) binding.playbackSpeedQuickAction.setVisible()
                 binding.playbackSpeedQuickAction.text = it.formatRateString()
@@ -467,6 +476,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
                     playlistAdapter.notifyItemChanged(position)
                 }
                 CTX_SHARE -> lifecycleScope.launch { (requireActivity() as AppCompatActivity).share(playlistAdapter.getItemByPosition(position)) }
+                CTX_LINK_VIDEO -> requireActivity().linkToVideo(playlistAdapter.getItemByPosition(position))
                 else -> {}
             }
         }
@@ -486,6 +496,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
             if (item?.uri?.scheme != "content") addAll(CTX_ADD_TO_PLAYLIST, CTX_SET_RINGTONE, CTX_SHARE)
             if (item?.album != null) add(CTX_GO_TO_ALBUM)
             if (item?.artist != null) add(CTX_GO_TO_ARTIST)
+            if (item?.type == MediaWrapper.TYPE_AUDIO) add(CTX_LINK_VIDEO)
             if (item?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
         }
         showContext(activity, ctxReceiver, position, item, flags)
