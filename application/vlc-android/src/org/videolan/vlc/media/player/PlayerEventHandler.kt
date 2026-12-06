@@ -36,7 +36,9 @@ import org.videolan.libvlc.util.AndroidUtil
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.resources.AndroidDevices
+import org.videolan.resources.PlaybackProfileResolver
 import org.videolan.tools.KEY_ALWAYS_FAST_SEEK
+import org.videolan.tools.KEY_HARDWARE_ACCELERATION
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
@@ -148,6 +150,8 @@ class PlayerEventHandler(
                     playlistManager.playIndex(playlistManager.currentIndex, flags, forceResume = true, forceRestart = true)
                     return
                 }
+                // E-VLC: a video that cannot be decoded by the hardware is tried once more with software decoding
+                if (retryWithSoftwareDecoding()) return
                 val location: String? = try {
                     playlistManager.getCurrentMedia()?.location
                 } catch (e: NullPointerException) {
@@ -202,5 +206,27 @@ class PlayerEventHandler(
         mw.updateMeta(player.mediaplayer)
         service.onMediaListChanged()
         service.showNotification()
+    }
+
+    /**
+     * Hardware decoding is the default, software decoding only comes after it failed (or when the user chose it).
+     * The media gets the "no hardware acceleration" flag and is started again at the same place, once.
+     *
+     * @return true if the media was started again
+     */
+    private suspend fun retryWithSoftwareDecoding(): Boolean {
+        val media = try {
+            playlistManager.getCurrentMedia()
+        } catch (e: NullPointerException) {
+            null
+        } ?: return false
+        // only a video that was started as a video: a background audio playback of it has no picture to decode
+        if (media.type != MediaWrapper.TYPE_VIDEO || !media.hasFlag(MediaWrapper.MEDIA_VIDEO) || media.hasFlag(MediaWrapper.MEDIA_NO_HWACCEL)) return false
+        if (settings.getString(KEY_HARDWARE_ACCELERATION, "-1") == "0") return false
+        media.addFlags(MediaWrapper.MEDIA_NO_HWACCEL)
+        Log.w(PlaybackProfileResolver.TAG, "Playback failed with hardware decoding: trying again with software decoding")
+        service.showToast(service.getString(R.string.hardware_decoding_failed_software), Toast.LENGTH_SHORT, true)
+        playlistManager.playIndex(playlistManager.currentIndex, MediaWrapper.MEDIA_VIDEO, forceResume = true, forceRestart = true)
+        return true
     }
 }

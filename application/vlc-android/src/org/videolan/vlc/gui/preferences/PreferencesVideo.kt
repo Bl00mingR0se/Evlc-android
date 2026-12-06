@@ -25,9 +25,15 @@ package org.videolan.vlc.gui.preferences
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.videolan.resources.AppContextProvider
+import org.videolan.resources.PlaybackProfileResolver
 import org.videolan.resources.VLCInstance
+import org.videolan.tools.KEY_PLAYBACK_PROFILE
+import org.videolan.tools.KEY_PLAYBACK_PROFILE_INFO
 import org.videolan.tools.KEY_PREFERRED_RESOLUTION
 import org.videolan.tools.POPUP_FORCE_LEGACY
 import org.videolan.tools.PREF_SHOW_VIDEO_SETTINGS_DISCLAIMER
@@ -58,6 +64,20 @@ class PreferencesVideo : BasePreferenceFragment(), SharedPreferences.OnSharedPre
         preferenceScreen.sharedPreferences!!.registerOnSharedPreferenceChangeListener(this)
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateProfileInfo()
+    }
+
+    /** Shows what the playback profile decided for this device, so that it can be checked without a log */
+    private fun updateProfileInfo() {
+        val appContext = requireContext().applicationContext
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.Default) { PlaybackProfileResolver.describe(appContext) }
+            findPreference<Preference>(KEY_PLAYBACK_PROFILE_INFO)?.summary = text
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         preferenceScreen.sharedPreferences!!
@@ -67,11 +87,13 @@ class PreferencesVideo : BasePreferenceFragment(), SharedPreferences.OnSharedPre
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (sharedPreferences == null || key == null) return
         when (key) {
-            KEY_PREFERRED_RESOLUTION -> {
+            KEY_PREFERRED_RESOLUTION, KEY_PLAYBACK_PROFILE -> {
+                // both change what libvlc is started with
                 lifecycleScope.launch {
                     VLCInstance.restart()
                     restartMediaPlayer()
                 }
+                if (key == KEY_PLAYBACK_PROFILE) updateProfileInfo()
             }
             POPUP_FORCE_LEGACY -> {
                 if (sharedPreferences.getBoolean(key, false) && !Permissions.canDrawOverlays(requireActivity())) Permissions.checkDrawOverlaysPermission(requireActivity())

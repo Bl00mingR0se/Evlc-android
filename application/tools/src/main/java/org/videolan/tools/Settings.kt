@@ -381,6 +381,10 @@ const val KEY_AUDIO_DIGITAL_OUTPUT = "audio_digital_output"
 const val KEY_ATMOS_ROUTING_MODE = "atmos_routing_mode"
 /** Read-only line of the advanced settings that shows what the audio output in use can do */
 const val KEY_ATMOS_ROUTING_INFO = "atmos_routing_info"
+/** How the playback profile follows the device: auto, standard (plain libvlc) or compat (compatibility GPU profile) */
+const val KEY_PLAYBACK_PROFILE = "evlc_playback_profile"
+/** Read-only line of the video settings that shows what was decided for this device */
+const val KEY_PLAYBACK_PROFILE_INFO = "evlc_playback_profile_info"
 const val KEY_ENABLE_TIME_STRETCHING_AUDIO = "enable_time_stretching_audio"
 const val KEY_SUBTITLE_TEXT_ENCODING = "subtitle_text_encoding"
 const val KEY_ENABLE_FRAME_SKIP = "enable_frame_skip"

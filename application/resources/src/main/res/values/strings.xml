@@ -1581,4 +1581,12 @@
     <string name="scan_quarantine_clear">Clear the list</string>
     <string name="scan_quarantine_cleared">Quarantine list cleared. The folders are scanned again</string>
     <string name="scan_quarantine_toast">The library scan crashed twice on %1$s. The file is quarantined, see Advanced settings</string>
+    <string name="evlc_playback_profile_title">Playback profile</string>
+    <string name="evlc_playback_profile_auto">Automatic (follows this device)</string>
+    <string name="evlc_playback_profile_standard">Standard (plain libvlc, no device tweaks)</string>
+    <string name="evlc_playback_profile_compat">Compatibility (gentle GPU profile)</string>
+    <string name="evlc_playback_profile_info_title">Detected for this device</string>
+    <string name="dv_bridge_standard_player">Standard player</string>
+    <string name="dv_bridge_fallback">Dolby Vision playback was not possible here. Using the standard player.</string>
+    <string name="hardware_decoding_failed_software">Hardware decoding failed. Trying software decoding.</string>
 </resources>

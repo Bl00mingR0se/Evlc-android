@@ -48,7 +48,6 @@ import org.videolan.tools.KEY_DEBLOCKING
 import org.videolan.tools.KEY_ENABLE_FRAME_SKIP
 import org.videolan.tools.KEY_ENABLE_TIME_STRETCHING_AUDIO
 import org.videolan.tools.KEY_ENABLE_VERBOSE_MODE
-import org.videolan.tools.KEY_HARDWARE_ACCELERATION
 import org.videolan.tools.KEY_NETWORK_CACHING_VALUE
 import org.videolan.tools.KEY_OPENGL
 import org.videolan.tools.KEY_PREFERRED_RESOLUTION
@@ -83,11 +82,6 @@ object VLCOptions {
     private const val AOUT_AAUDIO = 0
     private const val AOUT_AUDIOTRACK = 1
     private const val AOUT_OPENSLES = 2
-
-    private const val HW_ACCELERATION_AUTOMATIC = -1
-    private const val HW_ACCELERATION_DISABLED = 0
-    private const val HW_ACCELERATION_DECODING = 1
-    private const val HW_ACCELERATION_FULL = 2
 
     var audiotrackSessionId = 0
         private set
@@ -196,8 +190,11 @@ object VLCOptions {
             } else options.add("--freetype-outline-opacity=0")
 
 
+            // E-VLC: what the user chose wins; on automatic the playback profile of the device gives the default
+            val profile = PlaybackProfileResolver.deviceProfile(context, pref)
             if (opengl == 1) options.add("--vout=gles2,none")
             else if (opengl == 0) options.add("--vout=android_display,none")
+            else profile.vout?.let { options.add("--vout=$it") }
             options.add("--keystore")
             options.add(if (AndroidUtil.isMarshMallowOrLater) "file_crypt,none" else "file_plaintext,none")
             options.add("--keystore-file")
@@ -240,7 +237,8 @@ object VLCOptions {
             if (soundFontFile.exists()) {
                 options.add("--soundfont=${soundFontFile.path}")
             }
-            options.add("--preferred-resolution=${pref.getString(KEY_PREFERRED_RESOLUTION, "-1")!!}")
+            val preferredResolution = pref.getString(KEY_PREFERRED_RESOLUTION, "-1")!!
+            options.add("--preferred-resolution=${if (preferredResolution == "-1") (profile.preferredResolution ?: -1) else preferredResolution}")
             if (BuildConfig.DEBUG) Log.d(this::class.java.simpleName, "VLC Options: ${options.joinToString(" ")}")
             return options
         }
@@ -303,28 +301,35 @@ object VLCOptions {
         return scheme in NETWORK_STREAM_SCHEMES
     }
 
-    fun setMediaOptions(media: IMedia, context: Context, flags: Int, hasRenderer: Boolean) {
+    /**
+     * @param width the width of the picture if the media is known to have one, else 0 (E-VLC: pictures beyond 4K are not left to direct rendering)
+     */
+    fun setMediaOptions(media: IMedia, context: Context, flags: Int, hasRenderer: Boolean, width: Int = 0, height: Int = 0) {
         val noHardwareAcceleration = flags and MediaWrapper.MEDIA_NO_HWACCEL != 0
         val noVideo = flags and MediaWrapper.MEDIA_VIDEO == 0
         val paused = flags and MediaWrapper.MEDIA_PAUSED != 0
-        var hardwareAcceleration = HW_ACCELERATION_DISABLED
         val prefs = Settings.getInstance(context)
 
-        if (!noHardwareAcceleration) {
-            try {
-                hardwareAcceleration = Integer.parseInt(prefs.getString(KEY_HARDWARE_ACCELERATION, "$HW_ACCELERATION_AUTOMATIC")!!)
-            } catch (ignored: NumberFormatException) {}
-
-        }
-        if (hardwareAcceleration == HW_ACCELERATION_DISABLED)
-            media.setHWDecoderEnabled(false, false)
-        else if (hardwareAcceleration == HW_ACCELERATION_FULL || hardwareAcceleration == HW_ACCELERATION_DECODING) {
-            media.setHWDecoderEnabled(true, true)
-            if (hardwareAcceleration == HW_ACCELERATION_DECODING) {
-                media.addOption(":no-mediacodec-dr")
-                media.addOption(":no-omxil-dr")
+        // E-VLC: three tiers instead of a jump from full acceleration to software decoding, which washes out HDR colors.
+        // The settings win; on automatic the device decides (PlaybackProfileResolver).
+        if (noVideo) {
+            // nothing is shown: there is no picture to accelerate
+            if (noHardwareAcceleration) media.setHWDecoderEnabled(false, false)
+        } else {
+            val acceleration = PlaybackProfileResolver.accelerationFor(context, prefs, noHardwareAcceleration, width, height)
+            when (acceleration.tier) {
+                AccelerationTier.SOFTWARE -> media.setHWDecoderEnabled(false, false)
+                AccelerationTier.DECODING -> {
+                    media.setHWDecoderEnabled(true, true)
+                    media.addOption(":no-mediacodec-dr")
+                    media.addOption(":no-omxil-dr")
+                }
+                AccelerationTier.FULL -> {
+                    // automatic on a device that copes: libvlc's own defaults, as before
+                    if (acceleration.manual) media.setHWDecoderEnabled(true, true)
+                }
             }
-        } /* else automatic: use default options */
+        }
 
         if (noVideo) media.addOption(":no-video")
         if (paused) media.addOption(":start-paused")

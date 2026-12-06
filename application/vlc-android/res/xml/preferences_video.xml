@@ -4,6 +4,22 @@
                                       xmlns:app="http://schemas.android.com/apk/res-auto"
                                       android:key="video_category"
                                       android:title="@string/video_prefs_category">
+    <ListPreference
+            app:singleLineTitle="false"
+            android:defaultValue="auto"
+            android:entries="@array/evlc_playback_profile_entries"
+            android:entryValues="@array/evlc_playback_profile_values"
+            android:key="evlc_playback_profile"
+            android:summary="%s"
+            android:title="@string/evlc_playback_profile_title"/>
+
+    <Preference
+            app:singleLineTitle="false"
+            android:key="evlc_playback_profile_info"
+            android:persistent="false"
+            android:selectable="false"
+            android:title="@string/evlc_playback_profile_info_title"/>
+
     <CheckBoxPreference
             app:singleLineTitle="false"
             android:defaultValue="false"

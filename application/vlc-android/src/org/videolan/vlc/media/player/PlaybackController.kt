@@ -335,7 +335,7 @@ class PlaybackController(
             }
             media.addOption(":start-time=${start / 1000L}")
             media.addOption(":no-sout-chromecast-video")
-            VLCOptions.setMediaOptions(media, ctx, flags or mw.flags, PlaybackService.hasRenderer())
+            VLCOptions.setMediaOptions(media, ctx, flags or mw.flags, PlaybackService.hasRenderer(), mw.width, mw.height)
             if (!player.hasRenderer) RecordingManager.mediaOptions(mw).forEach { media.addOption(it) }
 
             if (playlistManager.isBenchmark) {

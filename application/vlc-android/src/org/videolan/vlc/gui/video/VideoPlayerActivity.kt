@@ -135,6 +135,7 @@ import org.videolan.resources.PLAY_EXTRA_START_TIME
 import org.videolan.resources.PLAY_EXTRA_SUBTITLES_LOCATION
 import org.videolan.resources.PLAY_FROM_SERVICE
 import org.videolan.resources.PLAY_FROM_VIDEOGRID
+import org.videolan.resources.PlaybackProfileResolver
 import org.videolan.resources.TV_AUDIOPLAYER_ACTIVITY
 import org.videolan.resources.buildPkgString
 import org.videolan.resources.util.parcelable
@@ -1791,8 +1792,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         if (tipsDelegate.currentTip != null) pause()
 
         //if possible, match display with content frame rate
-        val preferMatchFrameRate =
-            settings.getBoolean(KEY_VIDEO_MATCH_FRAME_RATE, false)
+        // (E-VLC: on by default with the compatibility profile of the device, see PlaybackProfileResolver)
+        val preferMatchFrameRate = PlaybackProfileResolver.matchFrameRate(this, settings)
         if (preferMatchFrameRate) {
             val surfaceView = rootView?.findViewById<View>(R.id.surface_video) as SurfaceView
             FrameRateManager(this, service!!).matchFrameRate(surfaceView, window)
@@ -2324,6 +2325,13 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 if (!continueplayback && !fromStart) {
                     if (startTime <= 0L) startTime = IntentGuard.resumeTime(media.time, media.length, "saved position of the media")
                     if (startTime > 0L) service.saveStartTime(startTime)
+                }
+
+                // E-VLC: a single layer Dolby Vision file goes to the Dolby Vision bridge when the screen and a hardware decoder take it
+                if (!resumePlaylist && !continueplayback && !isFinishing &&
+                        DolbyVisionSurfaceBridge.launchIfFit(this, uri, itemTitle ?: media.title, startTime, intent)) {
+                    finish()
+                    return
                 }
 
                 // Handle playback

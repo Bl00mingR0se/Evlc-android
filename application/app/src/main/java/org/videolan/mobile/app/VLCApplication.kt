@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.multidex.MultiDexApplication
 import dagger.hilt.android.HiltAndroidApp
 import org.videolan.libvlc.Dialog
+import org.videolan.resources.DeviceCapabilityParser
 import org.videolan.tools.BitmapCache
 import org.videolan.vlc.ArtworkProvider
 import org.videolan.vlc.util.DialogDelegate
@@ -44,6 +45,12 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
     override fun onCreate() {
         setupApplication()
         super.onCreate()
+        // E-VLC: the GPU and the video decoders are read once per Android build, off the main thread
+        Thread({ DeviceCapabilityParser.warmUp(this) }, "EVLC-DeviceCapabilities").apply {
+            isDaemon = true
+            priority = Thread.MIN_PRIORITY
+            start()
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

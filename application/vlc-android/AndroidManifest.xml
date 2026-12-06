@@ -1023,6 +1023,12 @@
             android:name=".gui.preferences.search.PreferenceSearchActivity"
             android:theme="@style/Theme.VLC"/>
         <activity
+            android:name=".gui.video.DolbyVisionSurfaceBridge"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.VLC.Player" />
+        <activity
             android:name=".gui.video.VideoPlayerActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|navigation"
             android:exported="true"
