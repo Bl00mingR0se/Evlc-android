@@ -1,6 +1,6 @@
 # remove the leading '#' to uncomment lines
 
- app_package_name("org.videolan.vlc.debug")
+ app_package_name("org.medialand.evlc.debug")
  use_tests_in_classes(['org.videolan.vlc.PhoneScreenhotsInstrumentedTest'])
 
 use_adb_root(true)

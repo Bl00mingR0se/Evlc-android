@@ -21,7 +21,8 @@ val remoteAccessVersions = Properties().apply {
     file("buildsystem/remoteaccess.properties").inputStream().use { load(it) }
 }
 
-extra["appId"] = "org.videolan.vlc"
+// E-VLC has its own application ID so that it installs next to the stable VLC (the debug build adds ".debug", see build-logic)
+extra["appId"] = "org.medialand.evlc"
 extra["versionCode"] = versionCodeVal
 extra["vlcMajorVersion"] = vlcMajorVersionVal
 extra["versionName"] = if (vlcMajorVersionVal == 3) "3.80.0 Alpha 7" else "4.0.0-preview - $versionCodeVal"
