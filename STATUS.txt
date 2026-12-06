@@ -1,0 +1,7 @@
+stage:   finished
+job:     failure
+run:     #42 (id 47677877770, attempt 1)
+commit:  80bb948738b784159ac948fe075251c13e3188c9
+time:    2026-12-06T17:16:25Z
+url:     https://github.com/Bl00mingR0se/Evlc-android/actions/runs/47677877770
+build.log lines: 769

@@ -1,0 +1,58 @@
+### machine
+4
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       936Mi        13Gi        44Mi       939Mi        14Gi
+Swap:             0B          0B          0B
+### disk before cleanup
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   57G   88G  40% /
+### disk after cleanup
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   42G  104G  29% /
+### extra swap
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       841Mi        13Gi        45Mi       1.1Gi        14Gi
+Swap:          6.0Gi          0B       6.0Gi
+### debug signing key
+HOME=/home/runner ANDROID_USER_HOME=<unset> ANDROID_SDK_HOME=<unset>
+installed: /home/runner/.android/debug.keystore
+Keystore type: PKCS12
+androiddebugkey, Nov 30, 2026, PrivateKeyEntry, 
+Certificate fingerprint (SHA-256): 40:01:28:4F:7B:B0:5E:AD:9F:4C:3D:50:67:B4:EB:86:65:48:D4:EC:D5:51:68:8B:E3:14:BF:6F:1B:06:8B:31
+### android
+ANDROID_SDK=/usr/local/lib/android/sdk
+ANDROID_NDK=/usr/local/lib/android/sdk/ndk/27.3.13750724
+Pkg.Revision = 27.3.13750724
+/usr/local/lib/android/sdk/build-tools:
+34.0.0
+35.0.0
+35.0.1
+36.0.0
+36.1.0
+37.0.0
+
+/usr/local/lib/android/sdk/platforms:
+android-34
+android-34-ext10
+android-34-ext11
+android-34-ext12
+android-34-ext8
+android-35
+android-35-ext14
+android-35-ext15
+android-36
+android-36-ext18
+android-36-ext19
+android-36.1
+android-37.0
+android-37.1
+android-37.2
+android-37.2-beta1
+android-37.2-beta2
+android-37.2-beta3
+yes: standard output: Broken pipe
+### java
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+JAVA_HOME=/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64

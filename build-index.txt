@@ -1,0 +1,5 @@
+1:### 17:15:22 remote access web UI (pinned release)
+6:### 17:15:24 compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)
+734:FAILURE: Build failed with an exception.
+739:* What went wrong:
+768:BUILD FAILED in 21s
