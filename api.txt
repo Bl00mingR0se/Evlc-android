@@ -1,0 +1,1150 @@
+Compiled from "BuildConfig.java"
+public final class org.videolan.BuildConfig {
+  public static final boolean DEBUG;
+  public static final java.lang.String LIBRARY_PACKAGE_NAME;
+  public static final java.lang.String BUILD_TYPE;
+  public org.videolan.BuildConfig();
+}
+Compiled from "AWindow.java"
+public class org.videolan.libvlc.AWindow implements org.videolan.libvlc.interfaces.IVLCVout {
+  public org.videolan.libvlc.AWindow(org.videolan.libvlc.AWindow$SurfaceCallback);
+  public void setVideoView(android.view.SurfaceView);
+  public void setVideoView(android.view.TextureView);
+  public void setVideoSurface(android.view.Surface, android.view.SurfaceHolder);
+  public void setVideoSurface(android.graphics.SurfaceTexture);
+  public void setSubtitlesView(android.view.SurfaceView);
+  public void setSubtitlesView(android.view.TextureView);
+  public void setSubtitlesSurface(android.view.Surface, android.view.SurfaceHolder);
+  public void setSubtitlesSurface(android.graphics.SurfaceTexture);
+  public void attachViews(org.videolan.libvlc.interfaces.IVLCVout$OnNewVideoLayoutListener);
+  public void attachViews();
+  public void detachViews();
+  public boolean areViewsAttached();
+  public void sendMouseEvent(int, int, int, int);
+  public void setWindowSize(int, int);
+  public void addCallback(org.videolan.libvlc.interfaces.IVLCVout$Callback);
+  public void removeCallback(org.videolan.libvlc.interfaces.IVLCVout$Callback);
+}
+Compiled from "AWindow.java"
+class org.videolan.libvlc.AWindow$NativeLock {
+}
+Compiled from "AWindow.java"
+public interface org.videolan.libvlc.AWindow$SurfaceCallback {
+  public abstract void onSurfacesCreated(org.videolan.libvlc.AWindow);
+  public abstract void onSurfacesDestroyed(org.videolan.libvlc.AWindow);
+}
+Compiled from "AWindow.java"
+class org.videolan.libvlc.AWindow$SurfaceHelper {
+  public void attach();
+  public void release();
+  public boolean isReady();
+  public android.view.Surface getSurface();
+}
+Compiled from "AWindow.java"
+class org.videolan.libvlc.AWindow$SurfaceTextureThread implements java.lang.Runnable,android.graphics.SurfaceTexture$OnFrameAvailableListener {
+  public synchronized void onFrameAvailable(android.graphics.SurfaceTexture);
+  public void run();
+}
+Compiled from "Dialog.java"
+public abstract class org.videolan.libvlc.Dialog {
+  public static final int TYPE_ERROR;
+  public static final int TYPE_LOGIN;
+  public static final int TYPE_QUESTION;
+  public static final int TYPE_PROGRESS;
+  public int getType();
+  public java.lang.String getTitle();
+  public java.lang.String getText();
+  public void setContext(java.lang.Object);
+  public java.lang.Object getContext();
+  public void dismiss();
+  public static void setCallbacks(org.videolan.libvlc.interfaces.ILibVLC, org.videolan.libvlc.Dialog$Callbacks);
+}
+Compiled from "Dialog.java"
+public interface org.videolan.libvlc.Dialog$Callbacks {
+  public abstract void onDisplay(org.videolan.libvlc.Dialog$ErrorMessage);
+  public abstract void onDisplay(org.videolan.libvlc.Dialog$LoginDialog);
+  public abstract void onDisplay(org.videolan.libvlc.Dialog$QuestionDialog);
+  public abstract void onDisplay(org.videolan.libvlc.Dialog$ProgressDialog);
+  public abstract void onCanceled(org.videolan.libvlc.Dialog);
+  public abstract void onProgressUpdate(org.videolan.libvlc.Dialog$ProgressDialog);
+}
+Compiled from "Dialog.java"
+public class org.videolan.libvlc.Dialog$ErrorMessage extends org.videolan.libvlc.Dialog {
+}
+Compiled from "Dialog.java"
+public abstract class org.videolan.libvlc.Dialog$IdDialog extends org.videolan.libvlc.Dialog {
+  public void dismiss();
+}
+Compiled from "Dialog.java"
+public class org.videolan.libvlc.Dialog$LoginDialog extends org.videolan.libvlc.Dialog$IdDialog {
+  public java.lang.String getDefaultUsername();
+  public boolean asksStore();
+  public void postLogin(java.lang.String, java.lang.String, boolean);
+  public void dismiss();
+}
+Compiled from "Dialog.java"
+public class org.videolan.libvlc.Dialog$ProgressDialog extends org.videolan.libvlc.Dialog$IdDialog {
+  public boolean isIndeterminate();
+  public boolean isCancelable();
+  public float getPosition();
+  public java.lang.String getCancelText();
+  public void dismiss();
+}
+Compiled from "Dialog.java"
+public class org.videolan.libvlc.Dialog$QuestionDialog extends org.videolan.libvlc.Dialog$IdDialog {
+  public static final int TYPE_NORMAL;
+  public static final int TYPE_WARNING;
+  public static final int TYPE_ERROR;
+  public int getQuestionType();
+  public java.lang.String getCancelText();
+  public java.lang.String getAction1Text();
+  public java.lang.String getAction2Text();
+  public void postAction(int);
+  public void dismiss();
+}
+Compiled from "FactoryManager.java"
+public class org.videolan.libvlc.FactoryManager {
+  public org.videolan.libvlc.FactoryManager();
+  public static void registerFactory(java.lang.String, org.videolan.libvlc.interfaces.IComponentFactory);
+  public static org.videolan.libvlc.interfaces.IComponentFactory getFactory(java.lang.String);
+}
+Compiled from "LibVLC.java"
+public class org.videolan.libvlc.LibVLC extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.interfaces.ILibVLC$Event> implements org.videolan.libvlc.interfaces.ILibVLC {
+  public org.videolan.libvlc.LibVLC(android.content.Context, java.util.List<java.lang.String>);
+  public org.videolan.libvlc.LibVLC(android.content.Context);
+  public static native java.lang.String version();
+  public static native int majorVersion();
+  public static native java.lang.String compiler();
+  public static native java.lang.String changeset();
+  public android.content.Context getAppContext();
+  public void setUserAgent(java.lang.String, java.lang.String);
+  public static synchronized void loadLibraries();
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "LibVLC.java"
+public class org.videolan.libvlc.LibVLC$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+}
+Compiled from "LibVLCFactory.java"
+public class org.videolan.libvlc.LibVLCFactory implements org.videolan.libvlc.interfaces.ILibVLCFactory {
+  public org.videolan.libvlc.LibVLCFactory();
+  public org.videolan.libvlc.interfaces.ILibVLC getFromOptions(android.content.Context, java.util.List<java.lang.String>);
+  public org.videolan.libvlc.interfaces.ILibVLC getFromContext(android.content.Context);
+}
+Compiled from "Media.java"
+public class org.videolan.libvlc.Media extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.interfaces.IMedia$Event> implements org.videolan.libvlc.interfaces.IMedia {
+  public org.videolan.libvlc.Media(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public org.videolan.libvlc.Media(org.videolan.libvlc.interfaces.ILibVLC, android.net.Uri);
+  public org.videolan.libvlc.Media(org.videolan.libvlc.interfaces.ILibVLC, java.io.FileDescriptor);
+  public org.videolan.libvlc.Media(org.videolan.libvlc.interfaces.ILibVLC, android.content.res.AssetFileDescriptor);
+  public void setEventListener(org.videolan.libvlc.interfaces.IMedia$EventListener);
+  public synchronized android.net.Uri getUri();
+  public long getDuration();
+  public org.videolan.libvlc.MediaList subItems();
+  public boolean parse(int);
+  public boolean parse();
+  public boolean parseAsync(int, int);
+  public boolean parseAsync(int);
+  public boolean parseAsync();
+  public synchronized boolean isParsed();
+  public int getType();
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getTracks(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getTracks();
+  public java.lang.String getMeta(int);
+  public java.lang.String getMeta(int, boolean);
+  public void setHWDecoderEnabled(boolean, boolean);
+  public void setDefaultMediaPlayerOptions();
+  public void addOption(java.lang.String);
+  public void addSlave(org.videolan.libvlc.interfaces.IMedia$Slave);
+  public void clearSlaves();
+  public org.videolan.libvlc.interfaces.IMedia$Slave[] getSlaves();
+  public org.videolan.libvlc.interfaces.IMedia$Stats getStats();
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+  public org.videolan.libvlc.interfaces.IMediaList subItems();
+}
+Compiled from "MediaDiscoverer.java"
+public class org.videolan.libvlc.MediaDiscoverer extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.MediaDiscoverer$Event> {
+  public org.videolan.libvlc.MediaDiscoverer(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public boolean start();
+  public void stop();
+  public void setEventListener(org.videolan.libvlc.MediaDiscoverer$EventListener);
+  public org.videolan.libvlc.MediaList getMediaList();
+  public static org.videolan.libvlc.MediaDiscoverer$Description[] list(org.videolan.libvlc.interfaces.ILibVLC, int);
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "MediaDiscoverer.java"
+public class org.videolan.libvlc.MediaDiscoverer$Description {
+  public final java.lang.String name;
+  public final java.lang.String longName;
+  public final int category;
+}
+Compiled from "MediaDiscoverer.java"
+public class org.videolan.libvlc.MediaDiscoverer$Description$Category {
+  public static final int Devices;
+  public static final int Lan;
+  public static final int Podcasts;
+  public static final int LocalDirs;
+  public org.videolan.libvlc.MediaDiscoverer$Description$Category();
+}
+Compiled from "MediaDiscoverer.java"
+public class org.videolan.libvlc.MediaDiscoverer$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public static final int Started;
+  public static final int Ended;
+}
+Compiled from "MediaDiscoverer.java"
+public interface org.videolan.libvlc.MediaDiscoverer$EventListener extends org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<org.videolan.libvlc.MediaDiscoverer$Event> {
+}
+Compiled from "MediaFactory.java"
+public class org.videolan.libvlc.MediaFactory implements org.videolan.libvlc.interfaces.IMediaFactory {
+  public org.videolan.libvlc.MediaFactory();
+  public org.videolan.libvlc.interfaces.IMedia getFromLocalPath(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public org.videolan.libvlc.interfaces.IMedia getFromUri(org.videolan.libvlc.interfaces.ILibVLC, android.net.Uri);
+  public org.videolan.libvlc.interfaces.IMedia getFromFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, java.io.FileDescriptor);
+  public org.videolan.libvlc.interfaces.IMedia getFromAssetFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, android.content.res.AssetFileDescriptor);
+}
+Compiled from "MediaList.java"
+public class org.videolan.libvlc.MediaList extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.interfaces.IMediaList$Event> implements org.videolan.libvlc.interfaces.IMediaList {
+  public org.videolan.libvlc.MediaList(org.videolan.libvlc.interfaces.ILibVLC);
+  public void setEventListener(org.videolan.libvlc.interfaces.IMediaList$EventListener, android.os.Handler);
+  public synchronized int getCount();
+  public synchronized org.videolan.libvlc.interfaces.IMedia getMediaAt(int);
+  public void onReleaseNative();
+  public synchronized boolean isLocked();
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.MediaPlayer$Event> {
+  public static final int SURFACE_SCALES_COUNT;
+  public org.videolan.libvlc.MediaPlayer(org.videolan.libvlc.interfaces.ILibVLC);
+  public org.videolan.libvlc.MediaPlayer(org.videolan.libvlc.interfaces.IMedia);
+  public org.videolan.libvlc.interfaces.IVLCVout getVLCVout();
+  public void attachViews(org.videolan.libvlc.util.VLCVideoLayout, org.videolan.libvlc.util.DisplayManager, boolean, boolean);
+  public void detachViews();
+  public void updateVideoSurfaces();
+  public void updateVideoDimensions();
+  public void setVideoScale(org.videolan.libvlc.MediaPlayer$ScaleType);
+  public org.videolan.libvlc.MediaPlayer$ScaleType getVideoScale();
+  public void setMedia(org.videolan.libvlc.interfaces.IMedia);
+  public int setRenderer(org.videolan.libvlc.RendererItem);
+  public synchronized boolean hasMedia();
+  public synchronized org.videolan.libvlc.interfaces.IMedia getMedia();
+  public void play();
+  public void playAsset(android.content.Context, java.lang.String) throws java.io.IOException;
+  public void play(android.content.res.AssetFileDescriptor);
+  public void play(java.lang.String);
+  public void play(android.net.Uri);
+  public void play(org.videolan.libvlc.interfaces.IMedia);
+  public void stop();
+  public void setVideoTitleDisplay(int, int);
+  public float getScale();
+  public void setScale(float);
+  public java.lang.String getAspectRatio();
+  public void setAspectRatio(java.lang.String);
+  public int getDisplayFit();
+  public void setDisplayFit(int);
+  public boolean updateViewpoint(float, float, float, float, boolean);
+  public synchronized boolean setAudioOutput(java.lang.String);
+  public synchronized boolean setAudioDigitalOutputEnabled(boolean);
+  public synchronized boolean forceAudioDigitalEncodings(int[]);
+  public void setUseOrientationFromBounds(java.lang.Boolean);
+  public java.lang.Boolean useOrientationFromBounds();
+  public boolean setAudioOutputDevice(java.lang.String);
+  public org.videolan.libvlc.MediaPlayer$Title[] getTitles();
+  public org.videolan.libvlc.MediaPlayer$Chapter[] getChapters(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getTracks(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track getSelectedTrack(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getSelectedTracks(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track getTrackFromID(java.lang.String);
+  public boolean selectTrack(java.lang.String);
+  public void selectTracks(int, java.lang.String);
+  public void unselectTrackType(int);
+  public void setVideoTrackEnabled(boolean);
+  public long getAudioDelay();
+  public boolean setAudioDelay(long);
+  public long getSpuDelay();
+  public boolean setSpuDelay(long);
+  public boolean setEqualizer(org.videolan.libvlc.MediaPlayer$Equalizer);
+  public boolean addSlave(int, android.net.Uri, boolean);
+  public boolean record(java.lang.String, boolean);
+  public boolean addSlave(int, java.lang.String, boolean);
+  public native void setRate(float);
+  public native float getRate();
+  public native boolean isPlaying();
+  public native boolean isSeekable();
+  public native void pause();
+  public native int getPlayerState();
+  public native int getVolume();
+  public native int setVolume(int);
+  public native long getTime();
+  public long setTime(long, boolean);
+  public long setTime(long);
+  public native float getPosition();
+  public void setPosition(float, boolean);
+  public void setPosition(float);
+  public int getTeletext();
+  public void setTeletext(int);
+  public boolean getTeletextTransparency();
+  public void setTeletextTransparency(boolean);
+  public native long getLength();
+  public native int getTitle();
+  public native void setTitle(int);
+  public native int getChapter();
+  public native int previousChapter();
+  public native int nextChapter();
+  public native void setChapter(int);
+  public native void navigate(int);
+  public synchronized void setEventListener(org.videolan.libvlc.MediaPlayer$EventListener);
+  public boolean canDoPassthrough();
+  public native long nativeSetTime(long, boolean);
+  public native void nativeSetPosition(float, boolean);
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Chapter {
+  public final long timeOffset;
+  public final long duration;
+  public final java.lang.String name;
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Equalizer {
+  public static org.videolan.libvlc.MediaPlayer$Equalizer create();
+  public static org.videolan.libvlc.MediaPlayer$Equalizer createFromPreset(int);
+  public static int getPresetCount();
+  public static java.lang.String getPresetName(int);
+  public static int getBandCount();
+  public static float getBandFrequency(int);
+  public float getPreAmp();
+  public boolean setPreAmp(float);
+  public float getAmp(int);
+  public boolean setAmp(int, float);
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public static final int MediaChanged;
+  public static final int Opening;
+  public static final int Buffering;
+  public static final int Playing;
+  public static final int Paused;
+  public static final int Stopped;
+  public static final int EndReached;
+  public static final int EncounteredError;
+  public static final int TimeChanged;
+  public static final int PositionChanged;
+  public static final int SeekableChanged;
+  public static final int PausableChanged;
+  public static final int LengthChanged;
+  public static final int Vout;
+  public static final int ESAdded;
+  public static final int ESDeleted;
+  public static final int ESSelected;
+  public static final int RecordChanged;
+  public long getTimeChanged();
+  public long getLengthChanged();
+  public float getPositionChanged();
+  public int getVoutCount();
+  public int getEsChangedType();
+  public int getEsChangedID();
+  public boolean getPausable();
+  public boolean getSeekable();
+  public float getBuffering();
+  public boolean getRecording();
+  public java.lang.String getRecordPath();
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.MediaPlayer$EventListener extends org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<org.videolan.libvlc.MediaPlayer$Event> {
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$FitMode {
+  public static final int None;
+  public static final int Smaller;
+  public static final int Larger;
+  public static final int Width;
+  public static final int Height;
+  public org.videolan.libvlc.MediaPlayer$FitMode();
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Navigate {
+  public static final int Activate;
+  public static final int Up;
+  public static final int Down;
+  public static final int Left;
+  public static final int Right;
+  public org.videolan.libvlc.MediaPlayer$Navigate();
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Position {
+  public static final int Disable;
+  public static final int Center;
+  public static final int Left;
+  public static final int Right;
+  public static final int Top;
+  public static final int TopLeft;
+  public static final int TopRight;
+  public static final int Bottom;
+  public static final int BottomLeft;
+  public static final int BottomRight;
+  public org.videolan.libvlc.MediaPlayer$Position();
+}
+Compiled from "MediaPlayer.java"
+public final class org.videolan.libvlc.MediaPlayer$ScaleType extends java.lang.Enum<org.videolan.libvlc.MediaPlayer$ScaleType> {
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_BEST_FIT;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_FIT_SCREEN;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_FILL;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_16_9;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_4_3;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_16_10;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_2_1;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_221_1;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_235_1;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_239_1;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_5_4;
+  public static final org.videolan.libvlc.MediaPlayer$ScaleType SURFACE_ORIGINAL;
+  public static org.videolan.libvlc.MediaPlayer$ScaleType[] values();
+  public static org.videolan.libvlc.MediaPlayer$ScaleType valueOf(java.lang.String);
+  public java.lang.Float getRatio();
+  public static org.videolan.libvlc.MediaPlayer$ScaleType[] getMainScaleTypes();
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.MediaPlayer$Title {
+  public final long duration;
+  public final java.lang.String name;
+  public org.videolan.libvlc.MediaPlayer$Title(long, java.lang.String, int);
+  public boolean isMenu();
+  public boolean isInteractive();
+}
+Compiled from "MediaPlayer.java"
+class org.videolan.libvlc.MediaPlayer$Title$Flags {
+  public static final int MENU;
+  public static final int INTERACTIVE;
+}
+Compiled from "RendererDiscoverer.java"
+public class org.videolan.libvlc.RendererDiscoverer extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.RendererDiscoverer$Event> {
+  public org.videolan.libvlc.RendererDiscoverer(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public boolean start();
+  public void stop();
+  public void setEventListener(org.videolan.libvlc.RendererDiscoverer$EventListener);
+  public static org.videolan.libvlc.RendererDiscoverer$Description[] list(org.videolan.libvlc.interfaces.ILibVLC);
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "RendererDiscoverer.java"
+public class org.videolan.libvlc.RendererDiscoverer$Description {
+  public final java.lang.String name;
+}
+Compiled from "RendererDiscoverer.java"
+public class org.videolan.libvlc.RendererDiscoverer$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public static final int ItemAdded;
+  public static final int ItemDeleted;
+  public org.videolan.libvlc.RendererItem getItem();
+  public void release();
+}
+Compiled from "RendererDiscoverer.java"
+public interface org.videolan.libvlc.RendererDiscoverer$EventListener extends org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<org.videolan.libvlc.RendererDiscoverer$Event> {
+}
+Compiled from "RendererItem.java"
+public class org.videolan.libvlc.RendererItem extends org.videolan.libvlc.VLCObject<org.videolan.libvlc.RendererItem$Event> {
+  public static final int LIBVLC_RENDERER_CAN_AUDIO;
+  public static final int LIBVLC_RENDERER_CAN_VIDEO;
+  public final java.lang.String name;
+  public final java.lang.String displayName;
+  public final java.lang.String type;
+  public boolean equals(java.lang.Object);
+  public long getInstance();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public boolean isReleased();
+}
+Compiled from "RendererItem.java"
+public class org.videolan.libvlc.RendererItem$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+}
+Compiled from "VLCObject.java"
+abstract class org.videolan.libvlc.VLCObject<T extends org.videolan.libvlc.interfaces.AbstractVLCEvent> implements org.videolan.libvlc.interfaces.IVLCObject<T> {
+  public synchronized boolean isReleased();
+  public final synchronized boolean retain();
+  public final void release();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public native long getInstance();
+}
+Compiled from "VLCObject.java"
+class org.videolan.libvlc.VLCObject$1EventRunnable implements java.lang.Runnable {
+  public void run();
+}
+Compiled from "VideoHelper.java"
+class org.videolan.libvlc.VideoHelper implements org.videolan.libvlc.interfaces.IVLCVout$OnNewVideoLayoutListener {
+  public void onNewVideoLayout(org.videolan.libvlc.interfaces.IVLCVout, int, int, int, int, int, int);
+}
+Compiled from "AbstractVLCEvent.java"
+public abstract class org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public final int type;
+  public org.videolan.libvlc.interfaces.AbstractVLCEvent(int);
+  public org.videolan.libvlc.interfaces.AbstractVLCEvent(int, long);
+  public org.videolan.libvlc.interfaces.AbstractVLCEvent(int, long, long);
+  public org.videolan.libvlc.interfaces.AbstractVLCEvent(int, float);
+  public org.videolan.libvlc.interfaces.AbstractVLCEvent(int, long, java.lang.String);
+  public void release();
+}
+Compiled from "AbstractVLCEvent.java"
+public interface org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<T extends org.videolan.libvlc.interfaces.AbstractVLCEvent> {
+  public abstract void onEvent(T);
+}
+Compiled from "IComponentFactory.java"
+public interface org.videolan.libvlc.interfaces.IComponentFactory {
+}
+Compiled from "ILibVLC.java"
+public interface org.videolan.libvlc.interfaces.ILibVLC extends org.videolan.libvlc.interfaces.IVLCObject<org.videolan.libvlc.interfaces.ILibVLC$Event> {
+  public abstract android.content.Context getAppContext();
+}
+Compiled from "ILibVLC.java"
+public class org.videolan.libvlc.interfaces.ILibVLC$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+}
+Compiled from "ILibVLCFactory.java"
+public interface org.videolan.libvlc.interfaces.ILibVLCFactory extends org.videolan.libvlc.interfaces.IComponentFactory {
+  public static final java.lang.String factoryId;
+  public abstract org.videolan.libvlc.interfaces.ILibVLC getFromOptions(android.content.Context, java.util.List<java.lang.String>);
+  public abstract org.videolan.libvlc.interfaces.ILibVLC getFromContext(android.content.Context);
+}
+Compiled from "IMedia.java"
+public interface org.videolan.libvlc.interfaces.IMedia extends org.videolan.libvlc.interfaces.IVLCObject<org.videolan.libvlc.interfaces.IMedia$Event> {
+  public abstract long getDuration();
+  public abstract org.videolan.libvlc.interfaces.IMediaList subItems();
+  public abstract boolean parse(int);
+  public abstract boolean parse();
+  public abstract boolean parseAsync(int, int);
+  public abstract boolean parseAsync(int);
+  public abstract boolean parseAsync();
+  public abstract int getType();
+  public abstract org.videolan.libvlc.interfaces.IMedia$Track[] getTracks(int);
+  public abstract org.videolan.libvlc.interfaces.IMedia$Track[] getTracks();
+  public abstract java.lang.String getMeta(int);
+  public abstract java.lang.String getMeta(int, boolean);
+  public abstract void setHWDecoderEnabled(boolean, boolean);
+  public abstract void setEventListener(org.videolan.libvlc.interfaces.IMedia$EventListener);
+  public abstract void addOption(java.lang.String);
+  public abstract void addSlave(org.videolan.libvlc.interfaces.IMedia$Slave);
+  public abstract void clearSlaves();
+  public abstract org.videolan.libvlc.interfaces.IMedia$Slave[] getSlaves();
+  public abstract android.net.Uri getUri();
+  public abstract boolean isParsed();
+  public abstract org.videolan.libvlc.interfaces.IMedia$Stats getStats();
+  public abstract void setDefaultMediaPlayerOptions();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$AudioTrack extends org.videolan.libvlc.interfaces.IMedia$Track {
+  public final int channels;
+  public final int rate;
+  public org.videolan.libvlc.interfaces.IMedia$AudioTrack(java.lang.String, java.lang.String, boolean, java.lang.String, java.lang.String, int, int, int, int, java.lang.String, java.lang.String, int, int);
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public static final int MetaChanged;
+  public static final int SubItemAdded;
+  public static final int DurationChanged;
+  public static final int ParsedChanged;
+  public static final int SubItemTreeAdded;
+  public org.videolan.libvlc.interfaces.IMedia$Event(int);
+  public org.videolan.libvlc.interfaces.IMedia$Event(int, long);
+  public int getMetaId();
+  public int getParsedStatus();
+}
+Compiled from "IMedia.java"
+public interface org.videolan.libvlc.interfaces.IMedia$EventListener extends org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<org.videolan.libvlc.interfaces.IMedia$Event> {
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Meta {
+  public static final int Title;
+  public static final int Artist;
+  public static final int Genre;
+  public static final int Copyright;
+  public static final int Album;
+  public static final int TrackNumber;
+  public static final int Description;
+  public static final int Rating;
+  public static final int Date;
+  public static final int Setting;
+  public static final int URL;
+  public static final int Language;
+  public static final int NowPlaying;
+  public static final int Publisher;
+  public static final int EncodedBy;
+  public static final int ArtworkURL;
+  public static final int TrackID;
+  public static final int TrackTotal;
+  public static final int Director;
+  public static final int Season;
+  public static final int Episode;
+  public static final int ShowName;
+  public static final int Actors;
+  public static final int AlbumArtist;
+  public static final int DiscNumber;
+  public static final int MAX;
+  public org.videolan.libvlc.interfaces.IMedia$Meta();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Parse {
+  public static final int ParseLocal;
+  public static final int ParseNetwork;
+  public static final int ParseForced;
+  public static final int FetchLocal;
+  public static final int FetchNetwork;
+  public static final int DoInteract;
+  public org.videolan.libvlc.interfaces.IMedia$Parse();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$ParsedStatus {
+  public static final int Skipped;
+  public static final int Failed;
+  public static final int Timeout;
+  public static final int Done;
+  public org.videolan.libvlc.interfaces.IMedia$ParsedStatus();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Slave {
+  public final int type;
+  public final int priority;
+  public final java.lang.String uri;
+  public org.videolan.libvlc.interfaces.IMedia$Slave(int, int, java.lang.String);
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Slave$Type {
+  public static final int Subtitle;
+  public static final int Audio;
+  public org.videolan.libvlc.interfaces.IMedia$Slave$Type();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$State {
+  public static final int NothingSpecial;
+  public static final int Opening;
+  public static final int Playing;
+  public static final int Paused;
+  public static final int Stopped;
+  public static final int Ended;
+  public static final int Error;
+  public static final int MAX;
+  public org.videolan.libvlc.interfaces.IMedia$State();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Stats {
+  public final long readBytes;
+  public final float inputBitrate;
+  public final long demuxReadBytes;
+  public final float demuxBitrate;
+  public final long demuxCorrupted;
+  public final long demuxDiscontinuity;
+  public final long decodedVideo;
+  public final long decodedAudio;
+  public final long displayedPictures;
+  public final long lostPictures;
+  public final long playedAbuffers;
+  public final long lostAbuffers;
+  public final long sentPackets;
+  public final long sentBytes;
+  public final float sendBitrate;
+  public org.videolan.libvlc.interfaces.IMedia$Stats(long, float, long, float, long, long, long, long, long, long, long, long, long, long, float);
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$SubtitleTrack extends org.videolan.libvlc.interfaces.IMedia$Track {
+  public final java.lang.String encoding;
+  public org.videolan.libvlc.interfaces.IMedia$SubtitleTrack(java.lang.String, java.lang.String, boolean, java.lang.String, java.lang.String, int, int, int, int, java.lang.String, java.lang.String, java.lang.String);
+}
+Compiled from "IMedia.java"
+public abstract class org.videolan.libvlc.interfaces.IMedia$Track {
+  public final int type;
+  public final java.lang.String id;
+  public final java.lang.String name;
+  public final boolean selected;
+  public final java.lang.String codec;
+  public final java.lang.String originalCodec;
+  public final int fourcc;
+  public final int profile;
+  public final int level;
+  public final int bitrate;
+  public final java.lang.String language;
+  public final java.lang.String description;
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Track$Type {
+  public static final int Unknown;
+  public static final int Audio;
+  public static final int Video;
+  public static final int Text;
+  public org.videolan.libvlc.interfaces.IMedia$Track$Type();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$Type {
+  public static final int Unknown;
+  public static final int File;
+  public static final int Directory;
+  public static final int Disc;
+  public static final int Stream;
+  public static final int Playlist;
+  public org.videolan.libvlc.interfaces.IMedia$Type();
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$UnknownTrack extends org.videolan.libvlc.interfaces.IMedia$Track {
+  public org.videolan.libvlc.interfaces.IMedia$UnknownTrack(java.lang.String, java.lang.String, boolean, java.lang.String, java.lang.String, int, int, int, int, java.lang.String, java.lang.String);
+}
+Compiled from "IMedia.java"
+public class org.videolan.libvlc.interfaces.IMedia$VideoTrack extends org.videolan.libvlc.interfaces.IMedia$Track {
+  public final int height;
+  public final int width;
+  public final int sarNum;
+  public final int sarDen;
+  public final int frameRateNum;
+  public final int frameRateDen;
+  public final int orientation;
+  public final int projection;
+  public org.videolan.libvlc.interfaces.IMedia$VideoTrack(java.lang.String, java.lang.String, boolean, java.lang.String, java.lang.String, int, int, int, int, java.lang.String, java.lang.String, int, int, int, int, int, int, int, int);
+}
+Compiled from "IMedia.java"
+public final class org.videolan.libvlc.interfaces.IMedia$VideoTrack$Orientation {
+  public static final int TopLeft;
+  public static final int TopRight;
+  public static final int BottomLeft;
+  public static final int BottomRight;
+  public static final int LeftTop;
+  public static final int LeftBottom;
+  public static final int RightTop;
+  public static final int RightBottom;
+  public org.videolan.libvlc.interfaces.IMedia$VideoTrack$Orientation();
+}
+Compiled from "IMedia.java"
+public final class org.videolan.libvlc.interfaces.IMedia$VideoTrack$Projection {
+  public static final int Rectangular;
+  public static final int EquiRectangular;
+  public static final int CubemapLayoutStandard;
+  public org.videolan.libvlc.interfaces.IMedia$VideoTrack$Projection();
+}
+Compiled from "IMediaFactory.java"
+public interface org.videolan.libvlc.interfaces.IMediaFactory extends org.videolan.libvlc.interfaces.IComponentFactory {
+  public static final java.lang.String factoryId;
+  public abstract org.videolan.libvlc.interfaces.IMedia getFromLocalPath(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public abstract org.videolan.libvlc.interfaces.IMedia getFromUri(org.videolan.libvlc.interfaces.ILibVLC, android.net.Uri);
+  public abstract org.videolan.libvlc.interfaces.IMedia getFromFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, java.io.FileDescriptor);
+  public abstract org.videolan.libvlc.interfaces.IMedia getFromAssetFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, android.content.res.AssetFileDescriptor);
+}
+Compiled from "IMediaList.java"
+public interface org.videolan.libvlc.interfaces.IMediaList extends org.videolan.libvlc.interfaces.IVLCObject<org.videolan.libvlc.interfaces.IMediaList$Event> {
+  public abstract void setEventListener(org.videolan.libvlc.interfaces.IMediaList$EventListener, android.os.Handler);
+  public abstract int getCount();
+  public abstract org.videolan.libvlc.interfaces.IMedia getMediaAt(int);
+  public abstract boolean isLocked();
+}
+Compiled from "IMediaList.java"
+public class org.videolan.libvlc.interfaces.IMediaList$Event extends org.videolan.libvlc.interfaces.AbstractVLCEvent {
+  public static final int ItemAdded;
+  public static final int ItemDeleted;
+  public static final int EndReached;
+  public final org.videolan.libvlc.interfaces.IMedia media;
+  public final int index;
+  public org.videolan.libvlc.interfaces.IMediaList$Event(int, org.videolan.libvlc.interfaces.IMedia, boolean, int);
+  public void release();
+}
+Compiled from "IMediaList.java"
+public interface org.videolan.libvlc.interfaces.IMediaList$EventListener extends org.videolan.libvlc.interfaces.AbstractVLCEvent$Listener<org.videolan.libvlc.interfaces.IMediaList$Event> {
+}
+Compiled from "IVLCObject.java"
+public interface org.videolan.libvlc.interfaces.IVLCObject<T extends org.videolan.libvlc.interfaces.AbstractVLCEvent> {
+  public abstract boolean retain();
+  public abstract void release();
+  public abstract boolean isReleased();
+  public abstract org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+}
+Compiled from "IVLCVout.java"
+public interface org.videolan.libvlc.interfaces.IVLCVout {
+  public abstract void setVideoView(android.view.SurfaceView);
+  public abstract void setVideoView(android.view.TextureView);
+  public abstract void setVideoSurface(android.view.Surface, android.view.SurfaceHolder);
+  public abstract void setVideoSurface(android.graphics.SurfaceTexture);
+  public abstract void setSubtitlesView(android.view.SurfaceView);
+  public abstract void setSubtitlesView(android.view.TextureView);
+  public abstract void setSubtitlesSurface(android.view.Surface, android.view.SurfaceHolder);
+  public abstract void setSubtitlesSurface(android.graphics.SurfaceTexture);
+  public abstract void attachViews(org.videolan.libvlc.interfaces.IVLCVout$OnNewVideoLayoutListener);
+  public abstract void attachViews();
+  public abstract void detachViews();
+  public abstract boolean areViewsAttached();
+  public abstract void addCallback(org.videolan.libvlc.interfaces.IVLCVout$Callback);
+  public abstract void removeCallback(org.videolan.libvlc.interfaces.IVLCVout$Callback);
+  public abstract void sendMouseEvent(int, int, int, int);
+  public abstract void setWindowSize(int, int);
+}
+Compiled from "IVLCVout.java"
+public interface org.videolan.libvlc.interfaces.IVLCVout$Callback {
+  public abstract void onSurfacesCreated(org.videolan.libvlc.interfaces.IVLCVout);
+  public abstract void onSurfacesDestroyed(org.videolan.libvlc.interfaces.IVLCVout);
+}
+Compiled from "IVLCVout.java"
+public interface org.videolan.libvlc.interfaces.IVLCVout$OnNewVideoLayoutListener {
+  public abstract void onNewVideoLayout(org.videolan.libvlc.interfaces.IVLCVout, int, int, int, int, int, int);
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.media.MediaPlayer {
+  public static final int MEDIA_ERROR_UNKNOWN;
+  public static final int MEDIA_ERROR_SERVER_DIED;
+  public static final int MEDIA_ERROR_NOT_VALID_FOR_PROGRESSIVE_PLAYBACK;
+  public static final int MEDIA_ERROR_IO;
+  public static final int MEDIA_ERROR_MALFORMED;
+  public static final int MEDIA_ERROR_UNSUPPORTED;
+  public static final int MEDIA_ERROR_TIMED_OUT;
+  public static final int MEDIA_INFO_UNKNOWN;
+  public static final int MEDIA_INFO_STARTED_AS_NEXT;
+  public static final int MEDIA_INFO_VIDEO_RENDERING_START;
+  public static final int MEDIA_INFO_VIDEO_TRACK_LAGGING;
+  public static final int MEDIA_INFO_BUFFERING_START;
+  public static final int MEDIA_INFO_BUFFERING_END;
+  public static final int MEDIA_INFO_BAD_INTERLEAVING;
+  public static final int MEDIA_INFO_NOT_SEEKABLE;
+  public static final int MEDIA_INFO_METADATA_UPDATE;
+  public static final int MEDIA_INFO_EXTERNAL_METADATA_UPDATE;
+  public static final int MEDIA_INFO_TIMED_TEXT_ERROR;
+  public static final int MEDIA_INFO_UNSUPPORTED_SUBTITLE;
+  public static final int MEDIA_INFO_SUBTITLE_TIMED_OUT;
+  public static final int VIDEO_SCALING_MODE_SCALE_TO_FIT;
+  public static final int VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING;
+  public static final java.lang.String MEDIA_MIMETYPE_TEXT_SUBRIP;
+  public org.videolan.libvlc.media.MediaPlayer();
+  public static org.videolan.libvlc.media.MediaPlayer create(android.content.Context, android.net.Uri);
+  public static org.videolan.libvlc.media.MediaPlayer create(android.content.Context, android.net.Uri, android.view.SurfaceHolder);
+  public static org.videolan.libvlc.media.MediaPlayer create(android.content.Context, android.net.Uri, android.view.SurfaceHolder, android.media.AudioAttributes, int);
+  public static org.videolan.libvlc.media.MediaPlayer create(android.content.Context, int);
+  public static org.videolan.libvlc.media.MediaPlayer create(android.content.Context, int, android.media.AudioAttributes, int);
+  public void setDataSource(android.content.Context, android.net.Uri) throws java.io.IOException, java.lang.IllegalArgumentException, java.lang.SecurityException, java.lang.IllegalStateException;
+  public void setDataSource(android.content.Context, android.net.Uri, java.util.Map<java.lang.String, java.lang.String>) throws java.io.IOException, java.lang.IllegalArgumentException, java.lang.SecurityException, java.lang.IllegalStateException;
+  public void setDataSource(java.lang.String) throws java.io.IOException, java.lang.IllegalArgumentException, java.lang.SecurityException, java.lang.IllegalStateException;
+  public void setDataSource(java.io.FileDescriptor) throws java.io.IOException, java.lang.IllegalArgumentException, java.lang.IllegalStateException;
+  public void setDataSource(java.io.FileDescriptor, long, long) throws java.io.IOException, java.lang.IllegalArgumentException, java.lang.IllegalStateException;
+  public void prepare() throws java.io.IOException, java.lang.IllegalStateException;
+  public void prepareAsync();
+  public void setDisplay(android.view.SurfaceHolder);
+  public void setSurface(android.view.Surface);
+  public void setVideoScalingMode(int);
+  public void start() throws java.lang.IllegalStateException;
+  public void stop() throws java.lang.IllegalStateException;
+  public void pause() throws java.lang.IllegalStateException;
+  public void setWakeMode(android.content.Context, int);
+  public void setScreenOnWhilePlaying(boolean);
+  public int getVideoWidth();
+  public int getVideoHeight();
+  public boolean isPlaying();
+  public void seekTo(int) throws java.lang.IllegalStateException;
+  public int getCurrentPosition();
+  public int getDuration();
+  public void setNextMediaPlayer(org.videolan.libvlc.media.MediaPlayer);
+  public void release();
+  public void reset();
+  public void setAudioStreamType(int);
+  public void setAudioAttributes(android.media.AudioAttributes) throws java.lang.IllegalArgumentException;
+  public void setLooping(boolean);
+  public boolean isLooping();
+  public void setVolume(float, float);
+  public void setAudioSessionId(int) throws java.lang.IllegalArgumentException, java.lang.IllegalStateException;
+  public int getAudioSessionId();
+  public void attachAuxEffect(int);
+  public void setAuxEffectSendLevel(float);
+  public org.videolan.libvlc.media.MediaPlayer$TrackInfo[] getTrackInfo() throws java.lang.IllegalStateException;
+  public void addTimedTextSource(java.lang.String, java.lang.String);
+  public void addTimedTextSource(android.content.Context, android.net.Uri, java.lang.String);
+  public void addTimedTextSource(java.io.FileDescriptor, java.lang.String) throws java.lang.IllegalArgumentException, java.lang.IllegalStateException;
+  public void addTimedTextSource(java.io.FileDescriptor, long, long, java.lang.String) throws java.lang.IllegalArgumentException, java.lang.IllegalStateException;
+  public int getSelectedTrack(int) throws java.lang.IllegalStateException;
+  public void selectTrack(int) throws java.lang.IllegalStateException;
+  public void deselectTrack(int) throws java.lang.IllegalStateException;
+  public void setOnPreparedListener(org.videolan.libvlc.media.MediaPlayer$OnPreparedListener);
+  public void setOnCompletionListener(org.videolan.libvlc.media.MediaPlayer$OnCompletionListener);
+  public void setOnBufferingUpdateListener(org.videolan.libvlc.media.MediaPlayer$OnBufferingUpdateListener);
+  public void setOnSeekCompleteListener(org.videolan.libvlc.media.MediaPlayer$OnSeekCompleteListener);
+  public void setOnVideoSizeChangedListener(org.videolan.libvlc.media.MediaPlayer$OnVideoSizeChangedListener);
+  public void setOnTimedTextListener(org.videolan.libvlc.media.MediaPlayer$OnTimedTextListener);
+  public void setOnErrorListener(org.videolan.libvlc.media.MediaPlayer$OnErrorListener);
+  public void setOnInfoListener(org.videolan.libvlc.media.MediaPlayer$OnInfoListener);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnBufferingUpdateListener {
+  public abstract void onBufferingUpdate(org.videolan.libvlc.media.MediaPlayer, int);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnCompletionListener {
+  public abstract void onCompletion(org.videolan.libvlc.media.MediaPlayer);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnErrorListener {
+  public abstract boolean onError(org.videolan.libvlc.media.MediaPlayer, int, int);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnInfoListener {
+  public abstract boolean onInfo(org.videolan.libvlc.media.MediaPlayer, int, int);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnPreparedListener {
+  public abstract void onPrepared(org.videolan.libvlc.media.MediaPlayer);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnSeekCompleteListener {
+  public abstract void onSeekComplete(org.videolan.libvlc.media.MediaPlayer);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnTimedTextListener {
+  public abstract void onTimedText(org.videolan.libvlc.media.MediaPlayer, android.media.TimedText);
+}
+Compiled from "MediaPlayer.java"
+public interface org.videolan.libvlc.media.MediaPlayer$OnVideoSizeChangedListener {
+  public abstract void onVideoSizeChanged(org.videolan.libvlc.media.MediaPlayer, int, int);
+}
+Compiled from "MediaPlayer.java"
+public class org.videolan.libvlc.media.MediaPlayer$TrackInfo implements android.os.Parcelable {
+  public static final int MEDIA_TRACK_TYPE_UNKNOWN;
+  public static final int MEDIA_TRACK_TYPE_VIDEO;
+  public static final int MEDIA_TRACK_TYPE_AUDIO;
+  public static final int MEDIA_TRACK_TYPE_TIMEDTEXT;
+  public static final int MEDIA_TRACK_TYPE_SUBTITLE;
+  public int getTrackType();
+  public java.lang.String getLanguage();
+  public android.media.MediaFormat getFormat();
+  public int describeContents();
+  public void writeToParcel(android.os.Parcel, int);
+  public java.lang.String toString();
+}
+Compiled from "VideoView.java"
+public class org.videolan.libvlc.media.VideoView extends android.view.SurfaceView implements android.widget.MediaController$MediaPlayerControl {
+  public org.videolan.libvlc.media.VideoView(android.content.Context);
+  public org.videolan.libvlc.media.VideoView(android.content.Context, android.util.AttributeSet);
+  public org.videolan.libvlc.media.VideoView(android.content.Context, android.util.AttributeSet, int);
+  public org.videolan.libvlc.media.VideoView(android.content.Context, android.util.AttributeSet, int, int);
+  public void onInitializeAccessibilityEvent(android.view.accessibility.AccessibilityEvent);
+  public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo);
+  public int resolveAdjustedSize(int, int);
+  public void setVideoPath(java.lang.String);
+  public void setVideoURI(android.net.Uri);
+  public void setVideoURI(android.net.Uri, java.util.Map<java.lang.String, java.lang.String>);
+  public void addSubtitleSource(java.io.InputStream, android.media.MediaFormat);
+  public void setMediaController(android.widget.MediaController);
+  public void setOnPreparedListener(android.media.MediaPlayer$OnPreparedListener);
+  public void setOnCompletionListener(android.media.MediaPlayer$OnCompletionListener);
+  public void setOnErrorListener(android.media.MediaPlayer$OnErrorListener);
+  public void setOnInfoListener(android.media.MediaPlayer$OnInfoListener);
+  public boolean onTouchEvent(android.view.MotionEvent);
+  public boolean onTrackballEvent(android.view.MotionEvent);
+  public boolean onKeyDown(int, android.view.KeyEvent);
+  public void start();
+  public void pause();
+  public void stopPlayback();
+  public void suspend();
+  public void resume();
+  public int getDuration();
+  public int getCurrentPosition();
+  public void seekTo(int);
+  public boolean isPlaying();
+  public int getBufferPercentage();
+  public boolean canPause();
+  public boolean canSeekBackward();
+  public boolean canSeekForward();
+  public int getAudioSessionId();
+  public void draw(android.graphics.Canvas);
+}
+Compiled from "StubLibVLC.java"
+public class org.videolan.libvlc.stubs.StubLibVLC extends org.videolan.libvlc.stubs.StubVLCObject<org.videolan.libvlc.interfaces.ILibVLC$Event> implements org.videolan.libvlc.interfaces.ILibVLC {
+  public org.videolan.libvlc.stubs.StubLibVLC(android.content.Context, java.util.List<java.lang.String>);
+  public org.videolan.libvlc.stubs.StubLibVLC(android.content.Context);
+  public android.content.Context getAppContext();
+}
+Compiled from "StubLibVLCFactory.java"
+public class org.videolan.libvlc.stubs.StubLibVLCFactory implements org.videolan.libvlc.interfaces.ILibVLCFactory {
+  public org.videolan.libvlc.stubs.StubLibVLCFactory();
+  public org.videolan.libvlc.interfaces.ILibVLC getFromOptions(android.content.Context, java.util.List<java.lang.String>);
+  public org.videolan.libvlc.interfaces.ILibVLC getFromContext(android.content.Context);
+}
+Compiled from "StubMedia.java"
+public class org.videolan.libvlc.stubs.StubMedia extends org.videolan.libvlc.stubs.StubVLCObject<org.videolan.libvlc.interfaces.IMedia$Event> implements org.videolan.libvlc.interfaces.IMedia {
+  public org.videolan.libvlc.stubs.StubMedia(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public org.videolan.libvlc.stubs.StubMedia(org.videolan.libvlc.interfaces.ILibVLC, android.net.Uri);
+  public org.videolan.libvlc.stubs.StubMedia(org.videolan.libvlc.interfaces.ILibVLC, java.io.FileDescriptor);
+  public org.videolan.libvlc.stubs.StubMedia(org.videolan.libvlc.interfaces.ILibVLC, android.content.res.AssetFileDescriptor);
+  public long getDuration();
+  public org.videolan.libvlc.interfaces.IMediaList subItems();
+  public boolean parse(int);
+  public boolean parse();
+  public boolean parseAsync(int, int);
+  public boolean parseAsync(int);
+  public boolean parseAsync();
+  public int getType();
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getTracks(int);
+  public org.videolan.libvlc.interfaces.IMedia$Track[] getTracks();
+  public java.lang.String getMeta(int);
+  public java.lang.String getMeta(int, boolean);
+  public void setHWDecoderEnabled(boolean, boolean);
+  public void setEventListener(org.videolan.libvlc.interfaces.IMedia$EventListener);
+  public void addOption(java.lang.String);
+  public void addSlave(org.videolan.libvlc.interfaces.IMedia$Slave);
+  public void clearSlaves();
+  public org.videolan.libvlc.interfaces.IMedia$Slave[] getSlaves();
+  public android.net.Uri getUri();
+  public boolean isParsed();
+  public org.videolan.libvlc.interfaces.IMedia$Stats getStats();
+  public void setDefaultMediaPlayerOptions();
+  public boolean retain();
+  public void release();
+  public boolean isReleased();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+  public void setType(int);
+}
+Compiled from "StubMediaFactory.java"
+public class org.videolan.libvlc.stubs.StubMediaFactory implements org.videolan.libvlc.interfaces.IMediaFactory {
+  public org.videolan.libvlc.stubs.StubMediaFactory();
+  public org.videolan.libvlc.interfaces.IMedia getFromLocalPath(org.videolan.libvlc.interfaces.ILibVLC, java.lang.String);
+  public org.videolan.libvlc.interfaces.IMedia getFromUri(org.videolan.libvlc.interfaces.ILibVLC, android.net.Uri);
+  public org.videolan.libvlc.interfaces.IMedia getFromFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, java.io.FileDescriptor);
+  public org.videolan.libvlc.interfaces.IMedia getFromAssetFileDescriptor(org.videolan.libvlc.interfaces.ILibVLC, android.content.res.AssetFileDescriptor);
+}
+Compiled from "StubMediaList.java"
+public class org.videolan.libvlc.stubs.StubMediaList extends org.videolan.libvlc.stubs.StubVLCObject<org.videolan.libvlc.interfaces.IMediaList$Event> implements org.videolan.libvlc.interfaces.IMediaList {
+  public org.videolan.libvlc.stubs.StubMediaList();
+  public void setEventListener(org.videolan.libvlc.interfaces.IMediaList$EventListener, android.os.Handler);
+  public int getCount();
+  public org.videolan.libvlc.interfaces.IMedia getMediaAt(int);
+  public boolean isLocked();
+}
+Compiled from "StubVLCObject.java"
+public class org.videolan.libvlc.stubs.StubVLCObject<T extends org.videolan.libvlc.interfaces.AbstractVLCEvent> implements org.videolan.libvlc.interfaces.IVLCObject<T> {
+  public org.videolan.libvlc.stubs.StubVLCObject();
+  public boolean retain();
+  public void release();
+  public boolean isReleased();
+  public org.videolan.libvlc.interfaces.ILibVLC getLibVLC();
+}
+Compiled from "AndroidUtil.java"
+public class org.videolan.libvlc.util.AndroidUtil {
+  public static final boolean isROrLater;
+  public static final boolean isPOrLater;
+  public static final boolean isOOrLater;
+  public static final boolean isNougatMR1OrLater;
+  public static final boolean isNougatOrLater;
+  public static final boolean isMarshMallowOrLater;
+  public org.videolan.libvlc.util.AndroidUtil();
+  public static java.io.File UriToFile(android.net.Uri);
+  public static android.net.Uri PathToUri(java.lang.String);
+  public static android.net.Uri LocationToUri(java.lang.String);
+  public static android.net.Uri FileToUri(java.io.File);
+  public static android.app.Activity resolveActivity(android.content.Context);
+}
+Compiled from "DisplayManager.java"
+public class org.videolan.libvlc.util.DisplayManager {
+  public org.videolan.libvlc.util.DisplayManager(android.app.Activity, androidx.lifecycle.LiveData<org.videolan.libvlc.RendererItem>, boolean, boolean, boolean);
+  public boolean isPrimary();
+  public boolean isSecondary();
+  public boolean isOnRenderer();
+  public void release();
+  public org.videolan.libvlc.util.DisplayManager$SecondaryDisplay getPresentation();
+  public org.videolan.libvlc.util.DisplayManager$DisplayType getDisplayType();
+  public boolean setMediaRouterCallback();
+  public void removeMediaRouterCallback();
+}
+Compiled from "DisplayManager.java"
+public final class org.videolan.libvlc.util.DisplayManager$DisplayType extends java.lang.Enum<org.videolan.libvlc.util.DisplayManager$DisplayType> {
+  public static final org.videolan.libvlc.util.DisplayManager$DisplayType PRIMARY;
+  public static final org.videolan.libvlc.util.DisplayManager$DisplayType PRESENTATION;
+  public static final org.videolan.libvlc.util.DisplayManager$DisplayType RENDERER;
+  public static org.videolan.libvlc.util.DisplayManager$DisplayType[] values();
+  public static org.videolan.libvlc.util.DisplayManager$DisplayType valueOf(java.lang.String);
+}
+Compiled from "DisplayManager.java"
+public class org.videolan.libvlc.util.DisplayManager$SecondaryDisplay extends android.app.Presentation {
+  public static final java.lang.String TAG;
+  public org.videolan.libvlc.util.DisplayManager$SecondaryDisplay(org.videolan.libvlc.util.DisplayManager, android.content.Context, android.view.Display);
+  public org.videolan.libvlc.util.DisplayManager$SecondaryDisplay(org.videolan.libvlc.util.DisplayManager, android.content.Context, android.view.Display, int);
+  public android.widget.FrameLayout getSurfaceFrame();
+  public android.view.SurfaceView getSurfaceView();
+  public android.view.SurfaceView getSubtitlesSurfaceView();
+}
+Compiled from "Dumper.java"
+public class org.videolan.libvlc.util.Dumper {
+  public org.videolan.libvlc.util.Dumper(android.net.Uri, java.lang.String, org.videolan.libvlc.util.Dumper$Listener);
+  public void start();
+  public void cancel();
+}
+Compiled from "Dumper.java"
+public interface org.videolan.libvlc.util.Dumper$Listener {
+  public abstract void onFinish(boolean);
+  public abstract void onProgress(float);
+}
+Compiled from "Extensions.java"
+public class org.videolan.libvlc.util.Extensions {
+  public static final java.util.HashSet<java.lang.String> VIDEO;
+  public static final java.util.HashSet<java.lang.String> AUDIO;
+  public static final java.util.HashSet<java.lang.String> SUBTITLES;
+  public static final java.util.HashSet<java.lang.String> PLAYLIST;
+  public org.videolan.libvlc.util.Extensions();
+}
+Compiled from "MediaBrowser.java"
+public class org.videolan.libvlc.util.MediaBrowser {
+  public org.videolan.libvlc.util.MediaBrowser(org.videolan.libvlc.interfaces.ILibVLC, org.videolan.libvlc.util.MediaBrowser$EventListener);
+  public org.videolan.libvlc.util.MediaBrowser(org.videolan.libvlc.interfaces.ILibVLC, org.videolan.libvlc.util.MediaBrowser$EventListener, android.os.Handler);
+  public void release();
+  public void changeEventListener(org.videolan.libvlc.util.MediaBrowser$EventListener);
+  public void discoverNetworkShares();
+  public void discoverNetworkShares(java.lang.String);
+  public void browse(java.lang.String, int);
+  public void browse(android.net.Uri, int);
+  public void browse(org.videolan.libvlc.interfaces.IMedia, int);
+  public int getMediaCount();
+  public org.videolan.libvlc.interfaces.IMedia getMediaAt(int);
+  public void setIgnoreFileTypes(java.lang.String);
+}
+Compiled from "MediaBrowser.java"
+public interface org.videolan.libvlc.util.MediaBrowser$EventListener {
+  public abstract void onMediaAdded(int, org.videolan.libvlc.interfaces.IMedia);
+  public abstract void onMediaRemoved(int, org.videolan.libvlc.interfaces.IMedia);
+  public abstract void onBrowseEnd();
+}
+Compiled from "MediaBrowser.java"
+public class org.videolan.libvlc.util.MediaBrowser$Flag {
+  public static final int Interact;
+  public static final int NoSlavesAutodetect;
+  public static final int ShowHiddenFiles;
+  public org.videolan.libvlc.util.MediaBrowser$Flag();
+}
+Compiled from "VLCUtil.java"
+public class org.videolan.libvlc.util.VLCUtil {
+  public static final java.lang.String TAG;
+  public org.videolan.libvlc.util.VLCUtil();
+  public static java.lang.String getErrorMsg();
+  public static java.lang.String[] getABIList21();
+  public static java.lang.String[] getABIList();
+  public static boolean hasCompatibleCPU(android.content.Context);
+  public static org.videolan.libvlc.util.VLCUtil$MachineSpecs getMachineSpecs();
+  public static android.net.Uri UriFromMrl(java.lang.String);
+  public static java.lang.String encodeVLCUri(android.net.Uri);
+  public static java.lang.String encodeVLCString(java.lang.String);
+}
+Compiled from "VLCUtil.java"
+class org.videolan.libvlc.util.VLCUtil$ElfData {
+}
+Compiled from "VLCUtil.java"
+public class org.videolan.libvlc.util.VLCUtil$MachineSpecs {
+  public boolean hasNeon;
+  public boolean hasFpu;
+  public boolean hasArmV6;
+  public boolean hasArmV7;
+  public boolean hasMips;
+  public boolean hasX86;
+  public boolean is64bits;
+  public float bogoMIPS;
+  public int processors;
+  public float frequency;
+  public org.videolan.libvlc.util.VLCUtil$MachineSpecs();
+}
+Compiled from "VLCVideoLayout.java"
+public class org.videolan.libvlc.util.VLCVideoLayout extends android.widget.FrameLayout {
+  public org.videolan.libvlc.util.VLCVideoLayout(android.content.Context);
+  public org.videolan.libvlc.util.VLCVideoLayout(android.content.Context, android.util.AttributeSet);
+  public org.videolan.libvlc.util.VLCVideoLayout(android.content.Context, android.util.AttributeSet, int);
+  public org.videolan.libvlc.util.VLCVideoLayout(android.content.Context, android.util.AttributeSet, int, int);
+}
