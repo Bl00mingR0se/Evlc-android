@@ -31,9 +31,14 @@ import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
  *
  */
 
-fun IMedia.getAudioTracks():List<IMedia.AudioTrack> = getTracks(IMedia.Track.Type.Audio)?.map { it as IMedia.AudioTrack }?.toList() ?: emptyList()
+/** The audio tracks of the media: none when libvlc gives no list, and an entry that is missing or is not an audio track is left out. */
+fun IMedia.getAudioTracks():List<IMedia.AudioTrack> = getTracks(IMedia.Track.Type.Audio)?.filterIsInstance<IMedia.AudioTrack>() ?: emptyList()
 
-fun IMedia.getAllTracks() = tracks.toList()
+/**
+ * The tracks of the media. libvlc gives no track list for a media it could not parse (or that has no track), and a list
+ * may have holes: that gives an empty list, or the valid tracks, never an exception.
+ */
+fun IMedia.getAllTracks(): List<IMedia.Track> = tracks?.filterNotNull() ?: emptyList()
 
 fun MediaPlayer.getSelectedVideoTrack(): VlcTrack? {
     return getSelectedTrack(IMedia.Track.Type.Video)?.let { VlcTrackImpl(it) }

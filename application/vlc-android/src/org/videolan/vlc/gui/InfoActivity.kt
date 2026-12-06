@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
 import android.text.format.Formatter
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -108,14 +109,14 @@ class InfoActivity : AudioPlayerContainerActivity(), View.OnClickListener, PathA
         val item = if (savedInstanceState != null)
             savedInstanceState.parcelable<Parcelable>(TAG_ITEM) as MediaLibraryItem?
         else
-            intent.parcelable<Parcelable>(TAG_ITEM) as MediaLibraryItem
+            intent.parcelable<Parcelable>(TAG_ITEM) as MediaLibraryItem?
         if (item == null) {
             finish()
             return
         }
         this.item = item
         if (item.id == 0L) {
-            val libraryItem = Medialibrary.getInstance().getMedia((item as MediaWrapper).uri)
+            val libraryItem = (item as? MediaWrapper)?.let { Medialibrary.getInstance().getMedia(it.uri) }
             if (libraryItem != null)
                 this.item = libraryItem
         }
@@ -265,6 +266,14 @@ class InfoActivity : AudioPlayerContainerActivity(), View.OnClickListener, PathA
     }
 }
 
+/** A track the list can show: a missing one is left out, and so is one whose details do not match its type. */
+private fun IMedia.Track?.isShowable() = when (this?.type) {
+    null -> false
+    IMedia.Track.Type.Audio -> this is IMedia.AudioTrack
+    IMedia.Track.Type.Video -> this is IMedia.VideoTrack
+    else -> true
+}
+
 class InfoModel : ViewModel() {
 
     val hasSubs = MutableLiveData<Boolean>()
@@ -286,14 +295,28 @@ class InfoModel : ViewModel() {
 
     fun parseTracks(context: Context, mw: MediaWrapper) = viewModelScope.launch {
         val media = withContext(Dispatchers.IO) {
-            val libVlc = VLCInstance.getInstance(context)
-            mediaFactory.getFromUri(libVlc, mw.uri).apply { parse() }
+            try {
+                val libVlc = VLCInstance.getInstance(context)
+                mediaFactory.getFromUri(libVlc, mw.uri).apply { parse() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not parse the tracks of ${mw.uri}", e)
+                null
+            }
         }
-        if (!isActive) return@launch
-        val tracks = media.getAllTracks()
-        val subs = tracks.asReversed().any { it.type == IMedia.Track.Type.Text }
-        media.release()
-        hasSubs.value = subs
+        if (!isActive) {
+            media?.release()
+            return@launch
+        }
+        // libvlc gives no track list for a media it could not read, and a track may lack details:
+        // show what is valid (nothing at worst) instead of ending the screen
+        val tracks: List<IMedia.Track> = try {
+            media?.getAllTracks()?.filter { it.isShowable() } ?: emptyList()
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not read the tracks of ${mw.uri}", e)
+            emptyList()
+        }
+        media?.release()
+        hasSubs.value = tracks.any { it.type == IMedia.Track.Type.Text }
         mediaTracks.value = tracks
     }
 

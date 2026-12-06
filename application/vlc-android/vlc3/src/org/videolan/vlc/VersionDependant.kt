@@ -42,7 +42,7 @@ fun IMedia.getAudioTracks(): List<IMedia.AudioTrack> {
 fun IMedia.getAllTracks(): List<IMedia.Track> {
     val result = ArrayList<IMedia.Track>()
     for (i in 0 until trackCount) {
-        result.add(getTrack(i))
+        getTrack(i)?.let { result.add(it) }
     }
     return result
 }
