@@ -70,6 +70,7 @@ import androidx.core.content.getSystemService
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -150,9 +151,6 @@ import org.videolan.tools.KEY_ANDROID_AUTO_QUEUE_FORMAT_VAL
 import org.videolan.tools.KEY_ANDROID_AUTO_QUEUE_INFO_POS_VAL
 import org.videolan.tools.KEY_ANDROID_AUTO_SUBTITLE_SCALE_VAL
 import org.videolan.tools.KEY_ANDROID_AUTO_TITLE_SCALE_VAL
-import org.videolan.tools.KEY_AOUT
-import org.videolan.tools.KEY_ATMOS_ROUTING_MODE
-import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_TASK_REMOVED
 import org.videolan.tools.KEY_CURRENT_MEDIA_IS_AUDIO
 import org.videolan.tools.KEY_ENABLE_HEADSET_DETECTION
@@ -180,10 +178,8 @@ import org.videolan.vlc.gui.helpers.getBitmapFromDrawable
 import org.videolan.vlc.gui.preferences.PreferencesActivity
 import org.videolan.vlc.gui.video.PopupManager
 import org.videolan.vlc.gui.video.VideoPlayerActivity
-import org.videolan.vlc.media.AtmosCapabilityDetector
+import org.videolan.vlc.media.AtmosAudioRouter
 import org.videolan.vlc.media.AtmosRoutePlan
-import org.videolan.vlc.media.AtmosRoutingMode
-import org.videolan.vlc.media.AtmosRoutingPolicy
 import org.videolan.vlc.media.FreezeGuard
 import org.videolan.vlc.media.MediaSessionBrowser
 import org.videolan.vlc.media.MediaUtils
@@ -221,7 +217,6 @@ import java.util.Calendar
 import kotlin.math.absoluteValue
 
 private const val TAG = "VLC/PlaybackService"
-private const val ATMOS_ROUTER_TAG = "VLC/AtmosRouter"
 
 class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineScope, SchedulerCallback, PlaybackServiceCallback {
     override val context: Context get() = this
@@ -2082,84 +2077,42 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         playlistManager.player.unselectTrackType(trackType)
     }
 
-    /**
-     * The in-player digital output switch (and the one of the TV interface) is an explicit choice:
-     * it becomes the Dolby Atmos routing mode.
-     */
-    @MainThread
-    fun setAudioDigitalOutputEnabled(enabled: Boolean): Boolean {
-        val mode = if (enabled) AtmosRoutingMode.HDMI_PASSTHROUGH else AtmosRoutingMode.DISABLED
-        settings.edit().putString(KEY_ATMOS_ROUTING_MODE, mode.prefValue).apply()
-        return updateAtmosRoute()
+    // ---- E-VLC: route-aware audio routing, see AtmosAudioRouter ----
+
+    private val atmosRouter by lazy(LazyThreadSafetyMode.NONE) {
+        AtmosAudioRouter(this, settings) { plan -> playlistManager.player.applyAudioRoute(plan) }
     }
 
-    // ---- E-VLC: Dolby Atmos routing, see AtmosCapabilityDetector ----
-
-    private val atmosDetector by lazy(LazyThreadSafetyMode.NONE) { AtmosCapabilityDetector(this) }
-
-    /** How compressed Dolby audio is routed right now, for the player HUD */
-    val atmosRoute = MutableLiveData<AtmosRoutePlan>()
-
-    private val atmosPrefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        when (key) {
-            KEY_AUDIO_DIGITAL_OUTPUT -> onDigitalOutputSwitched()
-            KEY_ATMOS_ROUTING_MODE, KEY_AOUT -> updateAtmosRoute()
-            else -> Unit
-        }
-    }
+    /** How the audio is routed right now, for the player HUD */
+    val atmosRoute: LiveData<AtmosRoutePlan> get() = atmosRouter.route
 
     /** Is the sound sent out as compressed audio (digital output) right now? That is what the in-player switch shows. */
     val isDigitalOutputActive: Boolean
-        get() = atmosRoute.value?.digitalOutput ?: VLCOptions.isAudioDigitalOutputEnabled(settings)
+        get() = atmosRouter.isDigitalOutputActive
+
+    /**
+     * The in-player digital output switch (and the one of the TV interface) is an explicit choice:
+     * it becomes the audio routing mode.
+     */
+    @MainThread
+    fun setAudioDigitalOutputEnabled(enabled: Boolean): Boolean = atmosRouter.setAudioDigitalOutputEnabled(enabled)
 
     /** Is the audio track in use a Dolby Atmos one? */
     @MainThread
     fun isAtmosAudioSelected() = playlistManager.player.isAtmosAudioSelected()
 
-    private fun startAtmosRouting() {
-        settings.registerOnSharedPreferenceChangeListener(atmosPrefListener)
-        atmosDetector.start { updateAtmosRoute() }
-        updateAtmosRoute()
-    }
+    private fun startAtmosRouting() = atmosRouter.start()
 
-    private fun stopAtmosRouting() {
-        settings.unregisterOnSharedPreferenceChangeListener(atmosPrefListener)
-        atmosDetector.stop()
-    }
+    private fun stopAtmosRouting() = atmosRouter.stop()
 
     /**
-     * Works out how compressed Dolby audio has to be routed for the Atmos routing setting and the audio output in
-     * use, and applies it to libvlc. It runs whenever the setting or the audio output changes: nothing has to be restarted.
+     * Works out how the audio has to be routed for the routing setting and the audio output in use, and applies it to
+     * libvlc. It runs whenever the setting or the audio output changes: nothing has to be restarted.
      *
      * @return false if libvlc did not accept the change
      */
     @MainThread
-    fun updateAtmosRoute(): Boolean {
-        val mode = AtmosRoutingMode.fromPref(settings.getString(KEY_ATMOS_ROUTING_MODE, AtmosRoutingMode.AUTO.prefValue))
-        // like libvlc, digital output is only there with the AudioTrack output (the default output counts)
-        val digitalCapable = VLCOptions.getAout(settings)?.contains("audiotrack") ?: true
-        val caps = atmosDetector.capabilities
-        val plan = AtmosRoutingPolicy.plan(mode, caps, digitalCapable)
-        val accepted = playlistManager.player.applyAudioRoute(plan)
-        if (atmosRoute.value != plan) {
-            Log.i(ATMOS_ROUTER_TAG, "mode=${mode.prefValue} route=${caps.route}${if (caps.routeName.isEmpty()) "" else " (${caps.routeName})"} " +
-                    "maxChannels=${caps.maxChannels} stereoOnly=${caps.stereoOnly} -> ${plan.path} device=${plan.forcedDevice ?: "follows the outputs"} " +
-                    "digitalOutput=${plan.digitalOutput} accepted=$accepted${if (plan.unavailable) " (the chosen mode is not available here)" else ""}")
-            atmosRoute.value = plan
-        }
-        return accepted
-    }
-
-    /** The "digital audio output" switch of the audio settings (and of the TV interface) is an explicit choice: it becomes the routing mode */
-    private fun onDigitalOutputSwitched() {
-        // the settings switch it off by themselves with OpenSL ES, that is not a choice
-        if (VLCOptions.getAout(settings)?.contains("audiotrack") == false) return
-        val mode = if (VLCOptions.isAudioDigitalOutputEnabled(settings)) AtmosRoutingMode.HDMI_PASSTHROUGH else AtmosRoutingMode.DISABLED
-        // the change of the routing mode is picked up by the preference listener
-        if (settings.getString(KEY_ATMOS_ROUTING_MODE, AtmosRoutingMode.AUTO.prefValue) != mode.prefValue) {
-            settings.edit().putString(KEY_ATMOS_ROUTING_MODE, mode.prefValue).apply()
-        }
-    }
+    fun updateAtmosRoute(): Boolean = atmosRouter.update()
 
     @MainThread
     fun setVideoTrack(index: String) = playlistManager.player.setVideoTrack(index)

@@ -111,22 +111,6 @@
                 android:title="@string/aout"/>
 
         <ListPreference
-                app:singleLineTitle="false"
-                android:defaultValue="auto"
-                android:entries="@array/atmos_routing_entries"
-                android:entryValues="@array/atmos_routing_values"
-                android:key="atmos_routing_mode"
-                android:summary="%s"
-                android:title="@string/atmos_routing_title"/>
-
-        <Preference
-                app:singleLineTitle="false"
-                android:key="atmos_routing_info"
-                android:persistent="false"
-                android:selectable="false"
-                android:title="@string/atmos_routing_info_title"/>
-
-        <ListPreference
                 android:defaultValue="-1"
                 android:entries="@array/deblocking_list"
                 android:entryValues="@array/deblocking_values"

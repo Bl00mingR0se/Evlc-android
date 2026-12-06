@@ -37,6 +37,7 @@ import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import kotlinx.coroutines.launch
 import org.videolan.resources.VLCInstance
+import org.videolan.tools.KEY_ATMOS_ROUTING_INFO
 import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_PREFERRED_LANGUAGE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_DEFAULT
@@ -55,6 +56,7 @@ import org.videolan.vlc.gui.browser.FilePickerActivity
 import org.videolan.vlc.gui.browser.KEY_PICKER_TYPE
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.helpers.restartMediaPlayer
+import org.videolan.vlc.media.AtmosCapabilityDetector
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.providers.PickerType
 import org.videolan.vlc.util.LocaleUtil
@@ -100,6 +102,22 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
     private fun updatePassThroughSummary() {
         val pt = preferenceManager.sharedPreferences!!.getBoolean(KEY_AUDIO_DIGITAL_OUTPUT, false)
         findPreference<Preference>(KEY_AUDIO_DIGITAL_OUTPUT)?.setSummary(if (pt) R.string.audio_digital_output_enabled else R.string.audio_digital_output_disabled)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateAtmosInfo()
+    }
+
+    /** Says what the audio output in use can do (compressed Dolby audio, channels, spatializer), which is what the audio routing goes by */
+    private fun updateAtmosInfo() {
+        val info = findPreference<Preference>(KEY_ATMOS_ROUTING_INFO) ?: return
+        val caps = AtmosCapabilityDetector(requireContext()).detectNow()
+        fun mark(supported: Boolean) = if (supported) "\u2713" else "\u2717"
+        val route = getString(caps.route.labelRes) + if (caps.routeName.isNotEmpty()) " (${caps.routeName})" else ""
+        val channels = if (caps.maxChannels > 0) caps.maxChannels.toString() else "?"
+        info.summary = getString(R.string.atmos_routing_info_summary, route, mark(caps.eac3Joc), mark(caps.ac4), mark(caps.trueHd), mark(caps.mat)) +
+                "\n" + getString(R.string.atmos_routing_info_more, channels, mark(caps.spatializer))
     }
 
     override fun onStart() {
