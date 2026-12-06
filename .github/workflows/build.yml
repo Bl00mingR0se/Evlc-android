@@ -132,6 +132,19 @@ jobs:
             echo "JAVA_HOME=${JAVA_HOME:-}"
           } 2>&1 | tee "$RUNNER_TEMP/prepare.log"
 
+      # Maven Central answers "429 Too Many Requests" to GitHub runners now and then, which fails a build
+      # before it has compiled anything. What a successful build downloaded is kept here for the next ones
+      # (the cache is only saved when the job succeeds), so they ask Maven Central for much less.
+      - name: Cache the Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-downloads-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+          restore-keys: |
+            gradle-downloads-${{ runner.os }}-
+
       - name: Build debug APK
         env:
           JOB_STATUS: running
@@ -153,12 +166,33 @@ jobs:
           heartbeat=$!
           trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
 
+          # Runs a command again (twice at most, after a wait) when it failed because Maven Central
+          # answered "429 Too Many Requests". Any other failure is returned at once.
+          retry_on_429() {
+            local attempt=1 out rc
+            out="$(mktemp)"
+            while true; do
+              set +e
+              "$@" 2>&1 | tee "$out"
+              rc=${PIPESTATUS[0]}
+              set -e
+              [ "$rc" -eq 0 ] && return 0
+              if [ "$attempt" -lt 3 ] && grep -q 'status code 429' "$out"; then
+                echo "### $(date -u +%T) Maven Central answered 429 (too many requests); waiting, then trying again ($attempt of 2)"
+                sleep $((90 * attempt))
+                attempt=$((attempt + 1))
+                continue
+              fi
+              return "$rc"
+            done
+          }
+
           {
             echo "### $(date -u +%T) remote access web UI (pinned release)"
             ./buildsystem/compile-remoteaccess.sh --download --main
 
             echo "### $(date -u +%T) compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)"
-            ./buildsystem/compile.sh --init -vlc4
+            retry_on_429 ./buildsystem/compile.sh --init -vlc4
 
             # compile.sh leaves Gradle daemons running (one of them from the runner's own Gradle,
             # which only printed a version); free their memory before the real build.
@@ -166,7 +200,7 @@ jobs:
             sleep 3
 
             echo "### $(date -u +%T) gradlew assembleDebug"
-            ./gradlew assembleDebug -PforceVlc4=true --console=plain --stacktrace \
+            retry_on_429 ./gradlew assembleDebug -PforceVlc4=true --console=plain --stacktrace \
               -Pkotlin.daemon.jvmargs=-Xmx2g
 
             echo "### $(date -u +%T) build finished"
