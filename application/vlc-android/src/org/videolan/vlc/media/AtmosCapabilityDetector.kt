@@ -456,12 +456,12 @@ class AtmosCapabilityDetector(context: Context) {
             val maxChannels = device?.channelCounts?.maxOrNull() ?: 0
             // an HDMI sink lists what it takes (its EDID): that counts as much as the platform saying that it can play it directly
             val reported = if (route == AudioRouteType.HDMI) reportedEncodings(device) else emptySet()
-            val joc = directSupport(am, AudioFormat.ENCODING_E_AC3_JOC, AudioFormat.CHANNEL_OUT_5POINT1)
-            val ac4 = directSupport(am, AudioFormat.ENCODING_AC4, AudioFormat.CHANNEL_OUT_5POINT1)
-            val trueHd = directSupport(am, AudioFormat.ENCODING_DOLBY_TRUEHD, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND)
-            val mat = directSupport(am, AudioFormat.ENCODING_DOLBY_MAT, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND)
-            val eac3 = directSupport(am, AudioFormat.ENCODING_E_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
-            val ac3 = directSupport(am, AudioFormat.ENCODING_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
+            val joc = directSupport(AudioFormat.ENCODING_E_AC3_JOC, AudioFormat.CHANNEL_OUT_5POINT1)
+            val ac4 = directSupport(AudioFormat.ENCODING_AC4, AudioFormat.CHANNEL_OUT_5POINT1)
+            val trueHd = directSupport(AudioFormat.ENCODING_DOLBY_TRUEHD, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND)
+            val mat = directSupport(AudioFormat.ENCODING_DOLBY_MAT, AudioFormat.CHANNEL_OUT_7POINT1_SURROUND)
+            val eac3 = directSupport(AudioFormat.ENCODING_E_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
+            val ac3 = directSupport(AudioFormat.ENCODING_AC3, AudioFormat.CHANNEL_OUT_5POINT1)
             AtmosCapabilities(
                     route = route,
                     routeName = device?.productName?.toString()?.trim().orEmpty(),
@@ -530,24 +530,33 @@ class AtmosCapabilityDetector(context: Context) {
      * How the platform takes [encoding] on the output in use: 0 not at all, else [DIRECT_OFFLOAD] (the audio DSP of the
      * device decodes it) and / or [DIRECT_BITSTREAM] (it goes on to the sink as it is), or [DIRECT_ANY] before Android 13.
      */
-    private fun directSupport(am: AudioManager, encoding: Int, channelMask: Int): Int {
+    private fun directSupport(encoding: Int, channelMask: Int): Int {
         return try {
             val format = AudioFormat.Builder()
                     .setEncoding(encoding)
                     .setSampleRate(PROBE_SAMPLE_RATE)
                     .setChannelMask(channelMask)
                     .build()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                am.getDirectPlaybackSupport(format, MEDIA_ATTRIBUTES) and (DIRECT_OFFLOAD or DIRECT_BITSTREAM)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (AudioTrack.isDirectPlaybackSupported(format, MEDIA_ATTRIBUTES)) DIRECT_ANY else 0
-            } else {
-                0
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> directSupportApi33(format)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> directSupportApi29(format)
+                else -> 0
             }
         } catch (t: Throwable) {
             0
         }
     }
+
+    /** AudioManager.getDirectPlaybackSupport is a static method (Android 13 and later) */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun directSupportApi33(format: AudioFormat): Int =
+            AudioManager.getDirectPlaybackSupport(format, MEDIA_ATTRIBUTES) and (DIRECT_OFFLOAD or DIRECT_BITSTREAM)
+
+    /** AudioTrack.isDirectPlaybackSupported (Android 10 to 12; deprecated since Android 13 for the method above) */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    @Suppress("DEPRECATION")
+    private fun directSupportApi29(format: AudioFormat): Int =
+            if (AudioTrack.isDirectPlaybackSupported(format, MEDIA_ATTRIBUTES)) DIRECT_ANY else 0
 
     private fun supportName(flags: Int): String {
         if (flags == 0) return "no"
