@@ -15,6 +15,11 @@ android {
 
     packaging {
         jniLibs {
+            // The native libraries stay uncompressed in the APK, each one starting on a 16 KB boundary (the Android Gradle
+            // Plugin lays them out that way): the packaging that devices with 16 KB memory pages need. A native library that
+            // E-VLC builds itself also has to be linked with -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+            // (the CI build reports the alignment of every library of the APK, see the "16 KB page alignment" step).
+            useLegacyPackaging = false
             pickFirsts += listOf(
                 "lib/armeabi-v7a/libc++_shared.so",
                 "lib/armeabi/libc++_shared.so",

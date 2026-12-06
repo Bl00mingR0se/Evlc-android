@@ -233,6 +233,39 @@ jobs:
             exit 1
           fi
 
+      # Android 15 and later can run with 16 KB memory pages. A native library is ready for them when the segments of its
+      # ELF file are aligned to 16 KB (0x4000) and, as the APK stores it uncompressed (useLegacyPackaging = false), it starts
+      # on a 16 KB boundary inside the APK. This reports both for every native library of the APK (the libvlc and libvlcjni
+      # ones come from VideoLAN's build, so only the report can tell). Reported, not fatal: the phone this is tested on uses
+      # 4 KB pages, where an unaligned library still runs.
+      - name: Check the 16 KB page alignment of the native libraries
+        continue-on-error: true
+        run: |
+          set -u
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          readelf="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          [ -x "$readelf" ] || readelf="$(command -v llvm-readelf || command -v readelf)"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          work="$(mktemp -d)"
+          unzip -q -o "$apk" 'lib/*' -d "$work" || true
+          bad=0
+          {
+            echo "### 16 KB page alignment: NDK $(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK/source.properties"), build-tools ${bt##*/}"
+            echo "ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):"
+            for so in "$work"/lib/*/*.so; do
+              [ -f "$so" ] || continue
+              aligns="$("$readelf" -lW "$so" 2>/dev/null | awk '$1 == "LOAD" { print $NF }' | sort -u | tr '\n' ' ')"
+              ok=1
+              [ -n "$aligns" ] || ok=0
+              for a in $aligns; do [ $((a)) -ge 16384 ] || ok=0; done
+              if [ "$ok" = 1 ]; then state="ok"; else state="NOT-ALIGNED"; bad=$((bad + 1)); fi
+              printf '  %-12s %-44s LOAD align %s\n' "$state" "${so#"$work"/}" "${aligns:-?}"
+            done
+            echo "Position of the libraries inside the APK (zipalign -c -P 16):"
+            "$bt/zipalign" -c -P 16 -v 4 "$apk" 2>&1 | grep -E '\.so|Verification' | sed 's/^ */  /' | head -n 80
+            echo "libraries whose ELF segments are not aligned for 16 KB pages: $bad"
+          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+
       # Informational: package name, Android versions, CPU types and signature of what was built.
       - name: Describe the APK
         continue-on-error: true
