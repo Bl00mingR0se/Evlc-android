@@ -35,6 +35,7 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -80,6 +81,7 @@ import org.videolan.vlc.gui.onboarding.startOnboarding
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.util.FileUtils
+import org.videolan.vlc.util.IntentGuard
 import org.videolan.vlc.util.Permissions
 import org.videolan.vlc.util.Util
 import org.videolan.vlc.util.checkWatchNextId
@@ -158,7 +160,7 @@ class StartActivity : FragmentActivity() {
         } else if (Intent.ACTION_SEND == action) {
             val cd = intent.clipData
             val item = if (cd != null && cd.itemCount > 0) cd.getItemAt(0) else null
-            val rawUri: Uri? = item?.uri ?: intent.parcelable<Uri>(Intent.EXTRA_STREAM)
+            val rawUri: Uri? = item?.uri ?: IntentGuard.orElse("The shared address", null) { intent.parcelable<Uri>(Intent.EXTRA_STREAM) }
             if (rawUri != null) {
                 // try to get a mime type, amaze doesn't seem to share a video with it
                 val mimeType: String? = intent.type
@@ -171,11 +173,17 @@ class StartActivity : FragmentActivity() {
                     })
                 } else {
                     lifecycleScope.launch {
-                        val uri = withContext(Dispatchers.IO) { FileUtils.getUri(rawUri) } ?: rawUri
-                        var media = getFromMl { getMedia(uri) }
-                        if (media == null)
-                            media = MLServiceLocator.getAbstractMediaWrapper(uri)
-                        MediaUtils.openMediaNoUi(this@StartActivity, media)
+                        try {
+                            val uri = withContext(Dispatchers.IO) { FileUtils.getUri(rawUri) } ?: rawUri
+                            var media = IntentGuard.orElse("The library lookup of the shared ${IntentGuard.describe(uri)}", null) { getFromMl { getMedia(uri) } }
+                            if (media == null)
+                                media = MLServiceLocator.getAbstractMediaWrapper(uri)
+                            MediaUtils.openMediaNoUi(this@StartActivity, media)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(IntentGuard.TAG, "The shared ${IntentGuard.describe(rawUri)} could not be opened", e)
+                        }
                         finish()
                     }
                 }
@@ -183,10 +191,16 @@ class StartActivity : FragmentActivity() {
             } else if (item?.text != null) {
                 val textUri = item.text.toString().toUri()
                 lifecycleScope.launch {
-                    var media = getFromMl { getMedia(textUri) }
-                    if (media == null)
-                        media = MLServiceLocator.getAbstractMediaWrapper(textUri)
-                    MediaUtils.openMediaNoUi(this@StartActivity, media)
+                    try {
+                        var media = IntentGuard.orElse("The library lookup of the shared ${IntentGuard.describe(textUri)}", null) { getFromMl { getMedia(textUri) } }
+                        if (media == null)
+                            media = MLServiceLocator.getAbstractMediaWrapper(textUri)
+                        MediaUtils.openMediaNoUi(this@StartActivity, media)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(IntentGuard.TAG, "The shared text ${IntentGuard.describe(textUri)} could not be opened", e)
+                    }
                     finish()
                 }
                 return
@@ -230,16 +244,22 @@ class StartActivity : FragmentActivity() {
             launchForeground(serviceInent)
         } else if (Intent.ACTION_VIEW == action && intent.data != null) { //launch from TV Channel
             val data = intent.data
-            val path = data!!.path
+            val path = data?.path
             if (path == "/$TV_CHANNEL_PATH_APP")
                 startApplication(tv, firstRun, upgrade, 0, removeOldDevices)
             else if (path == "/$TV_CHANNEL_PATH_VIDEO") {
-                var id = java.lang.Long.valueOf(data.getQueryParameter(TV_CHANNEL_QUERY_VIDEO_ID)!!)
+                val videoId = IntentGuard.id(data?.getQueryParameter(TV_CHANNEL_QUERY_VIDEO_ID))
                 val ctx = this@StartActivity
-                lifecycleScope.launch(Dispatchers.IO) {
-                    id = checkWatchNextId(ctx, id)
-                    withContext(Dispatchers.Main) {
-                        MediaUtils.openMediaNoUi(ctx, id)
+                if (videoId == null) {
+                    // The link of the channel has no valid video: the app opens as it does without a link
+                    Log.w(IntentGuard.TAG, "The TV channel link ${IntentGuard.describe(data)} has no valid video id")
+                    startApplication(tv, firstRun, upgrade, 0, removeOldDevices)
+                } else {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val id: Long = IntentGuard.orElse("The check of the TV channel video $videoId", videoId) { checkWatchNextId(ctx, videoId) }
+                        withContext(Dispatchers.Main) {
+                            MediaUtils.openMediaNoUi(ctx, id)
+                        }
                     }
                 }
             }
@@ -247,17 +267,23 @@ class StartActivity : FragmentActivity() {
             if (action != null && action.startsWith("vlc.mediashortcut:")) {
                 val split = action.split(":")
                 val type = split[split.size - 2]
-                val id = split.last()
-                lifecycleScope.launch {
-                    getFromMl {
-                        val album = when(type) {
-                         "album" ->   getAlbum(id.toLong())
-                         "artist" ->   getArtist(id.toLong())
-                         "genre" ->   getGenre(id.toLong())
-                         "playlist" ->   getPlaylist(id.toLong(), false, false)
-                         else ->   getMedia(id.toLong())
+                val id = IntentGuard.id(split.last())
+                if (id == null) {
+                    Log.w(IntentGuard.TAG, "The shortcut $action has no valid id")
+                } else lifecycleScope.launch {
+                    IntentGuard.orElse("The shortcut $type $id", Unit) {
+                        getFromMl {
+                            val album = when(type) {
+                             "album" ->   getAlbum(id)
+                             "artist" ->   getArtist(id)
+                             "genre" ->   getGenre(id)
+                             "playlist" ->   getPlaylist(id, false, false)
+                             else ->   getMedia(id)
+                            }
+                            // The item of a shortcut may have been deleted since
+                            if (album != null) MediaUtils.playTracks(this@StartActivity, album, 0)
+                            else Log.w(IntentGuard.TAG, "The shortcut $type $id is not in the library anymore")
                         }
-                        MediaUtils.playTracks(this@StartActivity, album, 0)
                     }
                 }
             } else if(action != null && action== "vlc.remoteaccess.share") {
@@ -325,12 +351,25 @@ class StartActivity : FragmentActivity() {
     }
 
     private fun startPlaybackFromApp(intent: Intent) = lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
+        try {
+            if (playFromApp(intent)) return@launch
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A link or an intent of another app that cannot be read must not close the app
+            Log.w(IntentGuard.TAG, "The ${intent.action} intent with ${IntentGuard.describe(intent.data)} could not be played", e)
+        }
+        finish()
+    }
+
+    /**
+     * Plays what the intent of another app asks for.
+     * @return true when the video player was started: this activity stays to hand its result back, it is not finished
+     */
+    private suspend fun playFromApp(intent: Intent): Boolean {
         // workaround for a Android 9 bug
         // https://issuetracker.google.com/issues/113122354
-        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P && !awaitAppIsForegroung()) {
-            finish()
-            return@launch
-        }
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P && !awaitAppIsForegroung()) return false
         // Remove FLAG_ACTIVITY_FORWARD_RESULT that is incompatible with startActivityForResult
         intent.flags = Intent.FLAG_ACTIVITY_FORWARD_RESULT.inv() and intent.flags
 
@@ -341,7 +380,7 @@ class StartActivity : FragmentActivity() {
             || (Permissions.canReadStorage(applicationContext) || getStoragePermission())) when {
             intent.type?.startsWith("video") == true -> try {
                 startActivityForResult(intent.setClass(this@StartActivity, VideoPlayerActivity::class.java).apply { putExtra(VideoPlayerActivity.FROM_EXTERNAL, true) }, PROPAGATE_RESULT, Util.getFullScreenBundle())
-                return@launch
+                return true
             } catch (ex: SecurityException) {
                 intent.data?.let { MediaUtils.openMediaNoUi(this@StartActivity, it) }
             }
@@ -355,7 +394,7 @@ class StartActivity : FragmentActivity() {
                 MediaUtils.openMediaNoUi(this@StartActivity, it)
             }
         }
-        finish()
+        return false
     }
 
     private fun showTvUi(): Boolean {

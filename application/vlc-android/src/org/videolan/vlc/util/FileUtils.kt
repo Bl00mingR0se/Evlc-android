@@ -127,6 +127,10 @@ object FileUtils {
             return ""
         } catch (e: NullPointerException) {
             return ""
+        } catch (e: RuntimeException) {
+            // A content provider of another app can fail in other ways
+            Log.w(IntentGuard.TAG, "The path of ${IntentGuard.describe(contentUri)} could not be read (${e.javaClass.simpleName})")
+            return ""
         } finally {
             if (cursor != null && !cursor.isClosed) cursor.close()
         }
@@ -428,6 +432,10 @@ object FileUtils {
                 return null
             } catch (e: SecurityException) {
                 Log.e(TAG, "${e.message} for $data", e)
+                return null
+            } catch (e: RuntimeException) {
+                // A content provider of another app can fail in other ways
+                Log.w(IntentGuard.TAG, "The address ${IntentGuard.describe(data)} could not be expanded (${e.javaClass.simpleName})")
                 return null
             }
         // Media or MMS URI

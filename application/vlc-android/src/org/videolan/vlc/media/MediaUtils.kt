@@ -208,12 +208,13 @@ object MediaUtils {
     }
 
     fun openMediaNoUi(ctx: Context, id: Long) = AppScope.launch {
-        val media = ctx.getFromMl { getMedia(id) }
+        val media = IntentGuard.orElse("The library lookup of the media $id", null) { ctx.getFromMl { getMedia(id) } }
         openMediaNoUi(ctx, media)
     }
 
     fun openMediaNoUi(ctx: Context, uri: Uri) = AppScope.launch {
-        var media = ctx.getFromMl { getMedia(uri) }
+        // A media that is not in the library (or cannot be looked up) is played from its address
+        var media = IntentGuard.orElse("The library lookup of ${IntentGuard.describe(uri)}", null) { ctx.getFromMl { getMedia(uri) } }
         if (media == null)
             media = MLServiceLocator.getAbstractMediaWrapper(uri)
         openMediaNoUi(ctx, media)
@@ -418,6 +419,10 @@ object MediaUtils {
         data
     } catch (e: NullPointerException) {
         data
+    } catch (e: RuntimeException) {
+        // A content provider of another app can fail in other ways: the address is used as it is
+        Log.w(IntentGuard.TAG, "The path of ${IntentGuard.describe(data)} could not be read (${e.javaClass.simpleName})")
+        data
     }
 
     private fun getMediaString(ctx: Context?, id: Int): String {
@@ -512,12 +517,15 @@ object MediaUtils {
                 context.localBroadcastManager.sendBroadcast(intent)
             }
             else -> { //Media from medialib
-                val mw = context.getFromMl {
-                    val longId = id.substringAfter("_").toLong()
-                    when {
-                        id.startsWith("album_") -> getAlbum(longId)
-                        id.startsWith("artist_") -> getArtist(longId)
-                        else -> getMedia(longId)
+                val mw = IntentGuard.orElse("The library lookup of the TV content $id", null) {
+                    context.getFromMl {
+                        val longId = IntentGuard.id(id.substringAfter("_"))
+                        when {
+                            longId == null -> null
+                            id.startsWith("album_") -> getAlbum(longId)
+                            id.startsWith("artist_") -> getArtist(longId)
+                            else -> getMedia(longId)
+                        }
                     }
                 } ?: return@launch
                 when (mw) {

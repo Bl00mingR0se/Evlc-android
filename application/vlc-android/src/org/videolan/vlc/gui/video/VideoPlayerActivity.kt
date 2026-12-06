@@ -234,6 +234,7 @@ import org.videolan.vlc.util.FileUtils.getUri
 import org.videolan.vlc.util.FlagSet
 import org.videolan.vlc.util.FrameRateManager
 import org.videolan.vlc.util.IDialogManager
+import org.videolan.vlc.util.IntentGuard
 import org.videolan.vlc.util.LocaleUtil
 import org.videolan.vlc.util.LocaleUtil.localeEquivalent
 import org.videolan.vlc.util.Permissions
@@ -785,8 +786,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 overlayDelegate.setTitle(currentMediaWrapper?.title)
                         ?: return@run
             }
+            // The address can be a Uri or a text, or anything else when it comes from another app: it never throws
             var uri: Uri? = if (intent.hasExtra(PLAY_EXTRA_ITEM_LOCATION)) {
-                intent.extras?.parcelable<Parcelable>(PLAY_EXTRA_ITEM_LOCATION) as Uri?
+                IntentGuard.uriExtra(intent.extras, PLAY_EXTRA_ITEM_LOCATION)
             } else intent.data
             if (uri == null || uri == videoUri) return
             if ("file" == uri.scheme && uri.path?.startsWith("/sdcard") == true) {
@@ -2233,16 +2235,14 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             if (wasPaused && BuildConfig.DEBUG)
                 Log.d(TAG, "Video was previously paused, resuming in paused mode")
             intent.data?.let {
-                val translatedPath = try {
-                    FileUtils.getPathFromURI(it)
-                } catch (e: IllegalStateException) {
-                    ""
-                }
+                // A content link of another app (a file manager, Jellyfin, Stremio...) may not give its path: the link is kept then
+                val translatedPath = IntentGuard.orElse("The path of ${IntentGuard.describe(it)}", "") { FileUtils.getPathFromURI(it) }
                 videoUri = if (translatedPath.isNotEmpty()) translatedPath.toUri() else it
             }
             if (extras != null) {
                 if (intent.hasExtra(PLAY_EXTRA_ITEM_LOCATION)) {
-                    videoUri = extras.parcelable(PLAY_EXTRA_ITEM_LOCATION)
+                    // An address that cannot be read leaves the address that is already known
+                    videoUri = IntentGuard.uriExtra(extras, PLAY_EXTRA_ITEM_LOCATION) ?: videoUri
                     intent.removeExtra(PLAY_EXTRA_ITEM_LOCATION)
                 }
                 fromStart = fromStart or extras.getBoolean(PLAY_EXTRA_FROM_START, false)
@@ -2250,14 +2250,15 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 // restarting again when playback is paused.
                 intent.putExtra(PLAY_EXTRA_FROM_START, false)
                 askResume = askResume and !fromStart
-                startTime = if (fromStart) 0L else extras.getLong(PLAY_EXTRA_START_TIME) // position passed in by intent (ms)
-                if (!fromStart && startTime == 0L) {
-                    startTime = extras.getInt(PLAY_EXTRA_START_TIME).toLong()
-                }
+                // position passed in by intent (ms): apps send it as a Long, an Int, a decimal number or a text.
+                // One that is negative, absurd or unreadable starts the media from 0:00
+                startTime = if (fromStart) 0L else IntentGuard.resumeTime(IntentGuard.timeExtra(extras, PLAY_EXTRA_START_TIME), 0L, "position of the intent")
                 positionInPlaylist = extras.getInt(PLAY_EXTRA_OPENED_POSITION, -1)
 
                 subtitlesExtraPath = extras.getString(PLAY_EXTRA_SUBTITLES_LOCATION)
-                if (!subtitlesExtraPath.isNullOrEmpty()) service.addSubtitleTrack(subtitlesExtraPath!!, true)
+                subtitlesExtraPath?.takeIf { it.isNotEmpty() }?.let { subtitlesPath ->
+                    IntentGuard.orElse("Loading the subtitles of the intent", false) { service.addSubtitleTrack(subtitlesPath, true) }
+                }
                 if (intent.hasExtra(PLAY_EXTRA_ITEM_TITLE))
                     itemTitle = extras.getString(PLAY_EXTRA_ITEM_TITLE)
             }
@@ -2280,13 +2281,15 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 var media: MediaWrapper? = null
                 if (!continueplayback) {
                     if (!resumePlaylist) {
-                        // restore last position
-                        media = medialibrary.getMedia(uri)
+                        // restore last position: a media that is not indexed or an entry that cannot be read starts from 0:00
+                        val lookupUri = uri
+                        media = IntentGuard.orElse("The library lookup of ${IntentGuard.describe(lookupUri)}", null) { medialibrary.getMedia(lookupUri) }
                         if (media == null && uri.scheme == "file" &&
                                 uri.path?.startsWith("/sdcard") == true) {
                             uri = FileUtils.convertLocalUri(uri)
                             videoUri = uri
-                            media = medialibrary.getMedia(uri)
+                            val convertedUri = uri
+                            media = IntentGuard.orElse("The library lookup of ${IntentGuard.describe(convertedUri)}", null) { medialibrary.getMedia(convertedUri) }
                         }
                     } else media = openedMedia
                     if (media != null) {
@@ -2296,8 +2299,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                         lastSpuTrack = media.spuTrack.toString()
                     } else if (!fromStart) {
                         // not in media library
-                            val rTime = settings.getLong(VIDEO_RESUME_TIME, -1L)
-                            val lastUri = settings.getString(VIDEO_RESUME_URI, "")
+                            // The settings of an older version or a corrupt entry can hold another type: no resume position then
+                            val rTime = IntentGuard.resumeTime(IntentGuard.orElse("The saved position", -1L) { settings.getLong(VIDEO_RESUME_TIME, -1L) }, 0L, "saved position")
+                            val lastUri = IntentGuard.orElse("The saved address", "") { settings.getString(VIDEO_RESUME_URI, "") }
                             if (rTime > 0 && service.currentMediaLocation == lastUri) {
                                     settings.putSingle(VIDEO_RESUME_TIME, -1L)
                                     startTime = rTime
@@ -2318,7 +2322,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
                 // Set resume point
                 if (!continueplayback && !fromStart) {
-                    if (startTime <= 0L && media.time > 0L) startTime = media.time
+                    if (startTime <= 0L) startTime = IntentGuard.resumeTime(media.time, media.length, "saved position of the media")
                     if (startTime > 0L) service.saveStartTime(startTime)
                 }
 

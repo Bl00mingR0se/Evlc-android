@@ -80,6 +80,7 @@ import org.videolan.vlc.media.queue.PlayQueue
 import org.videolan.vlc.media.queue.QueueNavigator
 import org.videolan.vlc.util.FileUtils
 import org.videolan.vlc.util.FontCache
+import org.videolan.vlc.util.IntentGuard
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
 
@@ -273,7 +274,9 @@ class PlaybackController(
 
         val mw = playQueue.getMedia(playlistManager.currentIndex) ?: return
         RecordingManager.onPlayback(ctx, mw)
-        val mediaFromMl = medialibrary.getMedia(mw.uri)
+        // The saved position comes from the library: a media that is not indexed (a link from another app) or an entry
+        // that cannot be read is played from the start, it must not stop the playback
+        val mediaFromMl = IntentGuard.orElse("The library lookup of the media to play", null) { medialibrary.getMedia(mw.uri) }
         if (mediaFromMl != null) mw.time = mediaFromMl.time
 
         val isInCustomPiP: Boolean = service.isInPiPMode.value ?: false

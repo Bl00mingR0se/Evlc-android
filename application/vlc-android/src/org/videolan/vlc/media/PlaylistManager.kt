@@ -33,6 +33,7 @@ import org.videolan.vlc.media.player.PlayerEventHandler
 import org.videolan.vlc.media.queue.PlayQueue
 import org.videolan.vlc.media.queue.QueueExpander
 import org.videolan.vlc.media.queue.QueueNavigator
+import org.videolan.vlc.util.IntentGuard
 import org.videolan.vlc.util.updateWithMLMeta
 import java.util.Stack
 
@@ -343,7 +344,8 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
             else -> mw.time
         }
         savedTime = 0L
-        return start
+        // A position that is negative, absurdly long or beyond the end of the media (a stale or corrupt resume entry) starts from 0:00
+        return IntentGuard.resumeTime(start, mw.length, "resume position of the media")
     }
 
     @Synchronized
