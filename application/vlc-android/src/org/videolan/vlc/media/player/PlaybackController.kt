@@ -75,6 +75,7 @@ import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaylistOrchestrator
 import org.videolan.vlc.media.WaitConfirmation
+import org.videolan.vlc.media.chiptune.ChiptuneAudioRouter
 import org.videolan.vlc.media.persistence.ResumeStatus
 import org.videolan.vlc.media.queue.PlayQueue
 import org.videolan.vlc.media.queue.QueueNavigator
@@ -296,6 +297,8 @@ class PlaybackController(
                 skipMedia()
                 return
             }
+            // E-VLC: a MIDI file with no SoundFont set is rendered to a WAV file (off the main thread) that libvlc then plays
+            uri = ChiptuneAudioRouter.prepare(ctx, uri) { service.showToast(service.getString(R.string.chiptune_rendering), Toast.LENGTH_LONG) }
             if (!playlistManager.isBenchmark && AndroidDevices.isTv && isVideoPlaying) {
                 VideoPlayerActivity.startOpened(ctx, mw.uri, playlistManager.currentIndex)
             }

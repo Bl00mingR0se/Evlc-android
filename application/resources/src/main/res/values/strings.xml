@@ -883,6 +883,7 @@
     <string name="subtitles_font_info_none">No such font in the system font list: Chinese, Japanese or Korean subtitles can show as boxes.</string>
     <string name="subtitles_font_info_no_list">The system font list could not be read: libvlc picks the fonts by itself.</string>
     <string name="subtitles_font_info_no_files">none of the usual ones</string>
+    <string name="chiptune_rendering">Preparing the music file, this can take a few seconds</string>
     <string name="atmos_badge">Dolby Atmos</string>
     <string name="atmos_hud_format">%1$s · %2$s</string>
     <string name="atmos_track_title">%1$s · Dolby Atmos</string>

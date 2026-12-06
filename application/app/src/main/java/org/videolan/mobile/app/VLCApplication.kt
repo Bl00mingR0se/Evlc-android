@@ -30,6 +30,7 @@ import org.videolan.libvlc.Dialog
 import org.videolan.resources.DeviceCapabilityParser
 import org.videolan.tools.BitmapCache
 import org.videolan.vlc.ArtworkProvider
+import org.videolan.vlc.media.chiptune.ChiptuneAudioRouter
 import org.videolan.vlc.util.DialogDelegate
 
 private const val TAG = "VLC/VLCApplication"
@@ -45,6 +46,8 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
     override fun onCreate() {
         setupApplication()
         super.onCreate()
+        // E-VLC: the music files that E-VLC renders itself (MIDI) are listed and opened as audio files by the file browser
+        ChiptuneAudioRouter.registerExtensions()
         // E-VLC: the GPU and the video decoders are read once per Android build, off the main thread
         Thread({ DeviceCapabilityParser.warmUp(this) }, "EVLC-DeviceCapabilities").apply {
             isDaemon = true
