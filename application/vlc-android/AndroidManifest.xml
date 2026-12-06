@@ -34,6 +34,9 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Scheduled recordings start at the time of the show (Android 13+ grants USE_EXACT_ALARM with the install) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <!-- Custom permissions for our content provider -->
     <permission
@@ -1067,6 +1070,18 @@
         <service
                 android:name=".MediaParsingService"
                 android:foregroundServiceType="dataSync" />
+        <service
+                android:name=".recording.RecordingService"
+                android:exported="false"
+                android:foregroundServiceType="dataSync" />
+        <receiver
+                android:name=".recording.RecordingAlarmReceiver"
+                android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".widget.VLCAppWidgetProviderWhite"
             android:exported="false"

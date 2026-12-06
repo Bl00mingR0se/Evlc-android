@@ -1551,4 +1551,23 @@
     <string name="recording_indicator">REC</string>
     <string name="recording_nothing">Nothing is being recorded from this stream, so the recording was stopped</string>
     <string name="recording_failed">The stream could not be played while recording. Trying again without recording.</string>
+    <string name="recording_bg_channel">Recordings</string>
+    <string name="recording_bg_channel_desc">Shows while a recording runs in the background</string>
+    <string name="recording_bg_starting">Starting the recording</string>
+    <string name="recording_bg_title_one">Recording %1$s</string>
+    <string name="recording_bg_title_many">Recording %1$d channels</string>
+    <string name="recording_bg_until">Until %1$s</string>
+    <string name="recording_bg_open">Until you stop it</string>
+    <string name="recording_bg_stop">Stop</string>
+    <string name="recording_bg_failed">Could not record %1$s</string>
+    <string name="record_now">Record now</string>
+    <string name="record_stop_channel">Stop recording</string>
+    <string name="record_row_airing">On now until %1$s. Tap to record the rest</string>
+    <string name="record_row_recording">On now until %1$s. This channel is already being recorded</string>
+    <string name="record_row_scheduled">%1$s. Scheduled, tap to cancel</string>
+    <string name="record_row_range">%1$s to %2$s</string>
+    <string name="record_toast_started">Recording %1$s</string>
+    <string name="record_toast_scheduled">%1$s will be recorded at %2$s</string>
+    <string name="record_toast_cancelled">Scheduled recording cancelled</string>
+    <string name="guide_marker_scheduled">Scheduled</string>
 </resources>

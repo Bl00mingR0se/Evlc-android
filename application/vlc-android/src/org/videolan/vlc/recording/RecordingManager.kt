@@ -93,7 +93,9 @@ object RecordingManager {
     fun recoverLeftovers(context: Context) {
         val dir = recordingsDir(context) ?: return
         val recent = System.currentTimeMillis() - LEFTOVER_AGE_MS
-        dir.listFiles { file -> file.isFile && file.extension == "ts" && file != session?.file && file.lastModified() < recent }
+        dir.listFiles { file ->
+            file.isFile && file.extension == "ts" && file != session?.file && !BackgroundRecordings.isWriting(file) && file.lastModified() < recent
+        }
                 ?.forEach { RecordingExportWorker.enqueue(context.applicationContext, it) }
     }
 
@@ -118,7 +120,7 @@ object RecordingManager {
     }
 
     /** The file name is part of the stream output options: keep it free of the characters that have a meaning there. */
-    private fun safeName(title: String) = title
+    fun safeName(title: String) = title
             .replace(Regex("[^A-Za-z0-9._-]+"), "_")
             .trim('_', '.')
             .take(60)

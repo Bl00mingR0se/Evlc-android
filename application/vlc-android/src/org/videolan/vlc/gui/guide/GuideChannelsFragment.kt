@@ -13,8 +13,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -38,10 +37,13 @@ import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
 import org.videolan.vlc.guide.Programme
 import org.videolan.vlc.media.MediaUtils
+import org.videolan.vlc.recording.BackgroundRecordings
+import org.videolan.vlc.recording.RecordingSchedule
 
 /**
  * The channels of a custom guide with what is on now and what comes next.
- * A tap plays the channel, a long press shows its programme. Pull down to download the guide again.
+ * A tap plays the channel, a long press records it or one of its shows ([GuideRecordDialog]).
+ * Pull down to download the guide again.
  * Hosted by [org.videolan.vlc.gui.SecondaryActivity].
  */
 class GuideChannelsFragment : Fragment() {
@@ -64,9 +66,12 @@ class GuideChannelsFragment : Fragment() {
         search = view.findViewById(R.id.guide_search)
         groupSpinner = view.findViewById(R.id.guide_group)
         val list = view.findViewById<RecyclerView>(R.id.guide_channels)
-        adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showSchedule)
+        adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = adapter
+        // The marks on the channels that are being recorded or scheduled follow the recordings
+        BackgroundRecordings.running.observe(viewLifecycleOwner) { adapter.refreshMarkers() }
+        RecordingSchedule.scheduled(requireContext().applicationContext).observe(viewLifecycleOwner) { adapter.refreshMarkers() }
         refresh.setOnRefreshListener { load(true) }
         search.doAfterTextChanged { applyFilter() }
         groupSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -145,22 +150,9 @@ class GuideChannelsFragment : Fragment() {
         else MediaUtils.openMedia(activity, media)
     }
 
-    private fun showSchedule(channel: GuideChannel) {
+    private fun showRecordDialog(channel: GuideChannel) {
         val current = data ?: return
-        val context = requireContext()
-        val now = System.currentTimeMillis()
-        val upcoming = current.programmes(channel).filter { it.stop > now }.take(30)
-        if (upcoming.isEmpty()) {
-            Toast.makeText(context, R.string.guide_no_programmes, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val flags = DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY
-        val lines = upcoming.map { "${DateUtils.formatDateTime(context, it.start, flags)}  ${it.title}" }
-        AlertDialog.Builder(context)
-                .setTitle(channel.name)
-                .setItems(lines.toTypedArray(), null)
-                .setPositiveButton(R.string.ok, null)
-                .show()
+        GuideRecordDialog.show(requireContext(), channel, current.programmes(channel))
     }
 
     companion object {
@@ -186,6 +178,9 @@ private class ChannelAdapter(
         notifyDataSetChanged()
     }
 
+    /** The recordings changed: show again which channels are being recorded or scheduled */
+    fun refreshMarkers() = notifyDataSetChanged()
+
     override fun getItemCount() = rows.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -198,6 +193,7 @@ private class ChannelAdapter(
         private val name: TextView = view.findViewById(R.id.guide_channel_name)
         private val nowLine: TextView = view.findViewById(R.id.guide_channel_now)
         private val nextLine: TextView = view.findViewById(R.id.guide_channel_next)
+        private val mark: TextView = view.findViewById(R.id.guide_channel_rec)
         private var logoJob: Job? = null
 
         fun bind(channel: GuideChannel) {
@@ -223,6 +219,8 @@ private class ChannelAdapter(
                 nextLine.visibility = View.GONE
             }
 
+            showMark(channel)
+
             logoJob?.cancel()
             logo.setImageResource(R.drawable.ic_guide_logo_placeholder)
             val location = channel.logo
@@ -231,6 +229,27 @@ private class ChannelAdapter(
                     val bitmap = GuideLogos.load(context, location, 96)
                     if (bitmap != null) logo.setImageBitmap(bitmap)
                 }
+            }
+        }
+
+        /** "REC" when the channel is being recorded, "Scheduled" when a show of it is going to be */
+        private fun showMark(channel: GuideChannel) {
+            val context = itemView.context
+            when {
+                BackgroundRecordings.forUri(channel.url) != null -> {
+                    mark.text = context.getString(R.string.recording_indicator)
+                    val size = (14 * context.resources.displayMetrics.density).toInt()
+                    val dot = ContextCompat.getDrawable(context, R.drawable.ic_record)?.mutate()
+                    dot?.setBounds(0, 0, size, size)
+                    mark.setCompoundDrawablesRelative(dot, null, null, null)
+                    mark.visibility = View.VISIBLE
+                }
+                RecordingSchedule.isScheduled(context.applicationContext, channel.url) -> {
+                    mark.text = context.getString(R.string.guide_marker_scheduled)
+                    mark.setCompoundDrawablesRelative(null, null, null, null)
+                    mark.visibility = View.VISIBLE
+                }
+                else -> mark.visibility = View.GONE
             }
         }
 
