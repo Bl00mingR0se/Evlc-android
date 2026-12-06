@@ -29,9 +29,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import androidx.preference.SeekBarPreference
 import com.jaredrummler.android.colorpicker.ColorPreferenceCompat
 import kotlinx.coroutines.launch
+import org.videolan.resources.SubtitleFonts
 import org.videolan.resources.VLCInstance
 import org.videolan.tools.KEY_SUBTITLES_BACKGROUND
 import org.videolan.tools.KEY_SUBTITLES_BACKGROUND_COLOR
@@ -92,6 +94,7 @@ class PreferencesSubtitles : BasePreferenceFragment(), SharedPreferences.OnShare
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings.getInstance(requireActivity())
+        findPreference<Preference>("subtitles_font_info")?.summary = SubtitleFonts.describe(requireContext(), settings)
         preferredSubtitleTrack = findPreference(KEY_SUBTITLE_PREFERRED_LANGUAGE)!!
 
         //main

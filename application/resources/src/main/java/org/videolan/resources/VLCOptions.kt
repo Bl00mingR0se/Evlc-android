@@ -163,6 +163,8 @@ object VLCOptions {
             options.add(if (frameSkip) "2" else "0")
             options.add("--subsdec-encoding")
             options.add(subtitlesEncoding)
+            // E-VLC: whatever the encoding above is, libvlc first tests the subtitle text for UTF-8 and only then falls back to that encoding
+            options.add("--subsdec-autodetect-utf8")
             options.add("--stats")
             if (networkCaching > 0) options.add("--network-caching=$networkCaching")
             options.add("--audio-resampler")
@@ -209,6 +211,10 @@ object VLCOptions {
                 options.add("--sout-chromecast-conversion-quality=" + pref.getString(KEY_CASTING_QUALITY, "2")!!)
             }
             options.add("--sout-keep")
+
+            // E-VLC: libvlc's font option takes a font family name of the system font list, not a file (see SubtitleFonts); a font set by hand wins
+            if (pref.getString(KEY_CUSTOM_LIBVLC_OPTIONS, null)?.contains("freetype-font") != true)
+                SubtitleFonts.libvlcFamily(pref)?.let { options.add("--freetype-font=$it") }
 
             val customOptions = pref.getString(KEY_CUSTOM_LIBVLC_OPTIONS, null)
             if (!customOptions.isNullOrEmpty()) {

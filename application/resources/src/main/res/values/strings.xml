@@ -876,6 +876,13 @@
     <string name="atmos_routing_info_title">Detected audio output</string>
     <string name="atmos_routing_info_more">Channels %1$s · Spatializer %2$s</string>
     <string name="atmos_routing_info_summary">%1$s\nE-AC-3 JOC %2$s · AC-4 %3$s · TrueHD %4$s · MAT %5$s</string>
+    <string name="subtitles_font_info_title">Chinese, Japanese and Korean fonts</string>
+    <string name="subtitles_font_info_summary">%1$s\nFont files found in /system/fonts: %2$s</string>
+    <string name="subtitles_font_info_fallback">Available: libvlc reaches %1$s through the system font list.</string>
+    <string name="subtitles_font_info_family">Available: libvlc is given the font family %1$s of the system font list.</string>
+    <string name="subtitles_font_info_none">No such font in the system font list: Chinese, Japanese or Korean subtitles can show as boxes.</string>
+    <string name="subtitles_font_info_no_list">The system font list could not be read: libvlc picks the fonts by itself.</string>
+    <string name="subtitles_font_info_no_files">none of the usual ones</string>
     <string name="atmos_badge">Dolby Atmos</string>
     <string name="atmos_hud_format">%1$s · %2$s</string>
     <string name="atmos_track_title">%1$s · Dolby Atmos</string>

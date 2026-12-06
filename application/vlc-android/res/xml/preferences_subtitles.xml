@@ -26,6 +26,12 @@
             android:persistent="true"
             android:summary="%s"
             android:title="@string/subtitle_text_encoding" />
+    <Preference
+            app:singleLineTitle="false"
+            android:key="subtitles_font_info"
+            android:persistent="false"
+            android:selectable="false"
+            android:title="@string/subtitles_font_info_title" />
     <ListPreference
             android:defaultValue=""
             android:key="subtitle_preferred_language"
