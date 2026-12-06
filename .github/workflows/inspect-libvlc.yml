@@ -45,6 +45,10 @@ jobs:
           # option names that live in the native library (audio output, recording, network, ...)
           so=$(ls "$aar"/jni/arm64-v8a/libvlc.so)
           strings -a "$so" | grep -E '^(audiotrack|android-audio|spdif|passthrough|record|sout-record|network-caching|live-caching|http-reconnect|aout)[a-z0-9-]*$' | sort -u > "$out/native-option-names.txt" || true
+          # a wider list of option names (audio mixing, subtitle fonts, video output, decoders), from every native library of the AAR
+          for lib in "$aar"/jni/arm64-v8a/*.so; do strings -a "$lib"; done \
+            | grep -E '^(audio|aout|audiotrack|android-audio|stereo|mix|downmix|force-|spdif|passthrough|freetype|subsdec|sub-|preferred|avcodec|mediacodec|omxil|vout|gles|opengl|android-display|dr)[a-z0-9-]*$' \
+            | sort -u > "$out/native-options-wide.txt" || true
           # the bytecode of the MediaPlayer class (shows what its methods really do)
           javap -classpath "$jar" -p -c org.videolan.libvlc.MediaPlayer > "$out/MediaPlayer.javap.txt" 2>&1 || true
           # the Java sources, when the library publishes them
