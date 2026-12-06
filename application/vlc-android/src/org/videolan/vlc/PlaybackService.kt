@@ -36,6 +36,7 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
@@ -58,6 +59,7 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.car.app.connection.CarConnection
@@ -187,6 +189,7 @@ import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
+import org.videolan.vlc.media.SessionArtwork
 import org.videolan.vlc.media.PlaybackServiceCallback
 import org.videolan.vlc.media.TrackVideoLinks
 import org.videolan.vlc.media.persistence.ResumeStatus
@@ -263,6 +266,12 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
 
     @Volatile
     private var notificationShowing = false
+
+    /** The cover published in the media session for the media that is playing, see [SessionArtwork] */
+    @Volatile
+    private var sessionArtwork: SessionArtwork.Published? = null
+    private var artworkRetryKey: String? = null
+    private var artworkRetries = 0
     private var prevUpdateInCarMode = true
     private var lastTime = 0L
     private var lastLength = 0L
@@ -1081,6 +1090,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
             val sessionToken = mediaSession.sessionToken
             val ctx = this@PlaybackService
             val metaData = mediaSession.controller.metadata
+            val mediaKey = mw.uri?.toString().orEmpty()
             lifecycleScope.launch(Dispatchers.Default) {
                 delay(100)
                 if (isPlayingPopup || !notificationShowing) return@launch
@@ -1088,10 +1098,12 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                     val title = if (metaData == null) mw.title else metaData.getString(MediaMetadataCompat.METADATA_KEY_TITLE)
                     val artist = if (metaData == null) mw.artistName else metaData.getString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST)
                     val album = if (metaData == null) mw.albumName else metaData.getString(MediaMetadataCompat.METADATA_KEY_ALBUM)
-                    var cover = if (coverOnLockscreen && metaData != null)
-                        metaData.getBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART) else null
+                    // The cover that the media session shows, so that the notification and the media controls agree
+                    var cover = if (coverOnLockscreen) sessionArtwork?.takeIf { it.mediaKey == mediaKey }?.bitmap else null
+                    if (coverOnLockscreen && cover == null && metaData != null)
+                        cover = metaData.getBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART)
                     if (coverOnLockscreen && cover == null)
-                        cover = AudioUtil.readCoverBitmap(Uri.decode(mw.artworkMrl), 256)
+                        cover = SessionArtwork.fit(AudioUtil.readCoverBitmap(Uri.decode(mw.artworkMrl), 256))
                     if (cover == null || cover.isRecycled)
                         cover = ctx.getBitmapFromDrawable(R.drawable.ic_no_media)
 
@@ -1210,6 +1222,9 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         val chapterTitle = if (lastChaptersCount > 0) getCurrentChapter() else null
         val displayMsg = getSubtitleMessage()
         displayMsg?.let { scheduler.scheduleAction(UPDATE_META, 5_000L) }
+        // The cover that goes to the media session, see resolveSessionArtwork
+        var artworkLooked = false
+        var artwork: Bitmap? = null
         val bob = withContext(Dispatchers.Default) {
             val carMode = isCarMode()
             val title = media.nowPlaying ?: media.title
@@ -1264,6 +1279,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                 bob.putText(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, displaySubtitle)
                 bob.putText(MediaMetadataCompat.METADATA_KEY_DISPLAY_DESCRIPTION, MediaUtils.getMediaAlbum(ctx, media))
             }
+            var libraryMedia: MediaWrapper? = null
             if (Permissions.canReadStorage(ctx) && coverOnLockscreen) {
                 val albumArtUri = when {
                     isSchemeHttpOrHttps(media.artworkMrl) -> {
@@ -1276,24 +1292,81 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                     else -> {
                         //The media id may be 0 on resume
                         val mw = getFromMl { findMedia(media) }
+                        libraryMedia = mw
                         val mediaId = MediaSessionBrowser.generateMediaId(mw)
                         artworkMap[mediaId] ?: ArtworkProvider.buildMediaUri(ctx, mw)
                     }
                 }
                 bob.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, albumArtUri.toString())
-                if (!carMode) {
-                    val cover = AudioUtil.readCoverBitmap(Uri.decode(media.artworkMrl), 512)
-                    val config = cover?.config
-                    if (config != null)
-                    //In case of format not supported
-                        bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, cover.copy(config, false))
-                    else
-                        bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, ctx.getBitmapFromDrawable(R.drawable.ic_no_media, 512, 512))
-                }
+            }
+            if (coverOnLockscreen && !carMode) {
+                // The system cannot always open the URI of the cover: the picture itself goes to the session
+                // (the cover, then the icon that some screens show), not bigger than SessionArtwork.MAX_SIZE
+                artworkLooked = true
+                artwork = resolveSessionArtwork(media, libraryMedia)
+                val shown = artwork ?: ctx.getBitmapFromDrawable(R.drawable.ic_no_media, SessionArtwork.MAX_SIZE, SessionArtwork.MAX_SIZE)
+                bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, shown)
+                bob.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, shown)
             }
             return@withContext bob.build()
         }
         if (this@PlaybackService::mediaSession.isInitialized) mediaSession.setMetadata(bob)
+        if (artworkLooked) onArtworkPublished(media, artwork)
+    }
+
+    /**
+     * The cover of [media] for the media session and the notification: the picture that the application shows for it,
+     * shrunk to [SessionArtwork.MAX_SIZE]. The library may know a cover that the media of the playlist does not
+     * (a media that was resumed, a file that was indexed after it started).
+     *
+     * @return the cover, null when no picture can be read (yet)
+     */
+    @WorkerThread
+    private fun resolveSessionArtwork(media: MediaWrapper, libraryMedia: MediaWrapper?): Bitmap? {
+        val mediaKey = media.uri?.toString().orEmpty()
+        sessionArtwork?.let { last ->
+            // The same cover as the last time: it is not read again
+            if (last.mediaKey == mediaKey && last.artKey == media.artworkMrl && last.bitmap?.isRecycled == false) return last.bitmap
+        }
+        val candidates = listOfNotNull(media.artworkMrl, libraryMedia?.artworkMrl).filter { it.isNotEmpty() }.distinct()
+        for (mrl in candidates) {
+            val cover = try {
+                SessionArtwork.fit(AudioUtil.readCoverBitmap(Uri.decode(mrl), SessionArtwork.MAX_SIZE))
+            } catch (e: Exception) {
+                Log.w(TAG, "The cover $mrl could not be read", e)
+                null
+            }
+            if (cover != null) return cover
+        }
+        return null
+    }
+
+    /**
+     * Remembers the cover that was just published, and takes care of the covers that come late:
+     * - the cover of the media that is playing was missing (or was another one) and is there now: the notification is
+     *   built again so that it shows it as well,
+     * - no cover could be read: it is looked for again a few seconds later (see [SessionArtwork.RETRY_DELAYS]).
+     */
+    private fun onArtworkPublished(media: MediaWrapper, artwork: Bitmap?) {
+        val mediaKey = media.uri?.toString().orEmpty()
+        val previous = sessionArtwork
+        sessionArtwork = SessionArtwork.Published(mediaKey, media.artworkMrl, artwork)
+        if (SessionArtwork.isLateChange(previous, mediaKey, media.artworkMrl, artwork != null) && notificationShowing) {
+            if (BuildConfig.DEBUG) Log.d(TAG, "The cover arrived late, the notification is refreshed")
+            cbActor.trySend(ShowNotification)
+        }
+        if (artwork != null) {
+            scheduler.cancelAction(UPDATE_ARTWORK)
+            artworkRetries = 0
+            return
+        }
+        if (artworkRetryKey != mediaKey) {
+            artworkRetryKey = mediaKey
+            artworkRetries = 0
+        }
+        if (artworkRetries < SessionArtwork.RETRY_DELAYS.size) {
+            scheduler.scheduleAction(UPDATE_ARTWORK, SessionArtwork.RETRY_DELAYS[artworkRetries++])
+        }
     }
 
     private fun publishState(position: Long? = null) {
@@ -2137,7 +2210,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                 currentToast = Toast.makeText(applicationContext, text, duration)
                 currentToast?.show()
             }
-            UPDATE_META -> updateMetadata()
+            UPDATE_META, UPDATE_ARTWORK -> updateMetadata()
             END_MEDIASESSION -> if (::mediaSession.isInitialized) mediaSession.isActive = false
         }
     }
@@ -2256,6 +2329,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         private const val SHOW_TOAST = "show_toast"
         private const val END_MEDIASESSION = "end_mediasession"
         private const val UPDATE_META = "update_meta"
+        private const val UPDATE_ARTWORK = "update_artwork"
 
         val playerSleepTime by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Calendar?>().apply { value = null } }
 
