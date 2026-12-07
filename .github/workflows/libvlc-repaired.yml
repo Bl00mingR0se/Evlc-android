@@ -1,0 +1,95 @@
+name: Repaired libvlc (manual)
+
+# Makes the repaired libvlc package on GitHub's machines and publishes it as the files of the release
+# "libvlc-repaired-4.0.0-eap29" of this repository. The build of the APK (build.yml, step "Repair libvlc") downloads
+# those files instead of repairing the package itself on every build.
+#
+# WHY A RELEASE: the package is 109 MB, more than a git repository on GitHub takes in one file (100 MB), but a file of a
+# release can be 2 GB. And a build that downloads it from here (GitHub to GitHub) does not depend on Maven Central, which
+# answers GitHub's build machines "429 Too Many Requests" now and then. What is repaired, why, and every instruction that
+# is changed, is in the header of .github/scripts/patch-libvlc.py.
+#
+# START IT BY HAND (Actions > "Repaired libvlc (manual)" > Run workflow): the first time, and again whenever
+# patch-libvlc.py changes what it repairs. Nothing starts it by itself. It makes no change to the branch: it only
+# creates (or updates) the release. The build does not trust the release for being there: it checks every file against
+# SHA256SUMS and against the fingerprints of the repaired libraries that are written in patch-libvlc.py.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release and upload its files
+
+concurrency:
+  group: libvlc-repaired
+  cancel-in-progress: false
+
+env:
+  LIBVLC_VERSION: "4.0.0-eap29"
+
+jobs:
+  publish:
+    name: Repair libvlc and publish it as a release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Repair the package
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/libvlc-repaired"
+          mkdir -p "$work/release"
+          # Maven Central answers GitHub's machines "429 Too Many Requests" now and then: many rounds, growing waits
+          python3 -I .github/scripts/patch-libvlc.py --version "$LIBVLC_VERSION" --out "$work/repo" \
+            --report "$work/release/libvlc-patch.txt" --rounds 6
+          echo
+          # The checks that the build makes on what it downloads, on what is about to be published
+          python3 -I .github/scripts/patch-libvlc.py --version "$LIBVLC_VERSION" --check-repo "$work/repo" \
+            | tee -a "$work/release/libvlc-patch.txt"
+          cp "$work/repo/org/videolan/android/libvlc-all/$LIBVLC_VERSION"/libvlc-all-* "$work/release/"
+          cd "$work/release"
+          sha256sum libvlc-all-* > SHA256SUMS
+          echo
+          cat SHA256SUMS
+          ls -l
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="libvlc-repaired-$LIBVLC_VERSION"
+          cd "$RUNNER_TEMP/libvlc-repaired/release"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cat > notes.md <<EOF
+          libvlc-all $LIBVLC_VERSION (the libvlc engine of VLC for Android, as VideoLAN published it on Maven Central) with ONE bug repaired in the libvlc.so of arm64-v8a and armeabi-v7a: a race in the preparser that aborts the app with the message "vlc_atomic.h ... assertion prev failed". The x86 and x86_64 libraries and every other file of the package are unchanged.
+
+          This is a modified copy, not VideoLAN's own file: VideoLAN did not make it and does not support it. libvlc is free software under the GNU Lesser General Public License, version 2.1 or later; the source of the unmodified library is VLC, at https://code.videolan.org/videolan/vlc. The build-id of the repaired libraries ends in "EVLC", so a crash report shows which library it came from.
+
+          What was changed, and why: every instruction that is changed is listed, with its address and its old and new value, in .github/scripts/patch-libvlc.py, and the header of that file tells the whole story. VideoLAN fixed the same race upstream in VLC commit ee4c2d8e, which is newer than this package.
+
+          How it is used: the E-VLC build downloads libvlc-all-$LIBVLC_VERSION.aar, .pom and .module from here, compares them with SHA256SUMS and with the SHA-256 of the repaired libraries that is written in patch-libvlc.py, and lets Gradle use them instead of the package of Maven Central. If this release is not there, the build repairs the package itself.
+
+          Made by the workflow run $run_url from commit $GITHUB_SHA. SHA-256 of the files:
+
+          $(sed 's/^/    /' SHA256SUMS)
+          EOF
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease
+            gh release upload "$tag" libvlc-all-* SHA256SUMS libvlc-patch.txt --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" libvlc-all-* SHA256SUMS libvlc-patch.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "libvlc $LIBVLC_VERSION with the preparser crash repaired (input of the E-VLC build)" \
+              --notes-file notes.md
+          fi
+          echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"

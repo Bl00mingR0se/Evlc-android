@@ -101,9 +101,10 @@ allprojects {
     repositories {
         // The libvlc package of VLC 4 (libvlc-all 4.0.0-eap29) has a race that crashes the app with a native crash. The build
         // step "Repair libvlc" of .github/workflows/build.yml runs .github/scripts/patch-libvlc.py (read the header of that
-        // file for the whole story), which writes a repaired copy of the package into this folder; it is used first, so the
-        // APK holds the repaired library. Without the folder (a build that did not run that step, or a repair that could not be
-        // done) the original package comes from Maven Central, as before.
+        // file for the whole story), which writes a repaired copy of the package into this folder: the one that the workflow
+        // .github/workflows/libvlc-repaired.yml published as a release of this repository (checked first), or one that the
+        // script repairs itself. It is used first, so the APK holds the repaired library. Without the folder (a build that
+        // did not run that step, or a repair that could not be done) the original package comes from Maven Central, as before.
         val repairedLibvlc = rootProject.file("build/repaired-libvlc")
         if (repairedLibvlc.isDirectory) {
             maven {

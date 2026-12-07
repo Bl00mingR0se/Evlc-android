@@ -37,6 +37,7 @@ on:
       - 'docs/**'
       - '.github/workflows/smoke-test.yml'
       - '.github/workflows/stress-test.yml'
+      - '.github/workflows/libvlc-repaired.yml'
       - '.github/scripts/smoke-test.sh'
       - '.github/scripts/stress-test.sh'
       - '.github/scripts/stress_*.py'
@@ -211,18 +212,22 @@ jobs:
 
       # The libvlc package of VLC 4 (4.0.0-eap29) has a race in its preparser that aborts the app with a native crash
       # (vlc_atomic.h assertion "prev" failed). The header of .github/scripts/patch-libvlc.py tells the whole story and lists
-      # every instruction that is changed. This step downloads that package, repairs the libvlc.so of arm64-v8a and
-      # armeabi-v7a in it and writes the result to build/repaired-libvlc, the local Maven repository that build.gradle.kts
-      # puts first for libvlc-all, so the APK is built with the repaired library. Not fatal: when the repair cannot be done
-      # (a download problem, a library that is not the expected one) the step says why and the build goes on with the
-      # original libvlc. The report is published with the log (libvlc-patch.txt on the ci-logs branch), and a step after
-      # the build checks the APK itself.
+      # every instruction that is changed. The repaired package is made once, by hand, by the workflow
+      # .github/workflows/libvlc-repaired.yml and published as the files of the release "libvlc-repaired-4.0.0-eap29" of this
+      # repository (the package is 109 MB, too big for a file of the git repository, and Maven Central answers GitHub's
+      # build machines "429 Too Many Requests" now and then). This step downloads those files (from GitHub to GitHub), checks
+      # them against the fingerprints that are written in the script, and writes them to build/repaired-libvlc, the local
+      # Maven repository that build.gradle.kts puts first for libvlc-all, so the APK is built with the repaired library.
+      # When the release is not there, or its files do not check out, the script repairs the package itself (from the
+      # download cache of Gradle, or from Maven Central and its mirrors). Not fatal: when no repair can be done the step says
+      # why and the build goes on with the original libvlc. The report is published with the log (libvlc-patch.txt on the
+      # ci-logs branch), and a step after the build checks the APK itself.
       - name: Repair libvlc (reference count race of the preparser)
         continue-on-error: true
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/ci-extra"
-          python3 -I .github/scripts/patch-libvlc.py --report "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
+          python3 -I .github/scripts/patch-libvlc.py --prefer-release --report "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
 
       - name: Build debug APK
         env:
@@ -326,7 +331,12 @@ jobs:
             | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
           rc=${PIPESTATUS[0]}
           if [ "$rc" = 0 ]; then
-            echo "repaired (the reference count race of the preparser cannot abort the app)" > "$RUNNER_TEMP/libvlc-state.txt"
+            if grep -q "taken from the release" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt" 2>/dev/null; then
+              how="package from the release libvlc-repaired-4.0.0-eap29"
+            else
+              how="package repaired during this build"
+            fi
+            echo "repaired ($how; the reference count race of the preparser cannot abort the app)" > "$RUNNER_TEMP/libvlc-state.txt"
           else
             echo "NOT repaired in this build" > "$RUNNER_TEMP/libvlc-state.txt"
           fi
@@ -467,7 +477,7 @@ jobs:
           tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)"
           if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
             changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" --jq '.files[].filename' 2>/dev/null || echo '?')"
-            newer="$(printf '%s\n' "$changed" | grep -v -E '^$|^docs/|^\.github/workflows/smoke-test\.yml$|^\.github/workflows/stress-test\.yml$|^\.github/scripts/smoke-test\.sh$|^\.github/scripts/stress-test\.sh$|^\.github/scripts/stress_[^/]*\.py$' || true)"
+            newer="$(printf '%s\n' "$changed" | grep -v -E '^$|^docs/|^\.github/workflows/smoke-test\.yml$|^\.github/workflows/stress-test\.yml$|^\.github/workflows/libvlc-repaired\.yml$|^\.github/scripts/smoke-test\.sh$|^\.github/scripts/stress-test\.sh$|^\.github/scripts/stress_[^/]*\.py$' || true)"
             if [ -n "$newer" ]; then
               echo "::notice::Release not updated: this run built ${GITHUB_SHA::7}, but $GITHUB_REF_NAME is now at ${tip::7}"
               exit 0
