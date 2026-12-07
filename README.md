@@ -1,35 +1,89 @@
-# VLC for Android
+# E-VLC
 
-This is the official **Android** port of [VLC](https://videolan.org/vlc/).
+**E-VLC** is an independent, open-source media player for Android and Android TV. It is built on the code of
+[VLC for Android](https://code.videolan.org/videolan/vlc-android) and adds a live TV guide, live-stream recording (DVR)
+and an optional Cloud DVR that keeps your recordings in your own Google Drive or OneDrive.
 
-VLC on Android plays all the same files as the classical version of VLC, and features a media database
-for Audio and Video files and stream.
+> **E-VLC is an unofficial fork. It is not VLC.** It is not made, endorsed or supported by VideoLAN, and it is not the
+> official Android port of VLC. It is based on VLC for Android, which is made by VideoLAN and the VLC for Android
+> contributors, and it keeps their license (GPLv2 or later). *VLC* and the VLC cone are trademarks of VideoLAN.
+> Please report problems with E-VLC in [this project's issues](https://github.com/Bl00mingR0se/Evlc-android/issues),
+> not to VideoLAN.
 
+Website: <https://extendedmediaplayer.com> ·
+[Privacy Policy](https://extendedmediaplayer.com/privacy/) ·
+[Terms of Use](https://extendedmediaplayer.com/terms/)
+
+- [What E-VLC adds](#what-e-vlc-adds)
+- [Download](#download)
+- [Source code and license](#source-code-and-license)
 - [Project Structure](#project-structure)
 - [LibVLC](#libvlc)
-- [License](#license)
 - [Build](#build)
-  - [Build Application](#build-application)
-  - [Build LibVLC](#build-libvlc)
 - [Contribute](#contribute)
-  - [Pull requests](#pull-requests)
   - [Translations](#translations)
 - [Issues and feature requests](#issues-and-feature-requests)
-- [Support](#support)
+- [Acknowledgements](#acknowledgements)
+
+## What E-VLC adds
+
+- **Your own TV guides.** Add M3U playlists and XMLTV guides, browse channels with what is on now and next, and play a
+  channel with one tap.
+- **Live-stream recording (DVR).** Record a stream while you watch something else. Long-press a show in the guide to
+  record it or to schedule it; recording carries on in the background.
+- **Cloud DVR (in development).** Optionally link your own Google Drive or OneDrive. Recordings go to an "EVLC DVR"
+  folder in your account, and every device linked to the same account sees the same library.
+- **Dolby Atmos routing.** The app detects what your audio output can take and routes the sound accordingly, with a
+  manual override in Advanced settings.
+- **A song and its music video.** Link an audio track to a video and switch between the two from the same moment.
+- **Better live streams.** A larger buffer for network streams, and a stop button for live streams.
+- **Installs next to VLC.** E-VLC has its own application ID (`io.github.bl00mingr0se.evlc`), so it does not replace or
+  clash with the VLC app.
+
+Everything else is what VLC for Android already does: it plays almost any video and audio format, supports subtitles and
+several audio tracks, and can browse local folders and network shares.
+
+E-VLC has no accounts, no ads and no analytics, and the developer runs no server that receives your data. See the
+[Privacy Policy](https://extendedmediaplayer.com/privacy/).
+
+## Download
+
+E-VLC is in active development. The builds on the [Releases page](https://github.com/Bl00mingR0se/Evlc-android/releases)
+are test builds (debug APKs for arm64-v8a): they can be unstable, and features may change.
+
+## Source code and license
+
+E-VLC is licensed under [GPLv2 (or later)](COPYING), the same license as VLC for Android. Android libraries make this,
+de facto, a GPLv3 application. The VLC engine (LibVLC) is licensed under the LGPL by VideoLAN; see the
+[VideoLAN legal page](https://www.videolan.org/legal.html).
+
+- **The complete source code is in this repository.** Every APK on the Releases page is built by GitHub Actions
+  ([`.github/workflows/build.yml`](.github/workflows/build.yml)) from the commit that its release notes name, so the
+  source of a build is that commit.
+- **What was changed.** E-VLC modifies VLC for Android. Every change, with its date, is recorded in this repository's
+  [commit history](https://github.com/Bl00mingR0se/Evlc-android/commits/master). The copyright and license notices of
+  the original files are kept.
+- **Native libraries.** LibVLC and the medialibrary are VideoLAN's prebuilt libraries from Maven Central
+  (`org.videolan.android:libvlc-all` and `org.videolan.android:medialibrary-all`; the versions are set in
+  [`build.gradle.kts`](build.gradle.kts)). E-VLC does not rebuild or change them. Their source code is published by
+  VideoLAN at <https://code.videolan.org/videolan>. If you cannot find the source of something that is in an E-VLC
+  build, open an issue and it will be pointed out to you.
 
 ## Project Structure
 
-Here are the current folders of vlc-android project:
+E-VLC keeps the folder layout of VLC for Android. Here are the current folders of the project:
 
-- extension-api : Application extensions SDK (not released yet)
 - application : Android application source code, organized by modules.
 - buildsystem : Build scripts, CI and maven publication configuration
-- libvlc : LibVLC gradle module, VLC source code will be cloned in `vlc/` at root level.
+- build-logic : Gradle convention plugins used by the build
 - medialibrary : Medialibrary gradle module
+- docs : The pages of the E-VLC website (home page, privacy policy, terms of use)
+- .github : The GitHub Actions workflow that builds E-VLC, and its helper scripts
 
 ## LibVLC
 
-LibVLC is the Android library embedding VLC engine, which provides a lot of multimedia features, like:
+LibVLC is the Android library embedding the VLC engine, developed by VideoLAN, which provides a lot of multimedia
+features, like:
 
 - Play every media file formats, every codec and every streaming protocols
 - Hardware and efficient decoding on every platform, up to 8K
@@ -45,106 +99,42 @@ And more.
 
 ![LibVLC stack](https://images.videolan.org/images/libvlc_stack.png)
 
-You can use our LibVLC module to power your own Android media player.
-Download the `.aar` directly from [Maven](https://search.maven.org/artifact/org.videolan.android/libvlc-all) or build from source.
-
-Have a look at our [sample codes](https://code.videolan.org/videolan/libvlc-android-samples).
-
-## License
-
-VLC for Android is licensed under [GPLv2 (or later)](COPYING). Android libraries make this, de facto, a GPLv3 application.
-
-VLC engine *(LibVLC)* for Android is licensed under [LGPLv2](libvlc/COPYING.LIB).
+VideoLAN publishes the `.aar` of LibVLC on [Maven](https://search.maven.org/artifact/org.videolan.android/libvlc-all),
+and sample code in its [libvlc-android-samples](https://code.videolan.org/videolan/libvlc-android-samples) project.
 
 ## Build
 
-Native libraries are published on bintray. So you can:
+E-VLC builds with Gradle. The debug APK is built by GitHub Actions on every change; the exact steps are in
+[`.github/workflows/build.yml`](.github/workflows/build.yml). In short, after the setup steps of the workflow:
 
-- Build the application and get libraries via gradle dependencies (JVM build only)
-- Build the whole app (LibVLC + Medialibrary + Application)
-- Build LibVLC only, and get an .aar package
-
-### Build Application
-
-VLC-Android build relies on gradle build modes :
-
-- `Release` & `Debug` will get LibVLC and Medialibrary from Bintray, and build application source code only.
-- `SignedRelease` also, but it will allow you to sign application apk with a local keystore.
-- `Dev` will build build LibVLC, Medialibrary, and then build the application with these binaries. (via build scripts only)
-
-### Build LibVLC
-
-You will need a recent Linux distribution to build VLC.
-It should work with Windows 10, and macOS, but there is no official support for this.
-
-#### Setup
-
-Check our [AndroidCompile wiki page](https://wiki.videolan.org/AndroidCompile/), especially for build dependencies.
-
-Here are the essential points:
-
-On Debian/Ubuntu, install the required dependencies:
 ```bash
-sudo apt install automake ant autopoint cmake build-essential libtool-bin \
-    patch pkg-config protobuf-compiler ragel subversion unzip git \
-    openjdk-8-jre openjdk-8-jdk flex python wget
+buildsystem/compile-remoteaccess.sh --download --main
+buildsystem/compile.sh --init -vlc4
+./gradlew assembleDebug -PforceVlc4=true
 ```
 
-Setup the build environment:
-Set `$ANDROID_SDK` to point to your Android SDK directory
-`export ANDROID_SDK=/path/to/android-sdk`
-
-Set `$ANDROID_NDK` to point to your Android NDK directory
-`export ANDROID_NDK=/path/to/android-ndk`
-
-Then, you are ready to build!
-
-#### Build
-
-`buildsystem/compile.sh -l -a <ABI>`
-
-ABI can be `arm`, `arm64`, `x86`, `x86_64` or `all` for a multi-abis build
-
-You can do a library release build with `-r` argument
-
-#### Medialibrary
-
-Build Medialibrary with `-ml` instead of `-l`
+The native libraries are downloaded from Maven as prebuilt libraries; E-VLC does not build LibVLC itself. To build LibVLC
+from source, follow VideoLAN's [AndroidCompile wiki page](https://wiki.videolan.org/AndroidCompile/).
 
 ## Contribute
 
-VLC is a libre and open source project, we welcome all contributions.
-
-Just respect our [Code of Conduct](https://wiki.videolan.org/CoC/), and if you want do contribute to the UI or add a new feature, please open an issue first so there can be a discussion about it.
-
-
-### Pull requests
-
-Pull requests must be proposed on our [gitlab server](https://code.videolan.org/videolan/vlc-android/).
-
-So you must create an account, fork vlc-android project, and propose your merge requests from it.
-
-**Except for translations**, see the section below.
+E-VLC is free and open source software, and contributions are welcome. If you want to contribute to the UI or add a new
+feature, please open an issue first so there can be a discussion about it. Pull requests are proposed here, on GitHub.
 
 ### Translations
 
-You can help improving translations too by joining the [transifex vlc project](https://app.transifex.com/yaron/vlc-trans/dashboard/)
-
-Translations merge requests are then generated from transifex work.
+E-VLC includes the translations of VLC for Android, which VideoLAN's translators maintain on
+[Transifex](https://app.transifex.com/yaron/vlc-trans/dashboard/). The screens that E-VLC adds are in English only for now.
 
 ## Issues and feature requests
 
-VLC for Android bugtracker is hosted on [VideoLAN gitlab](https://code.videolan.org/videolan/vlc-android/issues)  
-Please look for existing issues and provide as much useful details as you can (e.g. vlc app version, device and Android version).
+Use the [issues of this project](https://github.com/Bl00mingR0se/Evlc-android/issues). Look for existing issues first and
+give as much useful detail as you can: the app version (shown in the About screen), your device and your Android version.
 
-A template is provided, please use it!
+**Please do not report problems with E-VLC to VideoLAN.** VideoLAN does not support this app. Its own bug tracker, forum
+and mailing lists are for the official VLC apps.
 
-Issues without relevant information will be ignored, we cannot help in this case.
+## Acknowledgements
 
-## Support
-
-- For usage support, use the in-app feedback option in the `About` screen
-- Android mailing list: android@videolan.org
-- bugtracker: https://code.videolan.org/videolan/vlc-android/issues
-- IRC: *#videolan* channel on [libera](https://libera.chat/)
-- VideoLAN forum: https://forum.videolan.org/viewforum.php?f=35
+E-VLC would not exist without VLC, LibVLC and VLC for Android, made by [VideoLAN](https://www.videolan.org/) and its many
+contributors, who release them as free software.
