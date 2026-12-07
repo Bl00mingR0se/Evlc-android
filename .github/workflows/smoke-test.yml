@@ -1,0 +1,77 @@
+name: Smoke test the E-VLC APK (emulator)
+
+# A helper that is run by hand (Actions > Smoke test the E-VLC APK (emulator) > Run workflow). It takes the APK of the
+# "evlc-debug-latest" pre-release (or of another release tag), installs it on an Android 15 emulator and starts it. What
+# happened is published on the branch "smoke-test": the exact reason Android gives when it refuses the package, the
+# crash log, the text that was on the screen and a screenshot (see .github/scripts/smoke-test.sh). It does not build
+# the app.
+#
+# The emulator is an x86_64 image and the APK holds arm64-v8a code only. Android 11 and later images run ARM code through a
+# translation layer, which is slow and is not a phone: the install is a faithful test (the same package parser, signature
+# check and permission rules as a phone), the start is a hint (a crash on launch, a missing class), not a performance test.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that holds the APK
+        required: false
+        default: evlc-debug-latest
+
+permissions:
+  contents: write # push the smoke-test branch
+
+concurrency:
+  group: evlc-smoke-test
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Install and start the APK on an Android 15 emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CI_LOG_BRANCH: smoke-test
+      APK_DIR: apk
+      OUT_DIR: smoke-out
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the APK
+        run: |
+          set -eu
+          mkdir -p "$APK_DIR" "$OUT_DIR"
+          gh release download "${{ inputs.tag || 'evlc-debug-latest' }}" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$APK_DIR"
+          ls -l "$APK_DIR"
+          sha256sum "$APK_DIR"/*.apk | tee "$OUT_DIR/apk-sha256.txt"
+
+      # The emulator needs hardware virtualization; the runner has it, but the user of the job may not use it by default.
+      - name: Allow the job to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and start the APK on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash .github/scripts/smoke-test.sh
+
+      - name: Publish the result
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ github.workspace }}/smoke-out
+        run: bash .github/scripts/push-ci-log.sh finished
