@@ -29,9 +29,15 @@ name: Build E-VLC debug APK (arm64-v8a)
 on:
   push:
     branches: [master]
-    # The pages of the site (docs/) are served by GitHub Pages and need no APK: a push that only changes them starts no build
+    # The pages of the site (docs/) are served by GitHub Pages and need no APK: a push that only changes them starts no build.
+    # The same goes for the emulator test helpers: they test an APK that was already built, they do not change it.
     paths-ignore:
       - 'docs/**'
+      - '.github/workflows/smoke-test.yml'
+      - '.github/workflows/stress-test.yml'
+      - '.github/scripts/smoke-test.sh'
+      - '.github/scripts/stress-test.sh'
+      - '.github/scripts/stress_*.py'
   workflow_dispatch:
 
 permissions:
