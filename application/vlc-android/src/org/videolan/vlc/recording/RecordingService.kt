@@ -36,6 +36,7 @@ import org.videolan.resources.VLCInstance
 import org.videolan.resources.util.startForegroundCompat
 import org.videolan.resources.util.stopForegroundCompat
 import org.videolan.tools.AppScope
+import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.StartActivity
 import java.io.File
@@ -365,8 +366,8 @@ class RecordingService : Service() {
     companion object {
         private const val TAG = "VLC/RecordingService"
         private const val CHANNEL_ID = "evlc_recording"
-        private const val ACTION_START = "org.videolan.vlc.recording.START"
-        private const val ACTION_STOP = "org.videolan.vlc.recording.STOP"
+        private const val ACTION_START = "${BuildConfig.APP_ID}.recording.START"
+        private const val ACTION_STOP = "${BuildConfig.APP_ID}.recording.STOP"
         private const val EXTRA_URI = "uri"
         private const val EXTRA_CHANNEL = "channel"
         private const val EXTRA_TITLE = "title"

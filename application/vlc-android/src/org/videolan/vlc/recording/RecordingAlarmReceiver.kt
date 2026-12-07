@@ -3,6 +3,7 @@ package org.videolan.vlc.recording
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import org.videolan.vlc.BuildConfig
 
 /**
  * Receives the alarm of a scheduled recording ([RecordingSchedule]) and, after the phone restarted or the app was
@@ -19,7 +20,8 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_RECORD = "org.videolan.vlc.recording.RECORD"
+        // starts with the application ID, like every action of the app, so that it cannot match an action of another app
+        const val ACTION_RECORD = "${BuildConfig.APP_ID}.recording.RECORD"
         const val EXTRA_ID = "id"
     }
 }

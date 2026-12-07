@@ -21,8 +21,12 @@ val remoteAccessVersions = Properties().apply {
     file("buildsystem/remoteaccess.properties").inputStream().use { load(it) }
 }
 
-// E-VLC has its own application ID so that it installs next to the stable VLC (the debug build adds ".debug", see build-logic)
-extra["appId"] = "org.medialand.evlc"
+// E-VLC has its own application ID so that it installs next to the stable VLC (the debug build adds ".debug", see build-logic).
+// Only the application ID differs from VLC: the source packages and the module namespaces stay org.videolan.*.
+// The ID is also written out in files that cannot read it from here: res/xml/shortcuts.xml and res/xml/searchable.xml of
+// application/vlc-android (and their copies under flavors/debug/res/xml), buildsystem/compile.sh and the fastlane files.
+// The "Check the application ID" step of .github/workflows/build.yml stops the build when they do not agree with this line.
+extra["appId"] = "io.github.bl00mingr0se.evlc"
 extra["versionCode"] = versionCodeVal
 extra["vlcMajorVersion"] = vlcMajorVersionVal
 extra["versionName"] = if (vlcMajorVersionVal == 3) "3.80.0 Alpha 7" else "4.0.0-preview - $versionCodeVal"

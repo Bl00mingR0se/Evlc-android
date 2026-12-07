@@ -8,7 +8,12 @@ name: Build E-VLC debug APK (arm64-v8a)
 #   ./gradlew assembleDebug -PforceVlc4=true
 #
 # The app module (application/app/build.gradle.kts) only splits out arm64-v8a, so the build gives
-# one APK, named ...-debug-arm64-v8a.apk.
+# one APK, named EVLC-Media-Player-<version>-debug-arm64-v8a.apk.
+#
+# Two checks guard the package. Before the build, .github/scripts/check-app-id.py: every file that spells out the
+# application ID agrees with build.gradle.kts. After it, the step "Verify the APK" (.github/scripts/check-apk.py, apksigner,
+# zipalign): the APK has the expected package name, a valid signature and alignment, and no permission, provider authority
+# or intent action made from VLC's own package name. An APK that fails them is not published.
 #
 # Result: the workflow artifact "evlc-arm64-v8a-debug-apk", and a pre-release with a fixed tag
 # (an .apk link opens straight from a phone, an artifact is a zip file).
@@ -50,6 +55,12 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+
+      # The application ID is set once, in build.gradle.kts. The files that cannot read it from there (the shortcuts and the
+      # search suggestions of the app, compile.sh, the fastlane files) spell it out. This stops the build within seconds when
+      # one of them disagrees, instead of after the build.
+      - name: Check the application ID
+        run: python3 -I .github/scripts/check-app-id.py
 
       - name: Announce run start on the log branch
         env:
@@ -306,6 +317,46 @@ jobs:
           } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
           [ -n "$want" ] && [ "$got" = "$want" ]
 
+      # Unlike the informational steps above, this one stops the run: an APK that fails here would be refused by the phone
+      # ("App not installed as package appears to be invalid") or would clash with an installed VLC, so it is not published.
+      - name: Verify the APK (package, signature, alignment, names that clash with VLC)
+        run: |
+          set -u
+          set +e
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
+          bad=0
+          problem() { echo "::error::$1"; bad=1; }
+          {
+            # package name, zip structure, resources.arsc, native libraries, names in the manifest
+            python3 -I .github/scripts/check-apk.py "$apk" "$id.debug" || bad=1
+
+            # the name the app has on the home screen
+            label="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'\$/\1/p")"
+            echo "  app name: ${label:-<none>}"
+            [ "$label" = "EVLC Media Player" ] || problem "the app name is '${label:-}', expected 'EVLC Media Player'"
+
+            # the signature, as Android checks it
+            if "$bt/apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
+              grep -E '^(Verifies|Verified using)' "$RUNNER_TEMP/apksigner.txt" | sed 's/^/  apksigner: /'
+              grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/apksigner.txt" \
+                || problem "the APK has no valid v2 signature"
+            else
+              cat "$RUNNER_TEMP/apksigner.txt"
+              problem "apksigner does not accept the APK, so a phone would not install it"
+            fi
+
+            # still aligned after signing (aligning after signing would have broken the signature)
+            if "$bt/zipalign" -c 4 "$apk"; then
+              echo "  zipalign: aligned on 4 bytes"
+            else
+              problem "zipalign: the APK is not aligned"
+            fi
+            [ "$bad" = 0 ]
+          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+          exit "${PIPESTATUS[0]}"
+
       - name: Upload the APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
@@ -328,13 +379,27 @@ jobs:
             exit 0
           fi
           subject="$(git log -1 --format=%s "$GITHUB_SHA" || true)"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
+          # The size and the SHA-256 are there to compare with the file on the phone: a download that was cut off or damaged
+          # is refused with "App not installed as package appears to be invalid".
+          {
+            echo "EVLC Media Player debug build from commit ${GITHUB_SHA::7}: ${subject}"
+            echo
+            echo "- Package: ${id}.debug (it installs next to VLC)"
+            echo "- File: $(basename "$apk"), $(stat -c %s "$apk") bytes"
+            echo "- SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"
+            echo "- Debug-signed, arm64-v8a, VLC 4 engine: for testing only."
+            echo
+            echo "If the phone says \"App not installed as package appears to be invalid\", the download is most likely cut off or damaged: compare the size above with the file on the phone and download it again."
+          } > "$RUNNER_TEMP/release-notes.md"
           gh release delete "$tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
           gh release create "$tag" apk-out/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "E-VLC debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64-v8a)" \
-            --notes "Debug build of E-VLC (VLC 4 engine, arm64-v8a) from commit ${GITHUB_SHA::7}: ${subject}. Debug-signed: for testing only."
+            --title "EVLC Media Player debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64-v8a)" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
       # The number of warnings the build printed, so a clean-up can be checked with numbers instead of
       # by reading thousands of log lines. The details stay in the job log; the counts are published

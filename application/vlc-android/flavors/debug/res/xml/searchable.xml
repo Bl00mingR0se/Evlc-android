@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- E-VLC: the debug build has the application ID "org.medialand.evlc.debug", so the authority of its search suggestions is
-     "org.medialand.evlc.debug.tv" (tv_provider_authority). The data of a suggestion must have that authority for the app to
+<!-- E-VLC: the debug build has the application ID "io.github.bl00mingr0se.evlc.debug", so the authority of its search suggestions is
+     "io.github.bl00mingr0se.evlc.debug.tv" (tv_provider_authority). The data of a suggestion must have that authority for the app to
      recognise it, so this copy of the release file (res/xml/searchable.xml) has the authority of the debug build. -->
 <searchable xmlns:android="http://schemas.android.com/apk/res/android"
     android:label="@string/app_name"
         android:hint="@string/search_hint"
         android:searchSuggestAuthority="@string/tv_provider_authority"
         android:searchSuggestIntentAction="android.intent.action.VIEW"
-        android:searchSuggestIntentData="content://org.medialand.evlc.debug.tv/media_database"
+        android:searchSuggestIntentData="content://io.github.bl00mingr0se.evlc.debug.tv/media_database"
         android:searchSuggestSelection=" ?"
         android:searchSuggestThreshold="1"
         android:searchSuggestPath="search"

@@ -936,7 +936,7 @@
                 <data android:pathPattern=".*\\..*\\..*\\.xspf" />
                 <data android:pathPattern=".*\\..*\\..*\\.XSPF" />
             </intent-filter>
-            <intent-filter android:label="Play with VLC">
+            <intent-filter android:label="Play with EVLC">
                 <action android:name="android.intent.action.SEND"/>
 
                 <category android:name="android.intent.category.DEFAULT"/>

@@ -144,8 +144,11 @@ android {
             }
 
             outputImpl?.versionCodeOverride = 10000000 + (variant.versionCode) + abiCode
-            var outputName = "VLC-Android-"
-            outputName += variant.versionName.replace(" ", "-")
+            // The file name of the APK, e.g. EVLC-Media-Player-4.0.0-preview-3800070-debug-arm64-v8a.apk. The version name is
+            // "4.0.0-preview - 3800070": swapping only the spaces for dashes made "---" in the name, so every run of
+            // spaces and dashes becomes one "-" instead.
+            val versionPart = variant.versionName.replace(Regex("[\\s-]+"), "-").trim('-')
+            var outputName = "EVLC-Media-Player-$versionPart"
             if (variant.buildType.name == "debug") outputName += "-debug"
             outputName += "-$abiName.apk"
             outputImpl?.outputFileName = outputName
