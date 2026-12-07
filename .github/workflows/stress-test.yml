@@ -1,0 +1,100 @@
+name: Stress test the E-VLC APK (emulator)
+
+# A helper that is run by hand (Actions > Stress test the E-VLC APK (emulator) > Run workflow). It takes the APK of the
+# "evlc-debug-latest" pre-release (or of another release tag), installs it on an Android 15 emulator and puts it through
+# a long list of things: first run, all the screens, many cold starts, rotations and low memory, music and video, live
+# streams that stall or fail, the TV guide (the playlist and the programme listing of the Kodi list), the DVR browser and
+# random taps. The adb log is captured the whole time and a monitor writes every crash, ANR and native crash it sees into
+# the result while the test runs; a snapshot is published on the branch "stress-test" about every two and a half minutes,
+# so a run can be followed from a phone (see .github/scripts/stress-test.sh). It does not build the app.
+#
+# "Quick run" does a short pass over every phase (about 10 minutes); the full run takes about an hour and a quarter.
+#
+# The emulator is an x86_64 image and the APK holds arm64-v8a code only. Android 11 and later images run ARM code through a
+# translation layer, which is slow and is not a phone: a crash that has frames of the translator is not necessarily a crash
+# on a phone, and the speed says nothing about a phone. The repository is public, so web addresses are hidden in what is
+# published and no screenshot is taken while a TV channel plays.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that holds the APK
+        required: false
+        default: evlc-debug-latest
+      quick:
+        description: Quick run (about 10 minutes) instead of the full run
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write # push the stress-test branch
+
+concurrency:
+  group: evlc-stress-test
+  cancel-in-progress: true
+
+jobs:
+  stress:
+    name: Stress test on an Android 15 emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 140
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CI_LOG_BRANCH: stress-test
+      APK_DIR: apk
+      OUT_DIR: stress-out
+      RAW_DIR: stress-raw
+      MEDIA_DIR: stress-media
+      QUICK: ${{ inputs.quick && 'true' || 'false' }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the APK
+        run: |
+          set -eu
+          mkdir -p "$APK_DIR" "$OUT_DIR" "$RAW_DIR" "$MEDIA_DIR"
+          gh release download "${{ inputs.tag || 'evlc-debug-latest' }}" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$APK_DIR"
+          ls -l "$APK_DIR"
+          sha256sum "$APK_DIR"/*.apk | tee "$OUT_DIR/apk-sha256.txt"
+
+      # ffmpeg makes the live streams of the test server and the generated clips (the downloads are tried first)
+      - name: Prepare the test media
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -I .github/scripts/stress_media.py prepare "$MEDIA_DIR"
+          ls -l "$MEDIA_DIR"
+
+      # The emulator needs hardware virtualization; the runner has it, but the user of the job may not use it by default.
+      - name: Allow the job to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Stress test the APK on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash .github/scripts/stress-test.sh
+
+      - name: Publish the result
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ github.workspace }}/stress-out
+        run: bash .github/scripts/push-ci-log.sh finished
