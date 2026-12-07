@@ -519,7 +519,16 @@ write_result
 # ---- 9. streams from the local server ---------------------------------------------------------------------------------
 phase streams
 play_url() {  # play_url LABEL URL SECONDS_TO_WAIT  -> 0 when it reached PLAYING
-  ash "am start -a android.intent.action.VIEW -d '$2' -n $pkg/org.videolan.vlc.StartActivity" > "$raw/am-start.txt"
+  # A link that says it is a video goes straight to the video player. Without a type the player is started by the playback
+  # service after the start screen has closed itself, and Android 15 stops that start as one from the background ("[ASM]
+  # Abort Launching ... is in background" in the log of the first run): that is how E-VLC and VLC are made, and not what
+  # this test is about, so the links of video streams get their type here.
+  local type=""
+  case "$2" in
+    *.ts*) type="-t video/mp2t" ;;
+    *.mp4*) type="-t video/mp4" ;;
+  esac
+  ash "am start -a android.intent.action.VIEW -d '$2' $type -n $pkg/org.videolan.vlc.StartActivity" > "$raw/am-start.txt"
   wait_playing "$3"
 }
 if [ -n "$server_pid" ]; then
@@ -696,15 +705,17 @@ write_result
 
 # ---- 12. DVR ----------------------------------------------------------------------------------------------------------
 phase dvr
-pick_folder() {  # drives the system folder picker: 0 when the app is back on top after the picker
-  local step fg
+pick_folder() {  # drives the system folder picker: 0 when the picker opened and the app is back on top after it
+  local step fg seen=0
   for step in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
     ui_dump || { nap 2; continue; }
     fg="$(ui foreground "$raw/ui.xml")"
     ui texts "$raw/ui.xml" > "$raw/picker-$step.txt"
     case "$fg" in
-      *documentsui*) ;;
-      *) [ "$step" -gt 1 ] && return 0;;
+      *documentsui*) seen=1 ;;
+      # the app on top: either the picker is done, or it has not opened yet (then it is waited for, and nothing is tapped
+      # on the screen of the app)
+      *) if [ "$seen" = 1 ]; then return 0; fi; nap 2; continue ;;
     esac
     if ui find "$raw/ui.xml" --text "Allow" --exact > /dev/null; then tap --text "Allow" --exact; nap 3; continue; fi
     if ui find "$raw/ui.xml" --text "Use this folder" --enabled > /dev/null; then tap --text "Use this folder" --enabled; nap 3; continue; fi
@@ -718,10 +729,21 @@ folder_ok=0
 if [ "$rooted" = 1 ]; then
   ash "mkdir -p /sdcard/Documents" > /dev/null
   ash "am start -n $pkg/org.videolan.vlc.gui.preferences.PreferencesActivity --ez extra_open_recording true" > /dev/null; nap 4
-  if tap --text "Recordings folder"; then
+  # --exact: the summary of the first row (Off. Choose a recordings folder, or sign in ...) contains the words too, and a
+  # tap on it does nothing (the first run of this test tapped there and never saw the picker)
+  if tap --text "Recordings folder" --exact; then
     nap 4
     if pick_folder; then
       folder_ok=1; check PASS "a recordings folder was chosen in the system picker"
+      nap 2
+      if ui_dump; then
+        ui texts "$raw/ui.xml" > "$out/screens/settings-recording-after-folder.txt"
+        if ui find "$raw/ui.xml" --text "Not set" > /dev/null; then
+          check WARN "after the folder was picked the Recording settings still say Not set (screens/settings-recording-after-folder.txt)"
+        else
+          check PASS "the Recording settings show the folder that was picked"
+        fi
+      fi
       shot dvr-folder-chosen
     else
       check WARN "the folder picker could not be driven to the end (picker-*.txt in the log folder, last: $(head -n 6 "$raw/picker-14.txt" 2> /dev/null | tr '\n' '|'))"

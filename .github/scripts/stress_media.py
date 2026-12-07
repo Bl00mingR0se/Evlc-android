@@ -44,7 +44,9 @@ VIDEO = [
 ]
 
 # The live streams of the server (also used by the channel lists below)
-TS_CMD = FF[:3] + ["-re", "-f", "lavfi", "-i", "testsrc2=size=480x270:rate=20", "-f", "lavfi", "-i",
+# (FF[:4] is "ffmpeg -hide_banner -loglevel error": with FF[:3] the option "-loglevel" took "-re" as its level, ffmpeg stopped at
+# once and the stream was an empty answer, which the first runs of the stress test took for a failure of the app)
+TS_CMD = FF[:4] + ["-re", "-f", "lavfi", "-i", "testsrc2=size=480x270:rate=20", "-f", "lavfi", "-i",
                    "sine=frequency=440:sample_rate=44100", "-c:v", "libx264", "-preset", "ultrafast", "-tune",
                    "zerolatency", "-pix_fmt", "yuv420p", "-g", "40", "-c:a", "aac", "-b:a", "64k", "-f", "mpegts", "pipe:1"]
 
