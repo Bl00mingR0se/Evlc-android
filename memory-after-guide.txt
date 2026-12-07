@@ -1,0 +1,1 @@
+pss_kb=377666 java_kb=19536 native_kb=53384 activities=3 views=400

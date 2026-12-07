@@ -1,0 +1,13 @@
+Auto-discover your media
+E-VLC can automatically scan your device to organize your media collection.
+Let E-VLC scan my device for media content
+CUSTOMIZE
+Record live TV (DVR)
+Want to record shows? Choose where recordings go: a folder on this phone, your Google Drive or your OneDrive. They go to one place at a time, and recording stays off until you choose.
+CHOOSE A RECORDINGS FOLDER
+SIGN IN TO GOOGLE DRIVE
+SIGN IN TO ONEDRIVE
+Recording is off until you set this up
+You can skip this and set it up later: open More, then Settings, then Recording and Cloud DVR.
+SKIP
+NEXT

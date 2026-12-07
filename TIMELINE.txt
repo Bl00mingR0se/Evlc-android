@@ -1,0 +1,21 @@
+[00:01] PHASE setup
+[00:01] mode quick, time limit 30:00, package io.github.bl00mingr0se.evlc.debug
+[00:19] set up: x86_64,arm64-v8a
+[00:19] PHASE onboarding
+[01:14] main screen after 4 steps
+[01:26] PHASE tour
+[02:54] PHASE churn
+[03:25] PHASE lifecycle
+[04:56] PHASE screens
+[05:47] PHASE audio
+[06:28] PHASE video
+[07:03] PHASE streams
+[09:42] PHASE guide-kodi
+[10:33] guide cache: 333 playlist entries, 23070 programmes
+[11:45] PHASE guide-local
+[13:59] PHASE dvr
+[16:00] PHASE visualizer
+[21:00] PHASE monkey
+[21:07] monkey seed 1337, 150 events
+[21:20] PHASE final
+[21:21] java crashes 0, native crashes 0, ANRs 0, strict mode lines 607

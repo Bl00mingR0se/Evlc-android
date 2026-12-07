@@ -1,0 +1,6 @@
+12-07 17:55:25.792  6453 12460 I VLC/ProjectM: projectM engine made (810 x 1800)
+12-07 17:55:25.793  6453  6453 I VLC/Visualizer: The Milkdrop engine runs (libprojectM 4.1.8)
+12-07 17:55:25.826  6453  6453 W VLC/Visualizer: The preset a-broken.milk was refused: std::exception
+12-07 17:56:52.861  6453 12460 I VLC/ProjectM: projectM engine made (540 x 1200)
+12-07 17:56:53.932  6453  6453 I VLC/Visualizer: The Milkdrop engine runs (libprojectM 4.1.8)
+12-07 17:57:34.841  6453  6453 I VLC/Visualizer: 4 presets deleted

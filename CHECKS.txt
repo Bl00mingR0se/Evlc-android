@@ -1,0 +1,85 @@
+[setup] PASS  adb root: yes
+[setup] PASS  the APK is installed
+[setup] PASS  the local media server is up
+[onboarding] PASS  the welcome screen names E-VLC
+[onboarding] PASS  first-run screen shows: Choose a recordings folder
+[onboarding] PASS  first-run screen shows: Sign in to Google Drive
+[onboarding] PASS  first-run screen shows: Sign in to OneDrive
+[onboarding] PASS  first-run screen shows: set it up later
+[onboarding] PASS  the main screen is reached after the first run
+[tour] PASS  tab Video opens
+[tour] PASS  tab Audio opens
+[tour] PASS  tab Browse opens
+[tour] PASS  tab Playlists opens
+[tour] PASS  tab More opens
+[tour] PASS  no DVR browser tile before recording is set up
+[tour] PASS  the More tab lists Streams
+[churn] PASS  3 cold starts, all of them ran
+[lifecycle] PASS  4 rotations survived
+[lifecycle] PASS  dark and light mode, font size and display size changes survived
+[lifecycle] PASS  2 times Home and back
+[lifecycle] PASS  restored after being killed in the background
+[lifecycle] PASS  screen off and on survived
+[screens] PASS  the About screen says E-VLC is unofficial and names VideoLAN
+[screens] PASS  the Streams screen offers Add a TV guide
+[screens] PASS  the History screen opens
+[screens] PASS  the DVR browser refuses to list recordings before the setup
+[screens] PASS  the Recording settings open
+[screens] PASS  the feedback screen opens
+[audio] PASS  audio music-gen-tags.mp3 plays
+[audio] PASS  audio music-gen-tags.mp3 pauses
+[audio] PASS  audio music-gen-tags.mp3: the app survived the transport keys
+[audio] PASS  audio kept playing for 10 s with the screen off
+[video] PASS  video video-gen-subs.mkv plays
+[video] PASS  video video-gen-subs.mkv: seek, pause, rotation, Home and back survived
+[streams] PASS  stream: live MPEG-TS plays
+[streams] PASS  stream: live HLS plays
+[streams] PASS  stream: progressive HTTP video with range requests plays
+[streams] PASS  stream: progressive HTTP audio plays
+[streams] PASS  Kodi headers: the server received the User-Agent and the Referer from the |...&... part
+[streams] PASS  stream that stalls after 5 s: the app survived
+[streams] PASS  stream that closed without an answer: the app survived
+[streams] PASS  stream that 404: the app survived
+[streams] PASS  stream that 503: the app survived
+[streams] PASS  stream that connection refused: the app survived
+[guide-kodi] PASS  the guide Kodi test was added through the dialog
+[guide-kodi] PASS  the channel list of the playlist showed after 2 s
+[guide-kodi] PASS  the playlist was downloaded and cached: 333 entries
+[guide-kodi] PASS  the programme listing was downloaded: 23070 programmes
+[guide-kodi] PASS  the channel list survived 5 fast scrolls down and up
+[guide-kodi] PASS  searching the channels finds rows
+[guide-kodi] PASS  the group Live Events filters the list
+[guide-kodi] PASS  kodi: opened up to 2 rows, 2 of them reached PLAYING, the app survived
+[guide-kodi] PASS  after playing channels of the playlist the app is running
+[guide-local] PASS  the local guide was added
+[guide-local] PASS  the local guide shows what is on now (programme listing matched by id)
+[guide-local] PASS  local: opened up to 5 rows, 4 of them reached PLAYING, the app survived
+[guide-local] PASS  a channel with |User-Agent=...&Referer=... in the playlist sent both headers
+[dvr] WARN  the folder picker could not be driven to the end (picker-*.txt in the log folder, last: sdk_gphone64_x86_64|Files on sdk_gphone64_x86_64|List view|New folder|Sort by...|More options|)
+[visualizer] PASS  the visualizer opens
+[visualizer] PASS  the visualizer has the sound of the music (no message on the screen)
+[visualizer] PASS  the visualizer went through the built-in effects: Spectrum, Spectrometer, Scope, VU meter
+[visualizer] PASS  the settings of the visualizer offer the import of Milkdrop presets
+[visualizer] WARN  the folder picker of the import could not be driven to the end (picker-*.txt in the log folder)
+[visualizer] WARN  visualizer: the presets were put into the private folder by hand, the import through the picker did not work
+[visualizer] PASS  the Milkdrop engine started (libprojectM 4.1.8)
+[visualizer] PASS  Milkdrop is on the screen (Milkdrop: b-spiral)
+[visualizer] PASS  the engine refused the broken preset and the screen went on to the next one (std::exception)
+[visualizer] PASS  the refused preset is kept in the list of skipped presets
+[visualizer] PASS  the Milkdrop picture is drawn and moves (screenshots of 2900595 and 2312586 bytes)
+[visualizer] PASS  the marker of the preset on the screen is set (it is how a preset that brings the app down is found)
+[visualizer] PASS  4 taps went through the presets: Milkdrop: b-spiral > c-waves > d-pixels > b-spiral > c-waves
+[visualizer] PASS  the detail setting goes medium, high, low
+[visualizer] PASS  the order of the presets can be set to shuffled
+[visualizer] PASS  the presets can be set to change by themselves every 20 seconds
+[visualizer] PASS  with the low detail the picture is still drawn (screenshots of 963851 and 873388 bytes)
+[visualizer] PASS  the marker of the preset is cleared when the screen is left
+[visualizer] PASS  the visualizer is back after Home
+[visualizer] PASS  the picture came back after Home: the engine was made again (screenshots of 1189291 and 1026153 bytes)
+[visualizer] PASS  the app survived Home and back with a preset on the screen
+[visualizer] PASS  after the rotation to landscape the picture is drawn (Milkdrop: c-waves, screenshots of 749462 and 700534 bytes)
+[visualizer] PASS  the app survived the rotations with a preset on the screen
+[visualizer] PASS  Delete all removed the presets and the screen went back to: Spectrum
+[visualizer] PASS  no crash of the app during the visualizer step
+[monkey] PASS  monkey seed 1337 injected 150 events (crashes reported: 0, not responding: 0)
+[final] PASS  the app is running at the end (process 6453)

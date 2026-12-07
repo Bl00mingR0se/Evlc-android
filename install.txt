@@ -1,0 +1,4 @@
+### adb install -r -t EVLC-Media-Player-4.0.1-preview-3800071-debug-universal-arm.apk
+Performing Streamed Install
+Success
+exit code: 0

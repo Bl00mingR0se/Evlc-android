@@ -1,0 +1,27 @@
+EVLC Media Player
+Search…
+Display settings
+More options
+Artists
+ARTISTS
+Albums
+ALBUMS
+Tracks
+TRACKS
+Genres
+GENRES
+Playlists
+PLAYLISTS
+Artist: Unknown Artist, 1 album
+Play all
+Unknown Artist
+1 album
+More Actions
+Artist: E-VLC stress test, 2 albums
+E-VLC stress test
+2 albums
+Artist: Kevin MacLeod, 1 album
+Video
+Audio
+Browse
+More

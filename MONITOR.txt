@@ -1,0 +1,400 @@
+[screens] 81334:12-07 17:42:02.860   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81337:12-07 17:42:02.861   552  1785 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81352:12-07 17:42:02.887   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81353:12-07 17:42:02.887   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81354:12-07 17:42:02.888   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81356:12-07 17:42:02.888   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81357:12-07 17:42:02.888   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81358:12-07 17:42:02.889   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81360:12-07 17:42:02.890   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81366:12-07 17:42:02.896   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81367:12-07 17:42:02.896   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81368:12-07 17:42:02.896   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81369:12-07 17:42:02.897   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81370:12-07 17:42:02.898   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81373:12-07 17:42:02.898   552  1785 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81379:12-07 17:42:02.915   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81380:12-07 17:42:02.915   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81381:12-07 17:42:02.915   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81382:12-07 17:42:02.915   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81383:12-07 17:42:02.915   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81384:12-07 17:42:02.917   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81389:12-07 17:42:02.919   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81392:12-07 17:42:02.920   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81398:12-07 17:42:02.925   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81399:12-07 17:42:02.925   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81400:12-07 17:42:02.925   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81401:12-07 17:42:02.925   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81402:12-07 17:42:02.925   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81403:12-07 17:42:02.926   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81408:12-07 17:42:02.928   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81411:12-07 17:42:02.928   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81454:12-07 17:42:02.945   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81455:12-07 17:42:02.945   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+[screens] 81456:12-07 17:42:02.945   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81457:12-07 17:42:02.945   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81458:12-07 17:42:02.945   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81459:12-07 17:42:02.948   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81462:12-07 17:42:02.949   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81467:12-07 17:42:02.951   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81470:12-07 17:42:02.951   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81476:12-07 17:42:02.958   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81477:12-07 17:42:02.959   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller]
+[screens] 81478:12-07 17:42:02.959   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81479:12-07 17:42:02.959   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81480:12-07 17:42:02.959   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81483:12-07 17:42:02.961   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81488:12-07 17:42:02.962   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81490:12-07 17:42:02.963   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81492:12-07 17:42:02.965   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81498:12-07 17:42:02.987   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81499:12-07 17:42:02.987   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81500:12-07 17:42:02.987   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81501:12-07 17:42:02.987   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81502:12-07 17:42:02.987   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81503:12-07 17:42:02.988   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81508:12-07 17:42:02.990   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81511:12-07 17:42:02.991   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81517:12-07 17:42:02.995   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81518:12-07 17:42:02.995   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.settings, com.android.systemui]
+[screens] 81519:12-07 17:42:02.995   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81520:12-07 17:42:02.995   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81521:12-07 17:42:02.995   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81522:12-07 17:42:02.996   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81527:12-07 17:42:02.998   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81530:12-07 17:42:02.998   552  1785 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81537:12-07 17:42:03.014   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81538:12-07 17:42:03.014   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81539:12-07 17:42:03.014   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81540:12-07 17:42:03.014   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81541:12-07 17:42:03.014   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81542:12-07 17:42:03.015   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81547:12-07 17:42:03.018   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81550:12-07 17:42:03.019   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81556:12-07 17:42:03.021   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81557:12-07 17:42:03.022   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81558:12-07 17:42:03.022   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81559:12-07 17:42:03.022   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81560:12-07 17:42:03.022   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81561:12-07 17:42:03.025   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81564:12-07 17:42:03.026   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81569:12-07 17:42:03.027   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81572:12-07 17:42:03.027   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81578:12-07 17:42:03.040   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81579:12-07 17:42:03.041   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+[screens] 81580:12-07 17:42:03.041   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81581:12-07 17:42:03.041   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81582:12-07 17:42:03.042   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81585:12-07 17:42:03.043   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81591:12-07 17:42:03.046   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81594:12-07 17:42:03.048   552  1671 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81600:12-07 17:42:03.050   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81601:12-07 17:42:03.050   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81602:12-07 17:42:03.050   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81603:12-07 17:42:03.050   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81604:12-07 17:42:03.050   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81605:12-07 17:42:03.050   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81606:12-07 17:42:03.050   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81607:12-07 17:42:03.050   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81608:12-07 17:42:03.050   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81609:12-07 17:42:03.050   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81610:12-07 17:42:03.053   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81615:12-07 17:42:03.055   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81618:12-07 17:42:03.055   552  1671 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81626:12-07 17:42:03.089   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81627:12-07 17:42:03.089   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.ext.services, android]
+[screens] 81628:12-07 17:42:03.089   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81629:12-07 17:42:03.089   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81630:12-07 17:42:03.093   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81641:12-07 17:42:03.098   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81644:12-07 17:42:03.099   552  1785 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81650:12-07 17:42:03.141   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81651:12-07 17:42:03.141   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81652:12-07 17:42:03.141   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81653:12-07 17:42:03.141   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81654:12-07 17:42:03.142   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81659:12-07 17:42:03.143   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81662:12-07 17:42:03.144   552  1785 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81667:12-07 17:42:03.146   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81669:12-07 17:42:03.173   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81670:12-07 17:42:03.173   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81671:12-07 17:42:03.173   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81672:12-07 17:42:03.173   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81673:12-07 17:42:03.173   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81675:12-07 17:42:03.179   143   143 I lowmemorykiller: lmkd data connection established
+[screens] 81676:12-07 17:42:03.180   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81681:12-07 17:42:03.183   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81684:12-07 17:42:03.184   552  1671 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81690:12-07 17:42:03.208   143   143 I lowmemorykiller: Using psi monitors for memory pressure detection
+[screens] 81691:12-07 17:42:03.208   143   143 I lowmemorykiller: Properties reinitilized
+[screens] 81692:12-07 17:42:03.209  6793  6793 I lowmemorykiller: lmkd updated properties successfully
+[screens] 81693:12-07 17:42:03.209   143   143 I lowmemorykiller: lmkd data connection dropped
+[screens] 81694:12-07 17:42:03.209   143   143 I lowmemorykiller: closing lmkd data connection
+[screens] 81695:12-07 17:42:03.209   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81696:12-07 17:42:03.209   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.settings]
+[screens] 81697:12-07 17:42:03.209   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81698:12-07 17:42:03.209   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81699:12-07 17:42:03.209   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81700:12-07 17:42:03.219   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81705:12-07 17:42:03.221   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81708:12-07 17:42:03.222   552  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81734:12-07 17:42:03.237   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81735:12-07 17:42:03.237   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.federatedcompute, com.google.android.ondevicepersonalization.services]
+[screens] 81736:12-07 17:42:03.237   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81737:12-07 17:42:03.237   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81738:12-07 17:42:03.237   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81739:12-07 17:42:03.238   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81745:12-07 17:42:03.240   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81748:12-07 17:42:03.241   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81756:12-07 17:42:03.276   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81757:12-07 17:42:03.276   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81762:12-07 17:42:03.278   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81765:12-07 17:42:03.278   552  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81770:12-07 17:42:03.279   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+[screens] 81771:12-07 17:42:03.279   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81772:12-07 17:42:03.279   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81773:12-07 17:42:03.283   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81778:12-07 17:42:03.284   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81781:12-07 17:42:03.285   552  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81787:12-07 17:42:03.314   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81788:12-07 17:42:03.314   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+[screens] 81789:12-07 17:42:03.314   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81790:12-07 17:42:03.314   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81791:12-07 17:42:03.314   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81792:12-07 17:42:03.315   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81797:12-07 17:42:03.316   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81800:12-07 17:42:03.317   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81814:12-07 17:42:03.392   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81815:12-07 17:42:03.394   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.providers.media.module]
+[screens] 81816:12-07 17:42:03.394   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81822:12-07 17:42:03.394   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81824:12-07 17:42:03.398   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81825:12-07 17:42:03.405   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81828:12-07 17:42:03.406   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81831:12-07 17:42:03.406   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81832:12-07 17:42:03.406   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81833:12-07 17:42:03.406   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81834:12-07 17:42:03.406   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81835:12-07 17:42:03.406   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81836:12-07 17:42:03.407   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81839:12-07 17:42:03.408   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81843:12-07 17:42:03.412   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81844:12-07 17:42:03.412   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81845:12-07 17:42:03.412   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81846:12-07 17:42:03.412   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81847:12-07 17:42:03.412   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81848:12-07 17:42:03.412   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81853:12-07 17:42:03.412   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81856:12-07 17:42:03.417   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81857:12-07 17:42:03.417   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.phone]
+[screens] 81858:12-07 17:42:03.417   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81859:12-07 17:42:03.417   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81860:12-07 17:42:03.417   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81861:12-07 17:42:03.419   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81864:12-07 17:42:03.430   552  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81871:12-07 17:42:03.432   552  1080 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81880:12-07 17:42:03.439   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81883:12-07 17:42:03.440   552  1080 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81885:12-07 17:42:03.441   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81886:12-07 17:42:03.441   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.healthconnect.controller]
+[screens] 81887:12-07 17:42:03.441   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81888:12-07 17:42:03.441   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81896:12-07 17:42:03.441   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81898:12-07 17:42:03.441   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81905:12-07 17:42:03.449   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81910:12-07 17:42:03.452   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81911:12-07 17:42:03.452   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 81912:12-07 17:42:03.452   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81913:12-07 17:42:03.452   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 81914:12-07 17:42:03.452   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81917:12-07 17:42:03.461   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81920:12-07 17:42:03.461   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81925:12-07 17:42:03.461   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81934:12-07 17:42:03.472   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 81949:12-07 17:42:03.483   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 81950:12-07 17:42:03.483   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings]
+[screens] 81951:12-07 17:42:03.483   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 81952:12-07 17:42:03.484   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81955:12-07 17:42:03.485   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81958:12-07 17:42:03.485   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 81961:12-07 17:42:03.493   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 81965:12-07 17:42:03.493   552  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82047:12-07 17:42:03.563   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82048:12-07 17:42:03.564   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82049:12-07 17:42:03.564   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82051:12-07 17:42:03.564   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82052:12-07 17:42:03.564   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82053:12-07 17:42:03.565   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82056:12-07 17:42:03.571   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82061:12-07 17:42:03.572   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82065:12-07 17:42:03.572   552  1996 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82122:12-07 17:42:03.612   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82123:12-07 17:42:03.612   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82124:12-07 17:42:03.612   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82125:12-07 17:42:03.612   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82126:12-07 17:42:03.612   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82134:12-07 17:42:03.629   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82153:12-07 17:42:03.642   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82167:12-07 17:42:03.656   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82173:12-07 17:42:03.664   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82174:12-07 17:42:03.665   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82175:12-07 17:42:03.665   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82176:12-07 17:42:03.665   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82177:12-07 17:42:03.665   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82179:12-07 17:42:03.677   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82184:12-07 17:42:03.679   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82187:12-07 17:42:03.680   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82193:12-07 17:42:03.704   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82194:12-07 17:42:03.707   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.google.android.gms, com.android.settings, com.android.systemui]
+[screens] 82195:12-07 17:42:03.707   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82196:12-07 17:42:03.707   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82197:12-07 17:42:03.707   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82199:12-07 17:42:03.710   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82203:12-07 17:42:03.716   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82208:12-07 17:42:03.721   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82211:12-07 17:42:03.723   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82217:12-07 17:42:03.733   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82218:12-07 17:42:03.733   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.google.android.apps.nexuslauncher, com.android.systemui]
+[screens] 82219:12-07 17:42:03.733   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82220:12-07 17:42:03.733   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82221:12-07 17:42:03.733   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82222:12-07 17:42:03.737   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82229:12-07 17:42:03.747   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82232:12-07 17:42:03.749   552   972 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82240:12-07 17:42:03.756   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82241:12-07 17:42:03.756   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82242:12-07 17:42:03.756   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82243:12-07 17:42:03.756   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82244:12-07 17:42:03.757   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82246:12-07 17:42:03.757   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82250:12-07 17:42:03.761   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82255:12-07 17:42:03.762   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82259:12-07 17:42:03.764   552   972 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82280:12-07 17:42:03.770   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82281:12-07 17:42:03.773   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82282:12-07 17:42:03.773   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82284:12-07 17:42:03.774   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82285:12-07 17:42:03.774   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82287:12-07 17:42:03.777   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82292:12-07 17:42:03.777   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82297:12-07 17:42:03.779   552  1080 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82304:12-07 17:42:03.798   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82305:12-07 17:42:03.798   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.settings]
+[screens] 82306:12-07 17:42:03.798   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82307:12-07 17:42:03.798   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82308:12-07 17:42:03.799   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82311:12-07 17:42:03.803   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82317:12-07 17:42:03.804   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82320:12-07 17:42:03.805   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82328:12-07 17:42:03.814   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82329:12-07 17:42:03.814   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.settings, com.android.systemui]
+[screens] 82330:12-07 17:42:03.814   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82331:12-07 17:42:03.815   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82332:12-07 17:42:03.815   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82333:12-07 17:42:03.815   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82336:12-07 17:42:03.817   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82341:12-07 17:42:03.817   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82344:12-07 17:42:03.817   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82350:12-07 17:42:03.843   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82351:12-07 17:42:03.843   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+[screens] 82352:12-07 17:42:03.843   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82353:12-07 17:42:03.843   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82354:12-07 17:42:03.843   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82355:12-07 17:42:03.843   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82358:12-07 17:42:03.845   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82363:12-07 17:42:03.845   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82366:12-07 17:42:03.846   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82372:12-07 17:42:03.859   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82373:12-07 17:42:03.859   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+[screens] 82374:12-07 17:42:03.859   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82375:12-07 17:42:03.860   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82377:12-07 17:42:03.861   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82379:12-07 17:42:03.863   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82384:12-07 17:42:03.863   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82387:12-07 17:42:03.864   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82393:12-07 17:42:03.867   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82394:12-07 17:42:03.868   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82395:12-07 17:42:03.868   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82398:12-07 17:42:03.869   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82399:12-07 17:42:03.869   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82405:12-07 17:42:03.870   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82408:12-07 17:42:03.870   552   571 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82413:12-07 17:42:03.872   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82416:12-07 17:42:03.876   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82417:12-07 17:42:03.876   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82418:12-07 17:42:03.876   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82419:12-07 17:42:03.876   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82420:12-07 17:42:03.876   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82421:12-07 17:42:03.876   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82424:12-07 17:42:03.878   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82429:12-07 17:42:03.879   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82432:12-07 17:42:03.879   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82438:12-07 17:42:03.885   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82439:12-07 17:42:03.885   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82440:12-07 17:42:03.885   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82441:12-07 17:42:03.885   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82442:12-07 17:42:03.885   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82445:12-07 17:42:03.887   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82450:12-07 17:42:03.888   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82453:12-07 17:42:03.888   552  1080 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82459:12-07 17:42:03.898   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82460:12-07 17:42:03.898   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82461:12-07 17:42:03.898   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82462:12-07 17:42:03.898   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82463:12-07 17:42:03.898   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82464:12-07 17:42:03.900   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82467:12-07 17:42:03.903   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82472:12-07 17:42:03.904   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82475:12-07 17:42:03.904   552  1080 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82481:12-07 17:42:03.915   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82482:12-07 17:42:03.915   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+[screens] 82483:12-07 17:42:03.915   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82484:12-07 17:42:03.915   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82485:12-07 17:42:03.915   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82486:12-07 17:42:03.922   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82491:12-07 17:42:03.923   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82494:12-07 17:42:03.924   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[screens] 82500:12-07 17:42:03.939   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[screens] 82501:12-07 17:42:03.939   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[screens] 82502:12-07 17:42:03.939   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[screens] 82503:12-07 17:42:03.939   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[screens] 82504:12-07 17:42:03.939   552   586 I PackageWatchdog: Saving observer state to file
+[screens] 82505:12-07 17:42:03.942   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82508:12-07 17:42:03.943   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82513:12-07 17:42:03.945   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[screens] 82516:12-07 17:42:03.945   552  1781 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[streams] 98632:12-07 17:44:03.209   168  7415 I keystore2: system/security/keystore2/watchdog/src/lib.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+[dvr] 134440:12-07 17:51:00.405   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[dvr] 134441:12-07 17:51:00.405   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+[dvr] 134442:12-07 17:51:00.405   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[dvr] 134443:12-07 17:51:00.405   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[dvr] 134444:12-07 17:51:00.405   552   586 I PackageWatchdog: Saving observer state to file
+[dvr] 134445:12-07 17:51:00.407   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134450:12-07 17:51:00.410   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134453:12-07 17:51:00.412   552  1780 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[dvr] 134588:12-07 17:51:00.572   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[dvr] 134589:12-07 17:51:00.573   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134594:12-07 17:51:00.579   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134597:12-07 17:51:00.580   552   999 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[dvr] 134602:12-07 17:51:00.582   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+[dvr] 134603:12-07 17:51:00.582   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[dvr] 134611:12-07 17:51:00.597   552   586 I PackageWatchdog: Saving observer state to file
+[dvr] 134615:12-07 17:51:00.599   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134624:12-07 17:51:00.608   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134627:12-07 17:51:00.608   552  1780 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[dvr] 134672:12-07 17:51:00.674   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[dvr] 134673:12-07 17:51:00.674   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.google.android.gms, com.android.settings, com.android.systemui]
+[dvr] 134674:12-07 17:51:00.674   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[dvr] 134675:12-07 17:51:00.674   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[dvr] 134676:12-07 17:51:00.674   552   586 I PackageWatchdog: Saving observer state to file
+[dvr] 134711:12-07 17:51:00.680   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134783:12-07 17:51:00.688   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 134793:12-07 17:51:00.692   552  1780 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+[dvr] 135274:12-07 17:51:00.832   552   586 I PackageWatchdog: Syncing state, reason: observing new packages
+[dvr] 135275:12-07 17:51:00.833   552   586 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+[dvr] 135276:12-07 17:51:00.833   552   586 I PackageWatchdog: Syncing state, reason: updated observers
+[dvr] 135277:12-07 17:51:00.833   552   586 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+[dvr] 135278:12-07 17:51:00.833   552   586 I PackageWatchdog: Saving observer state to file
+[dvr] 135284:12-07 17:51:00.835   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 135314:12-07 17:51:00.846   552   552 I PackageWatchdog: Syncing health check requests for packages: {}
+[dvr] 135317:12-07 17:51:00.847   552   999 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]

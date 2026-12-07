@@ -1,0 +1,15 @@
+Navigate up
+Recording and Cloud DVR
+Search…
+Recording
+Off. Choose a recordings folder, or sign in to Google Drive or OneDrive. Recordings are saved to one place at a time. Until then recording and the DVR browser are not available.
+Recordings folder
+Not set. Tap to choose a folder
+Account
+Not signed in. Tap to sign in to Google Drive or OneDrive
+Upload on Wi-Fi only
+Recordings are large: uploads wait for a Wi-Fi connection
+Check the shared folder
+Finds or creates the EVLC DVR folder and counts the recordings in it
+Setup information
+The package name and signature to register at Google and Microsoft

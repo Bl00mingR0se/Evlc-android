@@ -1,0 +1,7 @@
+Auto theme
+Light theme
+Black theme
+Make yourself at home
+E-VLC will automatically switch to dark mode accordingly with system setting.
+SKIP
+DONE

@@ -1,0 +1,13 @@
+stress test of the E-VLC APK on an Android 15 emulator   (quick run, 21:25 so far)
+apk:        EVLC-Media-Player-4.0.1-preview-3800071-debug-universal-arm.apk (163113484 bytes) 4.0.1-preview - 3800071
+package:    io.github.bl00mingr0se.evlc.debug   installed: yes   root: yes
+phase now:  final
+checks:     82 pass, 3 warn, 0 FAIL (CHECKS.txt)
+java crashes of the app in the log:   0
+native crashes of the app in the log: 0
+ANRs of the app in the log:           0
+crash dialogs seen on the screen:     0
+cold starts that worked:  3 of 3 (startup-times.txt)
+guide: first channels after 2 s; playlist entries in the cache: 333; programmes in the listing: 23070
+kodi headers (User-Agent, Referer) sent to the server: yes
+verdict:    STABLE: no crash, no ANR, no failed check (3 warning(s) in CHECKS.txt)

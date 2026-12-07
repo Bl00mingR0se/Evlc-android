@@ -1,0 +1,5 @@
+Navigate up
+DVR browser
+More options
+Recording stays off until you choose where recordings go: a folder on this phone, or your Google Drive or OneDrive. You do that in the settings, under Recording and Cloud DVR.
+OPEN SETTINGS

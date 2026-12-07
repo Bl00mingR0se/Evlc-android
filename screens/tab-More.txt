@@ -1,0 +1,13 @@
+EVLC Media Player
+More options
+SETTINGS
+ABOUT
+Streams
+Header: Streams
+Navigate to Streams
+New stream
+Video
+Audio
+Browse
+Playlists
+More

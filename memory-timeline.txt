@@ -1,0 +1,64 @@
+== 17:38:01  elapsed 01:12  phase onboarding  pid 3603
+   pss_kb=293289 java_kb=17272 native_kb=36624 activities=2 views=254
+   open files: 185   threads: 61
+== 17:39:02  elapsed 02:13  phase tour  pid 3603
+   pss_kb=298001 java_kb=18840 native_kb=32968 activities=1 views=353
+   open files: 190   threads: 67
+== 17:40:02  elapsed 03:13  phase churn  pid 5908
+   pss_kb=230450 java_kb=17620 native_kb=15764 activities=2 views=231
+   open files: 169   threads: 49
+== 17:41:02  elapsed 04:13  phase lifecycle  pid 5908
+   pss_kb=286872 java_kb=26208 native_kb=39892 activities=4 views=685
+   open files: 167   threads: 48
+== 17:42:02  elapsed 05:13  phase screens  pid 6453
+   pss_kb=258023 java_kb=17972 native_kb=22768 activities=4 views=370
+   open files: 175   threads: 52
+== 17:43:02  elapsed 06:13  phase audio  pid 6453
+   pss_kb=294675 java_kb=23452 native_kb=34228 activities=3 views=445
+   open files: 171   threads: 63
+== 17:44:03  elapsed 07:14  phase streams  pid 6453
+   pss_kb=347378 java_kb=21708 native_kb=36684 activities=4 views=420
+   open files: 171   threads: 69
+== 17:45:03  elapsed 08:14  phase streams  pid 6453
+   pss_kb=326746 java_kb=15508 native_kb=28760 activities=2 views=57
+   open files: 177   threads: 71
+== 17:46:03  elapsed 09:14  phase streams  pid 6453
+   pss_kb=308843 java_kb=5604 native_kb=7220 activities=2 views=9
+   open files: 172   threads: 71
+== 17:47:04  elapsed 10:15  phase guide-kodi  pid 6453
+   pss_kb=316542 java_kb=13716 native_kb=17748 activities=1 views=165
+   open files: 233   threads: 75
+== 17:48:04  elapsed 11:15  phase guide-kodi  pid 6453
+   pss_kb=363242 java_kb=33556 native_kb=43100 activities=2 views=241
+   open files: 242   threads: 88
+== 17:49:05  elapsed 12:16  phase guide-local  pid 6453
+   pss_kb=382620 java_kb=26340 native_kb=51736 activities=5 views=770
+   open files: 277   threads: 89
+== 17:50:05  elapsed 13:16  phase guide-local  pid 6453
+   pss_kb=415781 java_kb=24812 native_kb=60448 activities=6 views=802
+   open files: 280   threads: 97
+== 17:51:06  elapsed 14:17  phase dvr  pid 6453
+   pss_kb=386714 java_kb=25392 native_kb=51376 activities=6 views=793
+   open files: 222   threads: 87
+== 17:52:06  elapsed 15:17  phase dvr  pid 6453
+   pss_kb=377739 java_kb=21612 native_kb=47680 activities=4 views=572
+   open files: 217   threads: 81
+== 17:53:07  elapsed 16:18  phase visualizer  pid 6453
+   pss_kb=406958 java_kb=23324 native_kb=50756 activities=6 views=637
+   open files: 215   threads: 88
+== 17:54:07  elapsed 17:18  phase visualizer  pid 6453
+   pss_kb=388572 java_kb=21824 native_kb=47140 activities=5 views=668
+   open files: 185   threads: 83
+== 17:55:08  elapsed 18:19  phase visualizer  pid 6453
+   pss_kb=387164 java_kb=20260 native_kb=47292 activities=5 views=633
+   open files: 184   threads: 83
+== 17:56:08  elapsed 19:19  phase visualizer  pid 6453
+   pss_kb=400317 java_kb=21124 native_kb=52960 activities=6 views=650
+   open files: 230   threads: 83
+== 17:57:08  elapsed 20:19  phase visualizer  pid 6453
+   pss_kb=406841 java_kb=24612 native_kb=55296 activities=6 views=850
+   open files: 225   threads: 83
+== 17:58:09  elapsed 21:20  phase monkey  pid 6453
+   pss_kb=427952 java_kb=31396 native_kb=59136 activities=9 views=980
+   open files: 211   threads: 85
+final: pss_kb=407124 java_kb=23756 native_kb=53388 activities=4 views=703   open files: 211   threads: 85

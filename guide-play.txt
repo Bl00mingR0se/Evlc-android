@@ -1,0 +1,7 @@
+kodi row 1: PLAYING (screen VideoPlayerActivity)
+kodi row 2: PLAYING (screen VideoPlayerActivity)
+local row 1: PLAYING (screen VideoPlayerActivity)
+local row 2: PLAYING (screen VideoPlayerActivity)
+local row 3: PLAYING (screen SecondaryActivity)
+local row 4: PLAYING (screen VideoPlayerActivity)
+local row 5: STOPPED (screen SecondaryActivity)

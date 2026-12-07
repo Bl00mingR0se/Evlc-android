@@ -1,0 +1,12 @@
+Navigate up
+EVLC Media Player
+E-VLC is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. E-VLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below.
+4.0.1-preview - 3800071
+2026-12-07
+Official website
+Send feedback
+Source code
+Libraries
+Authors
+Copyright © 1996–2026 VLC authors and VideoLAN. Modifications © 2026 the E-VLC authors.
+GNU General Public License v2.0 or later

@@ -1,0 +1,14 @@
+Visualizer settings
+Effect: Milkdrop presets
+80 bands instead of 20: on
+Peaks: on
+FFT window: None
+Automatic gain: on
+Import Milkdrop presets (files)...
+Import Milkdrop presets (a folder)...
+Change the preset by itself: every 20 seconds
+Order of the presets: shuffled
+Detail of the presets: low (fastest)
+Try the 1 skipped presets again
+Delete all imported presets (4)
+CLOSE

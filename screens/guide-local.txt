@@ -1,0 +1,20 @@
+Navigate up
+Local test
+More options
+Search channels
+All channels
+Local Test One
+Now: Test show 3 on Local Test One (until 6:35 PM)
+Next: Test show 4 on Local Test One (6:35 PM)
+Local Test Two (Kodi headers)
+Now: Test show 3 on Local Test Two (Kodi headers) (until 6:35 PM)
+Next: Test show 4 on Local Test Two (Kodi headers) (6:35 PM)
+Local Test Three (HLS)
+Now: Test show 3 on Local Test Three (HLS) (until 6:35 PM)
+Next: Test show 4 on Local Test Three (HLS) (6:35 PM)
+Local Test Four (stalls)
+Now: Test show 3 on Local Test Four (stalls) (until 6:35 PM)
+Next: Test show 4 on Local Test Four (stalls) (6:35 PM)
+Local Test Five (refused)
+Now: Test show 3 on Local Test Five (refused) (until 6:35 PM)
+Next: Test show 4 on Local Test Five (refused) (6:35 PM)

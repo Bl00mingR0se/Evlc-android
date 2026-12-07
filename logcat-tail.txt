@@ -1,0 +1,600 @@
+12-07 17:58:02.550  1391  1391 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: en-US, ime_english_united_states
+12-07 17:58:02.550   552  1788 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.bl00mingr0se.evlc.debug and userId: 0
+12-07 17:58:02.605   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:02.605   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:02.607  6453  6453 I viewroot_draw_event: [VRI[MainActivity],Not drawing due to not visible. Reason=!mAppVisible && !mForceDecorViewVisibility]
+12-07 17:58:02.609   552  2030 D ActivityManager: sync unfroze 1365 com.google.android.gms for 6
+12-07 17:58:02.612   552   587 I dvm_lock_sample: [system_server,1,ActivityManager,20,BroadcastQueueModernImpl.java,2050,void com.android.server.am.BroadcastQueueModernImpl.handleProcessFreezableChanged(com.android.server.am.ProcessRecord),ActivityManagerService.java,14231,int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int),4]
+12-07 17:58:02.613   552   655 I am_unfreeze: [1365,com.google.android.gms,6]
+12-07 17:58:02.614   552  1020 W ProcessStats: Tracking association SourceState{42140dc com.google.android.gms.persistent/10143 BFgs #9809} whose proc state 4 is better than process ProcessState{ee7e42f com.google.android.gms/10143 pkg=com.google.android.gms} proc state 14 (7 skipped)
+12-07 17:58:02.624  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:72c430fa: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-07 17:58:02.625  6453  6453 D InputMethodManager: showSoftInput() view=com.google.android.material.textfield.TextInputEditText{9357085 VFED..CL. .F.P.... 0,0-870,125 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-07 17:58:02.631  1391  1391 I GoogleInputMethodService: GoogleInputMethodService.onCreateInputView():1884 onCreateInputView()
+12-07 17:58:02.634   552  2030 W AutofillManagerServiceImpl: logViewEntered: not logging event because history is null
+12-07 17:58:02.640   552  2030 E PresentationStatsEventLogger: Failed to start new event because already have active event.
+12-07 17:58:02.640   552  2030 D AutofillSession: Starting partition or augmented request for view id 1073741824@1241188718: 10
+12-07 17:58:02.640   552  2030 D RequestId: nextId(): requestId = 490
+12-07 17:58:02.641   552  2030 I AppsFilter: interaction: PackageSetting{e5a189d io.github.bl00mingr0se.evlc.debug/10209} -> PackageSetting{3460635 com.google.android.inputmethod.latin/10153} BLOCKED
+12-07 17:58:02.643   552  2030 W FillRequestEventLogger: Couldn't find packageName: com.google.android.inputmethod.latin
+12-07 17:58:02.643   552  2030 D AutofillSession: cancelCurrentRequest(): id = 488
+12-07 17:58:02.645  1391  1391 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-07 17:58:02.645  1391  1391 I AndroidIME: KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():314 Set background frame visibility. old:8, new:8
+12-07 17:58:02.645  1391  1391 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-07 17:58:02.645  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-07 17:58:02.646  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.646  1391  1391 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-07 17:58:02.646  1391  1391 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=io.github.bl00mingr0se.evlc.debug, inputType=11, inputTypeString=Uri, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=2, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], hintText=non-empty, hintLocales=[]}}, false)
+12-07 17:58:02.650  1391  1391 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-07 17:58:02.663   354   354 I netd    : tetherGetStats() -> {[]} <0.37ms>
+12-07 17:58:02.664  1365  1365 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-07 17:58:02.665   552   552 E RemoteFillService: Error calling on fill request
+12-07 17:58:02.665   552   552 E RemoteFillService: java.util.concurrent.CancellationException
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2466)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.internal.infra.AndroidFuture.cancel(AndroidFuture.java:153)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.internal.infra.ServiceConnector$Impl$CompletionAwareJob.cancel(ServiceConnector.java:779)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.RemoteFillService.cancelCurrentRequest(RemoteFillService.java:157)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.Session.cancelCurrentRequestLocked(Session.java:1265)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.Session.requestNewFillResponseLocked(Session.java:1374)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.Session.requestNewFillResponseOnViewEnteredIfNecessaryLocked(Session.java:4367)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.Session.updateLocked(Session.java:4698)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.AutofillManagerServiceImpl.updateSessionLocked(AutofillManagerServiceImpl.java:686)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at com.android.server.autofill.AutofillManagerService$AutoFillManagerServiceStub.updateSession(AutofillManagerService.java:1979)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at android.view.autofill.IAutoFillManager$Stub.onTransact(IAutoFillManager.java:339)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at android.os.Binder.execTransactInternal(Binder.java:1505)
+12-07 17:58:02.665   552   552 E RemoteFillService: 	at android.os.Binder.execTransact(Binder.java:1444)
+12-07 17:58:02.667  1365  1365 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-07 17:58:02.666  6453  6453 I AssistStructure: Flattened final assist data: 3760 bytes, containing 1 windows, 26 views
+12-07 17:58:02.673  1391  1391 I StylusEducationPopupDialog: StylusEducationPopupDialog.onStartInputView():59 Schedule to show first time education
+12-07 17:58:02.674  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.getOemKeyboardHeightRatio():206 systemKeyboardHeightRatio:1.000000.
+12-07 17:58:02.675  1391  1391 I LatinIme: LatinIme.<init>():377 Language = en-US
+12-07 17:58:02.675   552  1020 D AutofillSession: createPendingIntent for request 490
+12-07 17:58:02.677   552  1020 D ContentCapturePerUserService: Notified activity assist data for activity: Token{f4a0020 ActivityRecord{9e71323 u0 io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.SecondaryActivity t23}} without a session Id
+12-07 17:58:02.678  1391  1391 I Delight5Facilitator: Delight5Facilitator.initializeForIme():747 initializeForIme() : Locale = [en_US], layout = qwerty
+12-07 17:58:02.679  1391  1391 I AndroidIME: AbstractIme.onActivate():89 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=io.github.bl00mingr0se.evlc.debug, inputType=11, inputTypeString=Uri, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=2, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], hintText=non-empty, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-07 17:58:02.679   552   552 D AutofillInlineSuggestionsRequestSession: onCreateInlineSuggestionsRequestLocked called: 1073741824@1241188718
+12-07 17:58:02.686  1391  1391 I VoiceInputHandler: VoiceInputHandler.onActivateIme():99 registering TalkbackStateListener
+12-07 17:58:02.696  1391  1391 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():102 cancelShutdown()
+12-07 17:58:02.696  1391  1391 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():114 syncLanguagePacks()
+12-07 17:58:02.696  1391  1391 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1174 inline flag updated to:false
+12-07 17:58:02.697  6453  7228 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 0
+12-07 17:58:02.698  1391  1391 I InputBundle: InputBundle.consumeEvent():884 Skip consuming an event as keyboard status is 0
+12-07 17:58:02.698  1391  1391 I KeyboardWrapper: KeyboardWrapper.activateKeyboard():575 activateKeyboard(): type=prime, status=0, imeDef=ktt{stringId=ime_english_united_states, language=en-US, languageTag=en-US, processedConditions={enable_number_row=false, device=phone}, className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, label=0, keyEventInterpreter=null, inlineComposing=true, autoCapital=true, announceAutoSelectedCandidate=true, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=US, displayAppCompletions=true, extraValues=ktl{}, processors=kvl@565c517, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=true, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@c521f9, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=true, supportsAccessPoints=true}
+12-07 17:58:02.698  1391  1391 I KeyboardManager: KeyboardManager.requestKeyboard():234 Creating keyboard prime, imeId=ime_english_united_states, cacheKey=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_bottom4dp_navredesign
+12-07 17:58:02.698  1391  1391 I KeyboardWrapper: KeyboardWrapper.onKeyboardReady():239 onKeyboardReady(): type=null(prime), kb=com.google.android.apps.inputmethod.latin.keyboard.LatinPrimeKeyboard@247f93a
+12-07 17:58:02.698  1391  1391 I KeyboardWrapper: KeyboardWrapper.doActivateKeyboard():606 doActivateKeyboard(): prime
+12-07 17:58:02.718   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:02.718   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:02.724  1391  8262 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():200 maybeScheduleAutoPackDownloadForFallback()
+12-07 17:58:02.724  1391  8262 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():197 maybeScheduleAutoPackDownload() for language tag en-US
+12-07 17:58:02.725  1391  1658 I NetworkInfoNotification: NetworkInfoNotification$Listener.onReceive():107 onNetworkAvailable: networkState = NON_METERED, isAirplaneModeOn = false
+12-07 17:58:02.747 13173 13173 I Monkey  : :Sending rotation degree=0, persist=false
+12-07 17:58:02.777  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.778  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.778  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.779  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.780  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.781  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.781  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.785  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.785  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.785  1391  1391 E PropertyBackgroundShape: PropertyBackgroundShape$Factory.extractAvailableStateSpecs():598 Multiple state is not supported: [16843623, 16842919]
+12-07 17:58:02.785  1391  1391 I KeyboardViewHelper: KeyboardViewHelper.getView():168 Get view with height ratio:1.000000
+12-07 17:58:02.804  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.804  1391  1391 I SoftKeyboardView: SoftKeyboardView.setMaxHeight():980 Set max keyboard height:1749.
+12-07 17:58:02.805  1391  1391 W KeyboardDef: KeyboardDef.getKeyboardViewDef():757 KeyboardViewDef is not found: keyboardDef=kuo{processedConditions={enable_more_candidates_view_for_multilingual=false, enable_secondary_symbols=false, variant=qwerty, language=en-US, device=phone, expressions=normal, keyboard_mode=normal, show_secondary_digits=true, enable_preemptive_decode=true, rtl_layout=false}, globalConditions={global_theme_key=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_bottom4dp_navredesign, global_locale=en_US, global_density_dpi=420, global_orientation=1}, className=.latin.keyboard.LatinPrimeKeyboard, resourceIds=[#0x7f170663, #0x7f1708e0], initialStates=0, keyboardViewDefs=[kvb{direction=null, id=#0x7f0b014d, isScalable=true, layoutId=#0x7f0e039d, type=BODY, touchable=true, defaultShow=true}, kvb{direction=null, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e01aa, type=FLOATING_CANDIDATES, touchable=false, defaultShow=false}, kvb{direction=LOCALE, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e0591, type=HEADER, touchable=true, defaultShow=true}], persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e068d, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=17592186044419}, type=WIDGET, id=2131427661
+12-07 17:58:02.805  1391  1391 W Keyboard: Keyboard.getKeyboardViewHelper():574 null helper is returned: keyboardDef=kuo{processedConditions={enable_more_candidates_view_for_multilingual=false, enable_secondary_symbols=false, variant=qwerty, language=en-US, device=phone, expressions=normal, keyboard_mode=normal, show_secondary_digits=true, enable_preemptive_decode=true, rtl_layout=false}, globalConditions={global_theme_key=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_bottom4dp_navredesign, global_locale=en_US, global_density_dpi=420, global_orientation=1}, className=.latin.keyboard.LatinPrimeKeyboard, resourceIds=[#0x7f170663, #0x7f1708e0], initialStates=0, keyboardViewDefs=[kvb{direction=null, id=#0x7f0b014d, isScalable=true, layoutId=#0x7f0e039d, type=BODY, touchable=true, defaultShow=true}, kvb{direction=null, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e01aa, type=FLOATING_CANDIDATES, touchable=false, defaultShow=false}, kvb{direction=LOCALE, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e0591, type=HEADER, touchable=true, defaultShow=true}], persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e068d, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=17592186044419}, type=WIDGET, helpersCreated=[kib@ed15dae, kib@c44174f, kib@e322edc, null], context.getResources().getConfiguration(): {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.1043 fontWeightAdjustment=0}
+12-07 17:58:02.806  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.811  1391  1391 I GoogleInputMethodService: GoogleInputMethodService.startInputIfInputViewStarted():3728 startInputIfInputViewStarted(): default prime
+12-07 17:58:02.811  1391  1391 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-07 17:58:02.811  1391  1391 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-07 17:58:02.811  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.811  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.811  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.811  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.811  1391  1391 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-07 17:58:02.812  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.812  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.812  1391  1391 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-07 17:58:02.816  1391  1391 I AccessoryInputModeManager: AccessoryInputModeManager.onModeStarted():308 Accessory input mode started: null
+12-07 17:58:02.816  1391  1391 W SupplementaryKeyboardsWrapper: SupplementaryKeyboardsWrapper.deactivateKeyboard():159 keyboard accessory_candidates_consumer is not activated before!
+12-07 17:58:02.817  1391  1391 I CrowdsourceExtension: CrowdsourceExtension.checkIfDefaultBrowserIsAllowed():110 Failed to get default browser. The default browser may be deactived.
+12-07 17:58:02.818  1391  1391 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomaticallyInCurrentInputBox():415 No private IME option set to start voice input.
+12-07 17:58:02.824  1365  1365 D BoundBrokerSvc: onBind: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-07 17:58:02.824  1365  1365 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-07 17:58:02.825   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:02.825   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:02.827  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.827  1391  1391 I AndroidIME: KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():314 Set background frame visibility. old:8, new:8
+12-07 17:58:02.827  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-07 17:58:02.828  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-07 17:58:02.828  1391  1391 W View    : requestLayout() improperly called by com.google.android.libraries.inputmethod.widgets.SoftKeyView{3ab5a79 VFE...C.. ......ID 5,0-115,116 #7f0b039a app:id/key_pos_header_access_points_menu} during layout: running second layout pass
+12-07 17:58:02.828  1391  1391 W View    : requestLayout() improperly called by com.google.android.libraries.inputmethod.widgets.CopyImageSourceView{81c93be V.ED..... ......ID 5,0-1075,116 #7f0b0134 app:id/0_resource_name_obfuscated} during layout: running second layout pass
+12-07 17:58:02.828  1391  1391 W View    : requestLayout() improperly called by android.widget.LinearLayout{c22fc1f V.E...... ......ID 115,0-965,116 #7f0b0281 app:id/0_resource_name_obfuscated} during layout: running second layout pass
+12-07 17:58:02.828  1391  1391 W View    : requestLayout() improperly called by android.widget.LinearLayout{2b0fb6c V.E...... ......ID 965,0-965,116 #7f0b0280 app:id/0_resource_name_obfuscated} during layout: running second layout pass
+12-07 17:58:02.828  1391  1391 W View    : requestLayout() improperly called by com.google.android.libraries.inputmethod.widgets.SoftKeyView{37e2535 VFE...C.. ......ID 965,0-1075,116 #7f0b03a3 app:id/key_pos_header_power_key} during layout: running second layout pass
+12-07 17:58:02.829  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:02.829  1391  1391 I viewroot_draw_event: [VRI[InputMethod],Start draw after previous draw not visible]
+12-07 17:58:02.883  1391  1391 I viewroot_draw_event: [VRI[InputMethod],reportDrawFinished seqId=0]
+12-07 17:58:02.884   552  1788 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsSessionInvalidated() called.
+12-07 17:58:02.886   552  1788 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsRequest() received: InlineSuggestionsRequest { maxSuggestionCount = 9, inlinePresentationSpecs = [InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }, InlinePresentationSpec { minSize = 89x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2844] }], hostPackageName = com.google.android.inputmethod.latin, supportedLocales = [en_US], extras = Bundle[EMPTY_PARCEL], hostInputToken = android.os.BinderProxy@939f3be, hostDisplayId = 0, inlineTooltipPresentationSpec = null }
+12-07 17:58:02.889   552   552 W FillRequestEventLogger: Shouldn't be logging AutofillFillRequestReported again for same event
+12-07 17:58:02.889   552   552 W FillResponseEventLogger: Shouldn't be logging AutofillFillRequestReported again for same event
+12-07 17:58:02.889   552   552 D AutofillSession: clearPendingIntentLocked
+12-07 17:58:02.889   552   552 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsResponseLocked called for:1073741824@1241188718
+12-07 17:58:02.889   552   552 I sysui_multi_action: [757,907,758,4,806,io.github.bl00mingr0se.evlc.debug,871,,908,com.google.android.gms,1454,1,1456,1241188718]
+12-07 17:58:02.889   552   552 I sysui_multi_action: [757,907,758,10,806,io.github.bl00mingr0se.evlc.debug,871,,908,com.google.android.gms,909,-1,1454,2,1456,1241188718]
+12-07 17:58:02.889   552   552 I sysui_multi_action: [757,919,758,4,806,io.github.bl00mingr0se.evlc.debug,871,,908,com.google.android.gms,1455,2,1456,1241188718]
+12-07 17:58:02.890   552   576 D AutofillUI: destroySaveUiUiThread(): already destroyed
+12-07 17:58:02.893  3235  3235 V InlineSuggestionRenderService: handleDestroySuggestionViews called for 0:1241188718
+12-07 17:58:02.895  1391  1391 I GoogleInputMethodService: GoogleInputMethodService$1.onKeyboardViewShown():494 onKeyboardViewShown: keyboardType=prime, keyboardViewType=HEADER keyboardView=com.google.android.libraries.inputmethod.widgets.SoftKeyboardView{eb8c1af V.E...... ........ 0,0-1080,116}
+12-07 17:58:02.895  1391  1391 I GoogleInputMethodService: GoogleInputMethodService$1.onKeyboardViewShown():494 onKeyboardViewShown: keyboardType=prime, keyboardViewType=BODY keyboardView=com.google.android.libraries.inputmethod.widgets.SoftKeyboardView{14da0dd V.E...... ........ 0,0-1080,641}
+12-07 17:58:02.895  1391  1391 I NewLanguagePromptExtension: NewLanguagePromptExtension$1.onKeyboardViewShown():115 Not show new language banner: no new languages.
+12-07 17:58:02.895  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-07 17:58:02.895  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-07 17:58:02.895  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-07 17:58:02.895  1391  1391 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-07 17:58:02.895  1391  1391 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-07 17:58:02.897  6453  6453 D InsetsController: show(ime(), fromIme=true)
+12-07 17:58:02.900  6453  7219 I jank_cuj_events_begin_request: [80,1796666282900089000,1309679252447,1309679252752,0@0@io.github.bl00mingr0se.evlc.debug]
+12-07 17:58:02.905  1196  1215 I IPCThreadState: oneway function results for code 1 on binder at 0x77f4d2928ec0 will be dropped but finished with status UNKNOWN_TRANSACTION and reply parcel size 80
+12-07 17:58:02.907  1391  1391 I AndroidIME: KeyboardViewManager.saveKeyboardBottomGap():259 windowHeight: 2146 windowHeightInInches: 5.109524
+12-07 17:58:02.907  1391  1391 I AndroidIME: keyboardHolderHeight: 757 navigationHeight: 126
+12-07 17:58:02.907  1391  1391 I AndroidIME: getKeyboardBodyViewHolderPaddingBottom(): 0
+12-07 17:58:02.907  1391  1391 I AndroidIME: keyboardBottomGap: 126 bodyViewHolderBottomPadding: 0
+12-07 17:58:02.907  1391  1391 I AndroidIME: decorViewStableInsetBottom: 126 updated: false
+12-07 17:58:02.909   906   978 D WindowManagerShell: onKeepClearAreasChanged: restricted={}, unrestricted={Rect(0, 1517 - 1080, 2400)}
+12-07 17:58:02.912  6453  7219 I jank_cuj_events_end_request: [80,1796666282912097000,1309691261107,1309691261553]
+12-07 17:58:02.913  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:72c430fa: onShown
+12-07 17:58:02.926  1391  1826 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():511 setKeyboardLayout()
+12-07 17:58:02.928   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:02.928   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:02.932  1391  1826 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():511 setKeyboardLayout()
+12-07 17:58:02.955 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(515.0,413.0)
+12-07 17:58:02.962   552   667 I input_interaction: Interaction with: e0dbe7f io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.SecondaryActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:02.973 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(516.9873,398.05176)
+12-07 17:58:02.980  1365  1365 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-07 17:58:02.980  1365  1365 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-07 17:58:02.994   552   654 I commit_sys_config_file: [settings-1-0,41]
+12-07 17:58:02.995  1391  1391 I viewroot_draw_event: [VRI[InputMethod],reportDrawFinished seqId=0]
+12-07 17:58:02.998  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:438e407b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser true
+12-07 17:58:02.998  6453  6453 D InputMethodManager: showSoftInput() view=com.google.android.material.textfield.TextInputEditText{9357085 VFED..CL. .F.P..ID 0,0-870,125 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-07 17:58:03.000  1391  1391 I StylusEducationPopupDialog: StylusEducationPopupDialog.showFirstTimeEducation():79 First time education not shown for null
+12-07 17:58:03.031  6453  6453 D InsetsController: show(ime(), fromIme=true)
+12-07 17:58:03.032  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:438e407b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-07 17:58:03.036   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.036   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.140   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.140   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.175 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(1040.0,2282.0)
+12-07 17:58:03.177   552   667 I input_interaction: Interaction with: b623a79 InputMethod (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:03.179 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(1003.12695,2345.1826)
+12-07 17:58:03.187  1391  1391 V DeadZone: consuming errant click: (1040.0,8.0)
+12-07 17:58:03.188  1391  1391 V DeadZone: consuming errant click: (1040.0,8.0)
+12-07 17:58:03.244   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.245   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.348   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.348   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.379 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(860.0,1656.0)
+12-07 17:58:03.382 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(862.33496,1655.8955)
+12-07 17:58:03.387   552  1080 D HapticFeedbackCustomization: Customization file not configured.
+12-07 17:58:03.409  6453  6493 D EGL_emulation: app_time_stats: avg=96.00ms min=20.30ms max=307.42ms count=11
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.432  1391  1401 W putmethod.latin: Missing inline cache for void com.google.android.apps.inputmethod.libs.gestureui.AbstractGestureMotionEventHandler.g(android.view.MotionEvent)
+12-07 17:58:03.433  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.434  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.d(joe, int, boolean, long, int, boolean, boolean)
+12-07 17:58:03.436  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:03.444  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.444  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.444  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.448  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.449  1391  1401 W putmethod.latin: Missing inline cache for qph dwv.b(joe, boolean)
+12-07 17:58:03.457   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.457   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.560   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.560   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.589 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(766.0,2243.0)
+12-07 17:58:03.599 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(733.8623,2295.3857)
+12-07 17:58:03.621  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:03.665   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.666   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.769  6453  6541 D libdsm  : Sending netbios packet to 255.255.255.255
+12-07 17:58:03.769   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.769   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.872   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.872   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.951   552   667 I input_interaction: Interaction with: e0dbe7f io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.SecondaryActivity (server), PointerEventDispatcher0 (server), 
+12-07 17:58:03.954  1391  1391 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-07 17:58:03.956   552  1021 D MediaSessionService: dispatchVolumeKeyEvent, pkg=io.github.bl00mingr0se.evlc.debug, opPkg=io.github.bl00mingr0se.evlc.debug, pid=6453, uid=10209, asSystem=true, event=KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_VOLUME_DOWN, scanCode=0, metaState=0, flags=0x8, repeatCount=0, eventTime=1310580000000, downTime=1310580000000, deviceId=-1, source=0x101, displayId=-1 }, stream=3, musicOnly=false
+12-07 17:58:03.957   552  1021 D MediaSessionService: Adjusting suggestedStream=3 by -1. flags=4113, preferSuggestedStream=false, session=null
+12-07 17:58:03.959   552  1080 D MediaSessionService: dispatchVolumeKeyEvent, pkg=io.github.bl00mingr0se.evlc.debug, opPkg=io.github.bl00mingr0se.evlc.debug, pid=6453, uid=10209, asSystem=true, event=KeyEvent { action=ACTION_UP, keyCode=KEYCODE_VOLUME_DOWN, scanCode=0, metaState=0, flags=0x8, repeatCount=0, eventTime=1310731000000, downTime=1310731000000, deviceId=-1, source=0x101, displayId=-1 }, stream=3, musicOnly=false
+12-07 17:58:03.959   552  1080 D MediaSessionService: Adjusting suggestedStream=3 by 0. flags=4116, preferSuggestedStream=false, session=null
+12-07 17:58:03.961   906  1272 I sysui_multi_action: [757,210,758,4,759,3]
+12-07 17:58:03.961   906  1272 I vol.Events: writeEvent active_stream_changed STREAM_MUSIC
+12-07 17:58:03.962   906  1272 I sysui_multi_action: [757,211,758,4,759,3]
+12-07 17:58:03.962   906  1272 I vol.Events: writeEvent key STREAM_MUSIC 5
+12-07 17:58:03.965   906   906 I vol.VolumeDialogImpl: showH r=volume_changed
+12-07 17:58:03.965   906   906 I vol.VolumeDialogImpl: rescheduleTimeout 3000 com.android.systemui.volume.VolumeDialogImpl.-$$Nest$mshowH:44
+12-07 17:58:03.966   906   906 D vol.VolumeDialogImpl: initDialog: called!
+12-07 17:58:03.976   906   906 I sysui_multi_action: [757,207,758,1]
+12-07 17:58:03.976   906   906 I sysui_multi_action: [757,804,799,volume_from_keyguard,801,0,802,1]
+12-07 17:58:03.976   906   906 I vol.Events: writeEvent show_dialog volume_changed keyguard=false
+12-07 17:58:03.976   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:03.977   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:03.999   552  1080 D CoreBackPreview: Window{749a312 u0 VolumeDialogImpl}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@28ccce0, mPriority=-1, mIsAnimationCallback=false}
+12-07 17:58:04.024   906   906 I viewroot_draw_event: [VRI[VolumeDialogImpl],reportDrawFinished seqId=0]
+12-07 17:58:04.025   906  1012 I jank_cuj_events_begin_request: [55,1796666284025844000,1310805005448,1310805005554,show]
+12-07 17:58:04.028   552   579 E system_server: No package ID ff found for resource ID 0xffffffff.
+12-07 17:58:04.028   906  1012 I jank_cuj_events_end_request: [55,1796666284026434000,1310805594864,1310805594955]
+12-07 17:58:04.085   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.085   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.160 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(1033.0,156.0)
+12-07 17:58:04.180   552   667 I input_interaction: Interaction with: e0dbe7f io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.SecondaryActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:04.193   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.193   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.228 13173 13173 I Monkey  :     //[calendar_time:2026-12-07 17:58:04.213  system_uptime:1310999]
+12-07 17:58:04.228 13173 13173 I Monkey  :     // Sending event #100
+12-07 17:58:04.231 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(1007.0469,58.41797)
+12-07 17:58:04.278   906   906 I vol.VolumeDialogImpl: rescheduleTimeout 3000 com.android.systemui.volume.VolumeDialogImpl$CustomDialog.dispatchTouchEvent:3
+12-07 17:58:04.279   906   906 I vol.VolumeDialogImpl: mDialog.dismiss() reason: touch_outside from: com.android.systemui.volume.VolumeDialogImpl$CustomDialog.onTouchEvent:17
+12-07 17:58:04.285   906   906 I sysui_multi_action: [757,207,758,2]
+12-07 17:58:04.285   906   906 I vol.Events: writeEvent dismiss_dialog touch_outside
+12-07 17:58:04.286   906   978 D ShellBackPreview: Finishing gesture with event action: 3
+12-07 17:58:04.287   906   978 D ShellBackPreview: onGestureFinished called while no gesture is started
+12-07 17:58:04.287   906  1012 I jank_cuj_events_begin_request: [55,1796666284285907000,1311065067954,1311065068033,dismiss]
+12-07 17:58:04.287   906  1012 I jank_cuj_events_cancel_request: [88,1796666284286246000,1311065406293,1311065406367]
+12-07 17:58:04.297   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.297   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.301   906  1012 I jank_cuj_events_end_request: [55,1796666284301923000,1311081083990,1311081084064]
+12-07 17:58:04.352   906   906 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.app.Dialog$$ExternalSyntheticLambda2@bfef65a
+12-07 17:58:04.367   552  2030 D CoreBackPreview: Window{749a312 u0 VolumeDialogImpl}: Setting back callback null
+12-07 17:58:04.391   552  2030 W InputManager-JNI: Input channel object '749a312 VolumeDialogImpl (client)' was disposed without first being removed with the input manager!
+12-07 17:58:04.394   906  1272 I sysui_multi_action: [757,210,758,4,759,-1]
+12-07 17:58:04.394   906  1272 I vol.Events: writeEvent active_stream_changed UNKNOWN_STREAM_-1
+12-07 17:58:04.407   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.407   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.435 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(1027.0,47.0)
+12-07 17:58:04.435   552   667 I input_interaction: Interaction with: c836905 StatusBar (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:04.442   906   906 I sysui_multi_action: [757,803,799,panel_open,802,1]
+12-07 17:58:04.442 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(1046.541,20.143555)
+12-07 17:58:04.446   906   906 I sysui_multi_action: [757,1328,758,4,1326,95,1327,1,1329,0]
+12-07 17:58:04.452   552  1021 D CoreBackPreview: Window{cadd4d u0 NotificationShade}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bb66855, mPriority=0, mIsAnimationCallback=false}
+12-07 17:58:04.474   906   978 D ShellBackPreview: Finishing gesture with event action: 3
+12-07 17:58:04.475   906   978 D ShellBackPreview: onGestureFinished called while no gesture is started
+12-07 17:58:04.475   906  1012 I jank_cuj_events_begin_request: [0,1796666284445876000,1311225037057,1311225037163,Expand]
+12-07 17:58:04.475   906  1012 I jank_cuj_events_end_request: [0,1796666284453837000,1311232996887,1311232997101]
+12-07 17:58:04.475   906  1012 I jank_cuj_events_end_request: [0,1796666284454493000,1311233653223,1311233653298]
+12-07 17:58:04.475   906  1012 I jank_cuj_events_cancel_request: [88,1796666284455078000,1311234238046,1311234238119]
+12-07 17:58:04.475   552  1235 I sysui_multi_action: [757,127,758,1]
+12-07 17:58:04.475   552  1235 I sysui_multi_action: [757,804,799,note_load,801,3,802,1]
+12-07 17:58:04.475   552  1235 I notification_panel_revealed: 3
+12-07 17:58:04.476   552  1235 I sysui_multi_action: [757,128,758,1,793,1285031,794,0,795,1278837,796,19,798,1,806,android,857,PHYSICAL_KEYBOARD,858,2,946,ranker_group,947,0,1395,3,1500,1278837,1688,1]
+12-07 17:58:04.476   552  1235 I sysui_multi_action: [757,1501,758,1,793,1285031,794,0,795,1278837,796,19,806,android,857,PHYSICAL_KEYBOARD,858,2,946,ranker_group,947,0,1500,0,1688,1]
+12-07 17:58:04.476   552  1235 I sysui_multi_action: [757,804,799,note_interruptive,801,0,802,1]
+12-07 17:58:04.476   552  1235 I sysui_multi_action: [757,804,799,note_freshness,801,1278837,802,1]
+12-07 17:58:04.476   552  1235 I notification_visibility: [-1|android|19|null|1000,1,1285031,1278837,0,1]
+12-07 17:58:04.486   552  1235 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-07 17:58:04.498   906   906 I viewroot_draw_event: [VRI[NotificationShade],Start draw after previous draw not visible]
+12-07 17:58:04.511   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.512   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.544   354   354 I netd    : tetherGetStats() -> {[]} <19.30ms>
+12-07 17:58:04.616   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.619   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.665  6453  6493 D EGL_emulation: app_time_stats: avg=240.25ms min=18.29ms max=614.38ms count=5
+12-07 17:58:04.669 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(340.0,2008.0)
+12-07 17:58:04.671   552   667 I input_interaction: Interaction with: b623a79 InputMethod (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:04.673   906   906 I viewroot_draw_event: [VRI[NotificationShade],reportDrawFinished seqId=0]
+12-07 17:58:04.686   906  1058 I viewroot_draw_event: [VRI[NotificationShade],Transaction not synced due to no frame drawn]
+12-07 17:58:04.686 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(353.13574,2009.1543)
+12-07 17:58:04.688   906   906 W AodBurnInViewModel: minViewY is below topInset: BurnInParameters(topInset=128, minViewY=0, translationY=interface kotlin.jvm.functions.Function0)
+12-07 17:58:04.690   906   906 D ZenModeController: Added callback class com.android.systemui.qs.tiles.DndTile$3
+12-07 17:58:04.691   906   906 D ZenModeController: Removed callback class com.android.systemui.qs.tiles.DndTile$3
+12-07 17:58:04.692   906   906 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=com.android.systemui.back.domain.interactor.BackActionInteractor$callback$2@7c57062
+12-07 17:58:04.693   552  1235 D CoreBackPreview: Window{cadd4d u0 NotificationShade}: Setting back callback null
+12-07 17:58:04.693   552  1235 I sysui_multi_action: [757,127,758,2]
+12-07 17:58:04.694   552  1235 I notification_panel_hidden: 
+12-07 17:58:04.695   552  1235 I sysui_multi_action: [757,128,758,2,793,1285250,794,219,795,1279056,796,19,798,1,806,android,857,PHYSICAL_KEYBOARD,858,2,946,ranker_group,947,0,1395,3,1500,219,1688,1]
+12-07 17:58:04.695   552  1235 I notification_visibility: [-1|android|19|null|1000,0,1285250,1279056,0,1]
+12-07 17:58:04.733   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.733   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.733  1391  1876 D EGL_emulation: app_time_stats: avg=230.56ms min=30.99ms max=1081.63ms count=8
+12-07 17:58:04.752  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:04.810   906  1058 D EGL_emulation: app_time_stats: avg=1549.33ms min=32.78ms max=3065.87ms count=2
+12-07 17:58:04.841   906   906 I viewroot_draw_event: [VRI[NotificationShade],Not drawing due to not visible. Reason=View.INVISIBLE]
+12-07 17:58:04.845   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.846   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.893 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(77.0,2318.0)
+12-07 17:58:04.893   552   667 I input_interaction: Interaction with: cadd4d NotificationShade (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:04.895 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(80.4375,2331.3193)
+12-07 17:58:04.951   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:04.951   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:04.963  1223  1223 I NexusNavHandleLongPressHandler: Omni invocation: touch finished with reason: touch action up
+12-07 17:58:05.052   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:05.052   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:05.072   552  2750 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-07 17:58:05.096 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(482.0,121.0)
+12-07 17:58:05.096   552   667 I input_interaction: Interaction with: c836905 StatusBar (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:05.097   906   906 I sysui_multi_action: [757,803,799,panel_open,802,1]
+12-07 17:58:05.097   906  1012 I jank_cuj_events_begin_request: [0,1796666285097617000,1311876778241,1311876778404,Expand]
+12-07 17:58:05.097 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(482.0293,129.90234)
+12-07 17:58:05.097   906   906 I sysui_multi_action: [757,1328,758,4,1326,44,1327,5,1329,0]
+12-07 17:58:05.098   906  1012 I jank_cuj_events_end_request: [0,1796666285098193000,1311877353244,1311877353304]
+12-07 17:58:05.156   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:05.156   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:05.238   363  4019 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 24238464
+12-07 17:58:05.260   363 13185 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-07 17:58:05.260   363 13185 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-07 17:58:05.298 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(422.0,248.0)
+12-07 17:58:05.299   552   667 I input_interaction: Interaction with: e0dbe7f io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.SecondaryActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:05.303 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(512.90625,289.99805)
+12-07 17:58:05.503 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(261.0,402.0)
+12-07 17:58:05.507 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(293.02734,330.8994)
+12-07 17:58:05.705  6453  7228 D BufferPoolAccessor2.0: bufferpool2 0x77f4e2974958 : 0(0 size) total buffers - 0(0 size) used buffers - 0/4 (recycle/alloc) - 4/459 (fetch/transfer)
+12-07 17:58:05.705  6453  7228 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-07 17:58:05.708 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(430.0,283.0)
+12-07 17:58:05.711 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(407.25195,265.60547)
+12-07 17:58:05.713  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:bad2f0eb: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser true
+12-07 17:58:05.713  6453  6453 D InputMethodManager: showSoftInput() view=com.google.android.material.textfield.TextInputEditText{9357085 VFED..CL. .F.P..ID 0,0-870,125 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-07 17:58:05.721  6453  6453 D InsetsController: show(ime(), fromIme=true)
+12-07 17:58:05.721  6453  6453 I ImeTracker: io.github.bl00mingr0se.evlc.debug:bad2f0eb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-07 17:58:05.724  6453  6493 D EGL_emulation: app_time_stats: avg=176.44ms min=34.92ms max=443.25ms count=6
+12-07 17:58:05.746   552  1235 D CoreBackPreview: Window{41382d3 u0 PopupWindow:6ed7b71}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c15ad09, mPriority=0, mIsAnimationCallback=false}
+12-07 17:58:05.767  6453  6453 I viewroot_draw_event: [VRI[PopupWindow:6ed7b71],reportDrawFinished seqId=0]
+12-07 17:58:05.791  6453  6453 I viewroot_draw_event: [VRI[PopupWindow:6ed7b71],reportDrawFinished seqId=0]
+12-07 17:58:05.913 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(165.0,1751.0)
+12-07 17:58:05.914   552   667 I input_interaction: Interaction with: b623a79 InputMethod (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-07 17:58:05.915 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(158.61035,1753.831)
+12-07 17:58:05.923  6453  6453 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@9c06ac4
+12-07 17:58:05.924   552  1020 D CoreBackPreview: Window{41382d3 u0 PopupWindow:6ed7b71}: Setting back callback null
+12-07 17:58:05.924   552  1020 W InputManager-JNI: Input channel object '41382d3 PopupWindow:6ed7b71 (client)' was disposed without first being removed with the input manager!
+12-07 17:58:06.075  1391  1876 D EGL_emulation: app_time_stats: avg=445.52ms min=115.21ms max=1105.21ms count=3
+12-07 17:58:06.133 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(136.0,2096.0)
+12-07 17:58:06.143 13173 13173 I Monkey  : :Sending Touch (ACTION_UP): 0:(135.55371,2093.2012)
+12-07 17:58:06.151  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:06.228  1391  1391 W InputContextProxy: InputContextProxy.applyClientDiffInternal():940 Ignore [FetchSuggestions] diff due to stale request: 465<466, inputStateId=407, lastInputStateId=406
+12-07 17:58:06.235  1391  1391 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-07 17:58:06.347 13173 13173 I Monkey  : :Sending Touch (ACTION_DOWN): 0:(996.0,1728.0)
+12-07 17:58:06.358 13173 13173 I Monkey  : Events injected: 150
+12-07 17:58:06.358 13173 13173 I Monkey  : :Sending rotation degree=0, persist=false
+12-07 17:58:06.366 13173 13173 I Monkey  : :Dropped: keys=0 pointers=0 trackballs=0 flips=2 rotations=0
+12-07 17:58:06.366 13173 13173 I Monkey  : ## Network stats: elapsed time=10438ms (0ms mobile, 0ms wifi, 10438ms not connected)
+12-07 17:58:06.366 13173 13173 I Monkey  : // Monkey finished
+12-07 17:58:06.367 13173 13173 I app_process: System.exit called, status: 0
+12-07 17:58:06.367 13173 13173 I AndroidRuntime: VM exiting with result code 0.
+12-07 17:58:06.530 13232 13232 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-07 17:58:06.534 13232 13232 I AndroidRuntime: Using default boot image
+12-07 17:58:06.534 13232 13232 I AndroidRuntime: Leaving lock profiling enabled
+12-07 17:58:06.536 13232 13232 I app_process: Core platform API reporting enabled, enforcing=false
+12-07 17:58:06.536 13232 13232 I app_process: Using CollectorTypeCMC GC.
+12-07 17:58:06.565   552   654 I commit_sys_config_file: [settings-1-0,3]
+12-07 17:58:06.597 13232 13232 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-07 17:58:06.604 13232 13232 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-07 17:58:06.604 13232 13232 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-07 17:58:06.604 13232 13232 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-07 17:58:06.605 13232 13232 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-07 17:58:06.606 13232 13232 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-07 17:58:06.607 13232 13232 W app_process: Unexpected CPU variant for x86: x86_64.
+12-07 17:58:06.607 13232 13232 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-07 17:58:06.608 13232 13232 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-07 17:58:06.609 13232 13232 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-07 17:58:06.622 13232 13232 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-07 17:58:06.622 13232 13232 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 17:58:06.624 13232 13232 D UiAutomationConnection: Created on user UserHandle{0}
+12-07 17:58:06.624 13232 13232 I UiAutomation: Initialized for user 0 on display 0
+12-07 17:58:06.625 13232 13232 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-07 17:58:06.625   552  1020 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-07 17:58:06.625   552  1020 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-07 17:58:06.627   552  1020 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-07 17:58:06.627  1438  3809 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-07 17:58:06.628   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.628  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:06.628   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.628   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:06.629  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:06.629  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.629 13232 13244 V UiAutomation: Init UiAutomation@740e10d[id=189, displayId=0, flags=0]
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.629   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.630  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.631   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.631  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:06.631  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:06.631  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:06.631  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:06.631  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.631  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.631  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:06.632   552  1020 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-07 17:58:06.632  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-07 17:58:06.633   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.633   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.633   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.633   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.633   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.635   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.635   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.635   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.635   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:06.636   552   552 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-07 17:58:06.642   906   906 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-07 17:58:06.642  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-07 17:58:06.643  1223  1223 D SsBaseTemplateCard: No text view can be set up
+12-07 17:58:06.643  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.643  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.643  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.643  1223  1223 I SsBaseTemplateCard: Secondary card pane is null
+12-07 17:58:06.644  1438  3809 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:06.644  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:06.644  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:06.644  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:06.647  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-07 17:58:06.648  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-07 17:58:06.648  1223  1223 D SsBaseTemplateCard: No text view can be set up
+12-07 17:58:06.648  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.648  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.648  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:06.648  1223  1223 I SsBaseTemplateCard: Secondary card pane is null
+12-07 17:58:06.648   906   906 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-07 17:58:06.830   552   654 I commit_sys_config_file: [settings-2-0,2]
+12-07 17:58:06.955  6453  6493 D EGL_emulation: app_time_stats: avg=307.69ms min=118.93ms max=498.55ms count=4
+12-07 17:58:07.640 13232 13232 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3e7d3b; boundsInParent: Rect(0, 0 - 1080, 147); boundsInScreen: Rect(0, 128 - 1080, 128); boundsInWindow: Rect(0, 128 - 1080, 128); packageName: io.github.bl00mingr0se.evlc.debug; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: io.github.bl00mingr0se.evlc.debug:id/appbar; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-07 17:58:07.693 13232 13232 W AccessibilityNodeInfoDumper: Fetch time: 54ms
+12-07 17:58:07.694   552  1788 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-07 17:58:07.694   552  1788 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-07 17:58:07.695   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.695   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.695   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.695   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.695 13232 13232 D AndroidRuntime: Shutting down VM
+12-07 17:58:07.696  1438  3809 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:07.697  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: EchoTargets: 
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Filtered by AiAi flag check: 
+12-07 17:58:07.697  1438  1581 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-07 17:58:07.697  1438  1581 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-07 17:58:07.697  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-07 17:58:07.697  1438  1581 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-07 17:58:07.697   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.697   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.697   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.697   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.697   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.698  1223  1223 D SsBaseTemplateCard: No text view can be set up
+12-07 17:58:07.699  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:07.699   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.699  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:07.700  1223  1223 D SsBaseTemplateCard: Passed-in item info is null
+12-07 17:58:07.700  1223  1223 I SsBaseTemplateCard: Secondary card pane is null
+12-07 17:58:07.702   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.702   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.702   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.702   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.703   906   906 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-07 17:58:07.703   552   552 W IPCThreadState: Sending oneway calls to frozen process.
+12-07 17:58:07.703   552   552 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-07 17:58:07.896   552   654 I commit_sys_config_file: [settings-2-0,2]
+12-07 17:58:07.898   552   654 I commit_sys_config_file: [settings-1-0,1]
+12-07 17:58:07.959  6453  6493 D EGL_emulation: app_time_stats: avg=502.01ms min=499.94ms max=504.09ms count=2
+12-07 17:58:08.206   552  1080 D ActivityManager: freezer override set to true
+12-07 17:58:08.207   552  1080 D ActivityManager: sync unfroze 10483 com.google.android.cellbroadcastreceiver for 19
+12-07 17:58:08.207   552   655 I am_unfreeze: [10483,com.google.android.cellbroadcastreceiver,19]
+12-07 17:58:08.207   552  1080 D ActivityManager: sync unfroze 10539 com.google.android.marvin.talkback for 19
+12-07 17:58:08.207   552  1080 D ActivityManager: sync unfroze 10545 com.google.android.healthconnect.controller for 19
+12-07 17:58:08.208   552  1080 D ActivityManager: sync unfroze 4032 com.google.android.settings.intelligence for 19
+12-07 17:58:08.208   552  1080 D ActivityManager: sync unfroze 10503 com.google.android.gms.ui for 19
+12-07 17:58:08.209   552  1080 D ActivityManager: sync unfroze 908 com.google.android.permissioncontroller for 19
+12-07 17:58:08.209   552  1080 D ActivityManager: sync unfroze 1635 android.process.acore for 19
+12-07 17:58:08.210   552  1080 D ActivityManager: sync unfroze 2387 com.google.android.gms.unstable for 19
+12-07 17:58:08.210   552  1080 D ActivityManager: sync unfroze 7912 com.google.android.apps.messaging for 19
+12-07 17:58:08.211   552  1080 D ActivityManager: sync unfroze 3300 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 19
+12-07 17:58:08.211   552  1080 D ActivityManager: sync unfroze 10303 com.android.externalstorage for 19
+12-07 17:58:08.211   552  1080 D ActivityManager: sync unfroze 11649 com.google.android.apps.docs for 19
+12-07 17:58:08.213   552  1080 D ActivityManager: sync unfroze 1547 com.google.android.googlequicksearchbox:search for 19
+12-07 17:58:08.213   552  1080 D ActivityManager: sync unfroze 2696 com.google.android.documentsui for 19
+12-07 17:58:08.214   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.214   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.214   552   655 I am_unfreeze: [10539,com.google.android.marvin.talkback,19]
+12-07 17:58:08.214   552   655 I am_unfreeze: [10545,com.google.android.healthconnect.controller,19]
+12-07 17:58:08.214   552   655 I am_unfreeze: [4032,com.google.android.settings.intelligence,19]
+12-07 17:58:08.214   552   655 I am_unfreeze: [10503,com.google.android.gms.ui,19]
+12-07 17:58:08.214   552   655 I am_unfreeze: [908,com.google.android.permissioncontroller,19]
+12-07 17:58:08.214   552   655 I am_unfreeze: [1635,android.process.acore,19]
+12-07 17:58:08.215   552  1021 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.215   552   655 I am_unfreeze: [2387,com.google.android.gms.unstable,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [7912,com.google.android.apps.messaging,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [3300,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [10303,com.android.externalstorage,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [11649,com.google.android.apps.docs,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [1547,com.google.android.googlequicksearchbox:search,19]
+12-07 17:58:08.215   552   655 I am_unfreeze: [2696,com.google.android.documentsui,19]
+12-07 17:58:08.230   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.230   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.232   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.233  1547  1817 I A       : NGA enabled in interactor.
+12-07 17:58:08.234   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.234   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.234   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.234  1547  1817 I A       : NGA enabled in interactor.
+12-07 17:58:08.235   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.235   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.236   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.237   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.237   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.237   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.238   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.238   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.239   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.241   908  1200 D AccessibilitySourceService: enabled a11y services count 0
+12-07 17:58:08.241   908  1200 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-07 17:58:08.241   552  2030 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-07 17:58:08.308  6453  6467 I r0se.evlc.debug: Explicit concurrent mark compact GC freed 8445KB AllocSpace bytes, 32(1652KB) LOS objects, 49% free, 18MB/36MB, paused 142us,4.075ms total 46.351ms
+12-07 17:58:08.324   552  1080 D ActivityManager: freezer override set to false
+12-07 17:58:08.333   552  1080 D FileUtils: Rounded bytes from 4110733312 to 8000000000
+12-07 17:58:08.340   421  3638 W EffectHandle: disconnect Effect handle 0x7ee902058b50 disconnected after thread destruction
+12-07 17:58:08.340  7912  7926 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-07 17:58:08.739   552  1235 D ActivityManager: freezer override set to true
+12-07 17:58:08.805  6453  6538 I r0se.evlc.debug: Explicit concurrent mark compact GC freed 3053KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 15MB/30MB, paused 130us,4.067ms total 37.119ms
+12-07 17:58:08.819   552  1235 D ActivityManager: freezer override set to false
+12-07 17:58:08.844  6453  6453 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@0@io.github.bl00mingr0se.evlc.debug>

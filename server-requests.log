@@ -1,0 +1,38 @@
+17:37:05 | GET /local.m3u | 200 | ua=curl/8.5.0 | referer=- | origin=- | range=-
+17:43:53 | GET /ts/live.ts | live stream | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:44:04 | GET /live/live.m3u8 | 206 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:44:04 | GET /live/live207.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:05 | GET /live/live208.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:05 | GET /live/live209.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:05 | GET /live/live210.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:06 | GET /live/live.m3u8 | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:07 | GET /live/live211.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:09 | GET /live/live.m3u8 | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:09 | GET /live/live212.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:11 | GET /live/live.m3u8 | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:11 | GET /live/live213.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:44:16 | GET /video-bbb-360.mp4 | 206 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:44:16 | GET /video-bbb-360.mp4 | 416 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=12418576-
+17:44:16 | GET /video-bbb-360.mp4 | 206 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=17902-
+17:44:27 | GET /music-gen-tags.mp3 | 206 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:44:39 | GET /hdr/live.ts | live stream | ua=EVLC-Header-Test | referer=http://example.test/ | origin=- | range=bytes=0-
+17:44:51 | GET /stall.ts | live stream that stalls | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:45:03 | GET /dead | closed without an answer | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:45:04 | GET /dead | closed without an answer | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:45:26 | GET /status/404 | status 404 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:45:26 | GET /status/404 | status 404 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:45:47 | GET /status/503 | status 503 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:45:47 | GET /status/503 | status 503 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:49:26 | GET /local.m3u | 200 | ua=okhttp/4.9.3 | referer=- | origin=- | range=-
+17:49:26 | GET /local.xml | 200 | ua=okhttp/4.9.3 | referer=- | origin=- | range=-
+17:49:33 | GET /ts/live.ts | live stream | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:49:34 | GET /ts/live.ts | live stream | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:49:43 | GET /hdr/live.ts | live stream | ua=EVLC-Guide-Test | referer=http://example.test/ | origin=- | range=bytes=0-
+17:49:52 | GET /live/live.m3u8 | 206 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:49:53 | GET /live/live381.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:49:54 | GET /live/live384.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:49:55 | GET /live/live.m3u8 | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:49:56 | GET /live/live385.ts | 200 | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-
+17:50:02 | GET /stall.ts | live stream that stalls | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:50:12 | GET /dead | closed without an answer | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=bytes=0-
+17:50:13 | GET /dead | closed without an answer | ua=VLC/4.0.0-dev LibVLC/4.0.0-dev | referer=- | origin=- | range=-

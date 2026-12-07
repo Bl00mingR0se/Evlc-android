@@ -1,0 +1,33 @@
+Navigate up
+Kodi test
+More options
+news
+All channels
+ABC News Live
+Now: ABC News Live (until 6:30 PM)
+Next: ABC News Live (6:30 PM)
+BBC News
+Now: Focus on Africa (until 6:00 PM)
+Next: The World Today with Maryam Moshiri (6:00 PM)
+CBC News Network
+Now: Live: CBC Newsroom With Aarti Pole (until 6:00 PM)
+Next: CBC Newsroom with Andrew Nichols - Live from Toronto (6:00 PM)
+CBS News 24/7
+Now: CBS News 24/7 (until 6:00 PM)
+Next: CBS News 24/7 (6:00 PM)
+DW News
+Now: The Dip (until 6:00 PM)
+Next: DW News (6:00 PM)
+ESPNEWS
+Now: Get Up (until 7:00 PM)
+Next: First Take (7:00 PM)
+Euronews
+Now: News (until 6:00 PM)
+Next: Europe Tonight (6:00 PM)
+Fox News
+Now: Live: Outnumbered (until 6:00 PM)
+Next: Live: America Reports (6:00 PM)
+NBC News NOW
+Now: NBC News Daily With Vicky Nguyen (until 6:00 PM)
+Next: NBC News Daily With Vicky Nguyen (6:00 PM)
+News24
