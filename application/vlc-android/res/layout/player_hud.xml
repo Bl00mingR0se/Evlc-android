@@ -393,7 +393,7 @@
                     android:visibility="gone"
                     tools:visibility="visible"
                     vlc:layout_constraintBottom_toBottomOf="@+id/player_overlay_play"
-                    vlc:layout_constraintEnd_toStartOf="@+id/player_overlay_play"
+                    vlc:layout_constraintEnd_toStartOf="@+id/player_stream_stop"
                     vlc:layout_constraintStart_toEndOf="@+id/playlist_previous"
                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
                     vlc:srcCompat="@drawable/ic_player_rewind_10" />
@@ -414,6 +414,27 @@
                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_rewind"
                     tools:text="88" />
 
+            <!-- Stop button for streams, just left of play/pause: it stops the stream and closes the player (VideoPlayerOverlayDelegate.updateStreamStopButton) -->
+            <ImageView
+                    android:id="@+id/player_stream_stop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/large_margins_center"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/stop"
+                    android:focusable="true"
+                    android:padding="4dp"
+                    android:scaleType="center"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    vlc:layout_constraintBottom_toBottomOf="@+id/player_overlay_play"
+                    vlc:layout_constraintEnd_toStartOf="@+id/player_overlay_play"
+                    vlc:layout_constraintStart_toEndOf="@+id/player_overlay_rewind"
+                    vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
+                    vlc:srcCompat="@drawable/ic_stream_stop"
+                    vlc:tint="?attr/player_icon_color" />
+
             <ImageView
                     android:id="@+id/player_overlay_play"
                     android:layout_width="wrap_content"
@@ -427,7 +448,7 @@
                     tools:visibility="visible"
                     vlc:layout_constraintBottom_toBottomOf="parent"
                     vlc:layout_constraintEnd_toStartOf="@+id/player_overlay_forward"
-                    vlc:layout_constraintStart_toEndOf="@+id/player_overlay_rewind"
+                    vlc:layout_constraintStart_toEndOf="@+id/player_stream_stop"
                     vlc:srcCompat="@drawable/ic_pause_player" />
 
             <ImageView

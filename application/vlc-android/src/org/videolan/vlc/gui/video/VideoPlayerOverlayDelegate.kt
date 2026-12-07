@@ -885,14 +885,14 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     }
 
     /**
-     * The Stop button of the HUD is only for streams (network, live), which are not something to resume:
-     * it stops the stream and closes the player.
+     * The Stop button of the HUD, just left of play/pause, is only for streams (network, live), which are not something
+     * to resume: it stops the stream and closes the player.
      */
     fun updateStreamStopButton(show: Boolean = player.isShowing) {
-        if (!::hudRightBinding.isInitialized) return
-        hudRightBinding.playerStreamStop.visibility =
+        if (!::hudBinding.isInitialized) return
+        hudBinding.playerStreamStop.visibility =
             if (show && !player.isLocked && player.service?.isStream == true) View.VISIBLE else View.GONE
-        hudRightBinding.playerStreamStop.setOnClickListener(player)
+        hudBinding.playerStreamStop.setOnClickListener(player)
     }
 
     private fun initPlaylistUi() {
