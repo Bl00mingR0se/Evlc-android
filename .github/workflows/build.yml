@@ -29,6 +29,9 @@ name: Build E-VLC debug APK (arm64-v8a)
 on:
   push:
     branches: [master]
+    # The pages of the site (docs/) are served by GitHub Pages and need no APK: a push that only changes them starts no build
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
