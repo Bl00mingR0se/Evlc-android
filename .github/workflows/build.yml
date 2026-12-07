@@ -4,7 +4,7 @@ name: Build E-VLC debug APK (universal ARM)
 # libraries of arm64-v8a (every current phone) and armeabi-v7a (older 32-bit phones), no x86 or x86_64.
 # It follows VideoLAN's own "continuous-app-build-v4" job (buildsystem/gitlab/.gitlab-ci.yml):
 #
-#   buildsystem/compile-remoteaccess.sh --download --main   the Remote Access web UI (pinned release)
+#   buildsystem/compile-remoteaccess.sh --main   the Remote Access web UI (pinned release)
 #   buildsystem/compile.sh --init -vlc4                     libvlcjni and VLC sources, Gradle wrapper
 #   ./gradlew assembleDebug -PforceVlc4=true
 #
@@ -295,7 +295,7 @@ jobs:
 
           {
             echo "### $(date -u +%T) remote access web UI (pinned release)"
-            ./buildsystem/compile-remoteaccess.sh --download --main
+            ./buildsystem/compile-remoteaccess.sh --main
 
             echo "### $(date -u +%T) compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)"
             retry_on_429 ./buildsystem/compile.sh --init -vlc4
