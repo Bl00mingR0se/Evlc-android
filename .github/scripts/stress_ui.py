@@ -133,10 +133,14 @@ def cmd_foreground(args):
 def cmd_mediastate(args):
     text = read_stdin().splitlines()
     wanted = "package=" + args.package
+    # Android 15 prints "state=PlaybackState {state=PLAYING(3), position=..." (older versions "{state=3, ..."): both are read.
+    # The first run of the stress test read only the number, so it reported NONE for an app that was playing.
+    pattern = re.compile(r"state=PlaybackState \{state=(?:[A-Z_]+\()?(\d+)")
     for i, line in enumerate(text):
-        if line.strip() == wanted:
+        # the line "package=<id>" of a session, or the header of a session ("<id>/<tag> ... (userId=0)")
+        if line.strip() == wanted or (args.package + "/" in line and "userId=" in line):
             for follow in text[i + 1:i + 80]:
-                m = re.search(r"state=PlaybackState \{state=(\d+)", follow)
+                m = pattern.search(follow)
                 if m:
                     print(STATES.get(int(m.group(1)), "STATE_" + m.group(1)))
                     return 0

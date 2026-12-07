@@ -146,6 +146,9 @@ stop_playback() {
 }
 dismiss_dialogs() {  # a crash or "not responding" dialog of Android blocks every tap: close it and count it
   ui_dump || return 0
+  if ui find "$raw/ui.xml" --text "periodically look for updates" > /dev/null; then   # leftover question of older builds
+    tap --text "No" --exact; nap 2; ui_dump || return 0
+  fi
   if ui find "$raw/ui.xml" --text "keeps stopping" > /dev/null || ui find "$raw/ui.xml" --text "has stopped" > /dev/null || ui find "$raw/ui.xml" --text "isn't responding" > /dev/null; then
     crash_dialogs=$((crash_dialogs + 1))
     check WARN "Android showed a crash or not-responding dialog (number $crash_dialogs)"
@@ -338,6 +341,12 @@ for step in 1 2 3 4 5 6 7 8 9 10; do
     if grep -qi "E-VLC" "$out/screens/onboarding-1.txt"; then check PASS "the welcome screen names E-VLC"; else check FAIL "the welcome screen does not name E-VLC"; fi
   fi
   if ui find "$raw/ui.xml" --text "Record live TV" > /dev/null; then onboarding_dvr_checks; ui_dump; fi
+  # Builds before the one that removed it asked "You are running a nightly version ... look for updates?" after the first run
+  # (the question did nothing, and its window hid the main screen from every later step): it is answered with No
+  if ui find "$raw/ui.xml" --text "periodically look for updates" > /dev/null; then
+    check WARN "the leftover question about nightly updates was shown after the first run (answered No)"
+    tap --text "No" --exact; nap 2; continue
+  fi
   if ui find "$raw/ui.xml" --text "While using the app" > /dev/null; then tap --text "While using the app"; nap 2; continue; fi
   if ui find "$raw/ui.xml" --text "Allow" --exact > /dev/null; then tap --text "Allow" --exact; nap 2; continue; fi
   tap --id next_button || tap --text "Next" --exact || tap --text "Done" --exact || nap 2
