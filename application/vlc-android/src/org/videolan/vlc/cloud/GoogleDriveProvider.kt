@@ -1,0 +1,310 @@
+package org.videolan.vlc.cloud
+
+import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import org.videolan.vlc.BuildConfig
+import java.util.UUID
+
+/**
+ * What Google answers when a sign-in is started.
+ * @property userCode the short code the user types on the Google page, for example "ABCD-EFGH"
+ * @property verificationUrl the page where the code is typed
+ */
+class GoogleDeviceCode(
+        val deviceCode: String,
+        val userCode: String,
+        val verificationUrl: String,
+        val expiresInSeconds: Int,
+        val intervalSeconds: Int
+)
+
+/**
+ * The sign-in with a Google account, for Google Drive: the flow that Google made for TVs and other devices without a
+ * good browser ("OAuth 2.0 for TV and Limited-Input Device Applications"). The app shows a short code, the user types it
+ * at google.com/device on any device, chooses the account and allows access, and the app, which asks Google every few
+ * seconds meanwhile, receives its tokens. It needs no Google library, no Google Play services and no redirect address.
+ *
+ * It needs the client ID and the client secret of an OAuth client of the type "TVs and Limited Input devices" in the
+ * Google Cloud project, in the Gradle properties `evlcGoogleClientId` and `evlcGoogleClientSecret` (see the notes of the
+ * project). For this kind of app Google does not treat the secret as confidential; it is only kept out of the source
+ * files. Without them Google Drive can't be linked.
+ */
+object GoogleAuth {
+
+    /** Access to the files that the app creates, and to nothing else in the Drive of the user */
+    const val SCOPE = "https://www.googleapis.com/auth/drive.file"
+
+    private const val DEVICE_CODE_URL = "https://oauth2.googleapis.com/device/code"
+    private const val TOKEN_URL = "https://oauth2.googleapis.com/token"
+    private const val DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
+
+    private const val T_ACCESS = "g_access"
+    private const val T_EXPIRES = "g_expires"
+    private const val T_REFRESH = "g_refresh"
+
+    /** The client ID of the OAuth client in the Google Cloud project, empty when the build has none */
+    val clientId: String get() = BuildConfig.GOOGLE_CLIENT_ID
+
+    private val clientSecret: String get() = BuildConfig.GOOGLE_CLIENT_SECRET
+
+    val isConfigured: Boolean get() = clientId.isNotBlank() && clientSecret.isNotBlank()
+
+    /**
+     * Starts a sign-in: Google gives the code to show to the user.
+     * @throws CloudException when Google refuses (wrong client, no network)
+     */
+    suspend fun requestCode(): GoogleDeviceCode = withContext(Dispatchers.IO) {
+        val reply = CloudHttp.request("POST", DEVICE_CODE_URL, FORM_HEADERS, formBody("client_id" to clientId, "scope" to SCOPE))
+        if (!reply.ok) throw refused(reply)
+        val json = JSONObject(reply.text)
+        val page = json.optString("verification_url").ifEmpty { json.optString("verification_uri") }
+        GoogleDeviceCode(
+                deviceCode = json.getString("device_code"),
+                userCode = json.getString("user_code"),
+                verificationUrl = page.ifEmpty { "https://www.google.com/device" },
+                expiresInSeconds = json.optInt("expires_in", 1800),
+                intervalSeconds = json.optInt("interval", 5)
+        )
+    }
+
+    /**
+     * Waits until the user has typed the code and allowed access, and keeps the tokens: when it returns, the account is
+     * linked. Cancel the coroutine to stop waiting.
+     * @throws CloudException when the user refused, the code ran out, or Google answered with an error
+     */
+    suspend fun waitForSignIn(context: Context, code: GoogleDeviceCode) {
+        val app = context.applicationContext
+        var interval = maxOf(code.intervalSeconds, 5)
+        val deadline = System.currentTimeMillis() + code.expiresInSeconds * 1000L
+        while (true) {
+            delay(interval * 1000L)
+            if (System.currentTimeMillis() > deadline) throw CloudException("The code ran out. Start the sign-in again.")
+            val reply = withContext(Dispatchers.IO) {
+                CloudHttp.request("POST", TOKEN_URL, FORM_HEADERS, formBody(
+                        "client_id" to clientId,
+                        "client_secret" to clientSecret,
+                        "device_code" to code.deviceCode,
+                        "grant_type" to DEVICE_GRANT
+                ))
+            }
+            if (reply.ok) {
+                val tokens = JSONObject(reply.text)
+                withContext(Dispatchers.IO) { store(app, tokens) }
+                return
+            }
+            // 428 "authorization_pending": the user has not finished yet. "slow_down": Google wants fewer requests.
+            when (errorCode(reply)) {
+                "authorization_pending" -> Unit
+                "slow_down", "rate_limit_exceeded" -> interval += 5
+                "access_denied" -> throw CloudException("Access was not allowed on the Google page")
+                else -> throw refused(reply)
+            }
+        }
+    }
+
+    /**
+     * An access token for the Google Drive API, renewed with the refresh token when the one in hand has run out. Blocks.
+     * @throws NeedsLinkException when there is no refresh token or Google no longer accepts it
+     */
+    fun accessToken(context: Context): String {
+        val cached = TokenStore.get(context, T_ACCESS)
+        val expiresAt = TokenStore.get(context, T_EXPIRES)?.toLongOrNull() ?: 0L
+        if (cached != null && System.currentTimeMillis() < expiresAt - 60_000L) return cached
+        val refresh = TokenStore.get(context, T_REFRESH) ?: throw NeedsLinkException(CloudDvr.Provider.GOOGLE)
+        val reply = CloudHttp.request("POST", TOKEN_URL, FORM_HEADERS, formBody(
+                "client_id" to clientId,
+                "client_secret" to clientSecret,
+                "refresh_token" to refresh,
+                "grant_type" to "refresh_token"
+        ))
+        if (!reply.ok) {
+            // "invalid_grant": the refresh token ran out (in a project that is still in "Testing" they last seven days)
+            // or the user withdrew the access: only a new sign-in helps
+            if (errorCode(reply) == "invalid_grant") throw NeedsLinkException(CloudDvr.Provider.GOOGLE)
+            throw refused(reply)
+        }
+        val tokens = JSONObject(reply.text)
+        store(context, tokens)
+        return tokens.getString("access_token")
+    }
+
+    /** Throws away the tokens of this phone */
+    fun forget(context: Context) {
+        for (name in listOf(T_ACCESS, T_EXPIRES, T_REFRESH)) TokenStore.remove(context, name)
+    }
+
+    private fun store(context: Context, tokens: JSONObject) {
+        TokenStore.put(context, T_ACCESS, tokens.getString("access_token"))
+        // A refresh only brings a new access token: the refresh token stays the one that is kept
+        val refresh = tokens.optString("refresh_token")
+        if (refresh.isNotEmpty()) TokenStore.put(context, T_REFRESH, refresh)
+        val expiresAt = System.currentTimeMillis() + tokens.optLong("expires_in", 3600L) * 1000L
+        TokenStore.put(context, T_EXPIRES, expiresAt.toString())
+    }
+
+    private fun errorCode(reply: HttpReply): String = try {
+        JSONObject(reply.text).optString("error")
+    } catch (e: Exception) {
+        ""
+    }
+
+    private fun refused(reply: HttpReply): CloudException {
+        val detail = try {
+            val json = JSONObject(reply.text)
+            json.optString("error_description").ifEmpty { json.optString("error") }
+        } catch (e: Exception) {
+            ""
+        }
+        return CloudException("Google refused the sign-in (${reply.code}): $detail", reply.code)
+    }
+}
+
+/**
+ * Cloud DVR on Google Drive, through the Drive API v3. With the scope [GoogleAuth.SCOPE] the app only sees the files it
+ * created itself, which are the ones of Cloud DVR: that is also why the folder is found by its name, and not by a path.
+ */
+internal class GoogleDriveProvider(private val context: Context) : CloudProvider {
+
+    override val kind = CloudDvr.Provider.GOOGLE
+
+    private companion object {
+        const val API = "https://www.googleapis.com/drive/v3"
+        const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
+        const val FOLDER_MIME = "application/vnd.google-apps.folder"
+        const val JSON_MIME = "application/json"
+        const val JSON_UTF8 = "application/json; charset=UTF-8"
+    }
+
+    /** An access token of the linked account; it may have to renew it, which is a network call */
+    private suspend fun freshToken(): String = withContext(Dispatchers.IO) { GoogleAuth.accessToken(context) }
+
+    private fun bearer(access: String): Map<String, String> = mapOf("Authorization" to "Bearer $access")
+
+    private fun check(reply: HttpReply, what: String) {
+        if (reply.ok) return
+        if (reply.code == 401) throw NeedsLinkException(kind)
+        throw CloudException("Google Drive: could not $what (${reply.code}) ${errorMessage(reply)}", reply.code)
+    }
+
+    private fun errorMessage(reply: HttpReply): String = try {
+        JSONObject(reply.text).optJSONObject("error")?.optString("message").orEmpty()
+    } catch (e: Exception) {
+        ""
+    }
+
+    override suspend fun accountName(): String? {
+        val access = try {
+            freshToken()
+        } catch (e: CloudException) {
+            return null
+        }
+        return withContext(Dispatchers.IO) {
+            try {
+                val reply = CloudHttp.request("GET", "$API/about?fields=${Uri.encode("user(displayName,emailAddress)")}", bearer(access))
+                if (reply.ok) {
+                    val user = JSONObject(reply.text).optJSONObject("user")
+                    val name = user?.optString("emailAddress").orEmpty().ifEmpty { user?.optString("displayName").orEmpty() }
+                    name.ifEmpty { null }
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    override suspend fun ensureFolder(): String {
+        val access = freshToken()
+        return withContext(Dispatchers.IO) {
+            val query = "name = '${CloudDvr.FOLDER_NAME}' and mimeType = '$FOLDER_MIME' and trashed = false"
+            val existing = firstId(list(access, query, "createdTime"))
+            if (existing != null) {
+                existing
+            } else {
+                val created = createFolder(access)
+                // Phones that link at the same moment can each have made the folder: all of them use the oldest one,
+                // and the others remove the one they made
+                val oldest = firstId(list(access, query, "createdTime")) ?: created
+                if (oldest != created) deleteFile(access, created)
+                oldest
+            }
+        }
+    }
+
+    override suspend fun readIndex(folderId: String): DvrIndex {
+        val access = freshToken()
+        return withContext(Dispatchers.IO) {
+            var merged = DvrIndex(emptyList())
+            // The list is newest first; the oldest are read first, so that the newest version of an entry is the one kept
+            for (file in indexFiles(access, folderId).asReversed()) {
+                val reply = CloudHttp.request("GET", "$API/files/${file.getString("id")}?alt=media", bearer(access))
+                if (reply.ok) merged = merged.merge(DvrIndex.parse(reply.text))
+            }
+            merged
+        }
+    }
+
+    override suspend fun writeOwnIndex(folderId: String, name: String, index: DvrIndex) {
+        val access = freshToken()
+        withContext(Dispatchers.IO) {
+            val created = createJsonFile(access, folderId, name, index.toJson())
+            // Only this phone writes this name, so any other file with it is an older version: those are removed
+            for (file in indexFiles(access, folderId)) {
+                val id = file.getString("id")
+                if (file.optString("name") == name && id != created) deleteFile(access, id)
+            }
+        }
+    }
+
+    /** The files that match [query], as a Drive API list: id, name, creation time and size of each */
+    private fun list(access: String, query: String, orderBy: String): JSONArray {
+        val url = "$API/files?q=${Uri.encode(query)}&orderBy=${Uri.encode(orderBy)}&pageSize=100&spaces=drive" +
+                "&fields=${Uri.encode("files(id,name,createdTime,size)")}"
+        val reply = CloudHttp.request("GET", url, bearer(access))
+        check(reply, "list the files")
+        return JSONObject(reply.text).optJSONArray("files") ?: JSONArray()
+    }
+
+    private fun firstId(files: JSONArray): String? = if (files.length() > 0) files.getJSONObject(0).getString("id") else null
+
+    /** The index files in the folder: its JSON files whose name starts with the index prefix, the newest first */
+    private fun indexFiles(access: String, folderId: String): List<JSONObject> {
+        val files = list(access, "'$folderId' in parents and mimeType = '$JSON_MIME' and trashed = false", "createdTime desc")
+        val found = ArrayList<JSONObject>()
+        for (i in 0 until files.length()) {
+            val file = files.getJSONObject(i)
+            if (file.optString("name").startsWith(CloudDvr.INDEX_PREFIX)) found.add(file)
+        }
+        return found
+    }
+
+    private fun createFolder(access: String): String {
+        val body = JSONObject().put("name", CloudDvr.FOLDER_NAME).put("mimeType", FOLDER_MIME).toString().toByteArray(Charsets.UTF_8)
+        val reply = CloudHttp.request("POST", "$API/files?fields=id", bearer(access) + ("Content-Type" to JSON_UTF8), body)
+        check(reply, "create the folder ${CloudDvr.FOLDER_NAME}")
+        return JSONObject(reply.text).getString("id")
+    }
+
+    /** Creates a small JSON file in the folder, with its content, in one request */
+    private fun createJsonFile(access: String, folderId: String, name: String, content: String): String {
+        val boundary = "evlc" + UUID.randomUUID().toString().replace("-", "")
+        val metadata = JSONObject().put("name", name).put("parents", JSONArray().put(folderId)).put("mimeType", JSON_MIME).toString()
+        val body = "--$boundary\r\nContent-Type: $JSON_UTF8\r\n\r\n$metadata\r\n" +
+                "--$boundary\r\nContent-Type: $JSON_UTF8\r\n\r\n$content\r\n--$boundary--"
+        val headers = bearer(access) + ("Content-Type" to "multipart/related; boundary=$boundary")
+        val reply = CloudHttp.request("POST", "$UPLOAD/files?uploadType=multipart&fields=id", headers, body.toByteArray(Charsets.UTF_8))
+        check(reply, "write $name")
+        return JSONObject(reply.text).getString("id")
+    }
+
+    private fun deleteFile(access: String, id: String) {
+        val reply = CloudHttp.request("DELETE", "$API/files/$id", bearer(access))
+        if (reply.code != 404) check(reply, "delete a file that is no longer needed")
+    }
+}

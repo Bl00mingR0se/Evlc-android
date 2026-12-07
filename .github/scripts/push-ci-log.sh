@@ -73,6 +73,21 @@ if [ -n "${CI_LOG_EXTRA_DIR:-}" ] && [ -d "$CI_LOG_EXTRA_DIR" ]; then
   done
 fi
 
+# The values of the cloud sign-in must never reach this branch, whatever the build printed: the Actions page masks
+# secrets in its log, but this copy of the log is made here and is not masked.
+mask_value() {
+  local value="$1" file text
+  [ "${#value}" -ge 6 ] || return 0
+  while IFS= read -r -d '' file; do
+    text="$(cat "$file"; printf x)"
+    text="${text%x}"
+    printf '%s' "${text//"$value"/***}" > "$file"
+  done < <(grep -rIlZ --exclude-dir=.git -F -e "$value" . 2>/dev/null)
+}
+for secret_name in ORG_GRADLE_PROJECT_evlcGoogleClientSecret ORG_GRADLE_PROJECT_evlcGoogleClientId ORG_GRADLE_PROJECT_evlcMicrosoftClientId; do
+  mask_value "${!secret_name:-}"
+done
+
 git add -A
 git commit -q -m "CI log (${branch}): ${stage}, run #${GITHUB_RUN_NUMBER:-?}" || { echo "WARNING: nothing to commit"; exit 0; }
 

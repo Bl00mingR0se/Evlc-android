@@ -156,6 +156,34 @@ jobs:
           restore-keys: |
             gradle-downloads-${{ runner.os }}-
 
+      # Cloud DVR sign-in: the values come from GitHub (Settings, Secrets and variables, Actions), never from the source
+      # files: the secret EVLC_GOOGLE_CLIENT_SECRET, and the variables EVLC_GOOGLE_CLIENT_ID and EVLC_MS_CLIENT_ID (the IDs
+      # may also be in gradle.properties). They reach Gradle as the properties evlcGoogleClientSecret, evlcGoogleClientId
+      # and evlcMicrosoftClientId, and only when there is a value: without one the build is the same, and that sign-in is
+      # reported as not set up on the Cloud DVR screen.
+      - name: Cloud DVR sign-in values (optional)
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.EVLC_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.EVLC_GOOGLE_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID: ${{ vars.EVLC_MS_CLIENT_ID }}
+        run: |
+          set -eu
+          hand_over() {   # <name in GitHub> <value> <Gradle property>
+            local value
+            value="$(printf '%s' "$2" | tr -d '[:space:]')"
+            if [ -z "$value" ]; then
+              echo "$1 is not set in GitHub"
+            elif printf '%s' "$value" | grep -Eq '^[A-Za-z0-9._~-]+$'; then
+              echo "ORG_GRADLE_PROJECT_$3=$value" >> "$GITHUB_ENV"
+              echo "$1 is set (${#value} characters)"
+            else
+              echo "::warning::$1 holds characters that such a value never has (quotes? a paste error?); it is left out of this build"
+            fi
+          }
+          hand_over EVLC_GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID" evlcGoogleClientId
+          hand_over EVLC_GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" evlcGoogleClientSecret
+          hand_over EVLC_MS_CLIENT_ID "$MICROSOFT_CLIENT_ID" evlcMicrosoftClientId
+
       - name: Build debug APK
         env:
           JOB_STATUS: running

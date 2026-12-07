@@ -126,6 +126,10 @@
                 android:icon="@drawable/ic_pref_remote_access"
                 android:fragment="org.videolan.television.ui.preferences.PreferencesRemoteAccess"/>
         <Preference
+                android:title="@string/cloud_dvr_title"
+                android:key="cloud_dvr_category"
+                android:icon="@drawable/ic_pref_cloud_dvr"/>
+        <Preference
             android:title="@string/android_auto"
             android:key="android_auto_category"
                 android:icon="@drawable/ic_pref_android_auto"

@@ -100,6 +100,15 @@ fun generateTranslation(): String {
     return foundLocales.toString()
 }
 
+/**
+ * A Gradle property (gradle.properties, -P on the command line, or an ORG_GRADLE_PROJECT_ environment variable) as a
+ * Java string constant for BuildConfig; empty when the property is not set.
+ */
+fun javaString(property: String): String {
+    val value = findProperty(property)?.toString().orEmpty().trim()
+    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
+
 android {
     namespace = "org.videolan.vlc"
 
@@ -125,6 +134,11 @@ android {
         buildConfigField("String", "APP_ID", "\"$appIdVal\"")
         buildConfigField("int", "VLC_VERSION_CODE", "$versionCodeVal")
         buildConfigField("String", "VLC_VERSION_NAME", "\"$versionNameVal\"")
+        // Cloud DVR sign-in: the IDs of the apps registered at Google and Microsoft (see the notes of the project).
+        // Empty when the build has none: that cloud then can't be linked, and the Cloud DVR screen says so.
+        buildConfigField("String", "GOOGLE_CLIENT_ID", javaString("evlcGoogleClientId"))
+        buildConfigField("String", "GOOGLE_CLIENT_SECRET", javaString("evlcGoogleClientSecret"))
+        buildConfigField("String", "MS_CLIENT_ID", javaString("evlcMicrosoftClientId"))
         buildConfigField("String[]", "TRANSLATION_ARRAY", generateTranslation())
         buildConfigField("int", "VLC_MAJOR_VERSION", "$vlcMajorVersionVal")
 

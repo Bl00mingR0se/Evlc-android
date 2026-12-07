@@ -1601,4 +1601,39 @@
     <string name="dv_bridge_standard_player">Standard player</string>
     <string name="dv_bridge_fallback">Dolby Vision playback was not possible here. Using the standard player.</string>
     <string name="hardware_decoding_failed_software">Hardware decoding failed. Trying software decoding.</string>
+
+    <!-- Cloud DVR: the recordings are copied to Google Drive or OneDrive and shared between phones -->
+    <string name="cloud_dvr_title">Cloud DVR</string>
+    <string name="cloud_dvr_enable_title">Copy recordings to the cloud</string>
+    <string name="cloud_dvr_enable_summary">Finished recordings go to a folder called EVLC DVR in your Google Drive or OneDrive, with a list of them, so that E-VLC on your other phones finds the same library</string>
+    <string name="cloud_dvr_account_title">Account</string>
+    <string name="cloud_dvr_not_linked">Not signed in. Tap to sign in to Google Drive or OneDrive</string>
+    <string name="cloud_dvr_linked_to">Signed in to %1$s. Tap to sign out</string>
+    <string name="cloud_dvr_linked_to_account">Signed in to %1$s as %2$s. Tap to sign out</string>
+    <string name="cloud_dvr_linked">Signed in to %1$s. Cloud DVR is on.</string>
+    <string name="cloud_dvr_wifi_title">Upload on Wi-Fi only</string>
+    <string name="cloud_dvr_wifi_summary">Recordings are large: uploads wait for a Wi-Fi connection</string>
+    <string name="cloud_dvr_check_title">Check the shared folder</string>
+    <string name="cloud_dvr_check_summary">Finds or creates the EVLC DVR folder and counts the recordings in it</string>
+    <string name="cloud_dvr_setup_title">Setup information</string>
+    <string name="cloud_dvr_setup_summary">The package name and signature to register at Google and Microsoft</string>
+    <string name="cloud_dvr_choose_title">Sign in to</string>
+    <string name="cloud_dvr_link_failed">The sign-in failed: %1$s</string>
+    <string name="cloud_dvr_relink">The sign-in has expired. Tap Account to sign in again.</string>
+    <string name="cloud_dvr_checking">Checking...</string>
+    <string name="cloud_dvr_ready">The folder is ready. Recordings in the library: %1$d. Phones: %2$d.</string>
+    <string name="cloud_dvr_check_failed">The check failed: %1$s</string>
+    <string name="cloud_dvr_unlink">Sign out</string>
+    <string name="cloud_dvr_unlink_title">Sign out of %1$s?</string>
+    <string name="cloud_dvr_unlink_message">Cloud DVR is turned off on this phone. What is already in the cloud stays there.</string>
+    <string name="cloud_dvr_ms_missing">This build has no Microsoft sign-in set up. See Setup information.</string>
+    <string name="cloud_dvr_google_missing">This build has no Google sign-in set up. See Setup information.</string>
+    <string name="cloud_dvr_no_browser">No web browser was found on this phone</string>
+    <string name="cloud_dvr_google_code_title">Sign in to Google</string>
+    <string name="cloud_dvr_google_code_message">On any device, open %1$s, sign in to the Google account that holds your Drive, and enter this code:\n\n%2$s\n\nThis window closes by itself when you have allowed access.</string>
+    <string name="cloud_dvr_open_google">Open Google</string>
+    <string name="cloud_dvr_code_copied">Copied</string>
+    <string name="cloud_dvr_copy">Copy</string>
+    <string name="cloud_dvr_unknown">unknown</string>
+    <string name="cloud_dvr_setup_text">Package name:\n%1$s\n\nSHA-1 certificate fingerprint:\n%2$s\n\nMicrosoft signature hash:\n%3$s\n\nMicrosoft redirect address:\n%4$s\n\nGoogle sign-in set up in this build: %5$s\nMicrosoft sign-in set up in this build: %6$s</string>
 </resources>

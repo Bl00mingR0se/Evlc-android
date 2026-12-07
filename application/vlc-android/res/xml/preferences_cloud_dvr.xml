@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:key="cloud_dvr_screen"
+        android:title="@string/cloud_dvr_title">
+    <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cloud_dvr_enabled"
+            android:summary="@string/cloud_dvr_enable_summary"
+            android:title="@string/cloud_dvr_enable_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="cloud_dvr_account"
+            android:summary="@string/cloud_dvr_not_linked"
+            android:title="@string/cloud_dvr_account_title"
+            app:singleLineTitle="false" />
+    <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="cloud_dvr_wifi_only"
+            android:summary="@string/cloud_dvr_wifi_summary"
+            android:title="@string/cloud_dvr_wifi_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="cloud_dvr_check"
+            android:summary="@string/cloud_dvr_check_summary"
+            android:title="@string/cloud_dvr_check_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="cloud_dvr_setup"
+            android:summary="@string/cloud_dvr_setup_summary"
+            android:title="@string/cloud_dvr_setup_title"
+            app:singleLineTitle="false" />
+</androidx.preference.PreferenceScreen>

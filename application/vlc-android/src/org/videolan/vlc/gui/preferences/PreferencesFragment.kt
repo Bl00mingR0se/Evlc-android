@@ -167,6 +167,7 @@ class PreferencesFragment : BasePreferenceFragment(), SharedPreferences.OnShared
             "equalizer" -> startActivity(Intent(requireActivity().applicationContext, EqualizerSettingsActivity::class.java))
             "adv_category" -> loadFragment(PreferencesAdvanced())
             "casting_category" -> loadFragment(PreferencesCasting())
+            "cloud_dvr_category" -> loadFragment(PreferencesCloudDvr())
             "parental_control" -> {
                 if (requireActivity().isPinCodeSet())
                     loadFragment(PreferencesParentalControl())
