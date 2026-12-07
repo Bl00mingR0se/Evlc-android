@@ -15,6 +15,8 @@
 #   guide-kodi   the user's playlist (kodi.m3u8 and its programme listing) added through the real "Add a TV guide" dialog
 #   guide-local  a local playlist with programmes: now and next, Kodi headers, recording is refused before the setup
 #   dvr          the recordings folder through the system picker, the DVR browser, a recording and its deletion
+#   visualizer   the visualizer with music: the built-in effects, then Milkdrop presets imported through the system folder
+#                picker, shown, changed, paused, rotated and deleted (a native crash of the engine is what this looks for)
 #   monkey       random taps, swipes and keys
 #   final        crash, ANR and native crash counts, memory, open files, the verdict
 #
@@ -811,7 +813,232 @@ fi
 dismiss_dialogs
 write_result
 
-# ---- 13. monkey -------------------------------------------------------------------------------------------------------
+# ---- 13. the visualizer and the Milkdrop presets ----------------------------------------------------------------------
+# Music plays, the visualizer is opened, the built-in effects are gone through, then (when the APK has the engine) the
+# presets of milk/ are imported through the system folder picker, shown, changed, paused, rotated and deleted. What is
+# checked: the screens say what they should, the picture is not empty and moves, the engine started, the broken preset was
+# refused and remembered, and the app did not crash. A native crash of the engine is what this step is for.
+phase visualizer
+vis_class="org.videolan.vlc.gui.visualizer.VisualizerActivity"
+vis_presets="/data/data/$pkg/files/projectm/presets"
+vis_sizes=""
+vis_prefs() { ash "cat /data/data/$pkg/shared_prefs/*.xml 2> /dev/null"; }   # the preferences of the app (needs root)
+vis_open() { ash "am start -n $pkg/$vis_class" > "$raw/am-start.txt"; nap 4; }
+vis_on_top() { case "$(top_activity)" in *VisualizerActivity*) return 0;; *) return 1;; esac; }
+vis_title() {  # the title in the bar at the top (Spectrum, Scope ... or "Milkdrop: name") on a fresh dump of the screen
+  ui_dump || return 1
+  ui texts "$raw/ui.xml" | grep -m 1 -E '^(Spectrum|Spectrometer|Scope|VU meter|Milkdrop: )'
+}
+vis_draws() {  # vis_draws NAME: two screenshots 2 s apart; 0 when the picture is not empty and it moves
+  local a="$raw/$1-a.png" b="$raw/$1-b.png" sa sb
+  timeout 40 adb exec-out screencap -p > "$a" 2> /dev/null; nap 2
+  timeout 40 adb exec-out screencap -p > "$b" 2> /dev/null
+  sa="$(stat -c %s "$a" 2> /dev/null || echo 0)"; sb="$(stat -c %s "$b" 2> /dev/null || echo 0)"
+  vis_sizes="$sa and $sb bytes"
+  [ "$sa" -gt 60000 ] && [ "$sb" -gt 60000 ] && ! cmp -s "$a" "$b"
+}
+vis_crashes() {  # how many crashes of the app the log holds so far, Java and native
+  local j n
+  j="$(count_log "Process: $pkg")"
+  n="$(grep -a "Fatal signal" "$raw/logcat-all.txt" 2> /dev/null | grep -a -c -F "${pkg: -15}")"
+  echo $(( j + ${n:-0} ))
+}
+vis_settings() {  # opens the list of settings (the gear in the bar); 0 when the list is on the screen
+  tap --text "Visualizer settings" --exact || return 1
+  nap 2
+  ui_dump && ui find "$raw/ui.xml" --text "Automatic gain" > /dev/null
+}
+vis_option() {  # vis_option TEXT: taps the line of the list that has the text (the list is scrolled when it is not in view)
+  local n
+  for n in 1 2 3; do
+    tap --text "$1" && return 0
+    swipe $((width / 2)) $((height * 6 / 10)) $((width / 2)) $((height * 4 / 10)) 300; nap 1
+  done
+  return 1
+}
+vis_seed() {  # puts the good presets into the private folder of the app by hand (root), when the import could not be driven
+  local uid
+  uid="$(ash "stat -c %u /data/data/$pkg" | tr -d '[:space:]')"
+  ash "mkdir -p $vis_presets /data/data/$pkg/files/projectm/textures" > /dev/null
+  ash "cp /sdcard/Documents/EVLC-milk/a-broken.milk /sdcard/Documents/EVLC-milk/b-spiral.milk /sdcard/Documents/EVLC-milk/c-waves.milk /sdcard/Documents/EVLC-milk/d-pixels.milk $vis_presets/" > /dev/null
+  ash "chown -R $uid:$uid /data/data/$pkg/files/projectm; restorecon -R /data/data/$pkg/files/projectm" > /dev/null
+}
+
+vis_ok=1
+if out_of_time; then
+  check WARN "visualizer: the time limit was reached, the step was skipped"; vis_ok=0
+elif [ "$rooted" != 1 ]; then
+  check WARN "visualizer: no root, so the screen cannot be opened directly and the step was skipped"; vis_ok=0
+fi
+if [ "$vis_ok" = 1 ]; then
+  vis_crashes0="$(vis_crashes)"
+  engine_in_apk="$(python3 -I -c 'import sys, zipfile; print(int("lib/arm64-v8a/libevlc_projectm.so" in zipfile.ZipFile(sys.argv[1]).namelist()))' "$apk" 2> /dev/null)"
+  ash "pm grant $pkg android.permission.RECORD_AUDIO" > /dev/null
+  ash "mkdir -p /sdcard/Documents/EVLC-milk" > /dev/null
+  for f in "$media"/milk/*; do [ -f "$f" ] && timeout 60 adb push "$f" /sdcard/Documents/EVLC-milk/ > /dev/null 2>&1; done
+  # music that lasts the whole step: the visualizer draws the sound of the player (and needs its audio session)
+  vis_music="music-gen-long.mp3"; [ -f "$media/$vis_music" ] || vis_music="$first_audio"
+  if [ -f "$media/$vis_music" ]; then
+    play_audio "$vis_music"
+    wait_playing 60 > /dev/null || check WARN "visualizer: the music did not start, so the visualizer has no audio session to draw"
+  fi
+  vis_open
+  if vis_on_top; then check PASS "the visualizer opens"; else check FAIL "the visualizer did not open (top screen: $(top_activity))"; fi
+  if ui_dump; then ui texts "$raw/ui.xml" > "$out/screens/visualizer-start.txt"; fi
+  shot visualizer-start
+  vis_msg="$(grep -i -m 1 -E "does not let apps read|Play a song first|permission" "$out/screens/visualizer-start.txt" 2> /dev/null | cut -c1-160)"
+  if [ -n "$vis_msg" ]; then check WARN "visualizer: the screen shows a message instead of the sound: $vis_msg"; else check PASS "the visualizer has the sound of the music (no message on the screen)"; fi
+  vis_titles="$(vis_title)"
+  for i in 1 2 3; do
+    tap_xy $((width / 2)) $((height / 2)); nap 2
+    vis_titles="$vis_titles, $(vis_title)"
+  done
+  if alive; then check PASS "the visualizer went through the built-in effects: $vis_titles"; else check FAIL "the app died on the built-in effects of the visualizer"; fi
+
+  if [ "${engine_in_apk:-0}" = 1 ]; then
+    vis_milk=0
+    # import the folder through the system picker
+    if vis_settings; then
+      ui texts "$raw/ui.xml" > "$out/screens/visualizer-settings.txt"; shot visualizer-settings
+      if grep -q "Import Milkdrop presets (a folder)" "$out/screens/visualizer-settings.txt"; then check PASS "the settings of the visualizer offer the import of Milkdrop presets"; else check FAIL "the settings of the visualizer do not offer the import (screens/visualizer-settings.txt)"; fi
+      if vis_option "Import Milkdrop presets (a folder)"; then
+        nap 3
+        if pick_folder; then
+          if wait_for 90 --text "Imported"; then
+            ui texts "$raw/ui.xml" > "$out/screens/visualizer-import.txt"; shot visualizer-import
+            vis_report="$(grep -m 1 "Imported" "$out/screens/visualizer-import.txt" | cut -c1-200)"
+            if echo "$vis_report" | grep -q "Imported 4 presets (0 were already there, 3 files were skipped) and 1 pictures"; then
+              check PASS "the import took the 4 presets and the picture and skipped the 3 files that are not presets ($vis_report)"
+            else
+              check WARN "the import said: $vis_report (expected 4 presets, 3 skipped files, 1 picture)"
+            fi
+            if tap --text "Show them" --exact; then vis_milk=1; nap 5; else check WARN "the report of the import had no Show them button"; fi
+          else
+            ui_dump && ui texts "$raw/ui.xml" > "$out/screens/visualizer-import.txt"
+            check WARN "after the folder was picked the import did not report what it did (screens/visualizer-import.txt)"
+          fi
+        else
+          check WARN "the folder picker of the import could not be driven to the end (picker-*.txt in the log folder)"
+        fi
+      else
+        check WARN "the line that imports a folder was not found in the settings list"
+      fi
+    else
+      check WARN "the settings list of the visualizer did not open"
+      key KEYCODE_BACK; nap 1
+    fi
+    # the import did not work: the presets are put in place by hand, so that the engine is tested anyway
+    if [ "$vis_milk" = 0 ]; then
+      if [ "$(ash "ls $vis_presets 2> /dev/null | wc -l" | tr -d '[:space:]')" = 0 ]; then
+        vis_seed
+        check WARN "visualizer: the presets were put into the private folder by hand, the import through the picker did not work"
+      fi
+      for i in 1 2 3; do vis_on_top || break; key KEYCODE_BACK; nap 2; done
+      vis_open
+      for i in 1 2 3 4 5 6; do
+        case "$(vis_title)" in Milkdrop:*) vis_milk=1; break;; esac
+        tap_xy $((width / 2)) $((height / 2)); nap 2
+      done
+    fi
+
+    if [ "$vis_milk" = 1 ]; then
+      nap 3
+      engine_version="$(grep -a "The Milkdrop engine runs" "$raw/logcat-all.txt" | tail -n 1 | sed -n 's/.*(libprojectM \([^)]*\)).*/\1/p')"
+      if [ -n "$engine_version" ]; then
+        check PASS "the Milkdrop engine started (libprojectM $engine_version)"
+      else
+        engine_problem="$(grep -a -E "Milkdrop engine could not start|Milkdrop engine is not available|Milkdrop engine does not fit" "$raw/logcat-all.txt" | tail -n 1 | cut -c1-220)"
+        check FAIL "the Milkdrop engine did not start (${engine_problem:-there is no line about it in the log})"
+      fi
+      vis_now="$(vis_title)"
+      case "$vis_now" in
+        "Milkdrop: "*) check PASS "Milkdrop is on the screen ($vis_now)";;
+        *) check FAIL "Milkdrop is not on the screen (the title says: ${vis_now:-nothing})";;
+      esac
+      refused="$(grep -a "The preset a-broken.milk was refused" "$raw/logcat-all.txt" | tail -n 1 | sed 's/.*was refused: //' | cut -c1-160)"
+      if [ -n "$refused" ]; then check PASS "the engine refused the broken preset and the screen went on to the next one ($refused)"; else check WARN "the broken preset was not refused (no line in the log): the engine accepted it, or never got it"; fi
+      if vis_prefs | grep -q "a-broken.milk"; then check PASS "the refused preset is kept in the list of skipped presets"; else check WARN "the refused preset is not in the saved list of skipped presets"; fi
+      if vis_draws milk1; then check PASS "the Milkdrop picture is drawn and moves (screenshots of $vis_sizes)"; else check WARN "the Milkdrop picture looks empty or frozen (screenshots of $vis_sizes)"; fi
+      shot visualizer-milkdrop
+      if vis_prefs | grep -q 'name="visualizer_preset_pending"'; then check PASS "the marker of the preset on the screen is set (it is how a preset that brings the app down is found)"; else check WARN "no marker of the preset on the screen was found in the preferences"; fi
+
+      # a tap goes to the next preset
+      vis_seq="$vis_now"
+      for i in 1 2 3 4; do
+        tap_xy $((width / 2)) $((height / 2)); nap 3
+        vis_seq="$vis_seq > $(vis_title | sed 's/^Milkdrop: //')"
+      done
+      if ! alive; then check FAIL "the app died while the presets were changed"
+      elif echo "$vis_seq" | grep -q "c-waves" && echo "$vis_seq" | grep -q "d-pixels"; then check PASS "4 taps went through the presets: $vis_seq"
+      else check WARN "4 taps did not go through the presets as expected: $vis_seq"; fi
+
+      # the settings of the presets
+      if vis_settings; then
+        vis_option "Detail of the presets"; nap 2; ui_dump && ui texts "$raw/ui.xml" > "$raw/vis-detail1.txt"
+        vis_option "Detail of the presets"; nap 2; ui_dump && ui texts "$raw/ui.xml" > "$raw/vis-detail2.txt"
+        vis_option "Order of the presets"; nap 2; ui_dump && ui texts "$raw/ui.xml" > "$raw/vis-order.txt"
+        vis_option "Change the preset by itself"; nap 2; ui_dump && ui texts "$raw/ui.xml" > "$out/screens/visualizer-settings-after.txt"
+        key KEYCODE_BACK; nap 2
+        if grep -q "Detail of the presets: high" "$raw/vis-detail1.txt" && grep -q "Detail of the presets: low" "$raw/vis-detail2.txt"; then check PASS "the detail setting goes medium, high, low"; else check WARN "the detail setting did not change as expected ($(grep -m 1 "Detail of the presets" "$raw/vis-detail2.txt" 2> /dev/null))"; fi
+        if grep -q "Order of the presets: shuffled" "$raw/vis-order.txt"; then check PASS "the order of the presets can be set to shuffled"; else check WARN "the order setting did not change as expected"; fi
+        if grep -q "every 20 seconds" "$out/screens/visualizer-settings-after.txt"; then check PASS "the presets can be set to change by themselves every 20 seconds"; else check WARN "the setting to change by itself did not change as expected"; fi
+      else
+        check WARN "the settings list did not open again with presets"; key KEYCODE_BACK; nap 1
+      fi
+      if vis_draws milk2; then check PASS "with the low detail the picture is still drawn (screenshots of $vis_sizes)"; else check WARN "with the low detail the picture looks empty or frozen (screenshots of $vis_sizes)"; fi
+
+      # Home and back: Android takes the OpenGL context away, the engine has to be made again
+      key KEYCODE_HOME; nap 4
+      if vis_prefs | grep -q 'name="visualizer_preset_pending"'; then check FAIL "the marker of the preset is still set after the screen was left"; else check PASS "the marker of the preset is cleared when the screen is left"; fi
+      # 0x20000 is FLAG_ACTIVITY_REORDER_TO_FRONT: the screen that is already there comes to the front (it is resumed, not made new)
+      ash "am start -f 0x20000 -n $pkg/$vis_class" > "$raw/am-start.txt"; nap 5
+      if vis_on_top; then
+        check PASS "the visualizer is back after Home"
+        if vis_draws milk3; then check PASS "the picture came back after Home: the engine was made again (screenshots of $vis_sizes)"; else check WARN "after Home the picture looks empty or frozen (screenshots of $vis_sizes)"; fi
+        shot visualizer-after-home
+      else
+        check WARN "after Home the visualizer was not the top screen (top: $(top_activity)): it is opened again"
+        vis_open
+      fi
+      if alive; then check PASS "the app survived Home and back with a preset on the screen"; else check FAIL "the app died with a preset on the screen when the screen was left"; fi
+
+      # rotation: the screen is made again
+      ash "settings put system user_rotation 1" > /dev/null; nap 5
+      vis_land="$(vis_title)"
+      if vis_draws milk4; then check PASS "after the rotation to landscape the picture is drawn (${vis_land:-no title}, screenshots of $vis_sizes)"; else check WARN "after the rotation to landscape the picture looks empty or frozen (${vis_land:-no title}, screenshots of $vis_sizes)"; fi
+      shot visualizer-landscape
+      ash "settings put system user_rotation 0" > /dev/null; nap 5
+      if alive; then check PASS "the app survived the rotations with a preset on the screen"; else check FAIL "the app died when a preset was on the screen and the phone was turned"; fi
+
+      # delete all: back to the built-in effects, the engine is destroyed with the view that is taken off
+      if vis_settings && vis_option "Delete all imported presets"; then
+        nap 2
+        if tap --text "Delete" --exact; then
+          nap 4
+          vis_after="$(vis_title)"
+          vis_left="$(ash "ls $vis_presets 2> /dev/null | wc -l" | tr -d '[:space:]')"
+          if [ "${vis_left:-x}" = 0 ] && [ -n "$vis_after" ]; then check PASS "Delete all removed the presets and the screen went back to: $vis_after"; else check WARN "after Delete all there are ${vis_left:-?} files in the preset folder, the title says: ${vis_after:-nothing}"; fi
+        else
+          check WARN "the confirmation of Delete all was not found"; key KEYCODE_BACK; nap 1
+        fi
+      else
+        check WARN "the line Delete all imported presets was not found in the settings list"; key KEYCODE_BACK; nap 1
+      fi
+    else
+      check FAIL "Milkdrop could not be put on the screen, even with the presets put in place by hand (screens/visualizer-*.txt)"
+    fi
+  else
+    check WARN "this APK has no Milkdrop engine: only the built-in effects of the visualizer were tested"
+  fi
+  vis_crashes1="$(vis_crashes)"
+  if [ "$vis_crashes1" -gt "$vis_crashes0" ]; then check FAIL "the app crashed $((vis_crashes1 - vis_crashes0)) time(s) during the visualizer step (crash-excerpts.txt)"; else check PASS "no crash of the app during the visualizer step"; fi
+  grep -a -E "VLC/Visualizer|VLC/ProjectM|VLC/PresetImporter|VLC/AudioCapture" "$raw/logcat-all.txt" | head -n 150 | redact > "$out/visualizer-log.txt"
+  stop_playback
+fi
+dismiss_dialogs
+write_result
+
+# ---- 14. monkey -------------------------------------------------------------------------------------------------------
 phase monkey
 for seed in $monkey_seeds; do
   out_of_time && { check WARN "monkey seed $seed skipped: time limit reached"; break; }
@@ -834,7 +1061,7 @@ for seed in $monkey_seeds; do
   write_result
 done
 
-# ---- 14. the end ------------------------------------------------------------------------------------------------------
+# ---- 15. the end ------------------------------------------------------------------------------------------------------
 phase final
 stop_background
 pid="$(pid_of)"
