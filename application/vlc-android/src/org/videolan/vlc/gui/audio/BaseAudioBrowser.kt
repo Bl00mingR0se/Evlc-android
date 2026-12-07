@@ -27,7 +27,6 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
@@ -60,7 +59,6 @@ import org.videolan.tools.Settings
 import org.videolan.tools.dp
 import org.videolan.tools.isStarted
 import org.videolan.tools.retrieveParent
-import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.ContentActivity
 import org.videolan.vlc.gui.HeaderMediaListActivity
@@ -194,14 +192,18 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
                     //calculate how many cell it must take
                     val firstSection = provider.getPositionForSection(position)
                     val nbItems = position - firstSection
-                    if (BuildConfig.DEBUG)
-                        Log.d("SongsBrowserFragment", "Position: " + position + " nb items: " + nbItems + " span: " + nbItems % nbColumns)
-
                     return nbColumns - nbItems % nbColumns
                 }
 
                 return 1
             }
+        }.apply {
+            // Without these caches the layout manager asks for the span of every item before the one it places, again for each
+            // item: quadratic work on the main thread, which skipped frames while the song grid was scrolled (and the debug log
+            // that used to sit in getSpanSize wrote a line for each of those calls). The adapter notifications clear the caches,
+            // so the section headers stay correct when the list changes.
+            isSpanIndexCacheEnabled = true
+            isSpanGroupIndexCacheEnabled = true
         }
         list.layoutManager = gridLayoutManager
         list.addItemDecoration(
