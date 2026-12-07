@@ -41,8 +41,17 @@ class FilePickerProvider(context: Context, dataset: LiveDataset<MediaLibraryItem
         mediabrowser?.setIgnoreFileTypes("db,nfo,ini,jpg,jpeg,ljpg,gif,png,pgm,pgmyuv,pbm,pam,tga,bmp,pnm,xpm,xcf,pcx,tif,tiff,lbm,sfv")
     }
 
-    override suspend fun findMedia(media: IMedia) = MLServiceLocator.getAbstractMediaWrapper(media)?.takeIf { mw ->
-        mw.type == MediaWrapper.TYPE_DIR || (pickerType == PickerType.SUBTITLE && mw.type == MediaWrapper.TYPE_SUBTITLE) || (pickerType == PickerType.SOUNDFONT && mw.uri.isSoundFont()) || (pickerType == PickerType.SETTINGS && mw.uri.isSettingsOrEq()) || (pickerType == PickerType.EQUALIZER && mw.uri.isSettingsOrEq())
+    override suspend fun findMedia(media: IMedia): MediaWrapper? {
+        val wrapper = try {
+            MLServiceLocator.getAbstractMediaWrapper(media)
+        } finally {
+            // The browser hands over a retained reference. It was never given back here, so every file listed by the picker
+            // kept a native media alive; it is released once the wrapper has copied what it needs.
+            media.release()
+        }
+        return wrapper?.takeIf { mw ->
+            mw.type == MediaWrapper.TYPE_DIR || (pickerType == PickerType.SUBTITLE && mw.type == MediaWrapper.TYPE_SUBTITLE) || (pickerType == PickerType.SOUNDFONT && mw.uri.isSoundFont()) || (pickerType == PickerType.SETTINGS && mw.uri.isSettingsOrEq()) || (pickerType == PickerType.EQUALIZER && mw.uri.isSettingsOrEq())
+        }
     }
 
     override fun computeHeaders(value: List<MediaLibraryItem>) {}

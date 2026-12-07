@@ -125,13 +125,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     private val completionHandler : CompletionHandler = object : CompletionHandler {
         override fun invoke(cause: Throwable?) {
-            if (mediabrowser != null) AppScope.launch(coroutineContextProvider.IO) {
-                try {
-                    mediabrowser?.release()
-                } catch (_: IllegalStateException) {
-                }
-                mediabrowser = null
-            }
+            if (mediabrowser != null) AppScope.launch(coroutineContextProvider.IO) { releaseBrowser() }
         }
     }
 
@@ -147,13 +141,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                 }
                 is ParseSubDirectories -> parseSubDirectoriesImpl(action.list)
                 ClearListener -> withContext(coroutineContextProvider.IO) { mediabrowser?.changeEventListener(null) }
-                Release -> withContext(coroutineContextProvider.IO) {
-                    try {
-                        mediabrowser?.release()
-                    } catch (_: Exception) {
-                    }
-                    mediabrowser = null
-                }
+                Release -> withContext(coroutineContextProvider.IO) { releaseBrowser() }
                 is BrowseUrl -> action.deferred.complete(browseUrlImpl(action.url))
             }
         }
@@ -165,6 +153,22 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             // DependencyProvider singleton across concurrent BrowserProvider instances.
             mediabrowser = MediaBrowser(VLCInstance.getInstance(context), null, browserHandler)
             if (!showOnlyMultimedia) mediabrowser?.setIgnoreFileTypes(".")
+        }
+    }
+
+    /**
+     * Releases the media browser exactly once. The browser is taken out of the field before it is released: two paths (the
+     * Release action and the end of the actor) each released the browser they found there, so a late one could release the
+     * same instance a second time.
+     */
+    private fun releaseBrowser() {
+        val browser = synchronized(this) {
+            mediabrowser.also { mediabrowser = null }
+        } ?: return
+        try {
+            browser.release()
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to release the media browser", e)
         }
     }
 
@@ -224,8 +228,18 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     private suspend fun browseUrlImpl(url: String): List<MediaLibraryItem> {
         // libvlc reports nothing for local folders: read them directly, so that adding a local
         // folder to the play queue or to a playlist finds its media
-        val children = filesFlow(url).toList().map { wrapMedia(it) }
-            .ifEmpty { listLocalChildren(url).filterIsInstance<MediaWrapper>() }
+        // Every media of the flow carries a reference taken in onMediaAdded: it is given back here once it is wrapped, also
+        // when one of them cannot be wrapped (they were never released on this path, nor in upstream VLC for Android 3.7.2)
+        val children = filesFlow(url).toList().mapNotNull { media ->
+            try {
+                wrapMedia(media)
+            } catch (e: Exception) {
+                Log.e(TAG, "Unable to generate the media wrapper. It usually happen when the IMedia fields have some encoding issues", e)
+                null
+            } finally {
+                media.release()
+            }
+        }.ifEmpty { listLocalChildren(url).filterIsInstance<MediaWrapper>() }
         val medias = ArrayList<MediaLibraryItem>()
         val directories = ArrayList<MediaWrapper>()
         children.forEach {
@@ -253,7 +267,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
-                if (!isClosedForSend) trySend(media.apply { retain() })
+                if (isClosedForSend) return
+                media.retain()
+                // A reference that nobody will receive is given back at once: the browse can end between the check and the send
+                if (!trySend(media).isSuccess) media.release()
             }
 
             override fun onBrowseEnd() {
@@ -443,8 +460,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         } catch (e: Exception) {
             Log.e(TAG, "Unable to generate the media wrapper. It usually happen when the IMedia fields have some encoding issues", e)
             return null
+        } finally {
+            // The reference taken in onMediaAdded is given back exactly once, also when the wrapper could not be built
+            media.release()
         }
-        media.release()
         if (isFilteredOut(mw)) return null
         val uri = mw.uri
         if ((mw.type == MediaWrapper.TYPE_AUDIO || mw.type == MediaWrapper.TYPE_VIDEO)) return withContext(coroutineContextProvider.IO) {
