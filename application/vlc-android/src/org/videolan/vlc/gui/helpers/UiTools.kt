@@ -1126,7 +1126,7 @@ fun getTvIconRes(mediaLibraryItem: MediaLibraryItem) = when (mediaLibraryItem.it
             HEADER_PLAYLISTS -> R.drawable.ic_playlist_big
             HEADER_ADD_STREAM -> R.drawable.ic_stream_add
             ID_SETTINGS -> R.drawable.ic_settings_big
-            ID_ABOUT_TV -> R.drawable.ic_default_cone
+            ID_ABOUT_TV -> R.drawable.ic_launcher_monochrome
             ID_REMOTE_ACCESS -> R.drawable.ic_remote_access_big
             ID_SPONSOR -> R.drawable.ic_donate_big
             CATEGORY_ARTISTS -> R.drawable.ic_artist_big

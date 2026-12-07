@@ -81,7 +81,7 @@
                 android:layout_height="80dp"
                 android:layout_gravity="center"
                 android:visibility="invisible"
-                app:srcCompat="@drawable/ic_cone_o" />
+                app:srcCompat="@drawable/ic_loading_ring" />
 
         <!-- How far the buffering has got (VideoPlayerActivity.updateLoadingProgress) -->
         <TextView

@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                app:srcCompat="@drawable/ic_renderer_background_cone" />
+                app:srcCompat="@drawable/ic_renderer_background" />
 
         <androidx.appcompat.widget.ViewStubCompat
                 android:id="@+id/player_info_stub"
@@ -53,7 +53,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
-                    app:srcCompat="@drawable/ic_cone_o"
+                    app:srcCompat="@drawable/ic_loading_ring"
                     android:top="40dp"
                     android:visibility="invisible" />
 
