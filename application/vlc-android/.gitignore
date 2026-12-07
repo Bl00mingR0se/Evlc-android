@@ -6,3 +6,6 @@ obj/
 
 assets/lua/
 assets/*.so
+
+# libevlc_projectm.so of each CPU type, taken from a release during the CI build (.github/scripts/fetch-projectm.py)
+jniLibs/

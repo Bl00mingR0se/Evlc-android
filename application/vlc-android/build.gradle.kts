@@ -206,6 +206,10 @@ android {
             renderscript.srcDirs("src")
             res.srcDirs("res")
             assets.srcDirs("assets")
+            // libevlc_projectm.so (the Milkdrop preset engine of the visualizer, one file per CPU type in jniLibs/<cpu>/).
+            // The folder does not exist in the repository: the CI build fills it from a release before Gradle runs
+            // (.github/scripts/fetch-projectm.py), and a build without it simply has no preset import.
+            jniLibs.srcDirs("jniLibs")
         }
         getByName("debug") {
             res.srcDirs("flavors/debug/res")
