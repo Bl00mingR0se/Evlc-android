@@ -8,32 +8,32 @@ import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.videolan.vlc.R
 import org.videolan.vlc.cloud.CloudDvr
 import org.videolan.vlc.cloud.CloudSignIn
-import org.videolan.vlc.cloud.CloudUploader
 import org.videolan.vlc.cloud.GoogleAuth
 import org.videolan.vlc.cloud.MicrosoftAuth
 import org.videolan.vlc.cloud.NeedsLinkException
 import org.videolan.vlc.gui.helpers.hf.RecordingFolderPicker.Companion.pickRecordingFolder
 import org.videolan.vlc.recording.RecordingDestination
+import org.videolan.vlc.recording.RecordingLocation
 import org.videolan.vlc.recording.RecordingSetup
 
 /**
- * Settings, Recording and Cloud DVR: choose the folder the recordings are saved to, or turn the copy of the recordings
- * to Google Drive or OneDrive on, sign in to the account, and check the shared folder. Recording and the DVR browser
- * are only available once one of them is set up ([RecordingSetup]). What the cloud part does is in [CloudDvr], the
+ * Settings, Recording and Cloud DVR: where the recordings are saved, which is ONE place at a time (see
+ * [RecordingLocation]): the folder that is chosen here, or the Google Drive or OneDrive that is signed in here. To change
+ * from a drive to a folder, or to the other drive, the user signs out of the drive first. Signing in while a folder is set
+ * moves the recordings of the folder to the drive. It also checks the shared folder of the drive. Recording and the DVR
+ * browser are only available once a place is set up ([RecordingSetup]). What the cloud part does is in [CloudDvr], the
  * sign-in itself in [CloudSignIn] (the first-run screen offers it too).
  */
 class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
     private lateinit var statusPreference: Preference
     private lateinit var folderPreference: Preference
-    private lateinit var enablePreference: CheckBoxPreference
     private lateinit var accountPreference: Preference
     private lateinit var checkPreference: Preference
 
@@ -47,24 +47,16 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
         super.onCreatePreferences(bundle, s)
         statusPreference = findPreference(KEY_STATUS)!!
         folderPreference = findPreference(KEY_FOLDER_ROW)!!
-        enablePreference = findPreference(CloudDvr.KEY_ENABLED)!!
         accountPreference = findPreference(KEY_ACCOUNT_ROW)!!
         checkPreference = findPreference(KEY_CHECK)!!
-        enablePreference.setOnPreferenceChangeListener { _, newValue ->
-            if (newValue == true && !CloudDvr.isLinked(requireContext())) {
-                // Nothing to copy to yet: ask which service to sign in to. The switch turns itself on once that worked.
-                chooseService()
-                false
-            } else {
-                true
-            }
-        }
     }
 
     override fun onStart() {
         super.onStart()
         preferenceScreen.sharedPreferences!!.registerOnSharedPreferenceChangeListener(this)
         refresh()
+        // A recording that is still on the phone, and that an earlier try did not move to the drive, is queued again
+        RecordingLocation.startMove(requireContext())
     }
 
     override fun onStop() {
@@ -73,9 +65,7 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        // Switched off: the uploads that are queued or under way stop
-        if (key == CloudDvr.KEY_ENABLED && !CloudDvr.isEnabled(requireContext())) CloudUploader.cancelAll(requireContext())
-        if (key == CloudDvr.KEY_ENABLED || key == CloudDvr.KEY_PROVIDER || key == CloudDvr.KEY_ACCOUNT || key == RecordingDestination.KEY_FOLDER) refresh()
+        if (key == CloudDvr.KEY_PROVIDER || key == CloudDvr.KEY_ACCOUNT || key == RecordingDestination.KEY_FOLDER) refresh()
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
@@ -89,29 +79,47 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
         return true
     }
 
-    /** Shows which account is linked, and the state of the switch, from the settings */
+    /** Shows the one place that recordings go to, and the account, from the settings */
     private fun refresh() {
         val app = requireContext().applicationContext
         val provider = CloudDvr.provider(app)
         val account = CloudDvr.accountName(app)
+        val kind = RecordingLocation.kind(app)
         accountPreference.summary = when {
             provider == null -> getString(R.string.cloud_dvr_not_linked)
             account == null -> getString(R.string.cloud_dvr_linked_to, provider.title)
             else -> getString(R.string.cloud_dvr_linked_to_account, provider.title, account)
         }
-        val enabled = CloudDvr.isEnabled(app)
-        if (enablePreference.isChecked != enabled) enablePreference.isChecked = enabled
         folderPreference.summary = when {
+            // The drive is the place: the folder is not used, or is being emptied into the drive
+            kind == RecordingLocation.Kind.CLOUD && RecordingDestination.getFolder(app) != null ->
+                getString(R.string.recording_folder_moving, RecordingDestination.describe(app), provider?.title.orEmpty())
+            kind == RecordingLocation.Kind.CLOUD -> getString(R.string.recording_folder_cloud, provider?.title.orEmpty())
             RecordingSetup.hasFolder(app) -> getString(R.string.recording_folder_set, RecordingDestination.describe(app))
             RecordingDestination.getFolder(app) != null -> getString(R.string.recording_folder_lost, RecordingDestination.describe(app))
             else -> getString(R.string.recording_folder_none)
         }
-        statusPreference.summary = getString(if (RecordingSetup.isDone(app)) R.string.recording_status_on else R.string.recording_status_off)
+        statusPreference.summary = when (kind) {
+            RecordingLocation.Kind.CLOUD -> getString(R.string.recording_status_cloud, provider?.title.orEmpty())
+            RecordingLocation.Kind.FOLDER -> getString(R.string.recording_status_folder, RecordingDestination.describe(app))
+            RecordingLocation.Kind.NONE -> getString(R.string.recording_status_off)
+        }
     }
 
-    /** Opens the folder picker. When a folder is already set, asks first whether to choose another one or to stop using it. */
+    /**
+     * Opens the folder picker. While a drive is signed in the folder is not used: the user is told to sign out of the drive
+     * first. When a folder is already set, asks first whether to choose another one or to stop using it.
+     */
     private fun chooseFolder() {
         val app = requireContext().applicationContext
+        val drive = CloudDvr.provider(app)
+        if (drive != null) {
+            android.app.AlertDialog.Builder(requireActivity())
+                    .setMessage(getString(R.string.recording_folder_signout_first, drive.title))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            return
+        }
         if (RecordingDestination.getFolder(app) == null) {
             requireActivity().pickRecordingFolder()
             return
@@ -135,22 +143,22 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
         val providers = CloudDvr.Provider.values()
         android.app.AlertDialog.Builder(requireActivity())
                 .setTitle(R.string.cloud_dvr_choose_title)
-                .setItems(providers.map { it.title }.toTypedArray()) { _, which ->
-                    when (providers[which]) {
-                        CloudDvr.Provider.GOOGLE -> signIn.linkGoogle()
-                        CloudDvr.Provider.MICROSOFT -> signIn.linkMicrosoft()
-                    }
-                }
+                .setItems(providers.map { it.title }.toTypedArray()) { _, which -> signIn.link(providers[which]) }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
     }
 
+    /**
+     * The drive is signed in: signing out is how the recordings can go to a folder or to the other drive. "Sign in again"
+     * renews a sign-in that has expired, without signing out.
+     */
     private fun askToSignOut() {
         val provider = CloudDvr.provider(requireContext()) ?: return
         android.app.AlertDialog.Builder(requireActivity())
                 .setTitle(getString(R.string.cloud_dvr_unlink_title, provider.title))
-                .setMessage(R.string.cloud_dvr_unlink_message)
+                .setMessage(getString(R.string.cloud_dvr_unlink_message, provider.title))
                 .setPositiveButton(R.string.cloud_dvr_unlink) { _, _ -> CloudDvr.unlink(requireContext()) }
+                .setNeutralButton(R.string.cloud_dvr_relink_button) { _, _ -> signIn.link(provider) }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
     }

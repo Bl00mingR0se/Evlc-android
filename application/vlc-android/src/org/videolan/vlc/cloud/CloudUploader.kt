@@ -15,6 +15,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.videolan.tools.Settings
+import org.videolan.vlc.recording.DvrRecordings
 import java.io.File
 import java.text.ParseException
 import java.text.SimpleDateFormat
@@ -53,11 +54,21 @@ class PendingUpload(val name: String, val uri: String?, val path: String?, val s
         return if (dot > 0) "${name.substring(0, dot)}_$deviceId${name.substring(dot)}" else "${name}_$deviceId"
     }
 
-    /** Where to read the recording from */
+    /** Where to read the recording from. The size of a recording in a folder is asked again: the one that was noted may be stale. */
     fun source(context: Context): UploadSource = when {
-        uri != null -> UriSource(context, Uri.parse(uri), size)
+        uri != null -> {
+            val address = Uri.parse(uri)
+            UriSource(context, address, currentSize(context, address, size))
+        }
         path != null -> FileSource(File(path))
         else -> throw IllegalStateException("There is no recording to upload")
+    }
+
+    /** Deletes the recording from this phone, wherever it is. False when it could not be deleted. */
+    fun deleteLocal(context: Context): Boolean = when {
+        uri != null -> DvrRecordings.deleteUri(context, Uri.parse(uri))
+        path != null -> File(path).delete()
+        else -> false
     }
 
     companion object {
@@ -105,6 +116,10 @@ object CloudUploader {
 
     private const val QUEUE = "cloud-dvr-uploads"
     private const val KEY_WAITING = "cloud_dvr_waiting_uploads"
+    private const val KEY_KEPT = "cloud_dvr_kept_after_upload"
+
+    /** More recordings than this that stay on the phone after their upload are not remembered: the oldest facts are not worth it */
+    private const val MAX_KEPT = 500
     private val lock = Any()
 
     /** Queues the copy of a recording to the cloud. It starts as soon as the network allows it. */
@@ -115,10 +130,43 @@ object CloudUploader {
                 .setInputData(workDataOf(CloudUploadWorker.KEY_UPLOAD to upload.toJson()))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .addTag(tagOf(upload.name))
                 .build()
         // One after the other: a recording is large, and each one adds itself to the index file that the next one rewrites
         WorkManager.getInstance(app).enqueueUniqueWork(QUEUE, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
+
+    /**
+     * True when the upload of the recording called [name] waits in the queue or is under way. It keeps the same recording
+     * from being queued twice (the screens that move recordings ask again and again). It blocks: not for the main thread.
+     */
+    fun isQueued(context: Context, name: String): Boolean = try {
+        WorkManager.getInstance(context.applicationContext).getWorkInfosByTag(tagOf(name)).get().any { !it.state.isFinished }
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun tagOf(name: String) = "cloud-upload:$name"
+
+    /**
+     * Remembers that the recording [name] of [size] bytes is in the drive, checked, but could not be deleted from this phone
+     * (the system did not allow it). The move of the recordings to the drive does not upload it again and again
+     * ([wasUploaded]). Forgotten when the user signs out ([cancelAll]).
+     */
+    fun rememberUploaded(context: Context, name: String, size: Long) {
+        val app = context.applicationContext
+        synchronized(lock) {
+            val settings = Settings.getInstance(app)
+            val kept = HashSet(settings.getStringSet(KEY_KEPT, null).orEmpty())
+            if (kept.size >= MAX_KEPT) return
+            kept.add("$size:$name")
+            settings.edit { putStringSet(KEY_KEPT, kept) }
+        }
+    }
+
+    /** True when [rememberUploaded] was told about this recording: it is in the drive already, only deleting it here failed */
+    fun wasUploaded(context: Context, name: String, size: Long): Boolean =
+            Settings.getInstance(context.applicationContext).getStringSet(KEY_KEPT, null).orEmpty().contains("$size:$name")
 
     /** Keeps a recording until the account is linked again: [resumeWaiting] queues it then */
     fun keepUntilLinked(context: Context, upload: PendingUpload) {
@@ -144,7 +192,10 @@ object CloudUploader {
     fun cancelAll(context: Context) {
         val app = context.applicationContext
         WorkManager.getInstance(app).cancelUniqueWork(QUEUE)
-        synchronized(lock) { saveWaiting(app, emptyList()) }
+        synchronized(lock) {
+            saveWaiting(app, emptyList())
+            Settings.getInstance(app).edit { remove(KEY_KEPT) }
+        }
         UploadSessions.clear(app)
         val notifications = NotificationManagerCompat.from(app)
         notifications.cancel(CloudUploadWorker.NOTIFICATION_PROGRESS)

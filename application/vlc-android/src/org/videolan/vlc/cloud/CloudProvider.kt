@@ -35,4 +35,11 @@ interface CloudProvider {
      * @throws CloudFullException when the account has no room left for the file
      */
     suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String
+
+    /**
+     * The size in bytes of the file [remoteId] (what [upload] returned) as the cloud holds it now, -1 when the cloud has no such
+     * file. The file is asked for by its id, which is answered at once, and not found by a search, which can lag behind.
+     * A recording is only deleted from the phone when this is exactly the size of the recording.
+     */
+    suspend fun remoteSize(remoteId: String): Long
 }

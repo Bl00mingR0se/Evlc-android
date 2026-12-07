@@ -19,17 +19,26 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.preferences.PreferencesActivity
+import org.videolan.vlc.recording.DvrRecordings
+import org.videolan.vlc.recording.RecordingLocation
 
 /**
  * Copies one finished recording to the "EVLC DVR" folder of the linked account and adds it to the shared index, so that
  * E-VLC on the other phones of the account finds it. The uploads of [CloudUploader] run one after the other.
  *
+ * The drive is the one place recordings are saved to (see [RecordingLocation]), so once the drive holds the whole
+ * recording the copy on this phone is deleted. That only happens after three checks: the drive reports exactly as many
+ * bytes as the recording has, the recording was added to the index, and the recording on the phone is still the file that
+ * was uploaded (it did not grow, and the user did not sign out meanwhile). Whatever fails, nothing is deleted.
+ *
  * It never gives up on a recording for a reason that may pass: no network, an error of the service, a sign-in that has to
  * be renewed. It is tried again later (the part that was sent already is kept), or when the user has linked the account
- * again. The recording itself always stays where it was saved.
+ * again. Until the drive holds the recording, it stays where it was saved.
  */
 class CloudUploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -39,20 +48,32 @@ class CloudUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val context = applicationContext
         val upload = inputData.getString(KEY_UPLOAD)?.let { PendingUpload.fromJson(it) } ?: return Result.success()
-        // Turned off, or signed out of, while this one waited in the queue
+        // Signed out of while this one waited in the queue
         if (!CloudDvr.isReady(context)) return Result.success()
-        val service = CloudDvr.service(context) ?: return Result.success()
-        val source = upload.source(context)
-        if (!canRead(source)) {
-            Log.w(TAG, "The recording ${upload.name} can not be read anymore, it is not uploaded")
+        // Only DVR recordings (.ts, named by E-VLC) go to the drive: nothing else is uploaded, or deleted from the phone
+        if (!DvrRecordings.isRecordingName(upload.name)) {
+            Log.w(TAG, "${upload.name} is not a DVR recording, it is not uploaded")
             return Result.success()
         }
+        val service = CloudDvr.service(context) ?: return Result.success()
+        val source = upload.source(context)
+        // Only a recording that can be read, and that is an MPEG transport stream, is uploaded (and so deleted from the phone)
+        val problem = problemWith(source)
+        if (problem != null) {
+            Log.w(TAG, "The recording ${upload.name} is not uploaded: $problem")
+            return Result.success()
+        }
+        // The size that is uploaded, and checked in the drive afterwards
+        val total = source.size
         showProgress(upload, service.kind, 0L)
         try {
             val folderId = CloudDvr.cachedFolderId(context) ?: service.ensureFolder().also { CloudDvr.cacheFolderId(context, it) }
             val deviceId = CloudDvr.deviceId(context)
             val cloudName = upload.cloudName(deviceId)
             val remoteId = service.upload(folderId, cloudName, source) { done -> showProgress(upload, service.kind, done) }
+            // The drive has to hold all of it: a file of another size is an upload that did not finish, which is tried again
+            val held = service.remoteSize(remoteId)
+            if (held != total) throw CloudException("${service.kind.title} holds $held of the $total bytes of ${upload.name}")
             val entry = DvrEntry(
                     id = "$deviceId/${upload.name}",
                     title = upload.title(),
@@ -66,7 +87,9 @@ class CloudUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
             // This phone only writes its own index file: it keeps its earlier recordings and adds this one
             val own = service.readIndex(folderId).entries.filter { it.id.startsWith("$deviceId/") && it.id != entry.id }
             service.writeOwnIndex(folderId, CloudDvr.indexName(context), DvrIndex(own + entry))
-            toast(context, context.getString(R.string.cloud_dvr_uploaded, service.kind.title))
+            // The drive holds the recording and the library lists it: the copy on this phone is not kept
+            val removed = removeLocalCopy(context, upload, total, service.kind)
+            toast(context, context.getString(if (removed) R.string.cloud_dvr_moved else R.string.cloud_dvr_uploaded, service.kind.title))
             return Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -94,11 +117,46 @@ class CloudUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
         }
     }
 
-    private suspend fun canRead(source: UploadSource): Boolean = withContext(Dispatchers.IO) {
+    /**
+     * Deletes the recording from this phone, after the drive was checked to hold all of it. It is left alone when it is not
+     * the file that was uploaded anymore (it has another size now), when the user signed out of the drive meanwhile, or
+     * when the work was cancelled. A recording that can not be deleted stays where it is: that never fails the upload.
+     * @return true when the recording was deleted
+     */
+    private suspend fun removeLocalCopy(context: Context, upload: PendingUpload, uploadedSize: Long, kind: CloudDvr.Provider): Boolean {
+        currentCoroutineContext().ensureActive()
+        if (CloudDvr.provider(context) != kind) return false
+        val removed = withContext(Dispatchers.IO) {
+            try {
+                if (upload.source(context).size != uploadedSize) {
+                    Log.w(TAG, "${upload.name} has another size than the one that was uploaded: it is kept")
+                    false
+                } else {
+                    val deleted = upload.deleteLocal(context)
+                    if (!deleted) {
+                        // The system did not allow it. The recording is in the drive: it is not uploaded again at every try to move it.
+                        Log.w(TAG, "${upload.name} is in the drive, but could not be deleted from this phone")
+                        CloudUploader.rememberUploaded(context, upload.name, uploadedSize)
+                    }
+                    deleted
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not delete ${upload.name} from this phone", e)
+                false
+            }
+        }
+        // The last recording of the folder that was moved to the drive: the folder is not used anymore
+        if (removed) withContext(Dispatchers.IO) { RecordingLocation.finishMoveIfDone(context) }
+        return removed
+    }
+
+    /** Null when [source] can be read and is an MPEG transport stream, otherwise what is wrong with it (for the log) */
+    private suspend fun problemWith(source: UploadSource): String? = withContext(Dispatchers.IO) {
         try {
-            source.openAt(0L).use { true }
+            val head = source.openAt(0L).use { DvrRecordings.readHead(it) }
+            if (DvrRecordings.looksLikeTransportStream(head, source.size)) null else "it is not an MPEG transport stream"
         } catch (e: Exception) {
-            false
+            "it can not be read (${e.message})"
         }
     }
 

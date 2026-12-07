@@ -28,9 +28,8 @@ class MicrosoftAuthActivity : Activity() {
                 val message = try {
                     MicrosoftAuth.finish(app, answer)
                     val account = OneDriveProvider(app).accountName()
-                    CloudDvr.setLinked(app, CloudDvr.Provider.MICROSOFT, account)
-                    CloudDvr.setEnabled(app, true)
-                    app.getString(R.string.cloud_dvr_linked, CloudDvr.Provider.MICROSOFT.title)
+                    // OneDrive is the one save location from now on (refused when Google Drive was signed in meanwhile)
+                    CloudDvr.finishLink(app, CloudDvr.Provider.MICROSOFT, account)
                 } catch (e: Exception) {
                     Log.w(TAG, "The OneDrive sign-in failed", e)
                     app.getString(R.string.cloud_dvr_link_failed, e.message.orEmpty())

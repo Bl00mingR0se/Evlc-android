@@ -53,6 +53,21 @@ class UriSource(private val context: Context, private val uri: Uri, override val
     }
 }
 
+/**
+ * The size in bytes that the system reports for the recording at [uri] right now, [fallback] when it does not tell. A size
+ * that was read from a list can be stale or missing, and a recording is only deleted from the phone after the drive was
+ * checked to hold exactly as many bytes as the recording has, so the size is asked again where it matters.
+ */
+internal fun currentSize(context: Context, uri: Uri, fallback: Long): Long {
+    try {
+        val size = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        if (size >= 0L) return size
+    } catch (e: Exception) {
+        // The provider does not say: the size that was known is used
+    }
+    return fallback
+}
+
 /** Skips [count] bytes of [stream]. skip() may give up before the end without saying why, which a read tells apart. */
 private fun skipBytes(stream: InputStream, count: Long) {
     var left = count

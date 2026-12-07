@@ -16,7 +16,8 @@ import java.util.Locale
  * and to the file (`#duplicate{dst=display,dst=std{access=file,mux=ts,dst=...}}`), nothing is re-encoded.
  * The options only apply when a media is opened, so starting or stopping a recording reopens the stream:
  * the caller restarts the playback after [start] and [finish].
- * A finished recording is handed to [RecordingExportWorker], which moves it to the recordings folder.
+ * A finished recording is handed to [RecordingExportWorker], which takes it to the one place that recordings are saved to:
+ * the recordings folder, or the drive that is signed in (see [RecordingLocation]).
  */
 object RecordingManager {
 
@@ -90,15 +91,17 @@ object RecordingManager {
 
     /**
      * Hands over the recordings that were left in the storage of the app, because the app was closed or crashed
-     * while recording: they are moved to the recordings folder like the others.
+     * while recording, or because there was no place to save them to (or the drive was not reached yet): they are taken
+     * to the place that recordings are saved to now, like the others (see [RecordingLocation]). It is safe to call
+     * whenever: a recording that is handed over already is not handed over twice.
      */
     fun recoverLeftovers(context: Context) {
-        leftovers(context).forEach { RecordingExportWorker.enqueue(context.applicationContext, it) }
+        leftovers(context).forEach { RecordingExportWorker.enqueue(context.applicationContext, it, announce = false) }
     }
 
     /**
      * The recordings in the storage of the app that nothing writes to anymore: they wait to be moved to the recordings
-     * folder, or could not be moved. The DVR browser lists them too.
+     * folder or uploaded to the drive, or could not be. The DVR browser lists them too.
      */
     fun leftovers(context: Context): List<File> {
         val dir = recordingsDir(context) ?: return emptyList()
@@ -115,7 +118,7 @@ object RecordingManager {
         if (current.uri != media.uri.toString()) finish(context)
     }
 
-    /** Ends the recording in progress, if any, and hands the file over to be moved to the recordings folder. */
+    /** Ends the recording in progress, if any, and hands the file over to be taken to the place that recordings are saved to. */
     fun finish(context: Context) {
         val finished = session ?: return
         session = null
@@ -123,7 +126,7 @@ object RecordingManager {
         RecordingExportWorker.enqueue(context.applicationContext, finished.file)
     }
 
-    /** Where the recordings are written before they are moved to their folder */
+    /** Where the recordings are written, before they are moved to the folder or uploaded to the drive */
     fun recordingsDir(context: Context): File? {
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "recordings")
         return if (dir.isDirectory || dir.mkdirs()) dir else null

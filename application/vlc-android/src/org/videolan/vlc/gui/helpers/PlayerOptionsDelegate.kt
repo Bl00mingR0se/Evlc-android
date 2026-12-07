@@ -49,7 +49,7 @@ import org.videolan.vlc.gui.view.TvFocusFrameLayout
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.gui.visualizer.VisualizerActivity
 import org.videolan.vlc.media.PlayerController
-import org.videolan.vlc.recording.RecordingDestination
+import org.videolan.vlc.recording.RecordingLocation
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.recording.RecordingSetup
 import org.videolan.vlc.util.TextUtils
@@ -437,7 +437,7 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
                 service.stopRecording()
                 toast.setText(R.string.recording_stopped)
             } else if (service.startRecording()) {
-                toast.setText(res.getString(R.string.recording_started, RecordingDestination.describe(activity)))
+                toast.setText(res.getString(R.string.recording_started, RecordingLocation.describe(activity)))
             } else {
                 toast.setText(R.string.recording_unavailable)
             }

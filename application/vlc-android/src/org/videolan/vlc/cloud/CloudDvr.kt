@@ -4,13 +4,19 @@ import android.content.Context
 import android.os.Build
 import androidx.core.content.edit
 import org.videolan.tools.Settings
+import org.videolan.vlc.R
+import org.videolan.vlc.recording.RecordingLocation
+import org.videolan.vlc.recording.RecordingSetup
 import java.io.IOException
 import java.util.UUID
 
 /**
- * Cloud DVR: the finished recordings are also copied to a folder called "EVLC DVR" in the Google Drive or the OneDrive
- * of the user, with an index of what is in it, so that E-VLC on another phone with the same account finds and plays
- * the same library. This object holds the settings and the names that every phone has to agree on.
+ * Cloud DVR: the finished recordings go to a folder called "EVLC DVR" in the Google Drive or the OneDrive of the user,
+ * with an index of what is in it, so that E-VLC on another phone with the same account finds and plays the same
+ * library. A drive that is signed in IS the save location: recordings are saved to one place at a time, so with a drive
+ * there is no recordings folder on the phone, and to use a folder or the other drive the user signs out first (see
+ * [org.videolan.vlc.recording.RecordingLocation]). This object holds the settings and the names that every phone has to
+ * agree on.
  *
  * Nothing in here is tied to one service: [CloudProvider] is what Google Drive and OneDrive implement.
  */
@@ -35,38 +41,64 @@ object CloudDvr {
         }
     }
 
-    // The first two keys are the keys of the switches in res/xml/preferences_cloud_dvr.xml; the settings screen
-    // watches the next two to show which account is linked
-    const val KEY_ENABLED = "cloud_dvr_enabled"
+    // KEY_WIFI_ONLY is the key of the switch in res/xml/preferences_cloud_dvr.xml; the settings screen watches the
+    // next two to show which account is linked. (The switch "cloud_dvr_enabled" of earlier builds is gone: the drive that is
+    // signed in is the save location, there is nothing to switch on. A value that is still stored for it is ignored.)
     const val KEY_WIFI_ONLY = "cloud_dvr_wifi_only"
     const val KEY_PROVIDER = "cloud_dvr_provider"
     const val KEY_ACCOUNT = "cloud_dvr_account_name"
     private const val KEY_DEVICE_ID = "cloud_dvr_device_id"
     private const val KEY_FOLDER_ID = "cloud_dvr_folder_id"
 
-    /** True when the user turned Cloud DVR on */
-    fun isEnabled(context: Context): Boolean = Settings.getInstance(context).getBoolean(KEY_ENABLED, false)
+    /** The switch "Copy recordings to the cloud" of the builds before 4.0.1, see [dropLegacySwitch] */
+    private const val KEY_LEGACY_ENABLED = "cloud_dvr_enabled"
 
-    fun setEnabled(context: Context, enabled: Boolean) {
-        Settings.getInstance(context).edit { putBoolean(KEY_ENABLED, enabled) }
-        // Signed in again: the recordings that waited for that are uploaded now
-        if (enabled) CloudUploader.resumeWaiting(context)
-    }
+    @Volatile
+    private var legacySwitchHandled = false
 
     /** True when the uploads wait for a Wi-Fi connection (the default: a recording is large) */
     fun wifiOnly(context: Context): Boolean = Settings.getInstance(context).getBoolean(KEY_WIFI_ONLY, true)
 
     /** The service the user linked, null when none */
-    fun provider(context: Context): Provider? = Provider.fromKey(Settings.getInstance(context).getString(KEY_PROVIDER, null))
+    fun provider(context: Context): Provider? {
+        dropLegacySwitch(context)
+        return Provider.fromKey(Settings.getInstance(context).getString(KEY_PROVIDER, null))
+    }
+
+    /**
+     * The builds before 4.0.1 had a switch "Copy recordings to the cloud", and an account could stay signed in with the
+     * switch off. A drive that is signed in is the save location now, and the app moves the recordings to it and deletes them
+     * from the phone: something that a user who had switched Cloud DVR off did not ask for. Such an account is signed out
+     * (what is in the cloud stays there). The switch itself is forgotten. This runs once per start of the app.
+     */
+    private fun dropLegacySwitch(context: Context) {
+        if (legacySwitchHandled) return
+        legacySwitchHandled = true
+        val settings = Settings.getInstance(context)
+        if (!settings.contains(KEY_LEGACY_ENABLED)) return
+        val wasOn = settings.getBoolean(KEY_LEGACY_ENABLED, false)
+        settings.edit {
+            remove(KEY_LEGACY_ENABLED)
+            if (!wasOn) {
+                remove(KEY_PROVIDER)
+                remove(KEY_ACCOUNT)
+                remove(KEY_FOLDER_ID)
+            }
+        }
+        if (!wasOn) {
+            GoogleAuth.forget(context)
+            MicrosoftAuth.forget(context)
+        }
+    }
 
     /** The name of the linked account, as far as the service tells it */
     fun accountName(context: Context): String? = Settings.getInstance(context).getString(KEY_ACCOUNT, null)?.takeIf { it.isNotEmpty() }
 
-    /** An account is linked, whether or not Cloud DVR is turned on */
+    /** A Google Drive or OneDrive account is signed in: it is where the recordings are saved to */
     fun isLinked(context: Context): Boolean = provider(context) != null
 
-    /** Cloud DVR is on and an account is linked: the recordings are uploaded */
-    fun isReady(context: Context): Boolean = isEnabled(context) && isLinked(context)
+    /** The same as [isLinked]: a drive that is signed in is the save location, and the recordings are uploaded to it */
+    fun isReady(context: Context): Boolean = isLinked(context)
 
     fun setLinked(context: Context, provider: Provider, accountName: String?) {
         Settings.getInstance(context).edit {
@@ -76,16 +108,53 @@ object CloudDvr {
         }
     }
 
-    /** Forgets the account of this phone. What is already in the cloud stays there. */
+    /**
+     * The sign-in to [kind] worked: that drive is the one save location from now on. What waited for the account is
+     * uploaded, and a recordings folder that was set is moved to the drive (see [org.videolan.vlc.recording.RecordingLocation]).
+     * Returns false, and changes nothing, when another drive is signed in already: only one can be.
+     */
+    fun completeLink(context: Context, kind: Provider, accountName: String?): Boolean {
+        val app = context.applicationContext
+        val current = provider(app)
+        if (current != null && current != kind) return false
+        setLinked(app, kind, accountName)
+        CloudUploader.resumeWaiting(app)
+        RecordingLocation.onCloudLinked(app)
+        return true
+    }
+
+    /**
+     * The sign-in to [kind] worked: it is made the save location ([completeLink]). Returns what to tell the user.
+     * When another drive was signed in to in the meantime (two sign-ins were started), that one stays, and what this
+     * sign-in stored is thrown away again.
+     */
+    fun finishLink(context: Context, kind: Provider, accountName: String?): String {
+        val app = context.applicationContext
+        // A folder that is set is moved to the drive, which the message says
+        val hadFolder = RecordingSetup.hasFolder(app)
+        if (!completeLink(app, kind, accountName)) {
+            when (kind) {
+                Provider.GOOGLE -> GoogleAuth.forget(app)
+                Provider.MICROSOFT -> MicrosoftAuth.forget(app)
+            }
+            return app.getString(R.string.cloud_dvr_signout_first, provider(app)?.title.orEmpty())
+        }
+        return app.getString(if (hadFolder) R.string.cloud_dvr_linked_moving else R.string.cloud_dvr_linked, kind.title)
+    }
+
+    /**
+     * Signs out of the account of this phone. What is already in the cloud stays there, and so do the recordings that were
+     * not uploaded yet: they stay on this phone, and go to the next save location that the user chooses.
+     */
     fun unlink(context: Context) {
         Settings.getInstance(context).edit {
             remove(KEY_PROVIDER)
             remove(KEY_ACCOUNT)
             remove(KEY_FOLDER_ID)
-            putBoolean(KEY_ENABLED, false)
         }
-        // The uploads that were queued or under way stop with the account
+        // The uploads that were queued or under way stop with the account, and so does the move of the recordings to it
         CloudUploader.cancelAll(context)
+        RecordingLocation.onCloudUnlinked(context)
         GoogleAuth.forget(context)
         MicrosoftAuth.forget(context)
     }

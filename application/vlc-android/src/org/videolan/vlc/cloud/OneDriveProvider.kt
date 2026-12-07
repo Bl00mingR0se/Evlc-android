@@ -144,6 +144,16 @@ internal class OneDriveProvider(private val context: Context) : CloudProvider {
                 id
             }
 
+    override suspend fun remoteSize(remoteId: String): Long = withContext(Dispatchers.IO) {
+        val reply = CloudHttp.request("GET", "$GRAPH/me/drive/items/$remoteId?select=id,size", bearer())
+        if (reply.code == 404) {
+            -1L
+        } else {
+            check(reply, "check the size of the upload")
+            JSONObject(reply.text).optLong("size", -1L)
+        }
+    }
+
     /** Asks OneDrive to start an upload session for the file. It answers with the address that the pieces are sent to. */
     private fun startSession(itemUrl: String, name: String): String {
         // "replace": the name of a file only exists once per phone, so a file of that name is an earlier attempt

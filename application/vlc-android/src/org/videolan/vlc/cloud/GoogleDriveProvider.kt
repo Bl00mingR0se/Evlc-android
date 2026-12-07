@@ -303,6 +303,20 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
         }
     }
 
+    override suspend fun remoteSize(remoteId: String): Long {
+        val access = freshToken()
+        return withContext(Dispatchers.IO) {
+            val reply = CloudHttp.request("GET", "$API/files/$remoteId?fields=size", bearer(access))
+            if (reply.code == 404) {
+                -1L
+            } else {
+                check(reply, "check the size of the upload")
+                // Drive writes the size as text
+                JSONObject(reply.text).optLong("size", -1L)
+            }
+        }
+    }
+
     /** Where a resumable upload stands: [offset] bytes are in Drive, or the file is complete ([id]), or the session is gone ([offset] is -1) */
     private class UploadState(val offset: Long, val id: String?)
 

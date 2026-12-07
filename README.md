@@ -31,8 +31,10 @@ Website: <https://extendedmediaplayer.com> ·
   channel with one tap.
 - **Live-stream recording (DVR).** Record a stream while you watch something else. Long-press a show in the guide to
   record it or to schedule it; recording carries on in the background.
-- **Cloud DVR (in development).** Optionally link your own Google Drive or OneDrive. Recordings go to an "EVLC DVR"
-  folder in your account, and every device linked to the same account sees the same library.
+- **Cloud DVR (in development).** Optionally sign in to your own Google Drive or OneDrive. Recordings are saved to one
+  place at a time: a folder on the phone, or the drive. With a drive, they go to an "EVLC DVR" folder in your account
+  (and are deleted from the phone once the drive holds them), and every device signed in to the same account sees the
+  same library.
 - **Dolby Atmos routing.** The app detects what your audio output can take and routes the sound accordingly, with a
   manual override in Advanced settings.
 - **A song and its music video.** Link an audio track to a video and switch between the two from the same moment.

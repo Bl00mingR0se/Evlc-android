@@ -11,8 +11,9 @@ import org.videolan.vlc.gui.preferences.PreferencesActivity
 
 /**
  * Recording and the DVR browser only exist once the user has set up, in the settings, where the recordings go: a folder,
- * or the Google Drive or OneDrive that Cloud DVR copies them to. Every way to start a recording and every way in to the
- * recordings asks [isDone] first, so that nothing is recorded to a place the user never chose.
+ * or one Google Drive or OneDrive account. It is ONE place at a time ([RecordingLocation]): a drive that is signed in is
+ * the place, and the folder is used again after the user signed out of it. Every way to start a recording and every way
+ * in to the recordings asks [isDone] first, so that nothing is recorded to a place the user never chose.
  */
 object RecordingSetup {
 
@@ -22,11 +23,11 @@ object RecordingSetup {
         return context.contentResolver.persistedUriPermissions.any { it.uri == folder && it.isWritePermission }
     }
 
-    /** Cloud DVR is on and a Google Drive or OneDrive account is signed in */
-    fun hasCloud(context: Context): Boolean = CloudDvr.isReady(context)
+    /** A Google Drive or OneDrive account is signed in: it is the place that recordings are saved to */
+    fun hasCloud(context: Context): Boolean = CloudDvr.isLinked(context)
 
     /** True when the user set up a folder, Google Drive or OneDrive: recording is available */
-    fun isDone(context: Context): Boolean = hasFolder(context) || hasCloud(context)
+    fun isDone(context: Context): Boolean = hasCloud(context) || hasFolder(context)
 
     /** Tells the user that recording is not set up yet and offers the settings where it is done. */
     fun showRequired(context: Context) {

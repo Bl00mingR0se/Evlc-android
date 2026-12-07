@@ -23,9 +23,10 @@ import kotlinx.coroutines.withContext
 import org.videolan.vlc.R
 
 /**
- * The sign-in to the Google Drive or the OneDrive that Cloud DVR copies the recordings to. The settings and the first-run
- * screen both offer it, so it lives here and works from any screen ([activity]). Once an account is linked,
- * [CloudDvr.setLinked] and [CloudDvr.setEnabled] tell it to the rest of the app through the settings.
+ * The sign-in to the Google Drive or the OneDrive that the recordings are saved to. The settings and the first-run
+ * screen both offer it, so it lives here and works from any screen ([activity]). Once an account is signed in,
+ * [CloudDvr.finishLink] makes it the one save location of the recordings and tells it to the rest of the app through the
+ * settings. Recordings are saved to one place at a time, so [link] refuses while another drive is signed in.
  */
 class CloudSignIn(private val activity: FragmentActivity) {
 
@@ -33,10 +34,28 @@ class CloudSignIn(private val activity: FragmentActivity) {
     private var linkJob: Job? = null
 
     /**
+     * Starts the sign-in to [kind]. While another drive is signed in it is refused, and the user is told to sign out of that
+     * one first: recordings are saved to one place only. Signing in again to the drive that is signed in is allowed, it is
+     * how a sign-in that expired is renewed.
+     */
+    fun link(kind: CloudDvr.Provider) {
+        val app = activity.applicationContext
+        val current = CloudDvr.provider(app)
+        if (current != null && current != kind) {
+            showToast(app.getString(R.string.cloud_dvr_signout_first, current.title))
+            return
+        }
+        when (kind) {
+            CloudDvr.Provider.GOOGLE -> linkGoogle()
+            CloudDvr.Provider.MICROSOFT -> linkMicrosoft()
+        }
+    }
+
+    /**
      * Google: the screen shows a code, the user types it at google.com/device (any device), and the app, which asks Google
      * every few seconds meanwhile, gets its access. The dialog closes by itself when that happened.
      */
-    fun linkGoogle() {
+    private fun linkGoogle() {
         val app = activity.applicationContext
         if (!GoogleAuth.isConfigured) {
             showToast(app.getString(R.string.cloud_dvr_google_missing))
@@ -56,9 +75,7 @@ class CloudSignIn(private val activity: FragmentActivity) {
             try {
                 GoogleAuth.waitForSignIn(app, code)
                 val account = CloudDvr.service(app, CloudDvr.Provider.GOOGLE)?.accountName()
-                CloudDvr.setLinked(app, CloudDvr.Provider.GOOGLE, account)
-                CloudDvr.setEnabled(app, true)
-                showToast(app.getString(R.string.cloud_dvr_linked, CloudDvr.Provider.GOOGLE.title))
+                showToast(CloudDvr.finishLink(app, CloudDvr.Provider.GOOGLE, account))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -100,7 +117,7 @@ class CloudSignIn(private val activity: FragmentActivity) {
     }
 
     /** Microsoft: the sign-in page opens in the browser, which comes back to [MicrosoftAuthActivity] */
-    fun linkMicrosoft() {
+    private fun linkMicrosoft() {
         val app = activity.applicationContext
         if (!MicrosoftAuth.isConfigured) {
             showToast(app.getString(R.string.cloud_dvr_ms_missing))
