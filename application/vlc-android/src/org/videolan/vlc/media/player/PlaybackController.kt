@@ -82,6 +82,7 @@ import org.videolan.vlc.media.queue.QueueNavigator
 import org.videolan.vlc.util.FileUtils
 import org.videolan.vlc.util.FontCache
 import org.videolan.vlc.util.IntentGuard
+import org.videolan.vlc.util.StreamHeaders
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
 
@@ -324,7 +325,9 @@ class PlaybackController(
                 }
             }
 
-            val media = mediaFactory.getFromUri(VLCInstance.getInstance(service.context), uri)
+            // E-VLC: Kodi style "url|User-Agent=x&Referer=y" addresses are cut into the address and libvlc options
+            val streamHeaders = StreamHeaders.split(uri.toString())
+            val media = mediaFactory.getFromUri(VLCInstance.getInstance(service.context), if (streamHeaders.options.isEmpty()) uri else streamHeaders.url.toUri())
             if (playlistManager.shouldDisableCookieForwarding) {
                 playlistManager.shouldDisableCookieForwarding = false
                 media.addOption(":no-http-forward-cookies")
@@ -332,6 +335,7 @@ class PlaybackController(
             settings.getString(HTTP_USER_AGENT, null)?.let {
                 media.addOption(":http-user-agent=$it")
             }
+            streamHeaders.options.forEach { media.addOption(it) }
             val dav1dThreadNumber = settings.getString(DAV1D_THREAD_NUMBER, "")?.toIntOrNull() ?: 0
             if (dav1dThreadNumber >= 1) {
                 media.addOption(":dav1d-thread-frames=$dav1dThreadNumber")

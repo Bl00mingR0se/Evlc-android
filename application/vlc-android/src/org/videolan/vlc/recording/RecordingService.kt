@@ -38,6 +38,7 @@ import org.videolan.resources.util.stopForegroundCompat
 import org.videolan.tools.AppScope
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
+import org.videolan.vlc.util.StreamHeaders
 import org.videolan.vlc.StartActivity
 import java.io.File
 import java.text.SimpleDateFormat
@@ -187,7 +188,9 @@ class RecordingService : Service() {
         val recording = recorder.recording
         return try {
             val libVLC = VLCInstance.getInstance(this)
-            val media = mediaFactory.getFromUri(libVLC, Uri.parse(recording.uri))
+            val headers = StreamHeaders.split(recording.uri)
+            val media = mediaFactory.getFromUri(libVLC, Uri.parse(headers.url))
+            headers.options.forEach { media.addOption(it) }
             media.addOption(":sout=#std{access=file{append},mux=ts,dst=${recording.file.absolutePath}}")
             // Every audio track and subtitle of the channel, not only the ones the player would pick
             media.addOption(":sout-all")
