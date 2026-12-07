@@ -25,6 +25,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.FactoryManager
 import org.videolan.libvlc.LibVLC
@@ -39,10 +41,24 @@ import org.videolan.tools.SingletonHolder
 object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationContext) }) {
     const val TAG = "VLC/UiTools/VLCInstance"
 
+    /** This option carries a random value that is different for every set of options, so it is left out when two sets are compared. */
+    private const val SESSION_OPTION = "--audiotrack-session-id"
+
     @SuppressLint("StaticFieldLeak")
     private lateinit var sLibVLC: ILibVLC
 
     private val libVLCFactory= FactoryManager.getFactory(ILibVLCFactory.factoryId) as ILibVLCFactory
+
+    /** Lets only one [restart] run at a time, so two settings changes can never release or swap the same instance twice. */
+    private val restartLock = Mutex()
+
+    /** The options, without the session id, that the running instance was created with. */
+    @Volatile
+    private var activeOptions: List<String> = emptyList()
+
+    private fun comparable(options: List<String>) = options.filterNot { it.startsWith(SESSION_OPTION) }
+
+    private fun runningInstance(): ILibVLC? = if (::sLibVLC.isInitialized) sLibVLC else null
 
     @Throws(IllegalStateException::class)
     fun init(ctx: Context) : ILibVLC {
@@ -54,16 +70,41 @@ object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationCont
         }
 
         // TODO change LibVLC signature to accept a List instead of an ArrayList
-        sLibVLC = libVLCFactory.getFromOptions(ctx, VLCOptions.libOptions)
+        val options = VLCOptions.libOptions
+        sLibVLC = libVLCFactory.getFromOptions(ctx, options)
+        activeOptions = comparable(options)
         return sLibVLC
     }
 
+    /**
+     * Builds a new LibVLC instance after a setting that needs one (audio output, decoding, caching...) was changed.
+     *
+     * The new instance is created and handed to the medialibrary before the old one is released. The old code released first,
+     * so the preparser and fetcher threads of the medialibrary, which keep running during a restart, could be left holding an
+     * instance that was already gone, and a wrong reference count inside libvlc ends in an abort of the whole process.
+     * Restarts run one at a time, and a restart that would build exactly the same instance is skipped.
+     */
     @Throws(IllegalStateException::class)
     suspend fun restart() = withContext(Dispatchers.IO) {
-        sLibVLC.release()
-        sLibVLC = libVLCFactory.getFromOptions(AppContextProvider.appContext, VLCOptions.libOptions)
-        instance = sLibVLC
-        Medialibrary.getInstance().setLibVLCInstance((sLibVLC as LibVLC).instance)
+        restartLock.withLock {
+            val options = VLCOptions.libOptions
+            val previous = runningInstance()
+            if (previous != null && comparable(options) == activeOptions) {
+                Log.i(TAG, "restart: the LibVLC options did not change, the running instance is kept")
+                return@withLock
+            }
+            // Make before break: when the new instance cannot be built, the exception leaves the old one untouched and usable
+            val fresh = libVLCFactory.getFromOptions(AppContextProvider.appContext, options)
+            sLibVLC = fresh
+            instance = fresh
+            activeOptions = comparable(options)
+            try {
+                Medialibrary.getInstance().setLibVLCInstance((fresh as LibVLC).instance)
+            } finally {
+                // Released exactly once, and only after the medialibrary no longer needs it
+                previous?.release()
+            }
+        }
     }
 
     fun testCompatibleCPU(context: Context): Boolean {
