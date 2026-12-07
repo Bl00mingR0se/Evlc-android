@@ -68,6 +68,12 @@ object VisualEffects {
     const val SCOPE = "scope"
     const val VU_METER = "vuMeter"
 
+    /**
+     * The Milkdrop presets that the user imported, drawn by libprojectM on an OpenGL surface (gui/visualizer/projectm/):
+     * not an effect of this file and not in [BUILT_IN]. The screen offers it once there are presets to show.
+     */
+    const val MILKDROP = "milkdrop"
+
     val BUILT_IN = listOf(SPECTRUM, SPECTROMETER, SCOPE, VU_METER)
 
     fun create(id: String): VisualEffect = when (id) {

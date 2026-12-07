@@ -1727,4 +1727,37 @@
     <string name="visualizer_window_flattop">Flat top</string>
     <string name="visualizer_window_blackmanharris">Blackman-Harris</string>
     <string name="visualizer_window_kaiser">Kaiser</string>
+
+    <!-- Visualizer: Milkdrop presets (libprojectM) that the user imports from the phone -->
+    <string name="visualizer_effect_milkdrop">Milkdrop presets</string>
+    <string name="visualizer_milkdrop_title">Milkdrop: %1$s</string>
+    <string name="visualizer_option_import_files">Import Milkdrop presets (files)...</string>
+    <string name="visualizer_option_import_folder">Import Milkdrop presets (a folder)...</string>
+    <string name="visualizer_option_auto">Change the preset by itself: %1$s</string>
+    <string name="visualizer_auto_seconds">every %1$d seconds</string>
+    <string name="visualizer_option_order">Order of the presets: %1$s</string>
+    <string name="visualizer_order_alphabetical">alphabetical</string>
+    <string name="visualizer_order_shuffle">shuffled</string>
+    <string name="visualizer_option_detail">Detail of the presets: %1$s</string>
+    <string name="visualizer_detail_low">low (fastest)</string>
+    <string name="visualizer_detail_medium">medium</string>
+    <string name="visualizer_detail_high">high (sharpest)</string>
+    <string name="visualizer_option_use_skipped">Try the %1$d skipped presets again</string>
+    <string name="visualizer_option_delete_presets">Delete all imported presets (%1$d)</string>
+    <string name="visualizer_delete_presets_confirm">Delete the %1$d imported presets and their pictures from E-VLC? The files you imported them from are not touched.</string>
+    <string name="visualizer_option_no_engine">Milkdrop presets: not in this build</string>
+    <string name="visualizer_no_engine_message">This build of E-VLC was made without the Milkdrop engine (libprojectM), so presets can not be imported. Run the workflow libprojectM for Android on GitHub, then build E-VLC again.</string>
+    <string name="visualizer_import_title">Importing presets</string>
+    <string name="visualizer_import_working">Reading the files...</string>
+    <string name="visualizer_import_progress">Looked at %1$d of %2$d files...</string>
+    <string name="visualizer_import_done">Imported %1$d presets (%2$d were already there, %3$d files were skipped) and %4$d pictures that presets use.</string>
+    <string name="visualizer_import_nothing">No new Milkdrop presets (.milk files) were found.</string>
+    <string name="visualizer_import_full">E-VLC keeps up to %1$d presets. Delete some to import more.</string>
+    <string name="visualizer_import_failed">The import stopped: %1$s</string>
+    <string name="visualizer_import_show">Show them</string>
+    <string name="visualizer_no_gles3">This phone does not support OpenGL ES 3, which the Milkdrop presets need.</string>
+    <string name="visualizer_engine_failed">The Milkdrop engine could not start (%1$s). The other effects still work.</string>
+    <string name="visualizer_preset_skipped">Skipped the preset %1$s: %2$s</string>
+    <string name="visualizer_preset_crashed">The preset %1$s stopped the visualizer last time. It is skipped from now on.</string>
+    <string name="visualizer_presets_failed">None of the presets could be shown. They are skipped now; the other effects still work.</string>
 </resources>
