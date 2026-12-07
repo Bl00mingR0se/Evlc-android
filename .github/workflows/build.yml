@@ -209,6 +209,21 @@ jobs:
           hand_over EVLC_GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" evlcGoogleClientSecret
           hand_over EVLC_MS_CLIENT_ID "$MICROSOFT_CLIENT_ID" evlcMicrosoftClientId
 
+      # The libvlc package of VLC 4 (4.0.0-eap29) has a race in its preparser that aborts the app with a native crash
+      # (vlc_atomic.h assertion "prev" failed). The header of .github/scripts/patch-libvlc.py tells the whole story and lists
+      # every instruction that is changed. This step downloads that package, repairs the libvlc.so of arm64-v8a and
+      # armeabi-v7a in it and writes the result to build/repaired-libvlc, the local Maven repository that build.gradle.kts
+      # puts first for libvlc-all, so the APK is built with the repaired library. Not fatal: when the repair cannot be done
+      # (a download problem, a library that is not the expected one) the step says why and the build goes on with the
+      # original libvlc. The report is published with the log (libvlc-patch.txt on the ci-logs branch), and a step after
+      # the build checks the APK itself.
+      - name: Repair libvlc (reference count race of the preparser)
+        continue-on-error: true
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          python3 -I .github/scripts/patch-libvlc.py --report "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
+
       - name: Build debug APK
         env:
           JOB_STATUS: running
@@ -296,6 +311,26 @@ jobs:
             echo "WARNING: not arm64-v8a and armeabi-v7a only" >> "$RUNNER_TEMP/apk-list.txt"
             exit 1
           fi
+
+      # The proof that the fix is in: the instructions that the libvlc repair changes are read out of the APK itself. A build
+      # whose repair step failed says "NOT REPAIRED" here (the reason is in the step "Repair libvlc" above). The result also
+      # goes into the notes of the release.
+      - name: Check the APK holds the repaired libvlc
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          set +e
+          python3 -I .github/scripts/patch-libvlc.py --check-apk "$apk" 2>&1 \
+            | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" = 0 ]; then
+            echo "repaired (the reference count race of the preparser cannot abort the app)" > "$RUNNER_TEMP/libvlc-state.txt"
+          else
+            echo "NOT repaired in this build" > "$RUNNER_TEMP/libvlc-state.txt"
+          fi
+          exit "$rc"
 
       # Android 15 and later can run with 16 KB memory pages. A native library is ready for them when the segments of its
       # ELF file are aligned to 16 KB (0x4000) and, as the APK stores it uncompressed (useLegacyPackaging = false), it starts
@@ -451,6 +486,7 @@ jobs:
             echo "- File: $(basename "$apk"), $(stat -c %s "$apk") bytes"
             echo "- SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"
             echo "- Debug-signed, one universal ARM APK (arm64-v8a and armeabi-v7a), VLC 4 engine: for testing only."
+            echo "- libvlc 4.0.0-eap29 crash fix (patch-libvlc.py): $(cat "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
             echo
             echo "If the phone says \"App not installed as package appears to be invalid\", the download is most likely cut off or damaged: compare the size above with the file on the phone and download it again."
           } > "$RUNNER_TEMP/release-notes.md"
