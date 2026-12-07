@@ -24,7 +24,9 @@ object RecordingDestination {
     const val KEY_FOLDER = "recordings_folder_uri"
     private const val TAG = "VLC/RecordingDestination"
     private const val MIME_TYPE = "video/mp2t"
-    private const val DEFAULT_FOLDER = "Movies/E-VLC"
+
+    /** Where the recordings go when no folder was picked (Android 10 and later), under the shared videos */
+    const val DEFAULT_FOLDER = "Movies/E-VLC"
 
     /** The folder picked by the user, null for the default one */
     fun getFolder(context: Context): Uri? =

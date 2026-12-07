@@ -93,12 +93,20 @@ object RecordingManager {
      * while recording: they are moved to the recordings folder like the others.
      */
     fun recoverLeftovers(context: Context) {
-        val dir = recordingsDir(context) ?: return
+        leftovers(context).forEach { RecordingExportWorker.enqueue(context.applicationContext, it) }
+    }
+
+    /**
+     * The recordings in the storage of the app that nothing writes to anymore: they wait to be moved to the recordings
+     * folder, or could not be moved. The DVR browser lists them too.
+     */
+    fun leftovers(context: Context): List<File> {
+        val dir = recordingsDir(context) ?: return emptyList()
         val recent = System.currentTimeMillis() - LEFTOVER_AGE_MS
-        dir.listFiles { file ->
+        val files = dir.listFiles { file ->
             file.isFile && file.extension == "ts" && file != session?.file && !BackgroundRecordings.isWriting(file) && file.lastModified() < recent
         }
-                ?.forEach { RecordingExportWorker.enqueue(context.applicationContext, it) }
+        return files?.toList() ?: emptyList()
     }
 
     /** A recording only lasts as long as the playback of the media it was started for. */

@@ -62,6 +62,7 @@ import org.videolan.vlc.gui.browser.KEY_JUMP_TO
 import org.videolan.vlc.gui.browser.KEY_MEDIA
 import org.videolan.vlc.gui.browser.MLStorageBrowserFragment
 import org.videolan.vlc.gui.browser.NetworkBrowserFragment
+import org.videolan.vlc.gui.dvr.DvrBrowserFragment
 import org.videolan.vlc.gui.guide.GuideChannelsFragment
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.network.MRLPanelFragment
@@ -206,6 +207,7 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
                 }
             }
             ABOUT -> fragment = AboutFragment()
+            DVR_BROWSER -> fragment = DvrBrowserFragment()
             STREAMS -> fragment = MRLPanelFragment()
             GUIDE_CHANNELS -> {
                 fragment = GuideChannelsFragment().apply {
@@ -248,6 +250,7 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
 
         const val ALBUMS_SONGS = "albumsSongs"
         const val ABOUT = "about"
+        const val DVR_BROWSER = "dvr_browser"
         const val STREAMS = "streams"
         const val GUIDE_CHANNELS = "guide_channels"
         const val HISTORY = "history"

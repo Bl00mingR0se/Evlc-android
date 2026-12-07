@@ -61,6 +61,7 @@ import org.videolan.vlc.interfaces.IHistory
 import org.videolan.vlc.interfaces.IRefreshable
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.PlaylistManager
+import org.videolan.vlc.recording.RecordingSetup
 import org.videolan.vlc.util.DialogDelegate
 import org.videolan.vlc.util.IDialogManager
 import org.videolan.vlc.util.launchWhenStarted
@@ -78,6 +79,7 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
     private lateinit var streamsEntry: TitleListView
     private lateinit var settingsButton: Button
     private lateinit var aboutButton: Button
+    private lateinit var dvrBrowserButton: Button
     private lateinit var donationsButton: CardView
     private lateinit var viewModel: HistoryModel
     private lateinit var streamsViewModel: StreamsModel
@@ -108,6 +110,7 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
         historyEntry = view.findViewById(R.id.history_entry)
         settingsButton = view.findViewById(R.id.settingsButton)
         aboutButton = view.findViewById(R.id.aboutButton)
+        dvrBrowserButton = view.findViewById(R.id.dvrBrowserButton)
         donationsButton = view.findViewById(R.id.donationsButton)
         if (!Settings.getInstance(requireActivity()).getBoolean(PLAYBACK_HISTORY, true)) historyEntry.setGone()
         viewModel.dataset.observe(viewLifecycleOwner) { list ->
@@ -169,6 +172,12 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
             i.putExtra("fragment", SecondaryActivity.ABOUT)
             requireActivity().startActivityForResult(i, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
         }
+        dvrBrowserButton.setOnClickListener {
+            val i = Intent(requireActivity(), SecondaryActivity::class.java)
+            i.putExtra("fragment", SecondaryActivity.DVR_BROWSER)
+            requireActivity().startActivityForResult(i, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+        }
+        updateDvrBrowserButton()
 //        VLCBilling.getInstance(requireActivity().application).addStatusListener {
 //            manageDonationVisibility()
 //        }
@@ -209,6 +218,18 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
         super.onStart()
         viewModel.refresh()
         (activity as? ContentActivity)?.setTabLayoutVisibility(false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back from the settings, where recording may have been set up or turned off
+        updateDvrBrowserButton()
+    }
+
+    /** The DVR browser is only there once the user chose where recordings go: a folder, Google Drive or OneDrive (see [RecordingSetup]) */
+    private fun updateDvrBrowserButton() {
+        if (!::dvrBrowserButton.isInitialized) return
+        dvrBrowserButton.visibility = if (RecordingSetup.isDone(requireContext())) View.VISIBLE else View.GONE
     }
 
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E-VLC: the DVR browser tile of the More tab. A screen with a record dot on a stand. Original artwork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="32dp"
+        android:height="32dp"
+        android:viewportWidth="24"
+        android:viewportHeight="24">
+    <!-- The frame of the screen: the outer shape minus the inner one -->
+    <path
+            android:fillColor="@color/standard_selection"
+            android:fillType="evenOdd"
+            android:pathData="M4,3h16a2,2 0 0 1 2,2v10a2,2 0 0 1 -2,2H4a2,2 0 0 1 -2,-2V5a2,2 0 0 1 2,-2zM4,5v10h16V5z" />
+    <!-- The record dot and the stand -->
+    <path
+            android:fillColor="@color/standard_selection"
+            android:pathData="M12,7a3,3 0 1 0 0,6a3,3 0 1 0 0,-6zM8,19h8v2H8z" />
+</vector>

@@ -1605,6 +1605,22 @@
     <string name="onboarding_dvr_later">You can skip this and set it up later: open More, then Settings, then Recording and Cloud DVR.</string>
     <string name="onboarding_dvr_off">Recording is off until you set this up</string>
     <string name="onboarding_dvr_cloud">Recordings are copied to %1$s</string>
+    <!-- The DVR browser, opened from the More tab -->
+    <string name="dvr_browser">DVR browser</string>
+    <string name="dvr_storage">%1$s free of %2$s</string>
+    <string name="dvr_storage_unknown">The space that is left can not be read for this folder</string>
+    <string name="dvr_summary">Recordings: %1$d, %2$s</string>
+    <string name="dvr_empty">No recordings yet. What you record shows up here.</string>
+    <string name="dvr_load_failed">The recordings could not be listed: %1$s</string>
+    <string name="dvr_item_info">%1$s, %2$s</string>
+    <string name="dvr_item_info_app">%1$s, %2$s, still in the storage of the app</string>
+    <string name="dvr_play_failed">This recording could not be opened</string>
+    <string name="dvr_delete">Delete recording</string>
+    <string name="dvr_delete_title">Delete this recording?</string>
+    <string name="dvr_delete_message">%1$s will be deleted from this phone. This can not be undone.</string>
+    <string name="dvr_delete_cloud">The copy in %1$s is not deleted.</string>
+    <string name="dvr_deleted">Recording deleted</string>
+    <string name="dvr_delete_failed">The recording could not be deleted</string>
     <string name="permission_list_needed">Access to your media is needed to play this list. Allow it, then try again.</string>
     <string name="scan_quarantine_title">Quarantined media files</string>
     <string name="scan_quarantine_none">None. A file that crashes the library scan twice in a row is listed here</string>
