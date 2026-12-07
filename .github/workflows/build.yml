@@ -1,4 +1,4 @@
-name: Build E-VLC debug APK (universal ARM)
+name: Build E-VLC release APK (universal ARM)
 
 # Builds the E-VLC debug APK (VLC 4 engine) on a GitHub-hosted runner: one universal ARM APK that holds the native
 # libraries of arm64-v8a (every current phone) and armeabi-v7a (older 32-bit phones), no x86 or x86_64.
@@ -6,7 +6,7 @@ name: Build E-VLC debug APK (universal ARM)
 #
 #   buildsystem/compile-remoteaccess.sh --main   the Remote Access web UI (pinned release)
 #   buildsystem/compile.sh --init -vlc4                     libvlcjni and VLC sources, Gradle wrapper
-#   ./gradlew assembleDebug -PforceVlc4=true
+#   ./gradlew assembleRelease -PforceVlc4=true
 #
 # The app module (application/app/build.gradle.kts) keeps the native libraries of those two CPU types (ndk.abiFilters)
 # and has the ABI splits switched off, so the build gives one single APK, named
@@ -17,7 +17,7 @@ name: Build E-VLC debug APK (universal ARM)
 # zipalign): the APK has the expected package name, a valid signature and alignment, and no permission, provider authority
 # or intent action made from VLC's own package name. An APK that fails them is not published.
 #
-# Result: the workflow artifact "evlc-universal-arm-debug-apk", and a pre-release with a fixed tag
+# Result: the workflow artifact "evlc-universal-arm-release-apk", and a pre-release with a fixed tag
 # (an .apk link opens straight from a phone, an artifact is a zip file).
 #
 # The APK is signed with the debug key in .github/signing/debug.keystore (the "debug" signing config
@@ -38,6 +38,7 @@ on:
     # (The publish step below keeps the same list in its own words: change both together.)
     paths-ignore:
       - 'docs/**'
+      - '.github/workflows/debug.yml'
       - '.github/workflows/smoke-test.yml'
       - '.github/workflows/stress-test.yml'
       - '.github/workflows/libvlc-repaired.yml'
@@ -52,12 +53,12 @@ permissions:
   contents: write # push the ci-logs branch and publish the pre-release
 
 concurrency:
-  group: evlc-debug-apk-V2
+  group: evlc-release-apk-V1
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build universal ARM debug APK
+    name: Build universal ARM release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 120
 
@@ -66,7 +67,7 @@ jobs:
       CI_LOG_BRANCH: ci-logs
       # The tag of the release that holds the latest build: a new build replaces that release, so the page of the latest
       # build always has the same address (the website's button for the test builds leads there, see the last steps)
-      RELEASE_TAG: evlc-debug-latest
+      RELEASE_TAG: evlc-release-latest
 
     defaults:
       run:
@@ -305,23 +306,43 @@ jobs:
             pkill -f GradleDaemon || true
             sleep 3
 
-            echo "### $(date -u +%T) gradlew assembleDebug"
-            retry_on_429 ./gradlew assembleDebug -PforceVlc4=true --console=plain --stacktrace \
+            echo "### $(date -u +%T) gradlew assembleRelease"
+            retry_on_429 ./gradlew assembleRelease -PforceVlc4=true --console=plain --stacktrace \
               -Pkotlin.daemon.jvmargs=-Xmx2g
 
             echo "### $(date -u +%T) build finished"
           } 2>&1 | tee -a "$log"
 
-      - name: Collect the universal ARM APK
+      - name: Collect the universal ARM release APK
         run: |
           set -eu
           mkdir -p apk-out
           echo "APK files the build produced:"
-          find application -path '*/build/outputs/apk/*' -name '*.apk' -print
-          find application -path '*/build/outputs/apk/*' -name '*universal-arm*.apk' -exec cp -v {} apk-out/ \;
+          find application -path '*/build/outputs/apk/release/*' -name '*.apk' -print
+          apk="$(find application -path '*/build/outputs/apk/release/*' -name '*universal-arm*.apk' | head -n 1)"
+          [ -n "$apk" ] || apk="$(find application -path '*/build/outputs/apk/release/*' -name '*.apk' | head -n 1)"
+          [ -n "$apk" ] || { echo "ERROR: no release APK found"; exit 1; }
+          ver="$(sed -n 's/^extra\["versionName"\] = "\(.*\)"$/\1/p' build.gradle.kts | head -n 1)"
+          cp -v "$apk" "apk-out/EVLC-Media-Player-${ver:-4.0.0}-release-universal-arm.apk"
           ls -lh apk-out | tee "$RUNNER_TEMP/apk-list.txt"
-          [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 1 ] \
-            || { echo "ERROR: expected exactly one universal ARM APK, see the list above"; exit 1; }
+
+      - name: Sign release APK (PKCS12)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          [ -n "${KEYSTORE_BASE64:-}" ] || { echo "ERROR: EVLC_KEYSTORE_BASE64 is missing"; exit 1; }
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          ks="$RUNNER_TEMP/evlc-release.keystore"
+          aligned="$RUNNER_TEMP/aligned.apk"
+          trap 'rm -f "$ks" "$aligned"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+          "$bt/zipalign" -f -p 4 "$apk" "$aligned"
+          "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass "env:KEYSTORE_PASSWORD" --key-pass "env:KEY_PASSWORD" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "$apk" "$aligned" 
 
       # The point of the ABI filter: the APK holds the native libraries of arm64-v8a and armeabi-v7a, and of no other CPU type.
       # Reported, not fatal: an APK with other ABIs still installs, but the log will say so.
@@ -427,31 +448,6 @@ jobs:
             done
           } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
 
-      # The fixed debug key (.github/signing/debug.keystore) is what lets a new build install over the
-      # previous one. Reported, not fatal: an APK with another key still installs, but it cannot update
-      # an installed E-VLC debug app (Android reports a signature conflict).
-      - name: Check the APK is signed with the fixed debug key
-        continue-on-error: true
-        run: |
-          set -u
-          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          want="$(keytool -list -keystore "$GITHUB_WORKSPACE/.github/signing/debug.keystore" -storepass android 2>/dev/null | sed -n 's/.*(SHA-256): //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f' || true)"
-          got="$("$bt/apksigner" verify --print-certs "$apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
-          {
-            if [ -n "$want" ] && [ "$got" = "$want" ]; then
-              echo "signing key: the fixed E-VLC debug key ($got); a new build updates the installed one"
-            else
-              echo "signing key: NOT the fixed debug key (expected ${want:-?}, the APK has ${got:-?})"
-              echo "::warning::the APK is not signed with the fixed debug key, so it cannot update an installed E-VLC debug app"
-              echo "debug.keystore files on this runner:"
-              for f in $(find "$HOME" /home /root -name debug.keystore 2>/dev/null | sort -u); do
-                echo "  $f"
-                keytool -list -keystore "$f" -storepass android 2>/dev/null | grep -E 'fingerprint' | head -n 1 || true
-              done
-            fi
-          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
-          [ -n "$want" ] && [ "$got" = "$want" ]
 
       # Unlike the informational steps above, this one stops the run: an APK that fails here would be refused by the phone
       # ("App not installed as package appears to be invalid") or would clash with an installed VLC, so it is not published.
@@ -466,7 +462,7 @@ jobs:
           problem() { echo "::error::$1"; bad=1; }
           {
             # package name, zip structure, resources.arsc, native libraries, names in the manifest
-            python3 -I .github/scripts/check-apk.py "$apk" "$id.debug" || bad=1
+            python3 -I .github/scripts/check-apk.py "$apk" "$id" || bad=1
 
             # the name the app has on the home screen
             label="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'\$/\1/p")"
@@ -496,7 +492,7 @@ jobs:
       - name: Upload the APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: evlc-universal-arm-debug-apk
+          name: evlc-universal-arm-release-apk
           path: apk-out/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -544,8 +540,7 @@ jobs:
           gh release create "$tag" apk-out/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "EVLC Media Player debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
+                        --title "EVLC Media Player debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
           # The next step reads this: only a run that published the release points the website at it
           echo "$tag" > "$RUNNER_TEMP/published-release.txt"
