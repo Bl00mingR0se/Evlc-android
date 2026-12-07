@@ -6,8 +6,8 @@ name: Smoke test the E-VLC APK (emulator)
 # crash log, the text that was on the screen and a screenshot (see .github/scripts/smoke-test.sh). It does not build
 # the app.
 #
-# The emulator is an x86_64 image and the APK holds arm64-v8a code only. Android 11 and later images run ARM code through a
-# translation layer, which is slow and is not a phone: the install is a faithful test (the same package parser, signature
+# The emulator is an x86_64 image and the APK holds ARM code only (arm64-v8a and armeabi-v7a, no x86). Android 11 and later
+# images run ARM code through a translation layer, which is slow and is not a phone: the install is a faithful test (the same package parser, signature
 # check and permission rules as a phone), the start is a hint (a crash on launch, a missing class), not a performance test.
 
 on:

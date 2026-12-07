@@ -49,7 +49,8 @@ E-VLC has no accounts, no ads and no analytics, and the developer runs no server
 ## Download
 
 E-VLC is in active development. The builds on the [Releases page](https://github.com/Bl00mingR0se/Evlc-android/releases)
-are test builds (debug APKs for arm64-v8a): they can be unstable, and features may change.
+are test builds (debug APKs, one universal file for ARM phones with arm64-v8a and armeabi-v7a code): they can be unstable,
+and features may change.
 
 ## Source code and license
 

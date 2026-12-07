@@ -10,8 +10,8 @@ name: Stress test the E-VLC APK (emulator)
 #
 # "Quick run" does a short pass over every phase (about 10 minutes); the full run takes about an hour and a quarter.
 #
-# The emulator is an x86_64 image and the APK holds arm64-v8a code only. Android 11 and later images run ARM code through a
-# translation layer, which is slow and is not a phone: a crash that has frames of the translator is not necessarily a crash
+# The emulator is an x86_64 image and the APK holds ARM code only (arm64-v8a and armeabi-v7a, no x86). Android 11 and later
+# images run ARM code through a translation layer, which is slow and is not a phone: a crash that has frames of the translator is not necessarily a crash
 # on a phone, and the speed says nothing about a phone. The repository is public, so web addresses are hidden in what is
 # published and no screenshot is taken while a TV channel plays.
 

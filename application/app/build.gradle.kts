@@ -10,6 +10,21 @@ val appIdVal = rootProject.extra["appId"].toString()
 val versionCodeVal = rootProject.extra["versionCode"] as Int
 val versionNameVal = rootProject.extra["versionName"].toString()
 
+// The CPU types whose native libraries go into the APK. E-VLC is built as one universal ARM APK: arm64-v8a (every current
+// phone) and armeabi-v7a (older 32-bit phones) in the same file, no x86 or x86_64 (those only matter for an emulator).
+//
+// For a one-off build for an emulator that is not ARM, pass the property that Android Studio sets for the device it runs
+// on: ./gradlew assembleDebug -Pandroid.injected.build.abi=x86_64. That ABI (the first known one of the list, as the
+// Android Gradle Plugin does) is packaged instead of the ARM pair, for that build only; the default below, the one CI
+// publishes, is not changed and no file has to be edited for it.
+val universalArmAbis = listOf("arm64-v8a", "armeabi-v7a")
+val knownAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+val requestedAbi: String? = providers.gradleProperty("android.injected.build.abi").orNull
+    ?.split(',')
+    ?.map { it.trim() }
+    ?.firstOrNull { it in knownAbis }
+val packagedAbis: List<String> = requestedAbi?.let { listOf(it) } ?: universalArmAbis
+
 android {
     namespace = "org.videolan.mobile.app"
 
@@ -45,6 +60,12 @@ android {
         versionName = versionNameVal
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
+
+        // Only the native libraries of these CPU types are packaged, whatever the AARs of libvlc and the medialibrary hold
+        // (they come with all four). Together with "splits.abi" disabled below this gives one single .apk file.
+        ndk {
+            abiFilters.addAll(packagedAbis)
+        }
 
         testInstrumentationRunner = "org.videolan.vlc.MultidexTestRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
@@ -117,12 +138,9 @@ android {
 
     splits {
         abi {
-            // E-VLC is built for arm64-v8a only (every current phone): debug and release builds
-            // both give one APK, named ...-arm64-v8a.apk, instead of a universal one.
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
+            // No ABI splits: Gradle gives one universal APK, not one per CPU type. Which CPU types it holds is decided by
+            // "ndk.abiFilters" in defaultConfig (the two settings cannot be used together).
+            isEnable = false
         }
     }
 
@@ -131,26 +149,30 @@ android {
         disable += listOf("MissingTranslation", "ExtraTranslation")
     }
 
+    // The CPU part of the version code. The universal ARM APK keeps the code (6) of the arm64-v8a-only APK that came before
+    // it: Android refuses to install an update that has a lower version code, so a lower one would force an uninstall.
     val abiCodes = mapOf("armeabi-v7a" to 5, "arm64-v8a" to 6, "x86" to 7, "x86_64" to 8)
+    val cpuCode = if (requestedAbi == null) 6 else (abiCodes[requestedAbi] ?: 0)
+    // The CPU part of the file name: "universal-arm" for the default build, the CPU type itself for a one-off build.
+    val cpuLabel = requestedAbi ?: "universal-arm"
 
     applicationVariants.all {
         val variant = this
         outputs.all {
             val outputImpl = this as? ApkVariantOutputImpl
-            val abiName = outputImpl?.filters?.find { it.filterType == com.android.build.OutputFile.ABI }?.identifier ?: "all"
-            var abiCode = abiCodes[abiName] ?: 0
+            var abiCode = cpuCode
             if (variant.buildType.name == "vlcBundle") {
                 abiCode = 9
             }
 
             outputImpl?.versionCodeOverride = 10000000 + (variant.versionCode) + abiCode
-            // The file name of the APK, e.g. EVLC-Media-Player-4.0.0-preview-3800070-debug-arm64-v8a.apk. The version name is
-            // "4.0.0-preview - 3800070": swapping only the spaces for dashes made "---" in the name, so every run of
+            // The file name of the APK, e.g. EVLC-Media-Player-4.0.1-preview-3800071-debug-universal-arm.apk. The version name
+            // is "4.0.1-preview - 3800071": swapping only the spaces for dashes made "---" in the name, so every run of
             // spaces and dashes becomes one "-" instead.
             val versionPart = variant.versionName.replace(Regex("[\\s-]+"), "-").trim('-')
             var outputName = "EVLC-Media-Player-$versionPart"
             if (variant.buildType.name == "debug") outputName += "-debug"
-            outputName += "-$abiName.apk"
+            outputName += "-$cpuLabel.apk"
             outputImpl?.outputFileName = outputName
         }
     }
