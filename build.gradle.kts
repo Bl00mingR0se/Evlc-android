@@ -14,7 +14,8 @@ plugins {
 }
 
 val vlcMajorVersionVal = 4
-val versionCodeVal = 3800070
+// 3800071 / 4.0.1: the first build with the repaired libvlc (see .github/scripts/patch-libvlc.py) and the one universal ARM APK.
+val versionCodeVal = 3800071
 
 // Remote Access release tags, shared with buildsystem/compile-remoteaccess.sh
 val remoteAccessVersions = Properties().apply {
@@ -29,7 +30,7 @@ val remoteAccessVersions = Properties().apply {
 extra["appId"] = "io.github.bl00mingr0se.evlc"
 extra["versionCode"] = versionCodeVal
 extra["vlcMajorVersion"] = vlcMajorVersionVal
-extra["versionName"] = if (vlcMajorVersionVal == 3) "3.80.0 Alpha 7" else "4.0.0-preview - $versionCodeVal"
+extra["versionName"] = if (vlcMajorVersionVal == 3) "3.80.0 Alpha 7" else "4.0.1-preview - $versionCodeVal"
 extra["remoteAccessVersion"] = remoteAccessVersions.getProperty(if (vlcMajorVersionVal == 3) "remoteAccessVersionVlc3" else "remoteAccessVersionVlc4")
 extra["libvlcVersion"] = if (vlcMajorVersionVal == 3) "3.7.8" else "4.0.0-eap29"
 extra["medialibraryVersion"] = if (vlcMajorVersionVal == 3) "0.13.25" else "0.13.22-vlc4"
