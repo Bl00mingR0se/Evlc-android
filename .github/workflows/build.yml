@@ -59,6 +59,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       CI_LOG_BRANCH: ci-logs
+      # The tag of the release that holds the latest build: a new build replaces that release, so the page of the latest
+      # build always has the same address (the website's button for the test builds leads there, see the last steps)
+      RELEASE_TAG: evlc-debug-latest
 
     defaults:
       run:
@@ -473,7 +476,8 @@ jobs:
         continue-on-error: true
         run: |
           set -eu
-          tag="evlc-debug-latest"
+          tag="$RELEASE_TAG"
+          rm -f "$RUNNER_TEMP/published-release.txt"
           tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)"
           if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
             changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" --jq '.files[].filename' 2>/dev/null || echo '?')"
@@ -507,6 +511,27 @@ jobs:
             --prerelease \
             --title "EVLC Media Player debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
+          # The next step reads this: only a run that published the release points the website at it
+          echo "$tag" > "$RUNNER_TEMP/published-release.txt"
+
+      # The website (docs/, served by GitHub Pages) has a button "Get the test builds". After each build that published its
+      # release, this step makes the button lead to the page of that release, which is the page of the latest build. The
+      # address is the one GitHub reports for the release, so a renamed repository or another tag name is followed. The tag is
+      # fixed, so that address is fixed too: the step then finds nothing to change and commits nothing. When the address does
+      # change it commits the new link to docs/index.html (.github/scripts/update-site.py tells how, and why that starts no
+      # build). Only on the default branch, which is where the site is served from, and only when this run published the
+      # release (a run that a newer commit replaced did not). Not fatal.
+      - name: Point the website's "Get the test builds" button at the latest build
+        if: ${{ github.ref_name == github.event.repository.default_branch }}
+        continue-on-error: true
+        run: |
+          set -eu
+          if [ ! -s "$RUNNER_TEMP/published-release.txt" ]; then
+            echo "::notice::This run did not publish a release (a newer commit took over, or the publishing failed): the website's button is left as it is"
+            exit 0
+          fi
+          url="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq .html_url)"
+          python3 -I .github/scripts/update-site.py --url "$url" --branch "$GITHUB_REF_NAME"
 
       # The number of warnings the build printed, so a clean-up can be checked with numbers instead of
       # by reading thousands of log lines. The details stay in the job log; the counts are published
