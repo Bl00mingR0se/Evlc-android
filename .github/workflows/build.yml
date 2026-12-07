@@ -418,7 +418,10 @@ jobs:
 
       # A release asset is a plain .apk link, easier to download on a phone than a zipped artifact.
       # Only the newest commit of the branch is published, so re-running an old run (or a run that
-      # finishes after a newer push) can never replace the "latest" APK with an older build.
+      # finishes after a newer push) can never replace the "latest" APK with an older build. A newer commit
+      # only counts when it changes something the build uses: a push that only touches the files listed under
+      # paths-ignore above (the site, the emulator test helpers) starts no build, so waiting for its build
+      # would leave the APK that was just built unpublished.
       - name: Publish the APK as a pre-release
         continue-on-error: true
         run: |
@@ -426,8 +429,13 @@ jobs:
           tag="evlc-debug-latest"
           tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)"
           if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
-            echo "::notice::Release not updated: this run built ${GITHUB_SHA::7}, but $GITHUB_REF_NAME is now at ${tip::7}"
-            exit 0
+            changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" --jq '.files[].filename' 2>/dev/null || echo '?')"
+            newer="$(printf '%s\n' "$changed" | grep -v -E '^$|^docs/|^\.github/workflows/smoke-test\.yml$|^\.github/workflows/stress-test\.yml$|^\.github/scripts/smoke-test\.sh$|^\.github/scripts/stress-test\.sh$|^\.github/scripts/stress_[^/]*\.py$' || true)"
+            if [ -n "$newer" ]; then
+              echo "::notice::Release not updated: this run built ${GITHUB_SHA::7}, but $GITHUB_REF_NAME is now at ${tip::7}"
+              exit 0
+            fi
+            echo "::notice::$GITHUB_REF_NAME moved to ${tip::7}, but only files the build ignores changed: publishing the build of ${GITHUB_SHA::7}"
           fi
           subject="$(git log -1 --format=%s "$GITHUB_SHA" || true)"
           apk="$(ls apk-out/*.apk | head -n 1)"
