@@ -158,12 +158,14 @@
 
         <PreferenceScreen
                 android:key="nightly_install"
+                app:isPreferenceVisible="false"
                 android:title="@string/install_nightly"/>
 
         <CheckBoxPreference
                 app:singleLineTitle="false"
                 android:defaultValue="false"
                 android:key="show_update"
+                app:isPreferenceVisible="false"
                 android:summary="@string/update_nightly_summary"
                 android:title="@string/update_nightly"/>
 

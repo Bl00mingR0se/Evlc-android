@@ -183,8 +183,9 @@ object FeedbackUtil {
     }
 
     enum class SupportType(val email: String) {
-        SUPPORT_EMAIL("android-support@videolan.org"),
-        CRASH_REPORT_EMAIL("vlc.crashreport+androidcrash@gmail.com")
+        // E-VLC is not VideoLAN: feedback is never sent to VideoLAN
+        SUPPORT_EMAIL("rose4emergencies+feedback@gmail.com"),
+        CRASH_REPORT_EMAIL("rose4emergencies+feedback@gmail.com")
     }
 
     fun getInstallSource(context: Context): Pair<String, String>? {
@@ -196,11 +197,7 @@ object FeedbackUtil {
             e.printStackTrace()
             "unknown"
         } ?: "unknown"
-        return when (installerInfo) {
-            "com.android.vending" -> Pair ("https://play.google.com/store/apps/details?id=org.videolan.vlc", "Google Play")
-            "com.amazon.venezia" -> Pair ("https://www.amazon.fr/VLC-Mobile-Team-for-Fire/dp/B00U65KQMQ", "Amazon AppStore")
-            "com.huawei.appmarket" -> Pair ("https://appgallery.huawei.com/#/app/C101924579", "Huawei AppGallery")
-            else -> null
-        }
+        // the store pages of VLC for Android are not the pages of E-VLC
+        return null
     }
 }

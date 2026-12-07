@@ -534,7 +534,7 @@ object UiTools {
             activity.openLinkIfPossible("https://extendedmediaplayer.com")
         }
         v.findViewById<View>(R.id.about_report_container).setOnClickListener {
-            activity.openLinkIfPossible("https://github.com/Bl00mingR0se/Evlc-android/issues")
+            activity.startActivity(Intent(activity, FeedbackActivity::class.java))
         }
         v.findViewById<View>(R.id.about_sources_container).setOnClickListener {
             activity.openLinkIfPossible("https://github.com/Bl00mingR0se/Evlc-android")
