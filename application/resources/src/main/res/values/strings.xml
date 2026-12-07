@@ -338,10 +338,10 @@
     <string name="app_name_full">EVLC Media Player</string>
     <string name="revision">Revision</string>
     <string name="about">About</string>
-    <string name="about_vlc_text">VLC for Android™ is a port of VLC media player, the popular open source media player. The Android™ version can read all files and network streams.</string>
+    <string name="about_evlc_text">E-VLC is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. E-VLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below.</string>
     <string name="authors">Authors</string>
-    <string name="about_copyright" translatable="false">Copyleft &#169; 1996&#8211;2026 by VideoLAN</string>
-    <string name="about_license" translatable="false">GNU General Public License v2.0</string>
+    <string name="about_copyright" translatable="false">Copyright &#169; 1996&#8211;2026 VLC authors and VideoLAN. Modifications &#169; 2026 the E-VLC authors.</string>
+    <string name="about_license" translatable="false">GNU General Public License v2.0 or later</string>
     <string name="about_license_text" translatable="false"></string>
     <string name="vlc_authors">and VLC Authors.</string>
     <string name="is_compiled_by">Compiled by</string>
@@ -1514,7 +1514,7 @@
     <string name="feedback_email_warning_explanation">The easiest way to share your feedback is to use the %1$s feature.\nTo do so, enable the remote access in the settings, follow the instructions and choose the %2$s entry in the menu.</string>
     <string name="feedback_email_warning_remote_action">Open the settings</string>
     <string name="feedback_email_warning_try_anyway">Try anyway</string>
-    <string name="forum_url" translatable="false">https://forum.videolan.org/viewforum.php?f=35</string>
+    <string name="forum_url" translatable="false">https://github.com/Bl00mingR0se/Evlc-android/issues</string>
     <string name="doc_url" translatable="false">https://docs.videolan.me/vlc-user/android/</string>
     <string name="scroll_to_top">Scroll to top</string>
     <string name="edit_play_queue">Edit play queue</string>
