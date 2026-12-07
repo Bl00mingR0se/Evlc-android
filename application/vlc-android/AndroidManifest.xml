@@ -28,6 +28,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- Only the visualizer asks for it: Android gives an app the sound it plays itself, to draw it, with this permission. Nothing is recorded. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="${applicationId}.permission.READ_EXTENSION_DATA"/>
@@ -54,6 +56,9 @@
         android:required="false"/>
     <uses-feature
         android:name="android.hardware.bluetooth"
+        android:required="false"/>
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false"/>
 
     <queries>
@@ -1002,6 +1007,10 @@
                 android:theme="@style/Theme.VLC"/>
         <activity
             android:name=".gui.AuthorsActivity"
+            android:theme="@style/Theme.VLC"/>
+        <activity
+            android:name=".gui.visualizer.VisualizerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:theme="@style/Theme.VLC"/>
         <activity
             android:name=".gui.FeedbackActivity"

@@ -1687,4 +1687,30 @@
     <string name="cloud_dvr_full_text">%1$s was not uploaded. It stays on this phone. Free some space in your cloud storage.</string>
     <string name="cloud_dvr_failed_title">A recording could not be uploaded</string>
     <string name="cloud_dvr_failed_text">%1$s could not be uploaded. It stays on this phone.</string>
+
+    <!-- Visualizer: the effects of the visual module of VLC, drawn on the sound that is playing -->
+    <string name="visualizer">Visualizer</string>
+    <string name="visualizer_effect_spectrum">Spectrum</string>
+    <string name="visualizer_effect_spectrometer">Spectrometer</string>
+    <string name="visualizer_effect_scope">Scope</string>
+    <string name="visualizer_effect_vumeter">VU meter</string>
+    <string name="visualizer_permission_message">The visualizer draws the sound E-VLC plays. Android only lets an app read its own sound with the permission to record audio, so E-VLC asks for it here. Nothing is recorded or stored.</string>
+    <string name="visualizer_permission_denied">Without the permission the visualizer has no sound to draw. You can allow it in the settings of Android, under Permissions, Microphone.</string>
+    <string name="visualizer_allow">Allow</string>
+    <string name="visualizer_open_settings">Open settings</string>
+    <string name="visualizer_no_session">Play a song first, then open the visualizer.</string>
+    <string name="visualizer_unavailable">This phone does not let apps read the sound that is playing (%1$s).</string>
+    <string name="visualizer_settings_title">Visualizer settings</string>
+    <string name="visualizer_option_effect">Effect: %1$s</string>
+    <string name="visualizer_option_bands">80 bands instead of 20: %1$s</string>
+    <string name="visualizer_option_peaks">Peaks: %1$s</string>
+    <string name="visualizer_option_window">FFT window: %1$s</string>
+    <string name="visualizer_option_gain">Automatic gain: %1$s</string>
+    <string name="visualizer_on">on</string>
+    <string name="visualizer_off">off</string>
+    <string name="visualizer_window_none">None</string>
+    <string name="visualizer_window_hann">Hann</string>
+    <string name="visualizer_window_flattop">Flat top</string>
+    <string name="visualizer_window_blackmanharris">Blackman-Harris</string>
+    <string name="visualizer_window_kaiser">Kaiser</string>
 </resources>

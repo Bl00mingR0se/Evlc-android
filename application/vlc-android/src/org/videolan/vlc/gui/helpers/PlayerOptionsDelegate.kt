@@ -47,6 +47,7 @@ import org.videolan.vlc.gui.helpers.hf.RecordingFolderPicker.Companion.pickRecor
 import org.videolan.vlc.gui.helpers.hf.checkPIN
 import org.videolan.vlc.gui.view.TvFocusFrameLayout
 import org.videolan.vlc.gui.video.VideoPlayerActivity
+import org.videolan.vlc.gui.visualizer.VisualizerActivity
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.recording.RecordingDestination
 import org.videolan.vlc.recording.RecordingManager
@@ -85,6 +86,7 @@ private const val ID_SAFE_MODE_UNLOCK = 22L
 private const val ID_SHARE = 23L
 private const val ID_RECORD = 24L
 private const val ID_RECORD_FOLDER = 25L
+private const val ID_VISUALIZER = 26L
 @SuppressLint("ShowToast")
 class PlayerOptionsDelegate(val activity: FragmentActivity, val service: PlaybackService, private val showABReapeat:Boolean = true)  {
 
@@ -135,6 +137,8 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             options.add(PlayerOption(ID_VIDEO_STATS, R.drawable.ic_video_stats, res.getString(R.string.video_information)))
         } else {
             if (service.videoTracksCount > 0) options.add(PlayerOption(ID_PLAY_AS_VIDEO, R.drawable.ic_playasaudio_off, res.getString(R.string.play_as_video)))
+            // The visualizer draws the sound that plays: it belongs to the audio player, on a touch screen
+            if (!Settings.showTvUi) options.add(PlayerOption(ID_VISUALIZER, R.drawable.ic_visualizer, res.getString(R.string.visualizer)))
         }
         val chaptersCount = service.getChapters(-1)?.size ?: 0
         if (chaptersCount > 1) options.add(PlayerOption(ID_CHAPTER_TITLE, R.drawable.ic_chapter, res.getString(R.string.go_to_chapter)))
@@ -250,6 +254,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             ID_RECORD_FOLDER -> {
                 hide()
                 activity.pickRecordingFolder()
+            }
+            ID_VISUALIZER -> {
+                hide()
+                activity.startActivity(Intent(activity, VisualizerActivity::class.java))
             }
             ID_ABREPEAT -> {
                 hide()
