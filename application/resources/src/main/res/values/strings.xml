@@ -1636,4 +1636,16 @@
     <string name="cloud_dvr_copy">Copy</string>
     <string name="cloud_dvr_unknown">unknown</string>
     <string name="cloud_dvr_setup_text">Package name:\n%1$s\n\nSHA-1 certificate fingerprint:\n%2$s\n\nMicrosoft signature hash:\n%3$s\n\nMicrosoft redirect address:\n%4$s\n\nGoogle sign-in set up in this build: %5$s\nMicrosoft sign-in set up in this build: %6$s</string>
+    <string name="cloud_dvr_upload_channel">Cloud DVR uploads</string>
+    <string name="cloud_dvr_upload_channel_desc">Shows while a recording is uploaded to your Google Drive or OneDrive</string>
+    <string name="cloud_dvr_alert_channel">Cloud DVR problems</string>
+    <string name="cloud_dvr_alert_channel_desc">Tells you when a recording can not be uploaded</string>
+    <string name="cloud_dvr_uploading">Uploading to %1$s</string>
+    <string name="cloud_dvr_uploaded">Recording uploaded to %1$s</string>
+    <string name="cloud_dvr_needs_link_title">Sign in to %1$s again</string>
+    <string name="cloud_dvr_needs_link_text">Recordings wait to be uploaded. Open the settings of the app, Cloud DVR, and tap Account.</string>
+    <string name="cloud_dvr_full_title">%1$s is full</string>
+    <string name="cloud_dvr_full_text">%1$s was not uploaded. It stays on this phone. Free some space in your cloud storage.</string>
+    <string name="cloud_dvr_failed_title">A recording could not be uploaded</string>
+    <string name="cloud_dvr_failed_text">%1$s could not be uploaded. It stays on this phone.</string>
 </resources>

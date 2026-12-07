@@ -1097,6 +1097,11 @@
                 android:name=".recording.RecordingService"
                 android:exported="false"
                 android:foregroundServiceType="dataSync" />
+        <!-- The service that WorkManager keeps the uploads of Cloud DVR running with: Android 14 wants its type declared -->
+        <service
+                android:name="androidx.work.impl.foreground.SystemForegroundService"
+                android:foregroundServiceType="dataSync"
+                tools:node="merge" />
         <receiver
                 android:name=".recording.RecordingAlarmReceiver"
                 android:exported="false">

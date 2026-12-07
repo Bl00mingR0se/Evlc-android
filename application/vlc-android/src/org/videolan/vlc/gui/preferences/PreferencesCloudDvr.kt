@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.vlc.R
 import org.videolan.vlc.cloud.CloudDvr
+import org.videolan.vlc.cloud.CloudUploader
 import org.videolan.vlc.cloud.GoogleAuth
 import org.videolan.vlc.cloud.GoogleDeviceCode
 import org.videolan.vlc.cloud.MicrosoftAuth
@@ -75,6 +76,8 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        // Switched off: the uploads that are queued or under way stop
+        if (key == CloudDvr.KEY_ENABLED && !CloudDvr.isEnabled(requireContext())) CloudUploader.cancelAll(requireContext())
         if (key == CloudDvr.KEY_ENABLED || key == CloudDvr.KEY_PROVIDER || key == CloudDvr.KEY_ACCOUNT) refresh()
     }
 

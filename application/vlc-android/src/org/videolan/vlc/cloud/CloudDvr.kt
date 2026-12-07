@@ -49,6 +49,8 @@ object CloudDvr {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         Settings.getInstance(context).edit { putBoolean(KEY_ENABLED, enabled) }
+        // Signed in again: the recordings that waited for that are uploaded now
+        if (enabled) CloudUploader.resumeWaiting(context)
     }
 
     /** True when the uploads wait for a Wi-Fi connection (the default: a recording is large) */
@@ -82,6 +84,8 @@ object CloudDvr {
             remove(KEY_FOLDER_ID)
             putBoolean(KEY_ENABLED, false)
         }
+        // The uploads that were queued or under way stop with the account
+        CloudUploader.cancelAll(context)
         GoogleAuth.forget(context)
         MicrosoftAuth.forget(context)
     }
@@ -93,12 +97,16 @@ object CloudDvr {
         Settings.getInstance(context).edit { putString(KEY_FOLDER_ID, id) }
     }
 
-    /** A short random id of this installation, the same for as long as the app stays installed */
+    /**
+     * A short random id of this installation, the same for as long as the app stays installed. It is kept with the
+     * sign-in tokens, in the store that is locked with a key of this phone: when the settings of the app are restored
+     * from a backup onto another phone, that phone does not get the id of the first one (two phones with one id would
+     * overwrite the index file of each other) but makes its own.
+     */
     fun deviceId(context: Context): String {
-        val settings = Settings.getInstance(context)
-        settings.getString(KEY_DEVICE_ID, null)?.takeIf { it.isNotEmpty() }?.let { return it }
+        TokenStore.get(context, KEY_DEVICE_ID)?.takeIf { it.isNotEmpty() }?.let { return it }
         val created = UUID.randomUUID().toString().replace("-", "").take(8)
-        settings.edit { putString(KEY_DEVICE_ID, created) }
+        TokenStore.put(context, KEY_DEVICE_ID, created)
         return created
     }
 
@@ -121,3 +129,6 @@ open class CloudException(message: String, val code: Int = 0, cause: Throwable? 
 
 /** The account has to be linked again, which only the user can do (the access was withdrawn or expired) */
 class NeedsLinkException(val provider: CloudDvr.Provider) : CloudException("${provider.title} has to be linked again")
+
+/** The account has no room left for the file: only the user can free some */
+class CloudFullException(val provider: CloudDvr.Provider) : CloudException("${provider.title} is full", 507)

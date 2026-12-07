@@ -26,4 +26,13 @@ interface CloudProvider {
      * other phones are left alone.
      */
     suspend fun writeOwnIndex(folderId: String, name: String, index: DvrIndex)
+
+    /**
+     * Copies [source] to the folder as a file called [name], in pieces, and returns the id of the file in the cloud.
+     * It is meant to be called again after any failure: what the cloud has received is not sent twice, and when a
+     * complete file of that name and size is in the folder already, nothing is sent at all.
+     * @param onProgress told how many bytes the cloud has received, after each piece
+     * @throws CloudFullException when the account has no room left for the file
+     */
+    suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String
 }

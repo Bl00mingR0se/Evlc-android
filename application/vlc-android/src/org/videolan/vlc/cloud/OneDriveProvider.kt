@@ -3,6 +3,8 @@ package org.videolan.vlc.cloud
 import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -18,6 +20,12 @@ internal class OneDriveProvider(private val context: Context) : CloudProvider {
     private companion object {
         const val GRAPH = "https://graph.microsoft.com/v1.0"
         const val JSON_UTF8 = "application/json; charset=UTF-8"
+
+        /** The size of a piece of an upload: OneDrive wants a multiple of 320 KiB (32 of them is 10 MiB) */
+        const val PIECE = 32L * 320 * 1024
+
+        /** The pieces in a row after which OneDrive has still not moved on: the upload is given up (for now) instead of looping */
+        const val MAX_STALLS = 3
     }
 
     /** The headers of a call to the Graph. Blocks: it may have to renew the access token. */
@@ -25,8 +33,14 @@ internal class OneDriveProvider(private val context: Context) : CloudProvider {
 
     private fun check(reply: HttpReply, what: String) {
         if (reply.ok) return
-        if (reply.code == 401) throw NeedsLinkException(kind)
-        throw CloudException("OneDrive: could not $what (${reply.code}) ${errorMessage(reply)}", reply.code)
+        throw failure(reply, what)
+    }
+
+    private fun failure(reply: HttpReply, what: String): CloudException {
+        if (reply.code == 401) return NeedsLinkException(kind)
+        // 507 Insufficient Storage: the OneDrive of the user is full
+        if (reply.code == 507) return CloudFullException(kind)
+        return CloudException("OneDrive: could not $what (${reply.code}) ${errorMessage(reply)}", reply.code)
     }
 
     private fun errorMessage(reply: HttpReply): String = try {
@@ -101,6 +115,98 @@ internal class OneDriveProvider(private val context: Context) : CloudProvider {
             val reply = CloudHttp.request("PUT", url, bearer() + ("Content-Type" to "application/json"), index.toJson().toByteArray(Charsets.UTF_8))
             check(reply, "write $name")
         }
+    }
+
+    override suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String =
+            withContext(Dispatchers.IO) {
+                val total = source.size
+                val itemUrl = "$GRAPH/me/drive/items/$folderId:/${Uri.encode(name)}"
+                // A file of this name and size is in the folder already: an earlier attempt finished before it could say so
+                val existing = CloudHttp.request("GET", "$itemUrl?select=id,size", bearer())
+                if (existing.ok) {
+                    val item = JSONObject(existing.text)
+                    if (item.optLong("size", -1L) == total) return@withContext item.getString("id")
+                } else if (existing.code != 404) {
+                    throw failure(existing, "look for $name")
+                }
+                var session = UploadSessions.get(context, kind, name, total)
+                var offset = 0L
+                if (session != null) {
+                    val state = sessionState(session)
+                    if (state >= 0L) offset = state else session = null
+                }
+                if (session == null) {
+                    session = startSession(itemUrl, name)
+                    UploadSessions.put(context, kind, name, total, session)
+                }
+                val id = sendPieces(session, source, offset, onProgress)
+                UploadSessions.remove(context, kind, name, total)
+                id
+            }
+
+    /** Asks OneDrive to start an upload session for the file. It answers with the address that the pieces are sent to. */
+    private fun startSession(itemUrl: String, name: String): String {
+        // "replace": the name of a file only exists once per phone, so a file of that name is an earlier attempt
+        val item = JSONObject().put("@microsoft.graph.conflictBehavior", "replace").put("name", name)
+        val body = JSONObject().put("item", item).toString().toByteArray(Charsets.UTF_8)
+        val reply = CloudHttp.request("POST", "$itemUrl:/createUploadSession", bearer() + ("Content-Type" to JSON_UTF8), body)
+        check(reply, "start the upload of $name")
+        return JSONObject(reply.text).getString("uploadUrl")
+    }
+
+    /** What OneDrive holds of the upload at [session]: the first byte that it still wants, or -1 when the session is gone. It takes no access token. */
+    private fun sessionState(session: String): Long {
+        val reply = CloudHttp.request("GET", session)
+        if (reply.code == 404 || reply.code == 410) return -1L
+        if (!reply.ok) throw failure(reply, "check the upload")
+        return nextStart(JSONObject(reply.text))
+    }
+
+    /** "nextExpectedRanges": ["26-"] means that OneDrive has the first 26 bytes; nothing in the answer means none */
+    private fun nextStart(answer: JSONObject): Long {
+        val ranges = answer.optJSONArray("nextExpectedRanges") ?: return 0L
+        if (ranges.length() == 0) return 0L
+        return ranges.optString(0).substringBefore('-').toLongOrNull() ?: 0L
+    }
+
+    /** Sends what is left of [source] to the upload session, one piece at a time, and returns the id of the finished file */
+    private suspend fun sendPieces(session: String, source: UploadSource, start: Long, onProgress: suspend (Long) -> Unit): String {
+        val total = source.size
+        var offset = start
+        var stalls = 0
+        var itemId: String? = null
+        onProgress(offset)
+        while (itemId == null) {
+            // Cancelling the work (the Wi-Fi went away, the user stopped it) takes effect between two pieces
+            currentCoroutineContext().ensureActive()
+            val left = total - offset
+            if (left <= 0L) throw CloudException("OneDrive: the upload did not finish")
+            val length = minOf(PIECE, left).toInt()
+            val range = "bytes $offset-${offset + length - 1}/$total"
+            val reply = CloudHttp.putPiece(session, mapOf("Content-Range" to range), source, offset, length)
+            var next = offset
+            when {
+                reply.code == 200 || reply.code == 201 -> itemId = JSONObject(reply.text).getString("id")
+                reply.code == 202 -> next = nextStart(JSONObject(reply.text))
+                // 416: OneDrive already has some of this piece (an earlier try got through): ask where it stands
+                reply.code == 416 -> {
+                    next = sessionState(session)
+                    if (next < 0L) throw CloudException("OneDrive: the upload session is gone", 404)
+                }
+                else -> throw failure(reply, "upload a piece")
+            }
+            if (itemId == null) {
+                if (next <= offset) {
+                    stalls++
+                    if (stalls >= MAX_STALLS) throw CloudException("OneDrive: the upload does not move on")
+                } else {
+                    stalls = 0
+                }
+                offset = next
+                onProgress(offset)
+            }
+        }
+        return checkNotNull(itemId)
     }
 
     /**

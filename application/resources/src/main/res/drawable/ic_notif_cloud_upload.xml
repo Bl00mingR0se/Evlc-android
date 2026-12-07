@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="48"
+        android:viewportHeight="48">
+    <!-- A cloud with an arrow that points up, cut out of it (even-odd): the status bar icon of an upload to the cloud -->
+    <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M14,38L34,38A7,7 0,1,0 33.53,24.02A10,10 0,1,0 14.47,24.02A7,7 0,1,0 14,38ZM24,18.5L16.5,26.5H21.5V35H26.5V26.5H31.5Z" />
+</vector>

@@ -1,6 +1,7 @@
 package org.videolan.vlc.recording
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -16,6 +17,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.videolan.vlc.R
+import org.videolan.vlc.cloud.CloudDvr
+import org.videolan.vlc.cloud.CloudUploader
+import org.videolan.vlc.cloud.PendingUpload
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -37,10 +41,15 @@ class RecordingExportWorker(context: Context, params: WorkerParameters) : Corout
             return Result.success()
         }
         val context = applicationContext
+        // What the upload to the cloud needs to know, as long as the file is still there
+        val size = file.length()
+        val recordedAt = PendingUpload.startFromName(file.name, file.lastModified())
         return try {
-            val moved = withContext(Dispatchers.IO) { export(context, file) }
+            val copy = withContext(Dispatchers.IO) { export(context, file) }
+            val moved = copy != null
             if (moved) file.delete()
             toast(context, if (moved) R.string.recording_saved else R.string.recording_kept)
+            queueUpload(context, file, copy, size, recordedAt)
             Result.success()
         } catch (e: IOException) {
             Log.w(TAG, "Could not save the recording ${file.name}", e)
@@ -51,14 +60,32 @@ class RecordingExportWorker(context: Context, params: WorkerParameters) : Corout
         }
     }
 
-    /** The folder picked by the user, or the default one when the access to it was lost */
-    private fun export(context: Context, file: File): Boolean {
+    /** The folder picked by the user, or the default one when the access to it was lost. Returns the copy, null when there is none. */
+    private fun export(context: Context, file: File): Uri? {
         val folder = RecordingDestination.getFolder(context) ?: return RecordingDestination.export(context, file, null)
         return try {
             RecordingDestination.export(context, file, folder)
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to $folder anymore, using the default folder", e)
             RecordingDestination.export(context, file, null)
+        }
+    }
+
+    /**
+     * Cloud DVR: the recording that was just saved is also copied to the cloud, from the copy in the recordings folder
+     * (or from the file itself when it could not be moved). A problem here never affects the saved recording.
+     */
+    private fun queueUpload(context: Context, file: File, copy: Uri?, size: Long, recordedAt: Long) {
+        try {
+            if (!CloudDvr.isReady(context)) return
+            val upload = if (copy != null) {
+                PendingUpload(file.name, copy.toString(), null, size, recordedAt)
+            } else {
+                PendingUpload(file.name, null, file.absolutePath, size, recordedAt)
+            }
+            CloudUploader.enqueue(context, upload)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not queue the upload of ${file.name}", e)
         }
     }
 

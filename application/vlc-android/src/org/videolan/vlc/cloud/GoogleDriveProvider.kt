@@ -3,7 +3,9 @@ package org.videolan.vlc.cloud
 import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -178,6 +180,13 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
         const val FOLDER_MIME = "application/vnd.google-apps.folder"
         const val JSON_MIME = "application/json"
         const val JSON_UTF8 = "application/json; charset=UTF-8"
+        const val VIDEO_MIME = "video/mp2t"
+
+        /** The size of a piece of an upload: Drive wants a multiple of 256 KiB (only the last piece may be smaller) */
+        const val PIECE = 8L * 1024 * 1024
+
+        /** The pieces in a row after which Drive has still not moved on: the upload is given up (for now) instead of looping */
+        const val MAX_STALLS = 3
     }
 
     /** An access token of the linked account; it may have to renew it, which is a network call */
@@ -187,8 +196,13 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
 
     private fun check(reply: HttpReply, what: String) {
         if (reply.ok) return
-        if (reply.code == 401) throw NeedsLinkException(kind)
-        throw CloudException("Google Drive: could not $what (${reply.code}) ${errorMessage(reply)}", reply.code)
+        throw failure(reply, what)
+    }
+
+    private fun failure(reply: HttpReply, what: String): CloudException {
+        if (reply.code == 401) return NeedsLinkException(kind)
+        if (reply.code == 403 && reply.text.contains("storageQuotaExceeded")) return CloudFullException(kind)
+        return CloudException("Google Drive: could not $what (${reply.code}) ${errorMessage(reply)}", reply.code)
     }
 
     private fun errorMessage(reply: HttpReply): String = try {
@@ -260,6 +274,109 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
                 if (file.optString("name") == name && id != created) deleteFile(access, id)
             }
         }
+    }
+
+    override suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String {
+        val total = source.size
+        val access = freshToken()
+        return withContext(Dispatchers.IO) {
+            // A file of this name and size is in the folder already: an earlier attempt finished before it could say so
+            val existing = findFile(access, folderId, name)
+            if (existing != null && existing.optLong("size", -1L) == total) return@withContext existing.getString("id")
+            var session = UploadSessions.get(context, kind, name, total)
+            var offset = 0L
+            if (session != null) {
+                val state = sessionState(session, total)
+                if (state.id != null) {
+                    UploadSessions.remove(context, kind, name, total)
+                    return@withContext state.id
+                }
+                if (state.offset >= 0L) offset = state.offset else session = null
+            }
+            if (session == null) {
+                session = startSession(access, folderId, name, total)
+                UploadSessions.put(context, kind, name, total, session)
+            }
+            val id = sendPieces(session, source, offset, onProgress)
+            UploadSessions.remove(context, kind, name, total)
+            id
+        }
+    }
+
+    /** Where a resumable upload stands: [offset] bytes are in Drive, or the file is complete ([id]), or the session is gone ([offset] is -1) */
+    private class UploadState(val offset: Long, val id: String?)
+
+    /** Asks Drive to start a resumable upload. It answers with the address that the pieces are sent to. */
+    private fun startSession(access: String, folderId: String, name: String, total: Long): String {
+        val metadata = JSONObject().put("name", name).put("parents", JSONArray().put(folderId)).put("mimeType", VIDEO_MIME)
+        val headers = bearer(access) + mapOf(
+                "Content-Type" to JSON_UTF8,
+                "X-Upload-Content-Type" to VIDEO_MIME,
+                "X-Upload-Content-Length" to total.toString()
+        )
+        val reply = CloudHttp.request("POST", "$UPLOAD/files?uploadType=resumable&fields=id", headers, metadata.toString().toByteArray(Charsets.UTF_8))
+        check(reply, "start the upload of $name")
+        return reply.header("location") ?: throw CloudException("Google Drive gave no address to upload to")
+    }
+
+    /** What Drive holds of the upload at [session]. The address of a session is its key: it takes no access token. */
+    private fun sessionState(session: String, total: Long): UploadState {
+        val reply = CloudHttp.request("PUT", session, mapOf("Content-Range" to "bytes */$total"), ByteArray(0))
+        return when {
+            reply.code == 200 || reply.code == 201 -> UploadState(total, JSONObject(reply.text).getString("id"))
+            reply.code == 308 -> UploadState(received(reply), null)
+            reply.code == 404 || reply.code == 410 -> UploadState(-1L, null)
+            else -> throw failure(reply, "check the upload")
+        }
+    }
+
+    /** How much Drive has, from its "308 Resume Incomplete" answer: "Range: bytes=0-42" is 43 bytes, no Range header is none */
+    private fun received(reply: HttpReply): Long {
+        val range = reply.header("range") ?: return 0L
+        val last = range.substringAfter('-', "").trim().toLongOrNull() ?: return 0L
+        return last + 1L
+    }
+
+    /** Sends what is left of [source] to the upload session, one piece at a time, and returns the id of the finished file */
+    private suspend fun sendPieces(session: String, source: UploadSource, start: Long, onProgress: suspend (Long) -> Unit): String {
+        val total = source.size
+        var offset = start
+        var stalls = 0
+        var fileId: String? = null
+        onProgress(offset)
+        while (fileId == null) {
+            // Cancelling the work (the Wi-Fi went away, the user stopped it) takes effect between two pieces
+            currentCoroutineContext().ensureActive()
+            val left = total - offset
+            if (left <= 0L) throw CloudException("Google Drive: the upload did not finish")
+            val length = minOf(PIECE, left).toInt()
+            val range = "bytes $offset-${offset + length - 1}/$total"
+            val reply = CloudHttp.putPiece(session, mapOf("Content-Range" to range), source, offset, length)
+            var next = offset
+            when {
+                reply.code == 200 || reply.code == 201 -> fileId = JSONObject(reply.text).getString("id")
+                reply.code == 308 -> next = received(reply)
+                else -> throw failure(reply, "upload a piece")
+            }
+            if (fileId == null) {
+                if (next <= offset) {
+                    stalls++
+                    if (stalls >= MAX_STALLS) throw CloudException("Google Drive: the upload does not move on")
+                } else {
+                    stalls = 0
+                }
+                offset = next
+                onProgress(offset)
+            }
+        }
+        return checkNotNull(fileId)
+    }
+
+    /** The newest file of that name in the folder, as the Drive API describes it, or null */
+    private fun findFile(access: String, folderId: String, name: String): JSONObject? {
+        val escaped = name.replace("\\", "\\\\").replace("'", "\\'")
+        val files = list(access, "'$folderId' in parents and name = '$escaped' and trashed = false", "createdTime desc")
+        return if (files.length() > 0) files.getJSONObject(0) else null
     }
 
     /** The files that match [query], as a Drive API list: id, name, creation time and size of each */

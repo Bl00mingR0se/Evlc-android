@@ -1,8 +1,6 @@
 package org.videolan.vlc.cloud
 
-import java.io.File
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.net.HttpRetryException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -54,20 +52,19 @@ object CloudHttp {
         }
     }
 
-    /** Sends [length] bytes of [file], from [offset], as the body of a PUT: one piece of a resumable upload */
-    fun putPiece(url: String, headers: Map<String, String>, file: File, offset: Long, length: Int): HttpReply {
+    /** Sends [length] bytes of [source], from [offset], as the body of a PUT: one piece of a resumable upload */
+    fun putPiece(url: String, headers: Map<String, String>, source: UploadSource, offset: Long, length: Int): HttpReply {
         val connection = open("PUT", url, headers)
         try {
             connection.doOutput = true
             connection.setFixedLengthStreamingMode(length)
-            RandomAccessFile(file, "r").use { source ->
-                source.seek(offset)
+            source.openAt(offset).use { input ->
                 val buffer = ByteArray(64 * 1024)
                 var left = length
                 connection.outputStream.use { out ->
                     while (left > 0) {
-                        val count = source.read(buffer, 0, minOf(buffer.size, left))
-                        if (count < 0) throw IOException("${file.name} is shorter than expected")
+                        val count = input.read(buffer, 0, minOf(buffer.size, left))
+                        if (count < 0) throw IOException("The recording is shorter than expected")
                         out.write(buffer, 0, count)
                         left -= count
                     }

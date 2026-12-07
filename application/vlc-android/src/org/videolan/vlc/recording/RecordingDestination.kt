@@ -42,12 +42,12 @@ object RecordingDestination {
 
     /**
      * Copies [file] to [folder], or to the default folder when [folder] is null.
-     * @return true when the copy is made and [file] can be deleted, false when it is the only copy that is kept
-     * (the default folder needs Android 10)
+     * @return the address of the copy, which means that [file] can be deleted; null when no copy was made and [file] is
+     * the only one that is kept (the default folder needs Android 10)
      * @throws IOException when the copy can't be written
      */
     @Throws(IOException::class)
-    fun export(context: Context, file: File, folder: Uri?): Boolean {
+    fun export(context: Context, file: File, folder: Uri?): Uri? {
         val resolver = context.contentResolver
         if (folder != null) {
             val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
@@ -62,9 +62,9 @@ object RecordingDestination {
                 }
                 throw e
             }
-            return true
+            return target
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, file.name)
             put(MediaStore.Video.Media.MIME_TYPE, MIME_TYPE)
@@ -82,7 +82,7 @@ object RecordingDestination {
         values.clear()
         values.put(MediaStore.Video.Media.IS_PENDING, 0)
         resolver.update(target, values, null, null)
-        return true
+        return target
     }
 
     private fun copy(resolver: ContentResolver, source: File, target: Uri) {

@@ -230,4 +230,14 @@ internal object TokenStore {
     fun remove(context: Context, name: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(name).apply()
     }
+
+    /** Removes every value whose name starts with [prefix] */
+    fun removeAll(context: Context, prefix: String) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        for (name in prefs.all.keys) {
+            if (name.startsWith(prefix)) editor.remove(name)
+        }
+        editor.apply()
+    }
 }
