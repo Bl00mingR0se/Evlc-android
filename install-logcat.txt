@@ -1,0 +1,120 @@
+12-07 01:16:02.718   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.722   563   975 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.724   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.742   563  1655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.742   563  1655 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.742   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.742   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.746   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.747   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.750   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.750   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.751   563  1850 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.752   563  1850 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.833   563  1985 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.833   563  1985 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.866   563  1655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.866   563  1655 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.870   563   975 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.870   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.881   563   975 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.890   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.898   563   975 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.898   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.913   563   975 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.913   563   975 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.915   563  1850 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.915   563  1850 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.916   563  2349 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.916   563  2349 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.916   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.916   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.919   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.919   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.921   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.921   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.927   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.927   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.927   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.927   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:02.945   563  1572 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:02.945   563  1572 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.091   563   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.094   563   644 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.102   563   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.102   563   644 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.102   563   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.103   563   644 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.231   563  1655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.231   563  1655 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.399   563  1005 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.399   563  1005 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.548   563   650 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.550   563   650 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.666   563  1573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.666   563  1573 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.674   563   579 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.674   563   579 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.678   563  1656 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.682   563  1656 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.703   563  1573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:03.703   563  1573 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:03.996   563  1984 W system_server: Long monitor contention with owner PackageInstaller (643) at com.android.server.pm.InstallSource com.android.server.pm.PackageInstallerSession.getInstallSource()(PackageInstallerSession.java:4250) waiters=0 in int com.android.server.pm.PackageInstallerSession.getInstallerUid() for 3.849s
+12-07 01:16:04.711   563   619 I PackageManager: Integrity check passed for file:///data/app/vmdl410760694.tmp
+12-07 01:16:04.786   563  1656 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:04.786   563  1656 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:04.986   563   619 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:04.986   563   619 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:04.996   563   580 W system_server: Long monitor contention with owner binder:563_3 (644) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1222) waiters=1 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 160ms
+12-07 01:16:04.997   563  1846 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:04.998   563  1846 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:05.159   563   595 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-07 01:16:05.159   563   595 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-07 01:16:05.264  1165  1205 W PackageManager: Failure retrieving text 0x7f130786 in package com.android.systemui
+12-07 01:16:05.264  1165  1205 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.content.res.Resources.getText(Resources.java:466)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2405)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.appwidget.AppWidgetProviderInfo.loadDescription(AppWidgetProviderInfo.java:484)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetItem.<init>(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:4)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetsModel.update(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:72)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at com.android.launcher3.p0.execute(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:16)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at com.android.launcher3.LauncherModel.a(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:27)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at com.android.launcher3.t0.run(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:12)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.os.Looper.loop(Looper.java:317)
+12-07 01:16:05.264  1165  1205 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-07 01:16:05.330  1165  1205 W PackageManager: Failure retrieving text 0x7f130786 in package com.android.systemui
+12-07 01:16:05.330  1165  1205 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.content.res.Resources.getText(Resources.java:466)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2405)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.appwidget.AppWidgetProviderInfo.loadDescription(AppWidgetProviderInfo.java:484)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetItem.<init>(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:4)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetsModel.update(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:72)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at com.android.launcher3.p0.execute(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:16)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at com.android.launcher3.LauncherModel.a(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:27)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at com.android.launcher3.t0.run(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:12)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.os.Looper.loop(Looper.java:317)
+12-07 01:16:05.330  1165  1205 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-07 01:16:05.415   563   619 D PackageInstallerSession: Marking session 410760694 as applied
+12-07 01:16:05.462   563   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-07 01:16:05.462   563   644 D PackageManager: Clear ephemeral installer activity
+12-07 01:16:05.493  1165  1205 W PackageManager: Failure retrieving text 0x7f130786 in package com.android.systemui
+12-07 01:16:05.493  1165  1205 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.content.res.Resources.getText(Resources.java:466)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2405)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.appwidget.AppWidgetProviderInfo.loadDescription(AppWidgetProviderInfo.java:484)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetItem.<init>(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:4)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at com.android.launcher3.model.WidgetsModel.update(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:72)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at com.android.launcher3.p0.execute(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:16)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at com.android.launcher3.LauncherModel.a(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:27)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at com.android.launcher3.t0.run(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:12)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.os.Looper.loop(Looper.java:317)
+12-07 01:16:05.493  1165  1205 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)

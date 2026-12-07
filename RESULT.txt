@@ -1,0 +1,6 @@
+apk:      EVLC-Media-Player-4.0.0-preview-3800070-debug-arm64-v8a.apk (108070719 bytes)
+package:  io.github.bl00mingr0se.evlc.debug
+install:  OK
+started:  yes (process 2874 is running)
+crash:    none seen
+screen:   4 text lines (screen-text.txt), screenshot.png

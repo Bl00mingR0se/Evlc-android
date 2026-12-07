@@ -1,0 +1,46 @@
+12-07 01:16:06.431  2843  2843 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 01:16:06.443  2843  2843 I AndroidRuntime: Using default boot image
+12-07 01:16:06.443  2843  2843 I AndroidRuntime: Leaving lock profiling enabled
+12-07 01:16:06.596  2843  2843 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-07 01:16:06.781  2843  2843 I AndroidRuntime: VM exiting with result code 0.
+12-07 01:16:09.796  2874  3073 E VLC/LibVLC/Util: WARNING: Can't find shared library
+12-07 01:16:09.796  2874  3073 W VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+12-07 01:16:09.799  2874  3073 D VLC/LibVLC/Util: machineSpecs: hasArmV6: true, hasArmV7: true, hasX86: true, is64bits: true
+12-07 01:16:11.358  2874  3076 I VLC/CompatProfile: Device read: sdk=35 soc=AOSP/ranchu hw=ranchu gl="Android Emulator OpenGL ES Translator (Google SwiftShader)" display=0x0@60.0Hz modes=0 maxRate=60.0Hz hdr=[] dvDecoders=0 hevcDecoders=1 av1Decoders=0
+12-07 01:16:11.359  2874  3073 I VLC/CompatProfile: device: sdk=35 soc=AOSP/ranchu hw=ranchu gl="Android Emulator OpenGL ES Translator (Google SwiftShader)" display=1080x2400@60.0Hz modes=1 maxRate=60.0Hz hdr=[] dvDecoders=0 hevcDecoders=1 av1Decoders=0
+12-07 01:16:11.360  2874  3073 I VLC/CompatProfile: profile=C/CompatGpuProfile (setting: auto) acceleration=Full vout=gles2,none resolution=1080 refreshMatching=true because 1080p panel
+12-07 01:16:11.563  2874  3073 I VLC/SubtitleFonts: System fonts: in /system/fonts [NotoSansCJK-Regular.ttc], fallback fonts for Chinese, Japanese and Korean [NotoSansCJK-Regular.ttc, NotoSerifCJK-Regular.ttc, NotoSerifHentaigana.ttf], family none, font list read true
+12-07 01:16:11.825  2874  3073 D nativeloader: Load /data/app/~~D_zakmXj-CroHTKYSpNNlQ==/io.github.bl00mingr0se.evlc.debug-xOt40mi18wyq406grVryTw==/base.apk!/lib/arm64-v8a/libvlc.so using ns clns-7 from class loader (caller=/data/app/~~D_zakmXj-CroHTKYSpNNlQ==/io.github.bl00mingr0se.evlc.debug-xOt40mi18wyq406grVryTw==/base.apk!classes19.dex): ok
+12-07 01:16:11.831  2874  3073 D nativeloader: Load /data/app/~~D_zakmXj-CroHTKYSpNNlQ==/io.github.bl00mingr0se.evlc.debug-xOt40mi18wyq406grVryTw==/base.apk!/lib/arm64-v8a/libvlcjni.so using ns clns-7 from class loader (caller=/data/app/~~D_zakmXj-CroHTKYSpNNlQ==/io.github.bl00mingr0se.evlc.debug-xOt40mi18wyq406grVryTw==/base.apk!classes19.dex): ok
+12-07 01:16:11.840  2874  3073 D VLC/JNI/VLCObject: JNI interface loaded.
+12-07 01:16:11.948  2874  3073 D VLC     : [00007ce2db50ad20/6e697274535f676e] libvlc libvlc: VLC media player - 4.0.0-dev Otto Chriek
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce2db50ad20/0] libvlc libvlc: Copyright © 1996-2026 the VideoLAN team
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce2db50ad20/0] libvlc libvlc: revision 4.0.0-dev-37544-g6672952afc
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce2db50ad20/0] libvlc libvlc: configured with ../configure  '--host=aarch64-linux-android' '--with-contrib=/builds/videolan/vlc-android/libvlcjni/vlc/contrib/aarch64-linux-android' '--prefix=/builds/videolan/vlc-android/libvlcjni/vlc/build-android-aarch64-linux-android/install/' '--disable-alsa' '--disable-caca' '--disable-dbus' '--disable-decklink' '--disable-dv1394' '--disable-faad' '--disable-fluidsynth' '--disable-goom' '--disable-jack' '--disable-libva' '--disable-linsys' '--disable-mad' '--disable-mtp' '--disable-nls' '--disable-notify' '--disable-projectm' '--disable-pulse' '--disable-qt' '--disable-samplerate' '--disable-schroedinger' '--disable-shared' '--disable-sid' '--disable-skins2' '--disable-svg' '--disable-udev' '--disable-update-check' '--disable-v4l2' '--disable-vcd' '--disable-vlc' '--disable-vlm' '--disable-vnc' '--disable-xcb' '--enable-avcodec' '--enable-avformat' '--enable-bluray' '--enable-chromecast' '--enable-dvbpsi' '--enable-fluidlite' '--enable-gles2' '--enable-gme' '--enab
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce2db50ad20/7ce15b508920] libvlc libvlc: plug-ins loaded: 464 modules
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce09421bcf0/0] libvlc generic: looking for logger module matching "any": 4 candidates
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce09421bcf0/0] libvlc generic: using logger module "android"
+12-07 01:16:11.949  2874  3073 D VLC     : [00007ce09421bcf0/c01] libvlc generic: looking for tracer module matching "none": 0 candidates
+12-07 01:16:11.950  2874  3073 D VLC     : [00007ce09421bcf0/c01] libvlc generic: no tracer modules matched with name none
+12-07 01:16:11.950  2874  3073 D VLC     : [00007ce2db50ad20/c01] libvlc libvlc: translation test: code is "C"
+12-07 01:16:11.950  2874  3073 D VLC     : [00007ce09421bca0/c01] libvlc generic: looking for keystore module matching "memory": 1 candidates
+12-07 01:16:11.950  2874  3073 D VLC     : [00007ce09421bca0/c01] libvlc generic: using keystore module "memory"
+12-07 01:16:11.950  2874  3073 D VLC     : [00007ce2db50ad20/c01] libvlc libvlc: CPU has capabilities FPU 
+12-07 01:16:12.011  2874  3073 I VLC/FontCache: fontconfig is disabled on VLC4, nothing to build
+12-07 01:16:12.011  2874  3073 I VLC/FontCache: Font cache built in 0ms, valid on disk: true
+12-07 01:16:17.525  1094  1114 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-07 01:16:17.525  1094  1114 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-07 01:16:17.603  1094  1114 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-07 01:16:17.603  1094  1114 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-07 01:16:23.102   563  1846 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:23.102   563  1846 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:23.102   563  1846 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:23.103   563  1846 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:24.669   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:24.669   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:24.669   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:24.669   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:25.347   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:25.347   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:25.347   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not
+12-07 01:16:25.347   563  1569 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10203 but it is not

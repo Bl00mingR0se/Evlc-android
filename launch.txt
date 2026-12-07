@@ -1,0 +1,5 @@
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=130ms (0ms mobile, 0ms wifi, 130ms not connected)
+    topResumedActivity=ActivityRecord{582149f u0 io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.onboarding.OnboardingActivity t8}
+  ResumedActivity: ActivityRecord{582149f u0 io.github.bl00mingr0se.evlc.debug/org.videolan.vlc.gui.onboarding.OnboardingActivity t8}
