@@ -338,7 +338,7 @@
     <string name="app_name_full">EVLC Media Player</string>
     <string name="revision">Revision</string>
     <string name="about">About</string>
-    <string name="about_evlc_text">E-VLC is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. E-VLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below.</string>
+    <string name="about_evlc_text">E-VLC is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. E-VLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below. The Milkdrop presets of the visualizer are drawn by libprojectM (the projectM project, LGPL 2.1 or later, https://github.com/projectM-visualizer/projectm).</string>
     <string name="authors">Authors</string>
     <string name="about_copyright" translatable="false">Copyright &#169; 1996&#8211;2026 VLC authors and VideoLAN. Modifications &#169; 2026 the E-VLC authors.</string>
     <string name="about_license" translatable="false">GNU General Public License v2.0 or later</string>
