@@ -22,7 +22,6 @@ package org.videolan.vlc.util
 
 import android.content.ComponentName
 import android.content.Context
-import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -39,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.EventTools
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.resources.AndroidDevices
 import org.videolan.resources.util.getFromMl
 import org.videolan.tools.AppScope
 import org.videolan.tools.Settings
@@ -60,8 +60,16 @@ import videolan.org.commontools.updateWatchNext
 private const val TAG = "VLC/TvChannels"
 private const val MAX_RECOMMENDATIONS = 3
 
+/**
+ * The TV provider (authority `android.media.tv`: the home screen channels and the Watch Next row) only exists on Android TV,
+ * from Android 8. On a phone every query to it fails with "Failed to find provider info for android.media.tv", so nothing in
+ * this file touches the provider there.
+ */
+private fun hasTvProvider() = AndroidDevices.isAndroidTv && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+
 @RequiresApi(Build.VERSION_CODES.O)
 fun setChannel(context: Context) = GlobalScope.launch(start = CoroutineStart.UNDISPATCHED) {
+    if (!hasTvProvider()) return@launch
     val channelId = withContext(Dispatchers.IO) {
         val prefs = Settings.getInstance(context)
         val name = context.getString(R.string.tv_my_new_videos)
@@ -104,11 +112,13 @@ private suspend fun updatePrograms(context: Context, channelId: Long) {
 }
 
 fun Context.launchChannelUpdate() = AppScope.launch {
+    if (!hasTvProvider()) return@launch
     val id = withContext(Dispatchers.IO) { Settings.getInstance(this@launchChannelUpdate).getLong(KEY_TV_CHANNEL_ID, -1L) }
     updatePrograms(this@launchChannelUpdate, id)
 }
 
 suspend fun insertWatchNext(context: Context, mw: MediaWrapper) {
+    if (!hasTvProvider()) return
     val desc = ProgramDesc(0L, mw.id, mw.title, mw.description,
         mw.artUri(), mw.length.toInt(), mw.time.toInt(),
         mw.width, mw.height, BuildConfig.APP_ID, mw.uri.toString())
@@ -119,20 +129,20 @@ suspend fun insertWatchNext(context: Context, mw: MediaWrapper) {
 }
 
 fun updateNextProgramAfterThumbnailGeneration(lifecycleOwner: LifecycleOwner, context: Context, mw: MediaWrapper) {
+    if (!hasTvProvider()) return
     EventTools.getInstance().lastThumb.observe(lifecycleOwner) { media ->
         lifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            var cursor: Cursor? = null
             try {
-                cursor = context.contentResolver.query(
+                // use {} closes the cursor on every path, also when a row cannot be read
+                context.contentResolver.query(
                     TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
-                    null, null)
-                cursor?.let {
-                    while (it.moveToNext()) {
-                        val wnp = WatchNextProgram.fromCursor(it)
+                    null, null
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
                         val existingProgram = WatchNextProgram.fromCursor(cursor)
                         val watchNextProgramId = cursor.getLong(0)
-                        val content = wnp.toContentValues()
-                        val contentId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID)
+                        val contentId = existingProgram.toContentValues()
+                            .getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID) ?: continue
                         if (contentId.toUri() == mw.uri && mw.uri == media.uri) {
                             val desc = ProgramDesc(
                                 0L, media.id, media.title, media.description,
@@ -143,8 +153,8 @@ fun updateNextProgramAfterThumbnailGeneration(lifecycleOwner: LifecycleOwner, co
                         }
                     }
                 }
-            } finally {
-                cursor?.close()
+            } catch (e: Exception) {
+                Log.e(TAG, "updateNextProgramAfterThumbnailGeneration: $e")
             }
         }
         EventTools.getInstance().lastThumb.removeObservers(lifecycleOwner)
@@ -152,94 +162,83 @@ fun updateNextProgramAfterThumbnailGeneration(lifecycleOwner: LifecycleOwner, co
 }
 
 suspend fun setResumeProgram(context: Context, media: MediaWrapper) {
-    var cursor: Cursor? = null
-    var isProgramPresent =  false
+    if (!hasTvProvider()) return
+    var isProgramPresent = false
     val mw = context.getFromMl { findMedia(media) }
-    try {
-        cursor = context.contentResolver.query(
-                TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
-                null, null)
-        cursor?.let {
-            while (it.moveToNext()) {
-                if (!it.isNull(1) && mw.id.toString() == cursor.getString(1)) {
-                    // Found a row that contains the matching ID
-                    isProgramPresent = true
-                    val watchNextProgramId = cursor.getLong(0)
-                    if (it.getInt(2) == 0 || mw.time == 0L ||
-                        (mw.time != 0L &&  mw.time.toDouble() / mw.length.toDouble() >= 0.95) ||
-                            mw.length < 20000) { //Row removed by user or progress null
-                        if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                            Log.e(TAG, "Delete program failed")
-                            return
-                        }
-                    } else { // Update the program
-                        val existingProgram = WatchNextProgram.fromCursor(cursor)
-                        val desc = ProgramDesc(0L, mw.id, mw.title, mw.description,
-                            mw.artUri(), mw.length.toInt(), mw.time.toInt(),
-                            mw.width, mw.height, BuildConfig.APP_ID, mw.uri.toString())
-                        updateWatchNext(context, existingProgram, desc, watchNextProgramId)
+    context.contentResolver.query(
+        TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
+        null, null
+    )?.use { cursor ->
+        while (cursor.moveToNext()) {
+            if (!cursor.isNull(1) && mw.id.toString() == cursor.getString(1)) {
+                // Found a row that contains the matching ID
+                isProgramPresent = true
+                val watchNextProgramId = cursor.getLong(0)
+                if (cursor.getInt(2) == 0 || mw.time == 0L ||
+                    (mw.time != 0L && mw.time.toDouble() / mw.length.toDouble() >= 0.95) ||
+                    mw.length < 20000) { //Row removed by user or progress null
+                    if (deleteWatchNext(context, watchNextProgramId) < 1) {
+                        Log.e(TAG, "Delete program failed")
+                        return
                     }
-                    break
+                } else { // Update the program
+                    val existingProgram = WatchNextProgram.fromCursor(cursor)
+                    val desc = ProgramDesc(0L, mw.id, mw.title, mw.description,
+                        mw.artUri(), mw.length.toInt(), mw.time.toInt(),
+                        mw.width, mw.height, BuildConfig.APP_ID, mw.uri.toString())
+                    updateWatchNext(context, existingProgram, desc, watchNextProgramId)
                 }
+                break
             }
         }
-        if (!isProgramPresent && mw.time != 0L && (mw.time.toDouble() / mw.length.toDouble() < 0.95) && mw.length > 20000) {
-            insertWatchNext(context, mw)
-        }
-    } finally {
-        cursor?.close()
     }
-
+    // The cursor is closed here, before anything is inserted
+    if (!isProgramPresent && mw.time != 0L && (mw.time.toDouble() / mw.length.toDouble() < 0.95) && mw.length > 20000) {
+        insertWatchNext(context, mw)
+    }
 }
 
 suspend fun cleanupWatchNextList(context: Context) {
-    var cursor: Cursor?
+    if (!hasTvProvider()) return
     try {
-        cursor = context.contentResolver.query(
+        context.contentResolver.query(
             TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
             null, null
-        )
-        cursor?.let {
-            while (it.moveToNext()) {
-                val wnp = WatchNextProgram.fromCursor(it)
+        )?.use { cursor ->
+            // The cursor stays open until the whole list is done: it used to be closed inside the loop, which ended the cleanup
+            // after the first program that was still valid and, after any error in a row, left the cursor open for good
+            while (cursor.moveToNext()) {
+                val content = WatchNextProgram.fromCursor(cursor).toContentValues()
                 val watchNextProgramId = cursor.getLong(0)
-                val content = wnp.toContentValues()
-                val mediaId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID).toLong()
-                val contentId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID)
-                if (contentId != null && contentId == "") {
+                val mediaId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID)?.toLongOrNull() ?: continue
+                val contentId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID) ?: continue
+                if (contentId.isEmpty()) {
                     if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                        Log.e(TAG, "Delete program failed")
+                        Log.e(TAG, "cleanupWatchNextList: Delete program failed")
                         continue
                     }
-                    val mw = context.getFromMl { getMedia(mediaId) }
-                    insertWatchNext(context, mw)
-                } else if (contentId != null) {
-                    var mw = context.getFromMl { getMedia(contentId.toUri()) }
-                    if (mw == null) {
+                    context.getFromMl { getMedia(mediaId) }?.let { insertWatchNext(context, it) }
+                } else if (context.getFromMl { getMedia(contentId.toUri()) } == null) {
+                    // The program points to a file that was removed
+                    if (deleteWatchNext(context, watchNextProgramId) < 1) {
+                        Log.e(TAG, "cleanupWatchNextList: Delete program failed")
+                    }
+                } else {
+                    // Valid content id
+                    val mediaById = context.getFromMl { getMedia(mediaId) }
+                    if (mediaById == null || mediaById.uri.toString() != contentId) {
+                        // The path from the media with mediaId and the program differ
+                        // this may be due to a medialibrary reindexing. Then delete the
+                        // program, then return the valid id for that path. A valid
+                        // program will be recreated later if needed.
                         if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                            Log.e(TAG, "Delete program failed")
+                            Log.e(TAG, "cleanupWatchNextList: Delete program failed")
                             continue
                         }
-                    } else {
-                        // Valid content id
-                        mw = context.getFromMl { getMedia(mediaId) }
-                        if (mw == null || mw.uri.toString() != contentId) {
-                            // The path from the media with mediaId and the program differ
-                            // this may be due to a medialibrary reindexing. Then delete the
-                            // program, then return the valid id for that path. A valid
-                            // program will be recreated later if needed.
-                            if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                                Log.e(TAG, "checkWatchNextId: Delete program failed")
-                                continue
-                            }
-                            mw = context.getFromMl { getMedia(contentId.toUri()) }
-                            insertWatchNext(context, mw)
-                        }
-                        cursor.close()
+                        context.getFromMl { getMedia(contentId.toUri()) }?.let { insertWatchNext(context, it) }
                     }
                 }
             }
-            cursor.close()
         }
     } catch (e: Exception) {
         Log.e(TAG, "cleanupWatchNextList: $e")
@@ -247,17 +246,15 @@ suspend fun cleanupWatchNextList(context: Context) {
 }
 
 fun deleteAllWatchNext(context: Context) {
-    val cursor: Cursor?
+    if (!hasTvProvider()) return
     try {
-        cursor = context.contentResolver.query(
+        context.contentResolver.query(
             TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
             null, null
-        )
-        cursor?.let {
-            while (it.moveToNext()) {
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
                 deleteWatchNext(context, cursor.getLong(0))
             }
-            cursor.close()
         }
     } catch (e: Exception) {
         Log.e(TAG, "deleteAllWatchNext: $e")
@@ -267,66 +264,53 @@ fun deleteAllWatchNext(context: Context) {
 // Checks wether the program has contentId (media path), and wether the media id is the right one
 // comparing paths from the media from the medialibrary and from the path from the program
 suspend fun checkWatchNextId(context: Context, id: Long): Long {
-    val cursor: Cursor?
+    if (!hasTvProvider()) return id
     try {
-        cursor = context.contentResolver.query(
+        context.contentResolver.query(
             TvContractCompat.WatchNextPrograms.CONTENT_URI, WATCH_NEXT_MAP_PROJECTION, null,
             null, null
-        )
-        cursor?.let {
-            while (it.moveToNext()) {
-                val wnp = WatchNextProgram.fromCursor(it)
-                val content = wnp.toContentValues()
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val content = WatchNextProgram.fromCursor(cursor).toContentValues()
                 val watchNextProgramId = cursor.getLong(0)
-                val mediaId =
-                    content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID)
-                        .toLong()
-                if (mediaId == id) {
-                    val contentId =
-                        content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID)
-                    if (contentId != null && contentId == "") {
-                        // delete the program if there is no content id. If the id is valid and the
-                        // media is played, then a new program with correct parameters will be
-                        // created if playback is exited before the end.
+                val mediaId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID)?.toLongOrNull() ?: continue
+                if (mediaId != id) continue
+                val contentId = content.getAsString(TvContractCompat.PreviewPrograms.COLUMN_CONTENT_ID) ?: return id
+                if (contentId.isEmpty()) {
+                    // delete the program if there is no content id. If the id is valid and the
+                    // media is played, then a new program with correct parameters will be
+                    // created if playback is exited before the end.
+                    if (deleteWatchNext(context, watchNextProgramId) < 1) {
+                        Log.e(TAG, "checkWatchNextId: Delete program failed")
+                    }
+                    return id
+                }
+                if (context.getFromMl { getMedia(contentId.toUri()) } == null) {
+                    // There is a content id but it points to a file that was removed
+                    if (deleteWatchNext(context, watchNextProgramId) < 1) {
+                        Log.e(TAG, "checkWatchNextId: Delete program failed")
+                        return id
+                    }
+                } else {
+                    // Valid content id
+                    val mediaById = context.getFromMl { getMedia(mediaId) }
+                    var newId = id
+                    if (mediaById == null || mediaById.uri.toString() != contentId) {
+                        // The path from the media with mediaId and the program differ
+                        // this may be due to a medialibrary reindexing. Then delete the
+                        // program, then return the valid id for that path. A valid
+                        // program will be recreated later if needed.
                         if (deleteWatchNext(context, watchNextProgramId) < 1) {
                             Log.e(TAG, "checkWatchNextId: Delete program failed")
                         }
-                        cursor.close()
-                        return id
-                    } else {
-                        var mw = context.getFromMl { getMedia(contentId.toUri()) }
-                        if (mw == null) {
-                            // There is a content id but it points to a file that was removed
-                            if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                                Log.e(TAG, "checkWatchNextId: Delete program failed")
-                                cursor.close()
-                                return id
-                            }
-                        } else {
-                            // Valid content id
-                            mw = context.getFromMl { getMedia(mediaId) }
-                            var newId = id
-                            if (mw == null || mw.uri.toString() != contentId) {
-                                // The path from the media with mediaId and the program differ
-                                // this may be due to a medialibrary reindexing. Then delete the
-                                // program, then return the valid id for that path. A valid
-                                // program will be recreated later if needed.
-                                if (deleteWatchNext(context, watchNextProgramId) < 1) {
-                                    Log.e(TAG, "checkWatchNextId: Delete program failed")
-                                }
-                                mw = context.getFromMl { getMedia(contentId.toUri()) }
-                                newId = mw.id
-                            }
-                            cursor.close()
-                            return newId
-                        }
+                        newId = context.getFromMl { getMedia(contentId.toUri()) }?.id ?: id
                     }
+                    return newId
                 }
             }
-            cursor.close()
         }
     } catch (e: Exception) {
-        Log.e(TAG, "checkWatchNextList: $e")
+        Log.e(TAG, "checkWatchNextId: $e")
     }
     return id
 }

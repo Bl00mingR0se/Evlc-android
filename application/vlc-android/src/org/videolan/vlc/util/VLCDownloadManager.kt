@@ -141,28 +141,26 @@ object VLCDownloadManager: BroadcastReceiver(), DefaultLifecycleObserver {
 
     private fun getDownloadPath(subtitleItem: SubtitleItem) = "VLC/${subtitleItem.movieReleaseName}_${subtitleItem.fileName}.zip"
 
+    /**
+     * Reads the status and the local path of a download. The cursor of the DownloadManager is closed on every path (it was
+     * never closed before), and an unknown download or a missing column is reported as a failed download instead of a crash.
+     */
     private fun getDownloadState(downloadId: Long): Pair<Int, String> {
-        val query = DownloadManager.Query()
-        query.setFilterById(downloadId)
-        val cursor = downloadManager.query(query)
-        cursor.moveToFirst()
-        val reasonIndex = cursor.getColumnIndex(DownloadManager.COLUMN_REASON)
-        val reason = cursor.getInt(reasonIndex)
-        if (BuildConfig.DEBUG) Log.d("VLCDownloadManager", "Reason: $reason")
+        val failed = Pair(DownloadManager.STATUS_FAILED, "")
+        val query = DownloadManager.Query().setFilterById(downloadId)
+        return downloadManager.query(query)?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use failed
 
+            val reasonIndex = cursor.getColumnIndex(DownloadManager.COLUMN_REASON)
+            if (BuildConfig.DEBUG && reasonIndex != -1) Log.d("VLCDownloadManager", "Reason: ${cursor.getInt(reasonIndex)}")
 
-        val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+            val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+            val status = if (statusIndex != -1) cursor.getInt(statusIndex) else DownloadManager.STATUS_FAILED
 
-        val status = if (statusIndex != -1)
-            cursor.getInt(statusIndex)
-        else DownloadManager.STATUS_FAILED
-
-        val localUriIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
-        val localUri = if (localUriIndex != -1)
-            cursor.getString(localUriIndex)
-        else ""
-
-        return Pair(status, if (localUri != null) localUri.toUri().path!! else "")
+            val localUriIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+            val localUri = if (localUriIndex != -1) cursor.getString(localUriIndex) else null
+            Pair(status, localUri?.toUri()?.path.orEmpty())
+        } ?: failed
     }
 }
 
