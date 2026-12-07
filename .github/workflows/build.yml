@@ -157,23 +157,37 @@ jobs:
             gradle-downloads-${{ runner.os }}-
 
       # Cloud DVR sign-in: the values come from GitHub (Settings, Secrets and variables, Actions), never from the source
-      # files: the secret EVLC_GOOGLE_CLIENT_SECRET, and the variables EVLC_GOOGLE_CLIENT_ID and EVLC_MS_CLIENT_ID (the IDs
-      # may also be in gradle.properties). They reach Gradle as the properties evlcGoogleClientSecret, evlcGoogleClientId
-      # and evlcMicrosoftClientId, and only when there is a value: without one the build is the same, and that sign-in is
-      # reported as not set up on the Cloud DVR screen.
+      # files. Google: paste the whole file that Google Cloud Console lets you download into the secret
+      # EVLC_GOOGLE_CLIENT_JSON, or give the secret EVLC_GOOGLE_CLIENT_SECRET (and the variable EVLC_GOOGLE_CLIENT_ID, which
+      # may also be in gradle.properties). Microsoft: the variable EVLC_MS_CLIENT_ID. They reach Gradle as the properties
+      # evlcGoogleClientId, evlcGoogleClientSecret and evlcMicrosoftClientId, and only when there is a value: without one
+      # the build is the same, and that sign-in is reported as not set up on the Cloud DVR screen.
       - name: Cloud DVR sign-in values (optional)
         env:
+          GOOGLE_CLIENT_JSON: ${{ secrets.EVLC_GOOGLE_CLIENT_JSON }}
           GOOGLE_CLIENT_ID: ${{ vars.EVLC_GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.EVLC_GOOGLE_CLIENT_SECRET }}
           MICROSOFT_CLIENT_ID: ${{ vars.EVLC_MS_CLIENT_ID }}
         run: |
           set -eu
+          # The whole Google client file: the two values are read from it. (GitHub masks a secret that holds a file as a
+          # whole only, so the values taken from it are masked one by one in hand_over below.)
+          if [ -n "$(printf '%s' "$GOOGLE_CLIENT_JSON" | tr -d '[:space:]')" ]; then
+            if parsed="$(printf '%s' "$GOOGLE_CLIENT_JSON" | python3 -I .github/scripts/read-google-client.py)"; then
+              GOOGLE_CLIENT_ID="$(printf '%s\n' "$parsed" | sed -n 1p)"
+              GOOGLE_CLIENT_SECRET="$(printf '%s\n' "$parsed" | sed -n 2p)"
+              echo "EVLC_GOOGLE_CLIENT_JSON is set: the Google client ID and secret are taken from it"
+            else
+              echo "::warning::EVLC_GOOGLE_CLIENT_JSON is not the file that Google Cloud Console lets you download; it is ignored"
+            fi
+          fi
           hand_over() {   # <name in GitHub> <value> <Gradle property>
             local value
             value="$(printf '%s' "$2" | tr -d '[:space:]')"
             if [ -z "$value" ]; then
               echo "$1 is not set in GitHub"
             elif printf '%s' "$value" | grep -Eq '^[A-Za-z0-9._~-]+$'; then
+              echo "::add-mask::$value"
               echo "ORG_GRADLE_PROJECT_$3=$value" >> "$GITHUB_ENV"
               echo "$1 is set (${#value} characters)"
             else
