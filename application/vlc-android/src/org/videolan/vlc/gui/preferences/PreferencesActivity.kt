@@ -51,6 +51,9 @@ import org.videolan.vlc.gui.preferences.search.PreferenceSearchActivity
 import org.videolan.vlc.widget.utils.refreshAllWidgets
 
 const val EXTRA_PREF_END_POINT = "extra_pref_end_point"
+
+/** Set to open the Recording and Cloud DVR screen straight away, on top of the list of settings (see RecordingSetup.openSettings) */
+const val EXTRA_OPEN_RECORDING = "extra_open_recording"
 class PreferencesActivity : BaseActivity() {
 
     private val searchRequestCode = 167
@@ -76,6 +79,13 @@ class PreferencesActivity : BaseActivity() {
             supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_placeholder, PreferencesFragment().apply { if (intent.hasExtra(EXTRA_PREF_END_POINT)) arguments = bundleOf(EXTRA_PREF_END_POINT to intent.parcelable(EXTRA_PREF_END_POINT)) })
                     .commit()
+            if (intent.getBooleanExtra(EXTRA_OPEN_RECORDING, false)) {
+                // On top of the list of settings, so that back goes to the list
+                supportFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_placeholder, PreferencesCloudDvr())
+                        .addToBackStack("main")
+                        .commit()
+            }
         }
         mAppBarLayout = findViewById(R.id.appbar)
         mAppBarLayout!!.post { ViewCompat.setElevation(mAppBarLayout!!, resources.getDimensionPixelSize(R.dimen.default_appbar_elevation).toFloat()) }

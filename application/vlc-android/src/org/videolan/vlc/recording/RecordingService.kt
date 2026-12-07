@@ -387,6 +387,15 @@ class RecordingService : Service() {
          * @param endsAt when to stop (milliseconds since the epoch), 0 to record until it is stopped
          */
         fun start(context: Context, uri: String, channel: String, title: String, endsAt: Long) {
+            if (!RecordingSetup.isDone(context)) {
+                // Recording is only available once the user chose where recordings go. The guide does not offer it before,
+                // so this is a show that was scheduled before the folder or the account was removed.
+                Log.w(TAG, "Not recording $channel: no recordings folder or cloud account is set up")
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(context.applicationContext, R.string.recording_setup_toast, Toast.LENGTH_LONG).show()
+                }
+                return
+            }
             val intent = Intent(context, RecordingService::class.java)
                     .setAction(ACTION_START)
                     .putExtra(EXTRA_URI, uri)

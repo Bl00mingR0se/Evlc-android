@@ -42,9 +42,17 @@ class RecordingFolderPicker : BaseHeadlessFragment() {
             appContext.contentResolver.takePersistableUriPermission(
                     folder, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         } catch (e: Exception) {
+            // The folder would stop working at the next restart of the phone, and recording is only available for a folder
+            // that works (see RecordingSetup): it is not used
             Log.w(TAG, "Could not keep access to $folder", e)
+            Toast.makeText(appContext, R.string.record_folder_no_access, Toast.LENGTH_LONG).show()
+            exit()
+            return
         }
+        val previous = RecordingDestination.getFolder(appContext)
         RecordingDestination.setFolder(appContext, folder)
+        // The system keeps only a limited number of folders: the one that is replaced is given back
+        if (previous != null && previous != folder) RecordingDestination.release(appContext, previous)
         Toast.makeText(appContext, appContext.getString(R.string.record_folder_saved, RecordingDestination.describe(appContext)), Toast.LENGTH_LONG).show()
         exit()
     }

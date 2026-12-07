@@ -62,10 +62,12 @@ object RecordingManager {
 
     /**
      * Starts recording [media]. It only applies once the playback of [media] is restarted.
-     * @return null when [media] can't be recorded or there is no place to write the recording
+     * @return null when [media] can't be recorded, the user did not set up where recordings go (see [RecordingSetup]),
+     * or there is no place to write the recording
      */
     fun start(context: Context, media: MediaWrapper): Session? {
         if (!canRecord(media)) return null
+        if (!RecordingSetup.isDone(context)) return null
         val dir = recordingsDir(context) ?: return null
         val now = System.currentTimeMillis()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now))

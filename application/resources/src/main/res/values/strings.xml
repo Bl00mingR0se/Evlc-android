@@ -1582,6 +1582,20 @@
     <string name="record_toast_scheduled">%1$s will be recorded at %2$s</string>
     <string name="record_toast_cancelled">Scheduled recording cancelled</string>
     <string name="guide_marker_scheduled">Scheduled</string>
+    <!-- Recording and the DVR browser only exist once a recordings folder, Google Drive or OneDrive is set up -->
+    <string name="recording_setup_title">Set up recording first</string>
+    <string name="recording_setup_message">Recording stays off until you choose where recordings go: a folder on this phone, or your Google Drive or OneDrive. You do that in the settings, under Recording and Cloud DVR.</string>
+    <string name="recording_setup_open">Open settings</string>
+    <string name="recording_setup_toast">Recording is not set up. Choose a folder, Google Drive or OneDrive in the settings.</string>
+    <string name="record_folder_no_access">E-VLC could not keep access to that folder. Choose it again, or pick another folder.</string>
+    <string name="recording_status_title">Recording</string>
+    <string name="recording_status_off">Off. Choose a recordings folder, or sign in to Google Drive or OneDrive and turn on the copy to the cloud. Until then recording and the DVR browser are not available.</string>
+    <string name="recording_status_on">On. Recording and the DVR browser are available.</string>
+    <string name="recording_folder_none">Not set. Tap to choose a folder</string>
+    <string name="recording_folder_set">%1$s. Tap to change it or to stop using it</string>
+    <string name="recording_folder_lost">E-VLC lost access to %1$s. Tap to choose the folder again</string>
+    <string name="recording_folder_choose_another">Choose another folder</string>
+    <string name="recording_folder_remove">Stop using this folder</string>
     <string name="permission_list_needed">Access to your media is needed to play this list. Allow it, then try again.</string>
     <string name="scan_quarantine_title">Quarantined media files</string>
     <string name="scan_quarantine_none">None. A file that crashes the library scan twice in a row is listed here</string>
@@ -1603,7 +1617,7 @@
     <string name="hardware_decoding_failed_software">Hardware decoding failed. Trying software decoding.</string>
 
     <!-- Cloud DVR: the recordings are copied to Google Drive or OneDrive and shared between phones -->
-    <string name="cloud_dvr_title">Cloud DVR</string>
+    <string name="cloud_dvr_title">Recording and Cloud DVR</string>
     <string name="cloud_dvr_enable_title">Copy recordings to the cloud</string>
     <string name="cloud_dvr_enable_summary">Finished recordings go to a folder called EVLC DVR in your Google Drive or OneDrive, with a list of them, so that E-VLC on your other phones finds the same library</string>
     <string name="cloud_dvr_account_title">Account</string>

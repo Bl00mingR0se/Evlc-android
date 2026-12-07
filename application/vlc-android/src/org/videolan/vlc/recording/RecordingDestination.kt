@@ -3,10 +3,12 @@ package org.videolan.vlc.recording
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.util.Log
 import androidx.core.content.edit
 import org.videolan.tools.Settings
 import java.io.File
@@ -18,7 +20,9 @@ import java.io.IOException
  */
 object RecordingDestination {
 
-    private const val KEY_FOLDER = "recordings_folder_uri"
+    /** The setting that holds the folder picked by the user, for the screens that follow it */
+    const val KEY_FOLDER = "recordings_folder_uri"
+    private const val TAG = "VLC/RecordingDestination"
     private const val MIME_TYPE = "video/mp2t"
     private const val DEFAULT_FOLDER = "Movies/E-VLC"
 
@@ -28,6 +32,23 @@ object RecordingDestination {
 
     fun setFolder(context: Context, folder: Uri?) {
         Settings.getInstance(context).edit { putString(KEY_FOLDER, folder?.toString()) }
+    }
+
+    /** Stops using the picked folder: what is recorded next goes to the default folder, and the right to write to the folder is given back */
+    fun clear(context: Context) {
+        val folder = getFolder(context)
+        setFolder(context, null)
+        if (folder != null) release(context, folder)
+    }
+
+    /** Gives back the right to use [folder]: the system keeps only a limited number of them */
+    fun release(context: Context, folder: Uri) {
+        try {
+            context.contentResolver.releasePersistableUriPermission(
+                    folder, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not give back the access to $folder", e)
+        }
     }
 
     /** A name for the folder, for the screens that show it */

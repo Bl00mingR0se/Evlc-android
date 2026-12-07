@@ -4,6 +4,18 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:key="cloud_dvr_screen"
         android:title="@string/cloud_dvr_title">
+    <!-- Recording and the DVR browser are only available once a folder, Google Drive or OneDrive is set up (RecordingSetup) -->
+    <Preference
+            android:key="recording_status"
+            android:selectable="false"
+            android:summary="@string/recording_status_off"
+            android:title="@string/recording_status_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="recording_folder"
+            android:summary="@string/recording_folder_none"
+            android:title="@string/record_folder_title"
+            app:singleLineTitle="false" />
     <CheckBoxPreference
             android:defaultValue="false"
             android:key="cloud_dvr_enabled"

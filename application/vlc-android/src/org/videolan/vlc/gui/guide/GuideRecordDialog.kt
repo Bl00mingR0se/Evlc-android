@@ -14,6 +14,7 @@ import org.videolan.vlc.guide.Programme
 import org.videolan.vlc.recording.BackgroundRecordings
 import org.videolan.vlc.recording.RecordingSchedule
 import org.videolan.vlc.recording.RecordingService
+import org.videolan.vlc.recording.RecordingSetup
 
 /**
  * What a long press on a channel of the guide offers: record the channel now, or pick one of its next shows.
@@ -27,6 +28,11 @@ object GuideRecordDialog {
     private class Row(val title: String, val detail: String, val onClick: () -> Unit)
 
     fun show(context: Context, channel: GuideChannel, programmes: List<Programme>) {
+        // Recording is only available once the user chose, in the settings, where the recordings go
+        if (!RecordingSetup.isDone(context)) {
+            RecordingSetup.showRequired(context)
+            return
+        }
         val now = System.currentTimeMillis()
         val running = BackgroundRecordings.forUri(channel.url)
         val rows = ArrayList<Row>()

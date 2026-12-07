@@ -50,6 +50,7 @@ import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.recording.RecordingDestination
 import org.videolan.vlc.recording.RecordingManager
+import org.videolan.vlc.recording.RecordingSetup
 import org.videolan.vlc.util.TextUtils
 import org.videolan.vlc.util.getScreenHeight
 import org.videolan.vlc.util.isTalkbackIsEnabled
@@ -115,8 +116,12 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         service.currentMediaWrapper?.let { media ->
             if (!isChromecast && RecordingManager.canRecord(media)) {
                 val recording = RecordingManager.isRecordingFor(media)
-                options.add(PlayerOption(ID_RECORD, R.drawable.ic_record, res.getString(if (recording) R.string.record_stop else R.string.record_start)))
-                options.add(PlayerOption(ID_RECORD_FOLDER, R.drawable.ic_folder, res.getString(R.string.record_folder_title)))
+                // Recording only exists once the user chose, in the settings, where the recordings go (a recording that
+                // is already running can always be stopped)
+                if (recording || RecordingSetup.isDone(activity)) {
+                    options.add(PlayerOption(ID_RECORD, R.drawable.ic_record, res.getString(if (recording) R.string.record_stop else R.string.record_start)))
+                    options.add(PlayerOption(ID_RECORD_FOLDER, R.drawable.ic_folder, res.getString(R.string.record_folder_title)))
+                }
             }
         }
         if (video) {

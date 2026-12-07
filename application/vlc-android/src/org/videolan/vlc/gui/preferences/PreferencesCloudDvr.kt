@@ -30,13 +30,19 @@ import org.videolan.vlc.cloud.GoogleAuth
 import org.videolan.vlc.cloud.GoogleDeviceCode
 import org.videolan.vlc.cloud.MicrosoftAuth
 import org.videolan.vlc.cloud.NeedsLinkException
+import org.videolan.vlc.gui.helpers.hf.RecordingFolderPicker.Companion.pickRecordingFolder
+import org.videolan.vlc.recording.RecordingDestination
+import org.videolan.vlc.recording.RecordingSetup
 
 /**
- * Settings, Cloud DVR: turn the copy of the recordings to Google Drive or OneDrive on, sign in to the account, and
- * check the shared folder. What it all does is in [CloudDvr].
+ * Settings, Recording and Cloud DVR: choose the folder the recordings are saved to, or turn the copy of the recordings
+ * to Google Drive or OneDrive on, sign in to the account, and check the shared folder. Recording and the DVR browser
+ * are only available once one of them is set up ([RecordingSetup]). What the cloud part does is in [CloudDvr].
  */
 class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private lateinit var statusPreference: Preference
+    private lateinit var folderPreference: Preference
     private lateinit var enablePreference: CheckBoxPreference
     private lateinit var accountPreference: Preference
     private lateinit var checkPreference: Preference
@@ -50,6 +56,8 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
 
     override fun onCreatePreferences(bundle: Bundle?, s: String?) {
         super.onCreatePreferences(bundle, s)
+        statusPreference = findPreference(KEY_STATUS)!!
+        folderPreference = findPreference(KEY_FOLDER_ROW)!!
         enablePreference = findPreference(CloudDvr.KEY_ENABLED)!!
         accountPreference = findPreference(KEY_ACCOUNT_ROW)!!
         checkPreference = findPreference(KEY_CHECK)!!
@@ -78,11 +86,12 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         // Switched off: the uploads that are queued or under way stop
         if (key == CloudDvr.KEY_ENABLED && !CloudDvr.isEnabled(requireContext())) CloudUploader.cancelAll(requireContext())
-        if (key == CloudDvr.KEY_ENABLED || key == CloudDvr.KEY_PROVIDER || key == CloudDvr.KEY_ACCOUNT) refresh()
+        if (key == CloudDvr.KEY_ENABLED || key == CloudDvr.KEY_PROVIDER || key == CloudDvr.KEY_ACCOUNT || key == RecordingDestination.KEY_FOLDER) refresh()
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
+            KEY_FOLDER_ROW -> chooseFolder()
             KEY_ACCOUNT_ROW -> if (CloudDvr.isLinked(requireContext())) askToSignOut() else chooseService()
             KEY_CHECK -> checkFolder()
             KEY_SETUP -> showSetupInformation()
@@ -103,6 +112,33 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
         }
         val enabled = CloudDvr.isEnabled(app)
         if (enablePreference.isChecked != enabled) enablePreference.isChecked = enabled
+        folderPreference.summary = when {
+            RecordingSetup.hasFolder(app) -> getString(R.string.recording_folder_set, RecordingDestination.describe(app))
+            RecordingDestination.getFolder(app) != null -> getString(R.string.recording_folder_lost, RecordingDestination.describe(app))
+            else -> getString(R.string.recording_folder_none)
+        }
+        statusPreference.summary = getString(if (RecordingSetup.isDone(app)) R.string.recording_status_on else R.string.recording_status_off)
+    }
+
+    /** Opens the folder picker. When a folder is already set, asks first whether to choose another one or to stop using it. */
+    private fun chooseFolder() {
+        val app = requireContext().applicationContext
+        if (RecordingDestination.getFolder(app) == null) {
+            requireActivity().pickRecordingFolder()
+            return
+        }
+        val choices = arrayOf(getString(R.string.recording_folder_choose_another), getString(R.string.recording_folder_remove))
+        android.app.AlertDialog.Builder(requireActivity())
+                .setTitle(RecordingDestination.describe(app))
+                .setItems(choices) { _, which ->
+                    if (which == 0) {
+                        requireActivity().pickRecordingFolder()
+                    } else {
+                        RecordingDestination.clear(app)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
     }
 
     /** Asks which service to sign in to, then starts that sign-in */
@@ -289,6 +325,8 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
     }
 
     private companion object {
+        const val KEY_STATUS = "recording_status"
+        const val KEY_FOLDER_ROW = "recording_folder"
         const val KEY_ACCOUNT_ROW = "cloud_dvr_account"
         const val KEY_CHECK = "cloud_dvr_check"
         const val KEY_SETUP = "cloud_dvr_setup"
