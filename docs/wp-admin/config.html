@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Environment Configuration - Node Settings</title>
+    <style>
+        body { font-family: monospace; background: #121417; color: #c9d1d9; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #161b22; border: 1px solid #30363d; padding: 20px; }
+        .nav { border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
+        .nav a { color: #58a6ff; text-decoration: none; margin-right: 15px; }
+        .nav a:hover { text-decoration: underline; }
+        .panel { background: #0d1117; border: 1px solid #30363d; padding: 15px; margin-bottom: 15px; }
+        .btn { background: #1f6feb; color: #ffffff; border: none; padding: 8px 14px; cursor: pointer; font-family: monospace; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td, th { border: 1px solid #30363d; padding: 8px; text-align: left; }
+        .warn { color: #d29922; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Environment Configuration // Gateway Parameters</h2>
+        <div class="nav">
+            <a href="admin.html?tab=overview&verify=1">Overview</a>
+            <a href="admin.html?tab=users&role=superuser">User Permissions</a>
+            <a href="admin.html?tab=webhooks&state=enabled">Webhook Secrets</a>
+            <a href="admin.html?tab=export&format=json">Export Dump</a>
+        </div>
+
+        <div class="panel">
+            <p class="warn">[NOTICE] Configuration locked by upstream policy. Re-verify credentials in Admin Console to unlock.</p>
+            <table>
+                <tr><th>Parameter</th><th>Current Value</th><th>Action</th></tr>
+                <tr><td>ORIGIN_VERIFY_KEY</td><td>••••••••••••••••</td><td><a href="admin.html?edit=origin_key" style="color:#58a6ff;">Rotate Key</a></td></tr>
+                <tr><td>DB_REPLICA_URI</td><td>postgres://internal-node-04:5432</td><td><a href="admin.html?edit=db_uri" style="color:#58a6ff;">Test Connection</a></td></tr>
+                <tr><td>DEBUG_MODE</td><td>ENABLED (Verbose)</td><td><a href="admin.html?edit=debug" style="color:#58a6ff;">View Stack Trace</a></td></tr>
+            </table>
+        </div>
+
+        <form action="admin.html" method="GET">
+            <input type="hidden" name="sync_token" value="pending_validation">
+            <button type="submit" class="btn">Sync Changes &amp; Return to Console</button>
+        </form>
+    </div>
+</body>
+</html>
