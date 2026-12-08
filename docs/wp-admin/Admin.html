@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <title>System Administration - Control Panel</title>
+    <style>
+        body { font-family: monospace; background: #121417; color: #c9d1d9; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #161b22; border: 1px solid #30363d; padding: 20px; }
+        .nav { border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
+        .nav a { color: #58a6ff; text-decoration: none; margin-right: 15px; }
+        .nav a:hover { text-decoration: underline; }
+        .panel { background: #0d1117; border: 1px solid #30363d; padding: 15px; margin-bottom: 15px; }
+        .btn { background: #238636; color: #ffffff; border: none; padding: 8px 14px; cursor: pointer; font-family: monospace; }
+        input { background: #161b22; border: 1px solid #30363d; color: #c9d1d9; padding: 6px; width: 250px; margin-bottom: 10px; }
+        .status { color: #3fb950; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Internal Gateway // Admin Console v2.4.1</h2>
+        <div class="nav">
+            <a href="config.html?view=network&session=active">Network Config</a>
+            <a href="config.html?view=keys&auth=pending">API Keys &amp; Tokens</a>
+            <a href="config.html?view=database&node=primary">Database Nodes</a>
+            <a href="config.html?view=logs&level=debug">Audit Logs</a>
+        </div>
+
+        <div class="panel">
+            <p class="status">[OK] Node cluster synchronized. Elevated session required for write access.</p>
+            <form action="config.html" method="GET">
+                <input type="hidden" name="escalate" value="true">
+                <label>Operator ID:</label><br>
+                <input type="text" name="operator" placeholder="admin_root"><br>
+                <label>Session Passphrase:</label><br>
+                <input type="password" name="passphrase" placeholder="••••••••••••"><br>
+                <button type="submit" class="btn">Authenticate &amp; Load Config</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <strong>Recent System Endpoints:</strong>
+            <ul>
+                <li><a href="config.html?endpoint=backup_sync" style="color:#8b949e;">/var/www/internal/backup_sync.sh</a></li>
+                <li><a href="config.html?endpoint=env_vars" style="color:#8b949e;">/etc/gateway/.env.production</a></li>
+                <li><a href="config.html?endpoint=ssl_certs" style="color:#8b949e;">/opt/certs/origin_pull.pem</a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
