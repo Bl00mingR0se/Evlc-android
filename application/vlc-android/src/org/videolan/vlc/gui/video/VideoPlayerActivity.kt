@@ -410,6 +410,15 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         }
     }
 
+    /**
+     * Tells libvlc about the size that the video surface has now. The window of a picture in picture is resized after the
+     * system tells that the mode changed, so the surface has its new size a moment later than that call: asking once more
+     * then keeps the picture from staying black or at the size of the full screen.
+     */
+    private val refreshSurfacesRunnable = Runnable {
+        if (!isFinishing && !isDestroyed) service?.mediaplayer?.takeUnless { it.isReleased }?.updateVideoSurfaces()
+    }
+
     private val switchAudioRunnable = Runnable {
         if (displayManager.isPrimary && service?.hasMedia() == true && service?.videoTracksCount == 0) {
             Log.i(TAG, "Video track lost, switching to audio")
@@ -1039,6 +1048,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(refreshSurfacesRunnable)
         playlistModel?.run {
             dataset.removeObserver(playlistObserver)
             onCleared()
@@ -1844,7 +1854,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode)
         service?.isInPiPMode?.value = isInPictureInPictureMode
-        service?.mediaplayer?.updateVideoSurfaces()
+        service?.mediaplayer?.takeUnless { it.isReleased }?.updateVideoSurfaces()
+        handler.removeCallbacks(refreshSurfacesRunnable)
+        handler.postDelayed(refreshSurfacesRunnable, PIP_SURFACE_REFRESH_MS)
     }
 
     internal fun sendMouseEvent(action: Int, x: Int, y: Int) {
@@ -2671,6 +2683,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     companion object {
 
         private const val TAG = "VLC/VideoPlayerActivity"
+
+        /** How long after a change of the picture in picture mode the size of the video surface is told to libvlc again */
+        private const val PIP_SURFACE_REFRESH_MS = 300L
 
         private val ACTION_RESULT = "player.result".buildPkgString()
         private const val EXTRA_POSITION = "extra_position"
