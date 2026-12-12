@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
+import android.util.Log
 import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.core.net.toUri
@@ -27,8 +28,11 @@ import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
+import org.videolan.vlc.util.TagText
 import java.util.WeakHashMap
 import kotlin.math.absoluteValue
+
+private const val TAG = "VLC/PlayerController"
 
 /** How long the release of a libvlc player waits for the calls that are running on it, see [NativeReleaseGuard.awaitIdle] */
 private const val NATIVE_CALLS_WAIT_MS = 500L
@@ -447,8 +451,24 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         if (id == IMedia.Meta.Publisher) return false
         // The tags are read from the media that the player holds, through JNI: the release of that player waits until the read is over,
         // and no read starts on a player that is being released (the title of a radio changes at any time, also while it is replaced)
-        if (mw != null) withPlayer(Unit) { mw.updateMeta(it) }
+        if (mw != null) withPlayer(Unit) {
+            try {
+                mw.updateMeta(it)
+            } catch (e: RuntimeException) {
+                // libvlc throws when the media was released while its tags were read: they are read again at the next change
+                Log.w(TAG, "Unable to read the tags of the media", e)
+            }
+        }
         return id != IMedia.Meta.NowPlaying || mw?.nowPlaying !== null
+    }
+
+    /** The video track that plays now, null when there is none or when it is not known */
+    internal fun currentVideoTrack(): IMedia.VideoTrack? = withPlayer<IMedia.VideoTrack?>(null) { mp ->
+        try {
+            mp.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack
+        } catch (e: RuntimeException) {
+            null
+        }
     }
 
     /**
@@ -460,19 +480,10 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      * @param trim true for the tags that are shown without the spaces around them
      * @return the text, null when there is none or when the media can not be read
      */
-    /** The video track that plays now, null when there is none or when it is not known */
-    internal fun currentVideoTrack(): IMedia.VideoTrack? = withPlayer<IMedia.VideoTrack?>(null) { mp ->
-        try {
-            mp.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack
-        } catch (e: RuntimeException) {
-            null
-        }
-    }
-
     internal fun currentTag(id: Int, trim: Boolean): String? = withPlayer<String?>(null) { mp ->
         val media = mp.media ?: return@withPlayer null
         try {
-            val text = MediaWrapper.cleanMeta(media.getMeta(id, true))
+            val text = TagText.clean(media.getMeta(id, true))
             if (trim) text?.trim() else text
         } catch (e: RuntimeException) {
             null
