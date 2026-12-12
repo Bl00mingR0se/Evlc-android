@@ -460,6 +460,15 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      * @param trim true for the tags that are shown without the spaces around them
      * @return the text, null when there is none or when the media can not be read
      */
+    /** The video track that plays now, null when there is none or when it is not known */
+    internal fun currentVideoTrack(): IMedia.VideoTrack? = withPlayer<IMedia.VideoTrack?>(null) { mp ->
+        try {
+            mp.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack
+        } catch (e: RuntimeException) {
+            null
+        }
+    }
+
     internal fun currentTag(id: Int, trim: Boolean): String? = withPlayer<String?>(null) { mp ->
         val media = mp.media ?: return@withPlayer null
         try {

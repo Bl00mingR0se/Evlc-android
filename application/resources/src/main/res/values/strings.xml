@@ -1668,6 +1668,7 @@
     <string name="dv_bridge_standard_player">Standard player</string>
     <string name="dv_bridge_fallback">Dolby Vision playback was not possible here. Using the standard player.</string>
     <string name="hardware_decoding_failed_software">Hardware decoding failed. Trying software decoding.</string>
+    <string name="av1_software_decoding">This AV1 video is too demanding for the hardware decoder of this device. Using software decoding.</string>
 
     <!-- Cloud DVR: the recordings are copied to Google Drive or OneDrive and shared between phones -->
     <string name="cloud_dvr_title">Recording and Cloud DVR</string>

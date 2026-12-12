@@ -283,6 +283,39 @@ object PlaybackProfileResolver {
         return AccelerationChoice(device.acceleration, false, device.reason)
     }
 
+    // ---- AV1
+
+    /**
+     * Why an AV1 stream should be played by software (dav1d) and not by the hardware, or null to leave libvlc's choice.
+     * Only for a device that has hardware AV1 decoders (a device without any is already played by dav1d), and when none of them
+     * takes this picture size and rate as it declares itself: libvlc opens such a stream with the hardware decoder all the same on
+     * some chips, and the picture drops frames. A decoder that declares more than it does cannot be found out from here.
+     * The setting of the hardware acceleration wins when it was changed from automatic.
+     *
+     * @param frameRate the pictures a second, 0 when it is not known
+     */
+    fun av1SoftwareReason(context: Context, prefs: SharedPreferences, width: Int, height: Int, frameRate: Float): String? {
+        val userValue = try {
+            Integer.parseInt(prefs.getString(KEY_HARDWARE_ACCELERATION, "$HW_AUTOMATIC")!!)
+        } catch (e: Exception) {
+            HW_AUTOMATIC
+        }
+        if (userValue != HW_AUTOMATIC) return null
+        val reason = av1SoftwareReason(DeviceCapabilityParser.get(context), width, height, frameRate)
+        if (reason != null) Log.i(TAG, "AV1: $reason")
+        return reason
+    }
+
+    internal fun av1SoftwareReason(caps: DeviceCapabilities, width: Int, height: Int, frameRate: Float): String? {
+        val decoders = caps.decoders(DeviceCapabilityParser.MIME_AV1)
+        if (decoders.isEmpty()) return null
+        // a decoder whose limits could not be read is not held against this stream: libvlc's choice stays
+        if (decoders.any { it.maxWidth <= 0 || it.maxHeight <= 0 || (it.supportsSize(width, height) && it.supportsPixelRate(width, height, frameRate)) }) return null
+        val best = decoders.maxByOrNull { it.maxWidth.toLong() * it.maxHeight.toLong() }
+        return "no hardware AV1 decoder takes ${width}x$height at ${"%.1f".format(Locale.ROOT, frameRate)} fps" +
+                (best?.let { " (the biggest, ${it.name}, declares ${it.maxWidth}x${it.maxHeight} at ${it.maxFrameRate} fps)" } ?: "")
+    }
+
     // ---- refresh rate
 
     /** Should the refresh rate of the screen follow the frame rate of the video? On unless the standard profile is chosen, by default on the compatibility one. */

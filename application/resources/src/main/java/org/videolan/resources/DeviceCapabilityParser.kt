@@ -91,6 +91,18 @@ data class VideoDecoderInfo(
         val shortSide = minOf(width, height)
         return longSide <= maxOf(maxWidth, maxHeight) && shortSide <= minOf(maxWidth, maxHeight)
     }
+
+    /**
+     * Does the decoder declare enough speed for [frameRate] pictures a second of that size? It declares its frame rate for its
+     * biggest picture ([maxWidth] x [maxHeight] at [maxFrameRate]): what a second of that picture costs is what it can do in a
+     * second of smaller pictures too. A size or a rate that is not known (0) is not held against the decoder.
+     */
+    fun supportsPixelRate(width: Int, height: Int, frameRate: Float): Boolean {
+        if (width <= 0 || height <= 0 || frameRate <= 0f || maxWidth <= 0 || maxHeight <= 0 || maxFrameRate <= 0) return true
+        val wanted = width.toDouble() * height.toDouble() * frameRate.toDouble()
+        val offered = maxWidth.toDouble() * maxHeight.toDouble() * maxFrameRate.toDouble()
+        return wanted <= offered
+    }
 }
 
 /** The part of the device that does not change until the next Android update: kept in the preferences */

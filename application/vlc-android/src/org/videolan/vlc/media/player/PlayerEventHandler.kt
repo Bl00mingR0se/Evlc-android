@@ -226,6 +226,7 @@ class PlayerEventHandler(
                 }
             }
             MediaPlayer.Event.ESSelected -> {
+                if (event.esChangedType == IMedia.Track.Type.Video) checkAv1Hardware()
                 playlistManager.getCurrentMedia()?.let { media ->
                     if (player.isPlaying()) {
                         if (media.type == MediaWrapper.TYPE_STREAM && (media.title != player.currentTag(IMedia.Meta.Title, true) || media.artistName != player.currentTag(IMedia.Meta.Artist, true))) {
@@ -320,6 +321,28 @@ class PlayerEventHandler(
         service.showToast(service.getString(R.string.hardware_decoding_failed_software), Toast.LENGTH_SHORT, true)
         playlistManager.playIndex(playlistManager.currentIndex, MediaWrapper.MEDIA_VIDEO, forceResume = true, forceRestart = true)
         return true
+    }
+
+    /**
+     * An AV1 picture that no hardware decoder of the device takes (see [PlaybackProfileResolver.av1SoftwareReason]) is opened again with
+     * software decoding (dav1d), once: the hardware decoder that libvlc may pick for it drops frames. Nothing happens for another
+     * codec, when the hardware acceleration was chosen in the settings, or when the media already is in software.
+     */
+    private suspend fun checkAv1Hardware() {
+        val media = try {
+            playlistManager.getCurrentMedia()
+        } catch (e: NullPointerException) {
+            null
+        } ?: return
+        if (media.type != MediaWrapper.TYPE_VIDEO || !media.hasFlag(MediaWrapper.MEDIA_VIDEO) || media.hasFlag(MediaWrapper.MEDIA_NO_HWACCEL)) return
+        val track = player.currentVideoTrack() ?: return
+        if (!"av01".equals(track.codec, ignoreCase = true) && !"av01".equals(track.originalCodec, ignoreCase = true)) return
+        val frameRate = if (track.frameRateDen > 0) track.frameRateNum.toFloat() / track.frameRateDen.toFloat() else 0f
+        val why = PlaybackProfileResolver.av1SoftwareReason(service, settings, track.width, track.height, frameRate) ?: return
+        media.addFlags(MediaWrapper.MEDIA_NO_HWACCEL)
+        Log.w(PlaybackProfileResolver.TAG, "AV1 playback with software decoding because $why")
+        service.showToast(service.getString(R.string.av1_software_decoding), Toast.LENGTH_SHORT, true)
+        playlistManager.playIndex(playlistManager.currentIndex, MediaWrapper.MEDIA_VIDEO, forceResume = true, forceRestart = true)
     }
 
     /** The media cannot be played: the user is told, and the playback goes on to the next media, or stops */
