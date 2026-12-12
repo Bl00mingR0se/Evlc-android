@@ -37,6 +37,7 @@ import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.media.PlaybackServiceCallback
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistOrchestrator
+import org.videolan.vlc.util.EntryTitle
 import org.videolan.vlc.util.isSchemeFD
 import org.videolan.vlc.util.isSchemeHttpOrHttps
 
@@ -63,6 +64,8 @@ class QueueExpander(
 
         if (ml != null && ml.count > 0) {
             val mrl = if (updateHistory) expandedMedia?.location else null
+            // The entries of a playlist file that have no title get the name of their file; a stream address that opens to one item does not
+            val ofPlaylistFile = expandedMedia?.type == MediaWrapper.TYPE_PLAYLIST || ml.count > 1
             playQueue.removeEventListener(playlistManager)
             try {
                 playQueue.remove(index)
@@ -79,6 +82,7 @@ class QueueExpander(
                         index + i,
                         MLServiceLocator.getAbstractMediaWrapper(child).apply {
                             if (skipNextParsing) addFlags(MediaWrapper.MEDIA_NO_PARSE)
+                            if (ofPlaylistFile) EntryTitle.fill(this)
                         }
                     )
                     child.release()

@@ -28,6 +28,7 @@ import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
+import org.videolan.vlc.util.EntryTitle
 import org.videolan.vlc.util.TagText
 import java.util.WeakHashMap
 import kotlin.math.absoluteValue
@@ -459,6 +460,8 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
                 Log.w(TAG, "Unable to read the tags of the media", e)
             }
         }
+        // the tags bring back the address as the title of an entry of a playlist file that has none
+        if (mw != null) EntryTitle.keep(mw)
         return id != IMedia.Meta.NowPlaying || mw?.nowPlaying !== null
     }
 
