@@ -205,12 +205,29 @@ class PlaybackController(
                 player.stop()
                 return
             }
+            // The position that was kept to resume the media that is left is not a position of the media that comes
+            playlistManager.savedTime = 0L
             playlistManager.launch { playIndex(playlistManager.currentIndex) }
             navigator.lastPrevious = -1L
         } else {
-            player.setPosition(0F)
+            jumpToStart()
             navigator.lastPrevious = System.currentTimeMillis()
         }
+    }
+
+    /**
+     * "Previous" on a media that is past its first seconds goes back to its start, 0 ms. The position that was kept to
+     * resume the media (the one of the last pause, still there after a long sleep) is not where the media starts: it is
+     * dropped, or the next time the media is opened it would go on from there.
+     * The time is set, not a part of the length: a player that was released while it was idle ([FreezeGuard]) may not
+     * know the length, and then a part of it means nothing.
+     */
+    @MainThread
+    private fun jumpToStart() {
+        playlistManager.savedTime = 0L
+        player.setTime(0L)
+        // A player that was released only knows where the playback goes on from: that is kept on the disk as well
+        if (player.idleSnapshot != null) playlistManager.savePosition()
     }
 
     @MainThread

@@ -93,17 +93,29 @@ class FreezeGuard(private val context: Context, private val player: PlayerContro
      */
     @MainThread
     fun prepareResume(): Long? {
-        if (player.idleSnapshot == null) {
-            val idle = idleBackgroundMillis(SystemClock.elapsedRealtime())
-            if (idle >= GRACE_MS) {
-                Log.w(TAG, "Play after $idle ms paused in the background and the idle timer did not run: the process was probably frozen")
-                releaseIdle("late, when the playback was asked to go on")
-            }
-        }
+        releaseIfLate("the playback was asked to go on")
         val snapshot = player.idleSnapshot ?: return null
         val removed = purgeCache()
         Log.i(TAG, "The playback goes on with a new player (and a new audio output) at ${snapshot.timeMs} ms, $removed temporary files removed from the cache")
         return snapshot.timeMs
+    }
+
+    /**
+     * Releases the player of an audio playback that stayed paused in the background for longer than [GRACE_MS], when the
+     * timer did not do it: the timer could not run in a process that was frozen, so the player may be in a bad state and
+     * may not take a change of its position. It is called when the playback is asked to go on and when the position is
+     * changed ("previous" goes back to 0 ms, a seek): the change is then made on what the playback goes on from, the
+     * position of the released player, and it is not lost with the player.
+     *
+     * @param why what is asked, for the log
+     */
+    @MainThread
+    fun releaseIfLate(why: String) {
+        if (player.idleSnapshot != null) return
+        val idle = idleBackgroundMillis(SystemClock.elapsedRealtime())
+        if (idle < GRACE_MS) return
+        Log.w(TAG, "$why after $idle ms paused in the background and the idle timer did not run: the process was probably frozen")
+        releaseIdle("late, when $why")
     }
 
     override fun onStart(owner: LifecycleOwner) {

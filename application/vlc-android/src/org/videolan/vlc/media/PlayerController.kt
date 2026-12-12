@@ -2,6 +2,7 @@ package org.videolan.vlc.media
 
 import android.content.Context
 import android.net.Uri
+import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
 import android.widget.Toast
 import androidx.annotation.MainThread
@@ -208,6 +209,15 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     private fun canReleaseForIdle() = isPaused() && !mediaplayer.isReleased && mediaplayer.hasMedia() && seekable
             && !hasRenderer && !RecordingManager.isRecording && !isVideoPlaying() && getVideoTracksCount() == 0
 
+    /**
+     * A change of the position has to reach what the playback goes on from. When the audio stayed paused in the background
+     * for long and nobody released the player (see [FreezeGuard.releaseIfLate]) it is released first, or the change would be
+     * made on a player that may not take it, and the playback would go on from the old position.
+     */
+    private fun releaseIfLate() {
+        if (Looper.myLooper() == Looper.getMainLooper()) freezeGuard.releaseIfLate("the position was changed")
+    }
+
     /** A seek while the player is released: it changes where the playback goes on, nothing else. */
     private fun seekIdle(snapshot: IdleSnapshot, time: Long) {
         val target = if (snapshot.length > 0L) time.coerceIn(0L, snapshot.length) else time.coerceAtLeast(0L)
@@ -217,6 +227,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun setPosition(position: Float) {
+        releaseIfLate()
         idleSnapshot?.let {
             // Without a length a position in percent means nothing
             if (it.length > 0L) seekIdle(it, (position * it.length).toLong())
@@ -226,6 +237,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun setTime(time: Long, fast:Boolean = false) {
+        releaseIfLate()
         idleSnapshot?.let {
             seekIdle(it, time)
             return
