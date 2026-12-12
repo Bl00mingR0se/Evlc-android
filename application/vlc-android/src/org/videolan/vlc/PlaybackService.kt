@@ -79,6 +79,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media.MediaBrowserServiceCompat
 import androidx.media.session.MediaButtonReceiver
 import androidx.media.utils.MediaConstants
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -1642,7 +1643,23 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     @MainThread
-    fun load(mediaList: List<MediaWrapper>, position: Int) = lifecycleScope.launch { playlistManager.load(mediaList, position) }
+    fun load(mediaList: List<MediaWrapper>, position: Int) = lifecycleScope.launch {
+        guardNewPlayback("load the media list") { playlistManager.load(mediaList, position) }
+    }
+
+    /**
+     * Runs the start of a new playback. A failure in it (a player screen that is not there any more, a list that changed meanwhile...)
+     * is logged instead of taking the whole app down. Cancellation is never swallowed.
+     */
+    private suspend fun guardNewPlayback(what: String, block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to $what", e)
+        }
+    }
 
     private fun updateMediaQueue() = lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
         if (!this@PlaybackService::mediaSession.isInitialized) initMediaSession()
@@ -1775,7 +1792,9 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
      */
     @JvmOverloads
     fun playIndex(index: Int, flags: Int = 0) {
-        lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) { playlistManager.playIndex(index, flags) }
+        lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            guardNewPlayback("play the media at position $index") { playlistManager.playIndex(index, flags) }
+        }
     }
 
     fun playIndexOrLoadLastPlaylist(index: Int) {

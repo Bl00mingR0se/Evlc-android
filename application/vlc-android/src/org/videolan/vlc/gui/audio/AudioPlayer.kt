@@ -185,6 +185,13 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     private var currentChapters: Pair<MediaWrapper,  List<MediaPlayer.Chapter>?>? = null
     private lateinit var callback: SwipeDragItemTouchHelperCallback
 
+    /**
+     * True when the fragment is attached and its views exist: the only time [binding] and the animator can be used.
+     * The activity that hosts the player creates the fragment lazily and can reach for it before it is ready (or after it is gone).
+     */
+    val isViewReady: Boolean
+        get() = isAdded && view != null && ::binding.isInitialized
+
     private val isInteractive: Boolean
         @TargetApi(Build.VERSION_CODES.KITKAT_WATCH)
         get() {
@@ -238,6 +245,8 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         binding = AudioPlayerBinding.inflate(inflater)
         setupAnimator(binding)
         lifecycleScope.launch(Dispatchers.Main) {
+            // The view may already be gone when this runs (a quick configuration change): there is nothing to track then
+            if (view == null) return@launch
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 WindowInfoTracker.getOrCreate(requireActivity())
                         .windowLayoutInfo(requireActivity())
@@ -290,11 +299,13 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         onSlide(0f)
         abRepeatAddMarker = binding.abRepeatContainer.findViewById<Button>(R.id.ab_repeat_add_marker)
         playlistModel.service?.playlistManager?.abRepeat?.observe(viewLifecycleOwner) { abvalues ->
-            binding.abRepeatA = if (abvalues.start == -1L) -1F else abvalues.start / playlistModel.service!!.playlistManager.player.getLength().toFloat()
-            binding.abRepeatB = if (abvalues.stop == -1L) -1F else abvalues.stop / playlistModel.service!!.playlistManager.player.getLength().toFloat()
+            // the service can be gone by the time a value arrives
+            val abService = playlistModel.service ?: return@observe
+            binding.abRepeatA = if (abvalues.start == -1L) -1F else abvalues.start / abService.playlistManager.player.getLength().toFloat()
+            binding.abRepeatB = if (abvalues.stop == -1L) -1F else abvalues.stop / abService.playlistManager.player.getLength().toFloat()
             binding.abRepeatMarkerA.visibility = if (abvalues.start == -1L) View.GONE else View.VISIBLE
             binding.abRepeatMarkerB.visibility = if (abvalues.stop == -1L) View.GONE else View.VISIBLE
-            playlistModel.service?.manageAbRepeatStep(binding.abRepeatReset, binding.abRepeatStop, binding.abRepeatContainer, abRepeatAddMarker)
+            abService.manageAbRepeatStep(binding.abRepeatReset, binding.abRepeatStop, binding.abRepeatContainer, abRepeatAddMarker)
         }
         playlistModel.service?.playlistManager?.abRepeatOn?.observe(viewLifecycleOwner) {
             binding.abRepeatMarkerGuidelineContainer.visibility = if (it) View.VISIBLE else View.GONE
@@ -377,8 +388,9 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     }
 
     fun setBottomMargin() {
+        if (!isViewReady) return
         (binding.playPause.layoutParams as? ConstraintLayout.LayoutParams)?.let {
-            val audioPlayerContainerActivity = (requireActivity() as AudioPlayerContainerActivity)
+            val audioPlayerContainerActivity = activity as? AudioPlayerContainerActivity ?: return
             if (audioPlayerContainerActivity is MainActivity && !audioPlayerContainerActivity.isTablet()) it.bottomMargin = 8.dp + audioPlayerContainerActivity.bottomInset
         }
     }
@@ -386,6 +398,8 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     fun isTablet() = requireActivity().isTablet()
 
     fun showChips() {
+        // not [isViewReady]: the animator calls this while the view is being created, when [getView] is still null
+        if (!::binding.isInitialized) return
         val canSwitchToVideo = PlaylistManager.linkedMedia.value?.toVideo == true
         if (playlistModel.speed.value == 1.0F && PlaybackService.playerSleepTime.value == null && !canSwitchToVideo) {
             binding.playbackChips.setGone()
@@ -835,6 +849,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     }
 
     fun onResumeToVideoClick() {
+        if (!isAdded) return
         playlistModel.currentMediaWrapper?.let {
             if (PlaybackService.hasRenderer()) VideoPlayerActivity.startOpened(requireActivity(),
                     it.uri, playlistModel.currentMediaPosition)
@@ -862,6 +877,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
      * Show bookmark and initialize the delegate if needed
      */
     fun showBookmarks() {
+        if (!isViewReady) return
         val service = playlistModel.service ?: return
         if (!this::bookmarkListDelegate.isInitialized) {
             bookmarkListDelegate = BookmarkListDelegate(requireActivity(), service, bookmarkModel, false)
@@ -1004,7 +1020,9 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
     }
 
     fun onStateChanged(newState: Int) {
+        // kept even when the views are not there: onResume applies it again once they are
         playerState = newState
+        if (!isViewReady) return
         when (newState) {
             BottomSheetBehavior.STATE_COLLAPSED -> {
                 backPressed()
@@ -1108,15 +1126,15 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
 
             currentChapters?.second?.let { chapters ->
                 playlistModel.service?.let { service ->
-                    val chapterIdx = playlistModel.service!!.chapterIdx
+                    val chapterIdx = service.chapterIdx
                     if (!next) {
                         val chapter = chapters[service.chapterIdx]
                         if (chapter.timeOffset + 5000 > service.getTime())
-                            playlistModel.service!!.chapterIdx = chapterIdx.plus(-1).coerceAtLeast(0)
+                            service.chapterIdx = chapterIdx.plus(-1).coerceAtLeast(0)
                         else
-                            playlistModel.service!!.chapterIdx = chapterIdx
+                            service.chapterIdx = chapterIdx
                     } else if (chapterIdx != chapters.size - 1)
-                        playlistModel.service!!.chapterIdx = chapterIdx.plus(1).coerceAtMost(chapters.size - 1)
+                        service.chapterIdx = chapterIdx.plus(1).coerceAtMost(chapters.size - 1)
                 }
             }
         }

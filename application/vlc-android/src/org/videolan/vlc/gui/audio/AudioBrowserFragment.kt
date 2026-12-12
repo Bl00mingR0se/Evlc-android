@@ -148,8 +148,11 @@ class AudioBrowserFragment : BaseAudioBrowser<AudioBrowserViewModel>() {
 
         if (!::songsAdapter.isInitialized) setupModels()
         if (viewModel.showResumeCard) {
-            (requireActivity() as AudioPlayerContainerActivity).proposeCard()
-            viewModel.showResumeCard = false
+            // without an activity there is nothing to show the card on: it stays pending for the next time
+            (activity as? AudioPlayerContainerActivity)?.let {
+                it.proposeCard()
+                viewModel.showResumeCard = false
+            }
         }
 
         for (i in 0 until MODE_TOTAL) {
@@ -162,7 +165,7 @@ class AudioBrowserFragment : BaseAudioBrowser<AudioBrowserViewModel>() {
         }
         viewPager.setOnTouchListener(swipeFilter)
         swipeRefreshLayout.setOnRefreshListener {
-            (requireActivity() as ContentActivity).closeSearchView()
+            (activity as? ContentActivity)?.closeSearchView()
             viewModel.refresh()
         }
         viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
@@ -446,7 +449,7 @@ class AudioBrowserFragment : BaseAudioBrowser<AudioBrowserViewModel>() {
         if (inSearchMode()) UiTools.setKeyboardVisibility(v, false)
         if (item.itemType == MediaLibraryItem.TYPE_MEDIA) {
             if (item is MediaWrapper && !item.isPresent) {
-                UiTools.snackerMissing(requireActivity())
+                activity?.let { UiTools.snackerMissing(it) }
                 return
             }
             onMainActionClick(v, position, item)

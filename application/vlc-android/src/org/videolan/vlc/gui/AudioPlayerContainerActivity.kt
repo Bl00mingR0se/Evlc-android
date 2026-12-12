@@ -115,6 +115,10 @@ private const val PLAYER_OPENED = "player_opened"
 private const val SHOWN_TIPS = "shown_tips"
 private const val BOOKMARK_VISIBLE: String = "bookmark_visible"
 
+/** How many times, and how long apart, the activity waits for the views of the audio player before it gives up for this request */
+private const val PLAYER_VIEWS_MAX_ATTEMPTS = 10
+private const val PLAYER_VIEWS_RETRY_DELAY = 100L
+
 open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, SchedulerCallback, PlayerOptionsDelegateCallback {
 
     private lateinit var onBackPressedCallback: OnBackPressedCallback
@@ -134,6 +138,7 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
     private lateinit var resumeCard: Snackbar
     private var preventRescan = false
     private var showAudioPlayerWhenResumed = false
+    private var showPlayerAttempts = 0
 
     private var playerShown = false
     val tipsDelegate: AudioTipsDelegate by lazy(LazyThreadSafetyMode.NONE) { AudioTipsDelegate(this) }
@@ -359,10 +364,25 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             }
     }
 
+    /**
+     * Inflates the audio player (the mini player and its expanded form) and wires it to its bottom sheet.
+     * Everything it needs comes from the layout and from the fragment manager. When one of them is not there (yet, or any more:
+     * the player fragment is still being restored, the view stub has already been used by an earlier attempt...) it stops
+     * before it touches any state: [isAudioPlayerReady] stays false and the next request to show the player tries again.
+     */
     private fun initAudioPlayer() {
-        findViewById<View>(R.id.audio_player_stub).visibility = View.VISIBLE
-        audioPlayer = supportFragmentManager.findFragmentById(R.id.audio_player) as AudioPlayer
-        playerBehavior = from(audioPlayerContainer) as PlayerBehavior<*>
+        if (!::audioPlayerContainer.isInitialized) return
+        findViewById<View>(R.id.audio_player_stub)?.visibility = View.VISIBLE
+        val playerFragment = supportFragmentManager.findFragmentById(R.id.audio_player) as? AudioPlayer ?: return
+        val behavior = try {
+            from(audioPlayerContainer) as? PlayerBehavior<*>
+        } catch (e: IllegalArgumentException) {
+            // the container has no bottom sheet behavior (yet)
+            null
+        }
+        if (behavior == null) return
+        playerBehavior = behavior
+        audioPlayer = playerFragment
         val bottomBehavior = bottomBar?.let {
             @Suppress("UNCHECKED_CAST")
             BottomNavigationBehavior.from(it) as BottomNavigationBehavior<View>
@@ -374,15 +394,11 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             applyMarginToProgressBar(playerBehavior.peekHeight)
         }
         playerBehavior.setLayoutListener {
-            // [AudioPlayer.showCover] applies a new [ConstraintSet]. It cannot be done in [AudioPlayer.onCreate] because it would compete with
-            // [BottomSheetBehavior.onLayoutChild] and prevent any scroll event to be forwarded by the ConstraintLayout views (the bookmark list for example)
-            // That why we wait that the layout has been done to perform this. See https://code.videolan.org/videolan/vlc-android/-/issues/2241#note_291050
-            audioPlayer.showCover(settings.getBoolean(KEY_AUDIO_PLAYER_SHOW_COVER, false))
-            if (playerBehavior.state == STATE_COLLAPSED) audioPlayer.onSlide(0f)
+            applyPlayerLayoutState()
         }
         playerBehavior.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                audioPlayer.onSlide(slideOffset)
+                if (audioPlayer.isViewReady) audioPlayer.onSlide(slideOffset)
                 val translationpercent = min(1f, max(0f, slideOffset))
                 bottomBehavior?.let { bottomBehavior ->
                     bottomBar?.let { bottomBar ->
@@ -419,6 +435,25 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
                 restoreBookmarks = false
             }
         }
+    }
+
+    /**
+     * [AudioPlayer.showCover] applies a new [ConstraintSet]. It cannot be done in [AudioPlayer.onCreate] because it would compete with
+     * [BottomSheetBehavior.onLayoutChild] and prevent any scroll event to be forwarded by the ConstraintLayout views (the bookmark list for example)
+     * That why we wait that the layout has been done to perform this. See https://code.videolan.org/videolan/vlc-android/-/issues/2241#note_291050
+     *
+     * The layout callback fires only once and the views of the player fragment may not exist yet at that moment (the fragment is restored
+     * after a configuration change or a process restart). In that case this waits a little and tries again, a few times at most,
+     * instead of failing in the middle of a layout pass.
+     */
+    private fun applyPlayerLayoutState(attempt: Int = 0) {
+        if (!isAudioPlayerReady || !::playerBehavior.isInitialized) return
+        if (!audioPlayer.isViewReady) {
+            if (attempt < PLAYER_VIEWS_MAX_ATTEMPTS) audioPlayerContainer.postDelayed({ applyPlayerLayoutState(attempt + 1) }, PLAYER_VIEWS_RETRY_DELAY)
+            return
+        }
+        audioPlayer.showCover(settings.getBoolean(KEY_AUDIO_PLAYER_SHOW_COVER, false))
+        if (playerBehavior.state == STATE_COLLAPSED) audioPlayer.onSlide(0f)
     }
 
     private fun hideStatusIfNeeded(newState: Int) {
@@ -549,7 +584,7 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
     }
 
     override fun onResume() {
-        if (playerShown)
+        if (playerShown && ::playerBehavior.isInitialized)
             applyMarginToProgressBar(playerBehavior.peekHeight)
         else
             applyMarginToProgressBar(0)
@@ -632,6 +667,8 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
      */
     private fun showAudioPlayer() {
         if (isFinishing) return
+        // every request to show the player gets its own budget of attempts, see showAudioPlayerImpl
+        showPlayerAttempts = 0
         scheduler.scheduleAction(ACTION_SHOW_PLAYER, 100L)
         // due to the 100L delay when scheduling ACTION_SHOW_PLAYER
         // if switching screen off, it can be canceled, this ensures that onResume the player is shown
@@ -640,8 +677,16 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
 
     private fun showAudioPlayerImpl() {
         if (isFinishing) return
-        showAudioPlayerWhenResumed = false
         if (!isAudioPlayerReady) initAudioPlayer()
+        if (!isAudioPlayerReady || !::playerBehavior.isInitialized || !::audioPlayerContainer.isInitialized) {
+            // The player views are not available (yet): the request is kept, it is served when the activity resumes and,
+            // for a short while, by a few more tries, instead of failing the song the user has just started
+            showAudioPlayerWhenResumed = true
+            if (showPlayerAttempts++ < PLAYER_VIEWS_MAX_ATTEMPTS) scheduler.scheduleAction(ACTION_SHOW_PLAYER, PLAYER_VIEWS_RETRY_DELAY)
+            return
+        }
+        showPlayerAttempts = 0
+        showAudioPlayerWhenResumed = false
         if (audioPlayerContainer.visibility != View.VISIBLE) {
             audioPlayerContainer.visibility = View.VISIBLE
         }
@@ -811,6 +856,6 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
         }
 
     override fun onResumeToVideoClick() {
-        audioPlayer.onResumeToVideoClick()
+        if (isAudioPlayerReady) audioPlayer.onResumeToVideoClick()
     }
 }
