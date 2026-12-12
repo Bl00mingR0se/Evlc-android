@@ -1,0 +1,67 @@
+From 050e806af0ecdb6ad11d1ab5475dd6f9c41df3ef Mon Sep 17 00:00:00 2001
+From: Matthew Allen <fret@memecode.com>
+Date: Wed, 19 Mar 2025 09:45:00 +1100
+Subject: [PATCH] Fix issue #404: smb2_timeval_to_win return type too small on
+ 32bit systems.
+
+---
+ include/smb2/libsmb2.h | 2 +-
+ lib/ntlmssp.c          | 4 ++--
+ lib/timestamps.c       | 4 ++--
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/include/smb2/libsmb2.h b/include/smb2/libsmb2.h
+index 51a6270..aedb105 100644
+--- a/include/smb2/libsmb2.h
++++ b/include/smb2/libsmb2.h
+@@ -390,7 +390,7 @@ void smb2_win_to_timeval(uint64_t smb2_time, struct smb2_timeval *tv);
+ /*
+  * Convert unit timeval to a win timestamp
+  */
+-time_t smb2_timeval_to_win(struct smb2_timeval *tv);
++uint64_t smb2_timeval_to_win(struct smb2_timeval *tv);
+ 
+ /*
+  * set the context error string
+diff --git a/lib/ntlmssp.c b/lib/ntlmssp.c
+index d2d7138..21d0e83 100644
+--- a/lib/ntlmssp.c
++++ b/lib/ntlmssp.c
+@@ -101,7 +101,7 @@ struct auth_data {
+ 
+         int spnego_wrap;
+         int is_authenticated;
+-        time_t wintime;
++        uint64_t wintime;
+         uint8_t exported_session_key[SMB2_KEY_SIZE];
+ };
+ 
+@@ -487,7 +487,7 @@ encode_ntlm_auth(struct smb2_context *smb2, time_t ti,
+         unsigned int NTChallengeResponse_len = 0;
+         unsigned char NTProofStr[16];
+         unsigned char LMStr[16];
+-        time_t t;
++        uint64_t t;
+         struct smb2_timeval tv _U_;
+         char *server_name_buf;
+         uint32_t server_name_len;
+diff --git a/lib/timestamps.c b/lib/timestamps.c
+index de5dad5..e1d0ef3 100644
+--- a/lib/timestamps.c
++++ b/lib/timestamps.c
+@@ -55,10 +55,10 @@
+ #include <libsmb2.h>
+ #include "libsmb2-private.h"
+ 
+-time_t
++uint64_t
+ smb2_timeval_to_win(struct smb2_timeval *tv)
+ {
+-        return (tv->tv_sec * 10000000) +
++        return ((uint64_t)tv->tv_sec * 10000000) +
+                 116444736000000000 + tv->tv_usec * 10;
+ }
+ 
+-- 
+2.43.0
+
