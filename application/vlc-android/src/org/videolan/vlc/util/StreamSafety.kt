@@ -36,8 +36,12 @@ object StreamSafety {
     /** No address of a stream is longer than this: a longer one is an attempt, not a stream */
     const val MAX_URL_LENGTH = 2048
 
-    /** The longest caching that a playlist can ask for, in milliseconds */
-    const val MAX_CACHING_MS = 120_000
+    /**
+     * The longest caching that a playlist can ask for, in milliseconds: one minute, the same hard limit as the setting of the
+     * player. A bigger buffer is not a better stream, it is memory and a longer wait before the picture. A playlist that asks
+     * for more gets this.
+     */
+    const val MAX_CACHING_MS = 60_000
 
     /** The names that [StreamHeaders] knows, and that [playerSetting] answers with */
     const val HEADER_USER_AGENT = "User-Agent"
@@ -255,7 +259,7 @@ object StreamSafety {
         return when (name) {
             "http-user-agent" -> if (isSafeHeaderValue(value)) HEADER_USER_AGENT to value else null
             "http-referrer", "http-referer" -> if (isSafeHeaderValue(value) && cleanWebAddress(value) != null) HEADER_REFERER to value else null
-            SETTING_NETWORK_CACHING, SETTING_LIVE_CACHING -> value.toIntOrNull()?.takeIf { it in 0..MAX_CACHING_MS }?.let { name to it.toString() }
+            SETTING_NETWORK_CACHING, SETTING_LIVE_CACHING -> value.toIntOrNull()?.takeIf { it >= 0 }?.let { name to minOf(it, MAX_CACHING_MS).toString() }
             else -> null
         }
     }

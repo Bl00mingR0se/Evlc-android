@@ -49,7 +49,8 @@ object StreamHeaders {
                 "referer", "referrer" -> options.add(":http-referrer=$value")
                 StreamSafety.SETTING_NETWORK_CACHING, StreamSafety.SETTING_LIVE_CACHING -> {
                     val milliseconds = value.toIntOrNull()
-                    if (milliseconds != null && milliseconds in 0..StreamSafety.MAX_CACHING_MS) options.add(":$name=$milliseconds")
+                    // more than the limit is the limit
+                    if (milliseconds != null && milliseconds >= 0) options.add(":$name=${minOf(milliseconds, StreamSafety.MAX_CACHING_MS)}")
                 }
             }
         }
