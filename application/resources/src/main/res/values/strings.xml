@@ -679,6 +679,7 @@
     <string name="spu_delay">Subtitle delay</string>
     <string name="network_shares_discovery">Looking for network shares</string>
     <string name="network_empty">This directory is empty.</string>
+    <string name="network_no_answer">No answer from the server. Check that it is on and reachable.</string>
     <string name="network_connection_needed">No connection to local network.</string>
     <string name="network_disabled">Network browsing disabled</string>
     <string name="browse_network">Browse network</string>

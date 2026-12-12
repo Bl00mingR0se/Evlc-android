@@ -25,6 +25,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import android.os.SystemClock
 import android.text.format.Formatter
 import android.util.Log
 import androidx.collection.SimpleArrayMap
@@ -44,6 +45,7 @@ import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.channels.actor
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.mapNotNull
@@ -68,6 +70,7 @@ import org.videolan.tools.DependencyProvider
 import org.videolan.tools.Settings
 import org.videolan.tools.livedata.LiveDataset
 import org.videolan.vlc.R
+import org.videolan.vlc.util.DialogDelegate
 import org.videolan.vlc.util.ModelsHelper
 import org.videolan.vlc.util.TextUtils
 import org.videolan.vlc.util.ascComp
@@ -81,6 +84,8 @@ import org.videolan.vlc.util.getTvAscComp
 import org.videolan.vlc.util.getTvDescComp
 import org.videolan.vlc.util.isBrowserMedia
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 const val TAG = "VLC/BrowserProvider"
 
@@ -88,6 +93,12 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     override val coroutineContext = Dispatchers.Main.immediate + SupervisorJob()
     val loading = MutableLiveData<Boolean>().apply { value = false }
+
+    /**
+     * True once the last listing of a remote location was given up because the server did not answer for [BROWSE_IDLE_TIMEOUT_MS]
+     * (libvlc waits for ever for a server that does not answer). The screen then shows that, with a way to try again.
+     */
+    val noAnswer = MutableLiveData<Boolean>().apply { value = false }
 
     var mediabrowser: MediaBrowser? = null
 
@@ -192,7 +203,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open fun browse(url: String? = null) {
-        if (url != null ) loading.postValue(true)
+        if (url != null ) {
+            noAnswer.postValue(false)
+            loading.postValue(true)
+        }
         browserActor.post(Browse(url))
     }
 
@@ -200,10 +214,12 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         if (url == null) coroutineScope {
             discoveryJob = launch(coroutineContextProvider.Main) { filesFlow(url).collect { findMedia(it)?.let { item -> addMedia(item) } } }
         } else {
-            val files = listItems(url).toMutableList()
+            val silence = AtomicBoolean(false)
+            val files = listItems(url, silence = silence).toMutableList()
             sort(files)
             dataset.value = files
             computeHeaders(files)
+            if (silence.get()) noAnswer.postValue(true)
             parseSubDirectories(files)
         }
         if (url != null ) loading.postValue(false)
@@ -255,18 +271,22 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     }
 
     protected open suspend fun refreshImpl() {
-        val files = listItems(url).toMutableList()
+        val silence = AtomicBoolean(false)
+        val files = listItems(url, silence = silence).toMutableList()
         sort(files)
         dataset.value = files
         computeHeaders(files)
+        if (silence.get()) noAnswer.postValue(true)
         parseSubDirectories(files)
         loading.postValue(false)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
+    private fun filesFlow(url: String? = this.url, interact : Boolean = true, silence: AtomicBoolean? = null) = channelFlow<IMedia> {
+        val lastEvent = AtomicLong(SystemClock.elapsedRealtime())
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
+                lastEvent.set(SystemClock.elapsedRealtime())
                 if (isClosedForSend) return
                 media.retain()
                 // A reference that nobody will receive is given back at once: the browse can end between the check and the send
@@ -277,10 +297,30 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
                 if (!isClosedForSend) close()
             }
 
-            override fun onMediaRemoved(index: Int, media: IMedia) {}
+            override fun onMediaRemoved(index: Int, media: IMedia) {
+                lastEvent.set(SystemClock.elapsedRealtime())
+            }
         }
+        // libvlc waits for ever for a server that does not answer (the browse is started without a timeout), and the end of the
+        // listing never comes: the screen would stay on its loading spinner and the browser, which does one thing at a time,
+        // would not do anything else. A remote listing that was silent for a while is ended here, with what it gave.
+        val watchdog = if (url != null && isRemote(url)) launch {
+            while (isActive) {
+                // A login or a question that libvlc asks the user is not a silence of the server
+                if (DialogDelegate.isDialogVisible()) lastEvent.set(SystemClock.elapsedRealtime())
+                val silent = SystemClock.elapsedRealtime() - lastEvent.get()
+                if (silent >= BROWSE_IDLE_TIMEOUT_MS) {
+                    Log.w(TAG, "No answer from the server for $silent ms, the listing is given up")
+                    silence?.set(true)
+                    close()
+                    break
+                }
+                delay(minOf(BROWSE_IDLE_TIMEOUT_MS - silent, BROWSE_CHECK_MS))
+            }
+        } else null
         requestBrowsing(url, listener, interact)
         awaitClose {
+            watchdog?.cancel()
             if (url != null) AppScope.launch(coroutineContextProvider.IO) {
                 mediabrowser?.changeEventListener(null)
             }
@@ -291,9 +331,15 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
      * The items of [url] as the browser shows them: what libvlc reports or, when it reports nothing
      * for a local folder (libvlc 4.0.0-eap29 lists no `file://` folders), the folder read directly.
      */
-    private suspend fun listItems(url: String?, interact: Boolean = true): List<MediaLibraryItem> {
-        val items = filesFlow(url, interact).mapNotNull { findMedia(it) }.toList()
+    private suspend fun listItems(url: String?, interact: Boolean = true, silence: AtomicBoolean? = null): List<MediaLibraryItem> {
+        val items = filesFlow(url, interact, silence).mapNotNull { findMedia(it) }.toList()
         return if (items.isEmpty() && url != null) listLocalChildren(url) else items
+    }
+
+    /** Whether listing [url] needs libvlc to reach another machine, which may not answer */
+    private fun isRemote(url: String): Boolean = when (url.toUri().scheme?.lowercase()) {
+        null, "file", "content", "otg", "usb" -> false
+        else -> true
     }
 
     /**
@@ -339,6 +385,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         }
         parsingJob?.cancel()
         parsingJob = null
+        noAnswer.postValue(false)
         loading.postValue(true)
         browserActor.post(Refresh)
     }
@@ -517,6 +564,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             Handler(handlerThread.looper)
         }
         private val prefetchLists = mutableMapOf<String, MutableList<MediaLibraryItem>>()
+
+        /** How long a remote listing may stay without any news from the server before it is given up, and how often that is checked */
+        private const val BROWSE_IDLE_TIMEOUT_MS = 30_000L
+        private const val BROWSE_CHECK_MS = 2_000L
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

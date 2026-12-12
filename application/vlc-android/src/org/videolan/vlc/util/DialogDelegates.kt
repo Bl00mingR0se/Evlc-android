@@ -9,6 +9,7 @@ import org.videolan.vlc.gui.dialogs.VlcLoginDialog
 import org.videolan.vlc.gui.dialogs.VlcProgressDialog
 import org.videolan.vlc.gui.dialogs.VlcQuestionDialog
 import videolan.org.commontools.LiveEvent
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "DialogDelegate"
 
@@ -35,6 +36,18 @@ class DialogDelegate : IDialogDelegate {
     companion object DialogsListener : Dialog.Callbacks {
         private val dialogEvt: LiveEvent<DialogEvt> = LiveEvent()
         var dialogCounter = 0
+        private val openDialogs = AtomicInteger(0)
+
+        /** A dialog that libvlc asked for (a login, a question) is on the screen: whatever libvlc was doing waits for the user */
+        fun isDialogVisible() = openDialogs.get() > 0
+
+        fun dialogOpened() {
+            openDialogs.incrementAndGet()
+        }
+
+        fun dialogClosed() {
+            if (openDialogs.decrementAndGet() < 0) openDialogs.set(0)
+        }
 
         override fun onProgressUpdate(dialog: Dialog.ProgressDialog) {
             val vlcProgressDialog = dialog.context as? VlcProgressDialog ?: return

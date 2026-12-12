@@ -168,7 +168,7 @@ class NetworkBrowserFragment : BaseBrowserFragment(), IDialogManager {
                         }
                     } else {
                         binding.emptyLoading.state = EmptyLoadingState.EMPTY
-                        binding.emptyLoading.emptyText = getString(R.string.network_empty)
+                        binding.emptyLoading.emptyText = getString(if (viewModel.provider.noAnswer.value == true) R.string.network_no_answer else R.string.network_empty)
                     }
                     binding.networkList.visibility = View.GONE
                     scheduler.startAction(MSG_HIDE_LOADING)

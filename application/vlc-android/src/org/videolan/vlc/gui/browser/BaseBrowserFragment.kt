@@ -289,6 +289,11 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
             swipeRefreshLayout.isRefreshing = loading
             updateEmptyView()
         }
+        viewModel.provider.noAnswer.observe(viewLifecycleOwner) { noAnswer ->
+            updateEmptyView()
+            // The server did not answer: say it, with a way to ask again
+            if (noAnswer) activity?.let { UiTools.snackerConfirm(it, getString(R.string.network_no_answer), confirmMessage = R.string.retry) { viewModel.refresh() } }
+        }
         (view.rootView.findViewById<View?>(R.id.appbar) as? AppBarLayout)?.let {
             binding.browserFastScroller.attachToCoordinator(it, view.rootView.findViewById<View>(R.id.coordinator) as CoordinatorLayout, view.rootView.findViewById<View>(R.id.fab) as FloatingActionButton)
             binding.browserFastScroller.setRecyclerView(binding.networkList, viewModel.provider)
@@ -517,7 +522,7 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
      */
     protected open fun updateEmptyView() {
         binding.emptyLoading.emptyText = viewModel.filterQuery?.let { getString(R.string.empty_search, it) }
-                ?: getString(R.string.nomedia)
+                ?: getString(if (viewModel.provider.noAnswer.value == true) R.string.network_no_answer else R.string.nomedia)
         swipeRefreshLayout.let {
             when {
                 !Permissions.canReadStorage(requireActivity()) -> binding.emptyLoading.state = EmptyLoadingState.MISSING_PERMISSION

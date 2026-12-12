@@ -33,6 +33,7 @@ import androidx.fragment.app.DialogFragment
 import org.videolan.libvlc.Dialog
 import org.videolan.vlc.BR
 import org.videolan.vlc.gui.DialogActivity
+import org.videolan.vlc.util.DialogDelegate
 
 abstract class VlcDialog<T : Dialog, B : ViewDataBinding> : DialogFragment() {
 
@@ -40,6 +41,11 @@ abstract class VlcDialog<T : Dialog, B : ViewDataBinding> : DialogFragment() {
     protected lateinit var binding: B
 
     protected abstract val layout: Int
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        DialogDelegate.dialogOpened()
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = DataBindingUtil.inflate(inflater, layout, container, false)
@@ -62,6 +68,7 @@ abstract class VlcDialog<T : Dialog, B : ViewDataBinding> : DialogFragment() {
 
     override fun onDestroy() {
         super.onDestroy()
+        DialogDelegate.dialogClosed()
         if (::vlcDialog.isInitialized) vlcDialog.dismiss()
         (activity as? DialogActivity)?.finish()
     }
