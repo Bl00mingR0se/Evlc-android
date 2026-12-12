@@ -151,7 +151,7 @@ class PlayerEventHandler(
                         PlaylistManager.showAudioPlayer.value = true
                     }
                     playlistManager.savePlaycount(mw)
-                    if (mw.title == mw.fileName || (mw.type == MediaWrapper.TYPE_STREAM && (mw.title != player.mediaplayer.media?.getMeta(IMedia.Meta.Title, true) || mw.artistName != player.mediaplayer.media?.getMeta(IMedia.Meta.Artist, true)))) {
+                    if (mw.title == mw.fileName || (mw.type == MediaWrapper.TYPE_STREAM && (mw.title != player.currentTag(IMedia.Meta.Title, true) || mw.artistName != player.currentTag(IMedia.Meta.Artist, true)))) {
                         refreshTrackMeta(mw)
                     }
                 }
