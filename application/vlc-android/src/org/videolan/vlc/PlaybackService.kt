@@ -1903,19 +1903,32 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     suspend fun startRecording(): Boolean {
         val current = currentMediaWrapper ?: return false
         if (hasRenderer()) return false
+        // The recording is written to the storage of the app: without room for it, it does not start
+        if (RecordingManager.lacksSpaceToStart(applicationContext)) return false
         val recording = RecordingManager.start(applicationContext, current) ?: return false
         reopenCurrentMedia()
         watchRecording(recording)
         return true
     }
 
-    /** A recording that writes nothing is not working: it is ended with a message, instead of looking as if it was. */
+    /**
+     * A recording that writes nothing is not working: it is ended with a message, instead of looking as if it was.
+     * One that works is ended, and kept, when the storage is about to be full.
+     */
     private fun watchRecording(recording: RecordingManager.Session) {
         lifecycleScope.launch {
             delay(RecordingManager.NOTHING_WRITTEN_AFTER_MS)
             if (RecordingManager.isEmpty(recording)) {
                 showToast(getString(R.string.recording_nothing), android.widget.Toast.LENGTH_LONG)
                 stopRecording()
+                return@launch
+            }
+            while (RecordingManager.isActive(recording)) {
+                delay(RecordingManager.SPACE_CHECK_MS)
+                if (RecordingManager.isActive(recording) && RecordingManager.runsOutOfSpace(applicationContext)) {
+                    showToast(getString(R.string.recording_no_space_stopped), android.widget.Toast.LENGTH_LONG)
+                    stopRecording()
+                }
             }
         }
     }

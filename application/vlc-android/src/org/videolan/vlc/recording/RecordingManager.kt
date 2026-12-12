@@ -1,6 +1,7 @@
 package org.videolan.vlc.recording
 
 import android.content.Context
+import android.os.StatFs
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -27,6 +28,15 @@ object RecordingManager {
     /** A recording that has written nothing after this long is not working (the streams are buffered before they play) */
     const val NOTHING_WRITTEN_AFTER_MS = 25_000L
 
+    /** A recording does not start when less than this is free: an hour of an HD channel is around 2 GB, and the phone needs room too */
+    const val MIN_FREE_TO_START = 300L * 1024 * 1024
+
+    /** A recording that runs is ended, and its file kept, when less than this is free */
+    const val MIN_FREE_WHILE_RECORDING = 100L * 1024 * 1024
+
+    /** How often the free space is looked at while a recording runs */
+    const val SPACE_CHECK_MS = 30_000L
+
     /** A recording in progress. [file] is where libvlc writes it, in the storage of the app. */
     class Session(val uri: String, val title: String, val file: File, val startedAt: Long)
 
@@ -48,6 +58,34 @@ object RecordingManager {
     fun isWorking(): Boolean {
         val current = session ?: return false
         return current.file.length() > 0L
+    }
+
+    /** True while [recording] is the recording in progress */
+    fun isActive(recording: Session) = session === recording
+
+    /**
+     * The free space where the recordings are written (the storage of the app), in bytes.
+     * @return -1 when it can't be told
+     */
+    fun freeSpace(context: Context): Long {
+        val dir = recordingsDir(context) ?: return -1L
+        return try {
+            StatFs(dir.path).availableBytes
+        } catch (e: RuntimeException) {
+            -1L
+        }
+    }
+
+    /** True when there is too little room to start a recording. When the free space can't be told, it is not too little. */
+    fun lacksSpaceToStart(context: Context): Boolean {
+        val free = freeSpace(context)
+        return free >= 0L && free < MIN_FREE_TO_START
+    }
+
+    /** True when the storage is about to be full while a recording is under way: it is ended before the phone runs out of room. */
+    fun runsOutOfSpace(context: Context): Boolean {
+        val free = freeSpace(context)
+        return free >= 0L && free < MIN_FREE_WHILE_RECORDING
     }
 
     /**

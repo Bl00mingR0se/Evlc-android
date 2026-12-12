@@ -1571,6 +1571,8 @@
     <string name="recording_started">Recording. It is saved to %1$s when you stop.</string>
     <string name="recording_stopped">Recording stopped, saving it</string>
     <string name="recording_unavailable">This can not be recorded</string>
+    <string name="recording_no_space">There is not enough free storage to record. Free some space and try again.</string>
+    <string name="recording_no_space_stopped">The storage is almost full, so the recording was stopped and saved.</string>
     <string name="recording_saved">Recording saved</string>
     <string name="recording_kept">The recording could not be moved to your folder. It stays in the storage of the app.</string>
     <string name="recording_indicator">REC</string>

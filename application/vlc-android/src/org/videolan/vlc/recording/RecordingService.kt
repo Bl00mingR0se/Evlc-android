@@ -30,15 +30,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.FactoryManager
 import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.interfaces.IMediaFactory
 import org.videolan.resources.NotificationIds
 import org.videolan.resources.VLCInstance
 import org.videolan.resources.util.startForegroundCompat
 import org.videolan.resources.util.stopForegroundCompat
 import org.videolan.tools.AppScope
+import org.videolan.tools.HTTP_USER_AGENT
+import org.videolan.tools.Settings
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.util.StreamHeaders
+import org.videolan.vlc.util.StreamSafety
 import org.videolan.vlc.StartActivity
 import java.io.File
 import java.text.SimpleDateFormat
@@ -71,6 +75,9 @@ class RecordingService : Service() {
 
     /** Recordings that are being closed: the service stays until the files are handed over */
     private var closing = 0
+
+    /** Looks at the free space while recordings run */
+    private var spaceWatch: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -137,6 +144,11 @@ class RecordingService : Service() {
             toast(getString(R.string.recording_unavailable))
             return
         }
+        // A recording that fills the storage damages everything else on the phone: it does not start without room
+        if (RecordingManager.lacksSpaceToStart(this)) {
+            toast(getString(R.string.recording_no_space))
+            return
+        }
         val now = System.currentTimeMillis()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now))
         val name = RecordingManager.safeName(if (title.isEmpty()) channel else "${channel}_$title")
@@ -152,6 +164,7 @@ class RecordingService : Service() {
         publish()
         updateNotification()
         armTimer(recorder)
+        watchSpace()
         scope.launch {
             // A stream that opens but writes nothing is not recorded: say so instead of waiting for nothing
             delay(RecordingManager.NOTHING_WRITTEN_AFTER_MS)
@@ -186,33 +199,45 @@ class RecordingService : Service() {
     /** Connects the player of [recorder] to the stream. The file is opened in append mode: a new connection carries on in it. */
     private fun open(recorder: Recorder): Boolean {
         val recording = recorder.recording
+        var media: IMedia? = null
+        var player: MediaPlayer? = null
         return try {
             val libVLC = VLCInstance.getInstance(this)
             val headers = StreamHeaders.split(recording.uri)
-            val media = mediaFactory.getFromUri(libVLC, Uri.parse(headers.url))
-            headers.options.forEach { media.addOption(it) }
-            media.addOption(":sout=#std{access=file{append},mux=ts,dst=${recording.file.absolutePath}}")
+            val opened = mediaFactory.getFromUri(libVLC, Uri.parse(headers.url))
+            media = opened
+            // The user agent that is set for the player is the one the provider is used to, and what the address itself asks for wins over it
+            Settings.getInstance(this).getString(HTTP_USER_AGENT, null)?.trim()?.takeIf { StreamSafety.isSafeHeaderValue(it) }?.let {
+                opened.addOption(":http-user-agent=$it")
+            }
+            headers.options.forEach { opened.addOption(it) }
+            opened.addOption(":sout=#std{access=file{append},mux=ts,dst=${recording.file.absolutePath}}")
             // Every audio track and subtitle of the channel, not only the ones the player would pick
-            media.addOption(":sout-all")
-            if (recording.uri.startsWith("http", ignoreCase = true)) media.addOption(":http-reconnect")
-            val player = MediaPlayer(libVLC)
-            player.setEventListener(object : MediaPlayer.EventListener {
+            opened.addOption(":sout-all")
+            if (recording.uri.startsWith("http", ignoreCase = true)) opened.addOption(":http-reconnect")
+            val created = MediaPlayer(libVLC)
+            player = created
+            created.setEventListener(object : MediaPlayer.EventListener {
                 override fun onEvent(event: MediaPlayer.Event?) {
                     // Only the player that is in use counts: a player that was replaced may still report its end
                     when (event?.type) {
-                        MediaPlayer.Event.EncounteredError -> scope.launch { if (recorder.player === player) onEnded(recorder, true) }
-                        MediaPlayer.Event.EndReached -> scope.launch { if (recorder.player === player) onEnded(recorder, false) }
+                        MediaPlayer.Event.EncounteredError -> scope.launch { if (recorder.player === created) onEnded(recorder, true) }
+                        MediaPlayer.Event.EndReached -> scope.launch { if (recorder.player === created) onEnded(recorder, false) }
                     }
                 }
             })
-            player.media = media
-            media.release()
-            player.play()
-            recorder.player = player
+            created.media = opened
+            created.play()
+            recorder.player = created
             true
         } catch (e: Exception) {
             Log.w(TAG, "Could not start recording ${recording.channel}", e)
+            // a player that was made but did not start is not kept by anyone
+            if (recorder.player !== player) release(player)
             false
+        } finally {
+            // The player holds its own reference to the media: ours is let go whatever happened
+            media?.release()
         }
     }
 
@@ -231,13 +256,32 @@ class RecordingService : Service() {
             recorder.retries++
             val old = recorder.player
             recorder.player = null
+            // 5 s, 10 s, 20 s, 40 s, then a minute: a provider that is down is not asked again and again
+            val wait = minOf(RETRY_MAX_DELAY_MS, RETRY_DELAY_MS shl (recorder.retries - 1))
             scope.launch {
                 withContext(Dispatchers.IO) { release(old) }
-                delay(RETRY_DELAY_MS)
+                delay(wait)
                 if (recorders[id] === recorder && !open(recorder)) finish(id)
             }
         } else {
             finish(id)
+        }
+    }
+
+    /**
+     * Looks at the free space while recordings run. When the storage is about to be full the recordings are ended: their
+     * files are closed and handed over like those of a recording that ends at its time, nothing that was recorded is lost.
+     */
+    private fun watchSpace() {
+        if (spaceWatch?.isActive == true) return
+        spaceWatch = scope.launch {
+            while (recorders.isNotEmpty()) {
+                delay(RecordingManager.SPACE_CHECK_MS)
+                if (recorders.isNotEmpty() && RecordingManager.runsOutOfSpace(this@RecordingService)) {
+                    toast(getString(R.string.recording_no_space_stopped))
+                    recorders.keys.toList().forEach { finish(it) }
+                }
+            }
         }
     }
 
@@ -382,6 +426,7 @@ class RecordingService : Service() {
 
         /** A stream that dropped is connected again after this long, a few times, while there is still time to record */
         private const val RETRY_DELAY_MS = 5_000L
+        private const val RETRY_MAX_DELAY_MS = 60_000L
         private const val RETRY_MIN_LEFT_MS = 30_000L
         private const val MAX_RETRIES = 6
 

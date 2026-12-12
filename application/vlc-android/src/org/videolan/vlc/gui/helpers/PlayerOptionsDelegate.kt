@@ -439,7 +439,8 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             } else if (service.startRecording()) {
                 toast.setText(res.getString(R.string.recording_started, RecordingLocation.describe(activity)))
             } else {
-                toast.setText(R.string.recording_unavailable)
+                // not enough room is not the same as a stream that can not be recorded
+                toast.setText(if (RecordingManager.lacksSpaceToStart(activity.applicationContext)) R.string.recording_no_space else R.string.recording_unavailable)
             }
             toast.show()
         }
