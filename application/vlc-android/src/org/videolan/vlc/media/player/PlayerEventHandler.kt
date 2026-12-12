@@ -85,14 +85,23 @@ class PlayerEventHandler(
     /** The address of the media that plays, to count its tries */
     private var liveKey: String? = null
 
+    /** The update of the tags that is waiting for its moment, see [scheduleMetaUpdate] */
+    private var metaJob: Job? = null
+
+    /** What the tags that changed since the last update asked for: the kind of change that counts most, see [metaRank] */
+    private var pendingMetaId = IMedia.Meta.Publisher
+
     override fun onEvent(event: IMedia.Event) {
         var update = true
         when (event.type) {
             IMedia.Event.MetaChanged -> {
-                if (playlistManager.parsed && player.updateCurrentMeta(event.metaId, playlistManager.getCurrentMedia())) {
-                    service.onMediaListChanged()
-                }
                 if (BuildConfig.DEBUG) Log.i("VLC/PlayerEventHandler", "Media.Event.MetaChanged: ${event.metaId}")
+                if (playlistManager.parsed) {
+                    // The tags of a stream change one after the other: they are read and shown once, see scheduleMetaUpdate
+                    scheduleMetaUpdate(event.metaId)
+                    service.onMediaEvent(event)
+                    return
+                }
             }
             IMedia.Event.ParsedChanged -> {
                 if (BuildConfig.DEBUG) Log.i("VLC/PlayerEventHandler", "Media.Event.ParsedChanged")
@@ -216,7 +225,7 @@ class PlayerEventHandler(
             MediaPlayer.Event.ESSelected -> {
                 playlistManager.getCurrentMedia()?.let { media ->
                     if (player.isPlaying()) {
-                        if (media.type == MediaWrapper.TYPE_STREAM && (media.title != player.mediaplayer.media?.getMeta(IMedia.Meta.Title, true) || media.artistName != player.mediaplayer.media?.getMeta(IMedia.Meta.Artist, true))) {
+                        if (media.type == MediaWrapper.TYPE_STREAM && (media.title != player.currentTag(IMedia.Meta.Title, true) || media.artistName != player.currentTag(IMedia.Meta.Artist, true))) {
                             refreshTrackMeta(media)
                         }
                     }
@@ -226,8 +235,42 @@ class PlayerEventHandler(
         service.onMediaPlayerEvent(event)
     }
 
+    /**
+     * The tags of a stream change one after the other (the title, the artist and what is playing, for one song, a radio
+     * does it every few seconds): reading all of them, and building the notification, the widgets and the media session
+     * again, for each of them is work that the next change makes useless. The first change opens a short window, the
+     * ones that come in it are merged, and the tags are read once when it is over. A stream that never stops sending
+     * changes is still shown: the window does not move.
+     *
+     * @param id the kind of tag that changed
+     */
+    private fun scheduleMetaUpdate(id: Int) {
+        if (metaRank(id) >= metaRank(pendingMetaId)) pendingMetaId = id
+        if (metaJob?.isActive == true) return
+        metaJob = playlistManager.launch {
+            delay(META_WINDOW_MS)
+            metaJob = null
+            val kind = pendingMetaId
+            pendingMetaId = IMedia.Meta.Publisher
+            // Nothing is shown for a playback that was stopped during the window
+            val current = playlistManager.getCurrentMedia() ?: return@launch
+            if (!playlistManager.parsed) return@launch
+            if (player.updateCurrentMeta(kind, current)) service.onMediaListChanged()
+            service.notifyTrackChanged()
+            service.showNotification()
+        }
+    }
+
+    /** The publisher is not shown, what is playing is shown when there is something to show, the other tags always: the last of them wins */
+    private fun metaRank(id: Int) = when (id) {
+        IMedia.Meta.Publisher -> 0
+        IMedia.Meta.NowPlaying -> 1
+        else -> 2
+    }
+
     fun refreshTrackMeta(mw: MediaWrapper) {
-        mw.updateMeta(player.mediaplayer)
+        // read through the guard of the player, see PlayerController.updateCurrentMeta
+        player.updateCurrentMeta(-1, mw)
         service.onMediaListChanged()
         service.showNotification()
     }
@@ -442,6 +485,9 @@ class PlayerEventHandler(
      * watched, the tries start from the beginning with the next stream.
      */
     fun onPlaybackStopped() {
+        metaJob?.cancel()
+        metaJob = null
+        pendingMetaId = IMedia.Meta.Publisher
         reconnectJob?.cancel()
         reconnectJob = null
         reconnectAddress = null
@@ -453,6 +499,9 @@ class PlayerEventHandler(
 
     private companion object {
         const val TAG = "VLC/PlayerEventHandler"
+
+        /** The changes of tags that come within this time are shown together */
+        const val META_WINDOW_MS = 250L
 
         /** How often the silence of a live stream is looked at */
         const val WATCH_INTERVAL_MS = 5_000L

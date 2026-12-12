@@ -438,8 +438,31 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      */
     internal fun updateCurrentMeta(id: Int, mw: MediaWrapper?): Boolean {
         if (id == IMedia.Meta.Publisher) return false
-        mw?.updateMeta(mediaplayer)
+        // The tags are read from the media that the player holds, through JNI: the release of that player waits until the read is over,
+        // and no read starts on a player that is being released (the title of a radio changes at any time, also while it is replaced)
+        if (mw != null) withPlayer(Unit) { mw.updateMeta(it) }
         return id != IMedia.Meta.NowPlaying || mw?.nowPlaying !== null
+    }
+
+    /**
+     * A tag of the media that the player holds, to tell whether what is shown is still up to date. It is read the way
+     * [updateCurrentMeta] reads the tags (the release of the player waits for it, the text is cleaned), and the reference
+     * to the media that the player hands out at each call is let go: a media that is never let go is never freed.
+     *
+     * @param id the kind of tag, see [IMedia.Meta]
+     * @param trim true for the tags that are shown without the spaces around them
+     * @return the text, null when there is none or when the media can not be read
+     */
+    internal fun currentTag(id: Int, trim: Boolean): String? = withPlayer<String?>(null) { mp ->
+        val media = mp.media ?: return@withPlayer null
+        try {
+            val text = MediaWrapper.cleanMeta(media.getMeta(id, true))
+            if (trim) text?.trim() else text
+        } catch (e: RuntimeException) {
+            null
+        } finally {
+            media.release()
+        }
     }
 
     /**

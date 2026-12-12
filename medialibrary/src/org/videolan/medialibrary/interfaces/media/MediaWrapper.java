@@ -26,6 +26,7 @@ import android.net.Uri;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -404,8 +405,51 @@ public abstract class MediaWrapper extends MediaLibraryItem implements Parcelabl
     }
 
     private static String getMetaId(IMedia media, String defaultMeta, int id, boolean trim) {
-        String meta = media.getMeta(id, true);
+        final String meta = cleanMeta(media.getMeta(id, true), id == Media.Meta.ArtworkURL ? MAX_URL_LENGTH : MAX_META_LENGTH);
         return meta != null ? trim ? meta.trim() : meta : defaultMeta;
+    }
+
+    /** The longest tag text that is kept: a title is a line, anything longer is noise that the notification and the lock screen do not need */
+    private static final int MAX_META_LENGTH = 1000;
+
+    /** The longest address of an artwork that is kept */
+    private static final int MAX_URL_LENGTH = 2048;
+
+    /** The text of a tag made safe with the usual limit, see {@link #cleanMeta(String, int)} */
+    public static String cleanMeta(String meta) {
+        return cleanMeta(meta, MAX_META_LENGTH);
+    }
+
+    /**
+     * Makes the text of a tag, as libvlc reads it from a file or a stream (the title that a radio sends while it plays, a
+     * Ogg comment), safe to show and to hand to the media session: a control character (a NUL included, it ends a string for
+     * native code) becomes a space, half of a surrogate pair that has no other half becomes the replacement character, and
+     * the text is cut after [maxLength] characters.
+     *
+     * @return the clean text, null when [meta] is null
+     */
+    public static String cleanMeta(String meta, int maxLength) {
+        if (meta == null) return null;
+        final int limit = Math.min(meta.length(), maxLength);
+        final StringBuilder clean = new StringBuilder(limit);
+        for (int i = 0; i < limit; i++) {
+            final char c = meta.charAt(i);
+            if (c < 0x20 || (c >= 0x7F && c <= 0x9F)) {
+                clean.append(' ');
+            } else if (Character.isHighSurrogate(c)) {
+                if (i + 1 < meta.length() && Character.isLowSurrogate(meta.charAt(i + 1))) {
+                    clean.append(c).append(meta.charAt(i + 1));
+                    i++;
+                } else {
+                    clean.append((char) 0xFFFD);
+                }
+            } else if (Character.isLowSurrogate(c)) {
+                clean.append((char) 0xFFFD);
+            } else {
+                clean.append(c);
+            }
+        }
+        return clean.toString();
     }
 
     /**
@@ -461,11 +505,23 @@ public abstract class MediaWrapper extends MediaLibraryItem implements Parcelabl
     public void updateMeta(MediaPlayer mediaPlayer) {
         if ((!TextUtils.isEmpty(mTitle) && TextUtils.isEmpty(mDisplayTitle)) || (mDisplayTitle != null && !mDisplayTitle.equals(mTitle)))
             mDisplayTitle = mTitle;
-        final IMedia media = mediaPlayer.getMedia();
+        final IMedia media;
+        try {
+            media = mediaPlayer.getMedia();
+        } catch (RuntimeException e) {
+            // the player is released: there is nothing to read the tags from
+            return;
+        }
         if (media == null)
             return;
-        updateMeta(media);
-        media.release();
+        try {
+            updateMeta(media);
+        } catch (RuntimeException e) {
+            // the media was let go while its tags were read (a stream that was replaced): what was read stays
+            Log.w("VLC/MediaWrapper", "The tags of the media could not be read", e);
+        } finally {
+            media.release();
+        }
     }
 
     public String getFileName() {
