@@ -115,6 +115,22 @@ allprojects {
                 }
             }
         }
+        // The media library of the stable build: the Java classes that Gradle compiled from the folder medialibrary/ of this
+        // repository, together with the native libraries of VideoLAN's published package. The build step "Build debug APK"
+        // of .github/workflows/build.yml compiles the classes, and .github/scripts/fix-medialibrary.py checks that they
+        // match the native part (read the header of that file) and writes the package into this folder. It is used first, so
+        // the APK holds the media library of this repository. Without the folder (the debug workflow, or a build whose check
+        // failed) the published package comes from Maven Central, as before. Only medialibrary-all is taken from here.
+        val fixedMedialibrary = rootProject.file("build/fixed-medialibrary")
+        if (fixedMedialibrary.isDirectory) {
+            maven {
+                name = "fixedMedialibrary"
+                url = uri(fixedMedialibrary)
+                content {
+                    includeModule("org.videolan.android", "medialibrary-all")
+                }
+            }
+        }
         google()
         mavenCentral()
         mavenLocal()

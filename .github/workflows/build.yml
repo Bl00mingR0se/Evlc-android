@@ -6,7 +6,15 @@ name: Build E-VLC release APK (universal ARM)
 #
 #   buildsystem/compile-remoteaccess.sh --main   the Remote Access web UI (pinned release)
 #   buildsystem/compile.sh --init -vlc4                     libvlcjni and VLC sources, Gradle wrapper
+#   ./gradlew :medialibrary:bundleDebugAar                  the Java classes of the media library of this repository
+#   .github/scripts/fix-medialibrary.py                     joins them with the native part of the published package
 #   ./gradlew assembleRelease -PforceVlc4=true
+#
+# The media library of the app is the one of this repository (the folder medialibrary/), not the package that VideoLAN
+# published: its Java classes are compiled in the build and joined with the native libraries of the published package
+# (compiling those needs the whole VLC engine). The script checks that the two match before it writes anything; when it
+# cannot, the build goes on with the published package and says so (the release notes, medialibrary-fix.txt on the
+# ci-logs branch). The header of the script tells the whole story.
 #
 # The app module (application/app/build.gradle.kts) keeps the native libraries of those two CPU types (ndk.abiFilters)
 # and has the ABI splits switched off, so the build gives one single APK, named
@@ -308,6 +316,42 @@ jobs:
             pkill -f GradleDaemon || true
             sleep 3
 
+            # The media library of this repository (medialibrary/): Gradle compiles its Java classes against the published
+            # libvlc, and fix-medialibrary.py joins them with the native libraries of VideoLAN's published package into
+            # build/fixed-medialibrary, which build.gradle.kts puts first for medialibrary-all. Not fatal: when the classes
+            # cannot be compiled or do not match the native part, nothing is written and the published package is used.
+            fixed_medialibrary() {
+              local gradle_log="$RUNNER_TEMP/medialibrary-gradle.log" report="$RUNNER_TEMP/ci-extra/medialibrary-fix.txt" aar
+              mkdir -p "$RUNNER_TEMP/ci-extra"
+              rm -rf build/fixed-medialibrary
+              if ! retry_on_429 ./gradlew :medialibrary:bundleDebugAar -PforceVlc4=true --console=plain \
+                   -Pkotlin.daemon.jvmargs=-Xmx2g > "$gradle_log" 2>&1; then
+                tail -n 40 "$gradle_log"
+                {
+                  echo "NOT USED: Gradle could not compile the media library of the repository (:medialibrary:bundleDebugAar)."
+                  echo "The build goes on with the published media library from Maven Central. The end of the output of Gradle:"
+                  tail -n 150 "$gradle_log"
+                } > "$report"
+                return 1
+              fi
+              tail -n 5 "$gradle_log"
+              aar="$(ls -t medialibrary/build/outputs/aar/*.aar 2>/dev/null | head -n 1 || true)"
+              if [ -z "$aar" ]; then
+                echo "NOT USED: Gradle made no package in medialibrary/build/outputs/aar. The build goes on with the published media library." > "$report"
+                return 1
+              fi
+              python3 -I .github/scripts/fix-medialibrary.py --ours "$aar" --report "$report"
+            }
+            echo "### $(date -u +%T) media library of this repository (Java classes) with the native part of the published package"
+            if fixed_medialibrary; then
+              echo "### $(date -u +%T) media library of this repository: IN USE"
+            else
+              echo "### $(date -u +%T) media library of this repository: NOT USED, the published package stays in use (medialibrary-fix.txt on the ci-logs branch)"
+              rm -rf build/fixed-medialibrary
+            fi
+            pkill -f GradleDaemon || true
+            sleep 3
+
             echo "### $(date -u +%T) gradlew assembleRelease"
             retry_on_429 ./gradlew assembleRelease -PforceVlc4=true --console=plain --stacktrace \
               -Pkotlin.daemon.jvmargs=-Xmx2g
@@ -393,6 +437,27 @@ jobs:
             echo "repaired ($how; the reference count race of the preparser cannot abort the app)" > "$RUNNER_TEMP/libvlc-state.txt"
           else
             echo "NOT repaired in this build" > "$RUNNER_TEMP/libvlc-state.txt"
+          fi
+          exit "$rc"
+
+      # The proof that the media library of this repository is in: the class org.videolan.medialibrary.EvlcSource exists only
+      # in its sources, and it is looked for in the dex files of the APK itself (fix-medialibrary.py --check-apk). A build whose
+      # media library step failed says "NOT IN THE APK" here (the reason is in medialibrary-fix.txt). The result also goes into
+      # the notes of the release.
+      - name: Check the APK holds the media library of the repository
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          apk="$(ls apk-out/*.apk | head -n 1)"
+          set +e
+          python3 -I .github/scripts/fix-medialibrary.py --check-apk "$apk" 2>&1 \
+            | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/medialibrary-fix.txt"
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" = 0 ]; then
+            echo "the Java classes of this repository (folder medialibrary/), with the native libraries of VideoLAN's published package" > "$RUNNER_TEMP/medialibrary-state.txt"
+          else
+            echo "NOT in this build: the published media library of VideoLAN is in the APK (the reason is in medialibrary-fix.txt on the ci-logs branch)" > "$RUNNER_TEMP/medialibrary-state.txt"
           fi
           exit "$rc"
 
@@ -548,6 +613,7 @@ jobs:
             echo "- Release-signed, one universal ARM APK (arm64-v8a and armeabi-v7a), VLC 4 engine. Signing certificate SHA-256: ${cert:-?}"
             echo "- A build with this signing certificate updates the installed one. The debug test builds (tag evlc-debug-latest) have another package name (${id}.debug) and another key: they install next to this one."
             echo "- libvlc 4.0.0-eap29 crash fix (patch-libvlc.py): $(cat "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
+            echo "- Media library (fix-medialibrary.py): $(cat "$RUNNER_TEMP/medialibrary-state.txt" 2>/dev/null || echo 'not checked')"
             echo "- Visualizer Milkdrop preset engine (libprojectM): $(cat "$RUNNER_TEMP/projectm-state.txt" 2>/dev/null || echo 'not checked')"
             echo
             echo "If the phone says \"App not installed as package appears to be invalid\", the download is most likely cut off or damaged: compare the size above with the file on the phone and download it again."
