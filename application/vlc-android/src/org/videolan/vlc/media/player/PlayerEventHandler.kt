@@ -222,6 +222,7 @@ class PlayerEventHandler(
                     playlistManager.getCurrentMedia()?.let { media ->
                         playlistManager.restoreSpeed(media)
                     }
+                    checkResumePosition()
                 }
             }
             MediaPlayer.Event.ESSelected -> {
@@ -235,6 +236,28 @@ class PlayerEventHandler(
             }
         }
         service.onMediaPlayerEvent(event)
+    }
+
+    /**
+     * The player can seek now. A remote file that was opened with a start time (the position where it was left, from the
+     * history) may have dropped it, because its index was not read when the start time was asked for: the playback then
+     * starts at 0:00. After a short wait, which lets the start time take effect when it can, a playback that is still
+     * at the start is put where it was left.
+     */
+    private fun checkResumePosition() {
+        val target = player.resumeTarget
+        if (target <= 0L) return
+        player.resumeTarget = -1L
+        val index = playlistManager.currentIndex
+        playlistManager.launch {
+            delay(RESUME_CHECK_MS)
+            // The playback was stopped, or another media was opened, during the wait
+            if (playlistManager.currentIndex != index || !player.seekable) return@launch
+            if (player.getCurrentTime() < RESUME_NEAR_START_MS) {
+                Log.i(TAG, "The playback is at the start although it was left at $target ms: going there")
+                player.setTime(target, false)
+            }
+        }
     }
 
     /**
@@ -504,6 +527,10 @@ class PlayerEventHandler(
 
         /** The changes of tags that come within this time are shown together */
         const val META_WINDOW_MS = 250L
+
+        /** How long a remote file that can seek is given to go to its start time by itself, and how near the start a playback has to be to be put there */
+        const val RESUME_CHECK_MS = 1_500L
+        const val RESUME_NEAR_START_MS = 3_000L
 
         /** How often the silence of a live stream is looked at */
         const val WATCH_INTERVAL_MS = 5_000L

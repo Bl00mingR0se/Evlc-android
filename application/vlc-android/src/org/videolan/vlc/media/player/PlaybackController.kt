@@ -379,6 +379,9 @@ class PlaybackController(
                 }
             }
             media.setEventListener(eventHandler)
+            // A remote file may not be able to go to its start time before its index is read (see PlayerController.resumeTarget)
+            val scheme = mw.uri.scheme?.lowercase()
+            player.resumeTarget = if (start > 0L && (scheme == "http" || scheme == "https")) start else -1L
             player.startPlayback(media, eventHandler, start)
             player.setSlaves(media, mw)
             if (browserAudioActive) player.setVolume(0)

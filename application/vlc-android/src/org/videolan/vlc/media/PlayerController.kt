@@ -77,6 +77,13 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     var mediaplayer = newMediaPlayer()
         private set
     var switchToVideo = false
+
+    /**
+     * Where the media that was just opened has to be, in milliseconds, -1 for none. A remote file (an HTTP Matroska file whose
+     * index is not read yet) may not seek when it is opened: the start time that it is opened with is dropped and the
+     * playback starts at 0:00. [PlayerEventHandler] looks at it again once the player says that it can seek.
+     */
+    @Volatile var resumeTarget = -1L
     var seekable = false
     var pausable = false
     var previousMediaStats: IMedia.Stats? = null
