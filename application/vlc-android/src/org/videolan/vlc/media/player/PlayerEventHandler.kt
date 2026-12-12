@@ -161,6 +161,8 @@ class PlayerEventHandler(
                 // A channel of the guide that ends is a channel that broke: it is asked for again, the playback does not go on to the next media
                 if (isReconnectPending() || reconnectLiveStream("the stream ended", channelOnly = true)) return
                 playlistManager.clearABRepeat()
+                // A media that ended has no position to resume: what was kept for it must not become the start of the one that comes
+                playlistManager.savedTime = 0L
                 playlistManager.getCurrentMedia()?.addFlags(MediaWrapper.MEDIA_FROM_START)
                 if (playlistManager.currentIndex != playlistManager.nextIndex) {
                     playlistManager.endReachedFor = playlistManager.getCurrentMedia()?.uri.toString()
