@@ -419,6 +419,27 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         if (!isFinishing && !isDestroyed) service?.mediaplayer?.takeUnless { it.isReleased }?.updateVideoSurfaces()
     }
 
+    /**
+     * Tells libvlc to measure its video surface again when a screen is connected or removed, or when the screen that shows the player
+     * changes its size, its rotation or its mode. Libvlc keeps the last size that it was given, so without this a picture can stay
+     * frozen, black or stretched until the next layout pass. The change between the screen of the phone and a second screen is
+     * handled by libvlc itself, which recreates this activity, so only the size is renegotiated here.
+     */
+    private val displayChangeListener = object : android.hardware.display.DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = scheduleSurfaceRefresh()
+
+        override fun onDisplayRemoved(displayId: Int) = scheduleSurfaceRefresh()
+
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == window.decorView.display?.displayId) scheduleSurfaceRefresh()
+        }
+    }
+
+    private fun scheduleSurfaceRefresh() {
+        handler.removeCallbacks(refreshSurfacesRunnable)
+        handler.postDelayed(refreshSurfacesRunnable, PIP_SURFACE_REFRESH_MS)
+    }
+
     private val switchAudioRunnable = Runnable {
         if (displayManager.isPrimary && service?.hasMedia() == true && service?.videoTracksCount == 0) {
             Log.i(TAG, "Video track lost, switching to audio")
@@ -986,6 +1007,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         val btFilter = IntentFilter(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
         btFilter.addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
         registerReceiver(btReceiver, btFilter)
+        (getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.registerDisplayListener(displayChangeListener, handler)
         overlayDelegate.overlayInfo.setInvisible()
     }
 
@@ -1000,6 +1022,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         LocalBroadcastManager.getInstance(this).unregisterReceiver(serviceReceiver)
 
         unregisterReceiver(btReceiver)
+        (getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.unregisterDisplayListener(displayChangeListener)
         alertDialog?.dismiss()
         val isPlayingPopup = service?.isPlayingPopup == true
         val isSystemPip = (service?.isInPiPMode?.value == true) && !isPlayingPopup
