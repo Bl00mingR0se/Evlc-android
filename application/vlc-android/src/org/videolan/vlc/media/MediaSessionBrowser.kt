@@ -68,6 +68,7 @@ import org.videolan.vlc.media.MediaUtils.getMediaSubtitle
 import org.videolan.vlc.util.TextUtils
 import org.videolan.vlc.util.ThumbnailsProvider
 import org.videolan.vlc.util.isSchemeStreaming
+import org.videolan.vlc.util.isPodcastEpisode
 
 /**
  * The mediaId used in the media session browser is defined as an opaque string token which is left
@@ -522,7 +523,7 @@ class MediaSessionBrowser {
                     else -> Bundle()
                 }
 
-                if (libraryItem.itemType == MediaLibraryItem.TYPE_MEDIA && (libraryItem as MediaWrapper).isPodcast) {
+                if (libraryItem.itemType == MediaLibraryItem.TYPE_MEDIA && (libraryItem as MediaWrapper).isPodcastEpisode) {
                     var pct = libraryItem.position.toDouble()
 
                     pct = when {

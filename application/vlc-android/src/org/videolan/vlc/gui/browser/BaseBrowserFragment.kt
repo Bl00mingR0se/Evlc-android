@@ -154,6 +154,7 @@ import org.videolan.vlc.viewmodels.PlaylistModel
 import org.videolan.vlc.viewmodels.browser.BrowserModel
 import java.io.File
 import java.util.LinkedList
+import org.videolan.vlc.util.isPodcastEpisode
 
 private const val TAG = "VLC/BaseBrowserFragment"
 
@@ -826,8 +827,8 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
                     if (!isAudio && isMedia) add(CTX_PLAY_AS_AUDIO)
                     if (!isMedia) add(CTX_PLAY)
                     if (isVideo) add(CTX_DOWNLOAD_SUBTITLES)
-                    if ((isVideo || mw.isPodcast) && mw.seen > 0L) add(ContextOption.CTX_MARK_AS_UNPLAYED)
-                    if ((isVideo || mw.isPodcast) && mw.seen == 0L) add(ContextOption.CTX_MARK_AS_PLAYED)
+                    if ((isVideo || mw.isPodcastEpisode) && mw.seen > 0L) add(ContextOption.CTX_MARK_AS_UNPLAYED)
+                    if ((isVideo || mw.isPodcastEpisode) && mw.seen == 0L) add(ContextOption.CTX_MARK_AS_PLAYED)
                 }
                 add(CTX_PLAY_NEXT)
             }

@@ -63,6 +63,7 @@ import org.videolan.vlc.util.isSchemeFD
 import org.videolan.vlc.util.isSchemeStreaming
 import org.videolan.vlc.util.validateLocation
 import kotlin.math.max
+import org.videolan.vlc.util.isPodcastEpisode
 
 /**
  * Handles persistent storage of media position, active playlist preferences,
@@ -204,7 +205,7 @@ class PlaybackPersistenceManager(
             if (titleIdx > 0) media.setLongMeta(MediaWrapper.META_TITLE, titleIdx.toLong())
 
             if (time != 0L || player.isPlaying()) {
-                if (media.type == MediaWrapper.TYPE_VIDEO || canSwitchToVideo || media.isPodcast) {
+                if (media.type == MediaWrapper.TYPE_VIDEO || canSwitchToVideo || media.isPodcastEpisode) {
                     if (length == 0L) {
                         media.time = -1L
                         media.position = player.lastPosition
@@ -237,7 +238,7 @@ class PlaybackPersistenceManager(
                     }
                 }
             }
-            if (media.type != MediaWrapper.TYPE_VIDEO && !canSwitchToVideo && !media.isPodcast) {
+            if (media.type != MediaWrapper.TYPE_VIDEO && !canSwitchToVideo && !media.isPodcastEpisode) {
                 onSkipMediaUpdateRefresh()
             }
         }
@@ -364,7 +365,7 @@ class PlaybackPersistenceManager(
                         }
                     }
                 }
-                if (id != 0L && currentMedia.type != MediaWrapper.TYPE_VIDEO && !canSwitchToVideo && !currentMedia.isPodcast) {
+                if (id != 0L && currentMedia.type != MediaWrapper.TYPE_VIDEO && !canSwitchToVideo && !currentMedia.isPodcastEpisode) {
                     currentMedia.markAsPlayed()
                 }
             }

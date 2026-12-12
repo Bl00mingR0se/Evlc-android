@@ -216,6 +216,7 @@ import videolan.org.commontools.LiveEvent
 import java.util.ArrayDeque
 import java.util.Calendar
 import kotlin.math.absoluteValue
+import org.videolan.vlc.util.isPodcastEpisode
 
 private const val TAG = "VLC/PlaybackService"
 
@@ -431,7 +432,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
 
     val isPodcastPlaying: Boolean
         @MainThread
-        get() = playlistManager.getCurrentMedia()?.isPodcast == true
+        get() = playlistManager.getCurrentMedia()?.isPodcastEpisode == true
 
     val speed: Float
         @MainThread

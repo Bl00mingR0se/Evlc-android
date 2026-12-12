@@ -86,6 +86,7 @@ import org.videolan.vlc.util.StreamHeaders
 import org.videolan.vlc.util.StreamSafety
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
+import org.videolan.vlc.util.isPodcastEpisode
 
 /**
  * Manages playback lifecycle execution, mode switching, and LibVLC player controls.
@@ -127,14 +128,14 @@ class PlaybackController(
                 playlistManager.saveCurrentMedia()
                 playlistManager.saveMediaList()
             }
-            if (playlistManager.getCurrentMedia()?.isPodcast == true) playlistManager.saveMediaMeta()
+            if (playlistManager.getCurrentMedia()?.isPodcastEpisode == true) playlistManager.saveMediaMeta()
         }
     }
 
     @MainThread
     fun next(force: Boolean = false) {
         playQueue.getMedia(playlistManager.currentIndex)?.let {
-            if (it.type == MediaWrapper.TYPE_VIDEO || it.isPodcast) playlistManager.saveMediaMeta()
+            if (it.type == MediaWrapper.TYPE_VIDEO || it.isPodcastEpisode) playlistManager.saveMediaMeta()
         }
         val size = playQueue.size
         if (force || navigator.repeating.value != PlaybackStateCompat.REPEAT_MODE_ONE) {
