@@ -1,15 +1,35 @@
 package org.videolan.vlc.guide
 
+import android.util.Log
+import org.videolan.vlc.util.StreamHeaders
+import org.videolan.vlc.util.StreamSafety
 import java.io.BufferedReader
 import java.io.InputStream
 import java.io.InputStreamReader
 
 /**
  * Reads the channels of an `#EXTM3U` playlist: the `#EXTINF` metadata (`tvg-id`, `tvg-name`, `tvg-logo`,
- * `group-title`, the display name after the comma) and the URL on the line that follows it.
- * Plain playlists (URLs only) work too, the channel is then named after its URL.
+ * `group-title`, `catchup`, `catchup-source`, `catchup-days`, the display name after the comma) and the URL on the line
+ * that follows it. Plain playlists (URLs only) work too, the channel is then named after its URL.
+ *
+ * A playlist is written by whoever runs its address, so what it holds is checked ([StreamSafety]):
+ * - an address that is not the one of a stream (`file:`, `content:`, `javascript:`...) is not a channel, control
+ *   characters and what was slipped behind an address are cut from it;
+ * - of the `#EXTVLCOPT` lines only the user agent, the referrer and the caching are taken: they are written behind the
+ *   address of the channel (see [StreamHeaders]), so the player and the recordings get them. Any other player
+ *   option is dropped;
+ * - names and categories are cut to a length that can be shown, a logo has to be a web address.
  */
 object M3uParser {
+
+    private const val TAG = "VLC/M3uParser"
+
+    /** A name, a category or an id of a channel is cut after this many characters */
+    private const val MAX_TEXT = 200
+
+    private const val MAX_CATCHUP_DAYS = 3650
+
+    private const val EXTVLCOPT = "#EXTVLCOPT:"
 
     private val ATTRIBUTE = Regex("([A-Za-z0-9_.-]+)\\s*=\\s*\"([^\"]*)\"")
 
@@ -18,14 +38,20 @@ object M3uParser {
             val tvgId: String?,
             val tvgName: String?,
             val logo: String?,
-            val group: String?
+            val group: String?,
+            val catchup: String?,
+            val catchupSource: String?,
+            val catchupDays: Int?
     )
 
     fun parse(input: InputStream): List<GuideChannel> {
         val channels = ArrayList<GuideChannel>()
+        var refused = 0
         BufferedReader(InputStreamReader(input, Charsets.UTF_8), 64 * 1024).use { reader ->
             var pending: Extinf? = null
             var extGroup: String? = null
+            // the options that the #EXTVLCOPT lines ask for, for the address that comes next
+            val settings = ArrayList<Pair<String, String>>()
             while (true) {
                 val raw = reader.readLine() ?: break
                 val line = raw.trim().removePrefix("\uFEFF")
@@ -33,17 +59,37 @@ object M3uParser {
                 if (line.startsWith("#EXTINF", ignoreCase = true)) {
                     pending = parseExtinf(line)
                 } else if (line.startsWith("#EXTGRP:", ignoreCase = true)) {
-                    extGroup = line.substring("#EXTGRP:".length).trim().ifEmpty { null }
+                    extGroup = StreamSafety.cleanText(line.substring("#EXTGRP:".length), MAX_TEXT)
+                } else if (line.startsWith(EXTVLCOPT, ignoreCase = true)) {
+                    val setting = StreamSafety.playerSetting(line.substring(EXTVLCOPT.length))
+                    if (setting != null) settings.add(setting)
                 } else if (line.startsWith("#")) {
-                    // #EXTM3U, #EXTVLCOPT, comments: nothing to keep
+                    // #EXTM3U, comments: nothing to keep
                 } else {
-                    val info = pending
-                    val name = info?.name?.ifEmpty { null } ?: info?.tvgName ?: nameFromUrl(line)
-                    channels.add(GuideChannel(name, line, info?.tvgId, info?.tvgName, info?.logo, info?.group ?: extGroup))
+                    val url = StreamSafety.cleanStreamUrl(line)
+                    if (url == null) {
+                        refused++
+                    } else {
+                        val info = pending
+                        val name = info?.name?.ifEmpty { null } ?: info?.tvgName ?: nameFromUrl(url).take(MAX_TEXT)
+                        channels.add(GuideChannel(
+                                name,
+                                StreamHeaders.join(url, settings),
+                                info?.tvgId,
+                                info?.tvgName,
+                                info?.logo,
+                                info?.group ?: extGroup,
+                                info?.catchup,
+                                info?.catchupSource,
+                                info?.catchupDays
+                        ))
+                    }
                     pending = null
+                    settings.clear()
                 }
             }
         }
+        if (refused > 0) Log.w(TAG, "$refused entries of the playlist are not the address of a stream, they are left out")
         return channels
     }
 
@@ -62,19 +108,25 @@ object M3uParser {
             }
         }
         val attributes = if (comma >= 0) body.substring(0, comma) else body
-        val name = if (comma >= 0) body.substring(comma + 1).trim() else ""
+        val name = if (comma >= 0) body.substring(comma + 1) else ""
         val values = HashMap<String, String>()
         for (match in ATTRIBUTE.findAll(attributes)) {
             values[match.groupValues[1].lowercase()] = match.groupValues[2].trim()
         }
         return Extinf(
-                name = name,
-                tvgId = values["tvg-id"]?.ifEmpty { null },
-                tvgName = values["tvg-name"]?.ifEmpty { null },
-                logo = values["tvg-logo"]?.ifEmpty { null },
-                group = values["group-title"]?.ifEmpty { null }
+                name = StreamSafety.cleanText(name, MAX_TEXT) ?: "",
+                tvgId = StreamSafety.cleanText(values["tvg-id"], MAX_TEXT),
+                tvgName = StreamSafety.cleanText(values["tvg-name"], MAX_TEXT),
+                logo = StreamSafety.cleanWebAddress(values["tvg-logo"]),
+                group = StreamSafety.cleanText(values["group-title"], MAX_TEXT),
+                catchup = StreamSafety.cleanText(values["catchup"], 32)?.lowercase(),
+                catchupSource = StreamSafety.cleanText(values["catchup-source"], StreamSafety.MAX_URL_LENGTH),
+                catchupDays = values["catchup-days"]?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_CATCHUP_DAYS }
         )
     }
 
-    private fun nameFromUrl(url: String) = url.substringBefore('?').trimEnd('/').substringAfterLast('/').ifEmpty { url }
+    private fun nameFromUrl(url: String): String {
+        val address = url.substringBefore('|')
+        return address.substringBefore('?').trimEnd('/').substringAfterLast('/').ifEmpty { address }
+    }
 }

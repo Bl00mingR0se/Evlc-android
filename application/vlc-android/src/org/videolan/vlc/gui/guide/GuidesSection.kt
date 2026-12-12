@@ -26,6 +26,7 @@ import org.videolan.vlc.gui.SecondaryActivity
 import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
 import org.videolan.vlc.mediadb.models.CustomGuide
+import org.videolan.vlc.util.StreamTrust
 
 /**
  * The "TV guides" part of the Streams screen: the custom guides as cards (logo and name).
@@ -94,6 +95,8 @@ class GuidesSection(private val fragment: Fragment, private val binding: MrlPane
                     AppScope.launch(Dispatchers.IO) {
                         MediaDatabase.getInstance(app).customGuideDao().delete(guide.id)
                         GuideRepository.forget(app, guide.id)
+                        // What was trusted for its source ("Remember for this source") is asked again if the source comes back
+                        StreamTrust.forget(app, StreamTrust.sourceOf(guide.m3uUrl))
                     }
                 }
                 .setNegativeButton(R.string.cancel, null)

@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.textfield.TextInputEditText
@@ -24,6 +25,7 @@ import org.videolan.vlc.database.MediaDatabase
 import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
 import org.videolan.vlc.mediadb.models.CustomGuide
+import org.videolan.vlc.util.StreamSafety
 
 /**
  * Adds a custom guide (a name, the address of an M3U channel list, optionally the address of an XMLTV listing
@@ -71,6 +73,9 @@ class GuideEditDialog : DialogFragment() {
         m3uField = view.findViewById(R.id.guide_m3u)
         xmltvLayout = view.findViewById(R.id.guide_xmltv_layout)
         xmltvField = view.findViewById(R.id.guide_xmltv)
+        // Set before the texts are, so that the note is there from the start
+        m3uField.doAfterTextChanged { showAddressNote(m3uLayout, it?.toString()) }
+        xmltvField.doAfterTextChanged { showAddressNote(xmltvLayout, it?.toString()) }
         if (savedInstanceState == null) {
             nameField.setText(arguments?.getString(ARG_NAME))
             m3uField.setText(arguments?.getString(ARG_M3U))
@@ -116,26 +121,27 @@ class GuideEditDialog : DialogFragment() {
 
     private fun save() {
         val name = nameField.text?.toString()?.trim().orEmpty()
-        val m3u = m3uField.text?.toString()?.trim().orEmpty()
-        val xmltv = xmltvField.text?.toString()?.trim().orEmpty()
+        val typedXmltv = xmltvField.text?.toString()?.trim().orEmpty()
+        // Only web addresses are accepted, cleaned of what cannot be seen: `file:`, `content:`, `javascript:` and the like are not
+        val m3u = StreamSafety.cleanWebAddress(m3uField.text?.toString())
+        val xmltvUrl = StreamSafety.cleanWebAddress(typedXmltv)
         var valid = true
         if (name.isEmpty()) {
             nameLayout.error = getString(R.string.guide_name_required)
             valid = false
         } else nameLayout.error = null
-        if (!isAddress(m3u)) {
+        if (m3u == null) {
             m3uLayout.error = getString(R.string.guide_url_invalid)
             valid = false
         } else m3uLayout.error = null
-        if (xmltv.isNotEmpty() && !isAddress(xmltv)) {
+        if (typedXmltv.isNotEmpty() && xmltvUrl == null) {
             xmltvLayout.error = getString(R.string.guide_url_invalid)
             valid = false
         } else xmltvLayout.error = null
-        if (!valid) return
+        if (!valid || m3u == null) return
 
         val id = arguments?.getLong(ARG_ID) ?: 0L
         val logo = logoUri
-        val xmltvUrl = xmltv.ifEmpty { null }
         val app = requireContext().applicationContext
         AppScope.launch(Dispatchers.IO) {
             val dao = MediaDatabase.getInstance(app).customGuideDao()
@@ -151,10 +157,20 @@ class GuideEditDialog : DialogFragment() {
         dismiss()
     }
 
-    private fun isAddress(text: String): Boolean {
-        val lower = text.lowercase()
-        return lower.startsWith("http://") || lower.startsWith("https://")
-                || lower.startsWith("file://") || lower.startsWith("content://")
+    /**
+     * Under an address field: what the user is told about the address they typed. It is not an error, nothing is
+     * blocked: the address works, it is only said what it means when it is not encrypted or is on a private network.
+     */
+    private fun showAddressNote(layout: TextInputLayout, text: String?) {
+        val risks = StreamSafety.risks(text?.trim())
+        val notEncrypted = StreamSafety.Risk.UNENCRYPTED in risks
+        val onPrivateNetwork = StreamSafety.Risk.PRIVATE_NETWORK in risks
+        layout.helperText = when {
+            notEncrypted && onPrivateNetwork -> getString(R.string.guide_url_note_both)
+            notEncrypted -> getString(R.string.guide_url_note_unencrypted)
+            onPrivateNetwork -> getString(R.string.guide_url_note_private)
+            else -> null
+        }
     }
 
     companion object {

@@ -39,6 +39,20 @@
                 android:visibility="gone" />
     </LinearLayout>
 
+    <!-- What the source of the guide has to be warned about (not encrypted, private network). It does not block anything. -->
+    <TextView
+            android:id="@+id/guide_source_warning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/background_default_darker"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:textColor="?attr/list_title"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
     <TextView
             android:id="@+id/guide_status"
             android:layout_width="match_parent"

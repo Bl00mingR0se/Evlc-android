@@ -2,6 +2,7 @@ package org.videolan.vlc.guide
 
 import android.util.Log
 import android.util.Xml
+import org.videolan.vlc.util.StreamSafety
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import java.io.IOException
@@ -20,11 +21,18 @@ class XmltvResult(
 /**
  * Reads an XMLTV listing (`<channel>` and `<programme>` elements) as a stream.
  * Listings can be very large, so only the wanted channels and the wanted period are kept.
+ *
+ * A listing belongs to whoever runs its address, so the parser is hardened: the DOCTYPE is not processed (no entity is
+ * expanded, no external one is fetched) and a listing that declares entities is not read at all, what is kept of a
+ * programme is cut to a length that can be shown, and no channel keeps more than [MAX_PROGRAMMES_PER_CHANNEL] of them.
  */
 object XmltvParser {
 
     private const val TAG = "VLC/XmltvParser"
     private const val DEFAULT_LENGTH = 30 * 60_000L
+    private const val MAX_TITLE = 300
+    private const val MAX_DESCRIPTION = 4000
+    private const val MAX_PROGRAMMES_PER_CHANNEL = 2000
 
     /**
      * @param wantedIds lower-case XMLTV channel ids (the `tvg-id` of the playlist channels)
@@ -38,7 +46,17 @@ object XmltvParser {
         val programmes = HashMap<String, MutableList<Programme>>()
         try {
             val parser = Xml.newPullParser()
+            // android.util.Xml turns the processing of the DOCTYPE on: it is turned off, an XMLTV listing has no use for it
+            try {
+                parser.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
+            } catch (e: XmlPullParserException) {
+                Log.w(TAG, "The parser cannot turn off the processing of the DOCTYPE", e)
+            }
             parser.setInput(input, null)
+            if (!isSafeProlog(parser)) {
+                Log.w(TAG, "The listing declares entities, it is not read")
+                return XmltvResult(emptyMap(), emptyMap())
+            }
             var event = parser.eventType
             while (event != XmlPullParser.END_DOCUMENT) {
                 if (event == XmlPullParser.START_TAG) {
@@ -112,8 +130,26 @@ object XmltvParser {
             event = parser.next()
         }
         if (keep && channel != null) {
-            out.getOrPut(channel) { ArrayList() }.add(Programme(start, end, title?.ifEmpty { null } ?: "?", description?.ifEmpty { null }))
+            val list = out.getOrPut(channel) { ArrayList() }
+            if (list.size < MAX_PROGRAMMES_PER_CHANNEL) {
+                list.add(Programme(start, end, StreamSafety.cleanText(title, MAX_TITLE) ?: "?", StreamSafety.cleanText(description, MAX_DESCRIPTION)))
+            }
         }
+    }
+
+    /**
+     * Reads the start of the listing, up to its first element, and tells whether it is fine to go on: a DOCTYPE that
+     * declares entities (`<!ENTITY ...>`) is how an entity expansion bomb or a read of a file of the device is written,
+     * and no XMLTV listing has a reason to have one. A DOCTYPE that only names the DTD (`<!DOCTYPE tv SYSTEM "xmltv.dtd">`),
+     * as many listings do, is fine: it is not processed, the DTD is never fetched.
+     */
+    private fun isSafeProlog(parser: XmlPullParser): Boolean {
+        var event = parser.eventType
+        while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.DOCDECL && (parser.text ?: "").contains("<!ENTITY", ignoreCase = true)) return false
+            event = parser.nextToken()
+        }
+        return true
     }
 
     /**

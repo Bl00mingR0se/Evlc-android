@@ -1,14 +1,16 @@
 package org.videolan.vlc.guide
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.videolan.tools.HTTP_USER_AGENT
+import org.videolan.tools.Settings
 import org.videolan.vlc.database.MediaDatabase
 import org.videolan.vlc.mediadb.models.CustomGuide
+import org.videolan.vlc.util.StreamSafety
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
@@ -26,12 +28,16 @@ class GuideData(
 
     val hasProgrammes: Boolean get() = xmltv != null && xmltv.programmes.isNotEmpty()
 
-    /** The programmes of a channel, sorted by start time. The XMLTV id is tried first, then the name of the channel. */
+    /**
+     * The programmes of a channel, sorted by start time. The XMLTV id (`tvg-id`) is tried first. Only when the channel has
+     * none, or the listing does not know it, the names are tried: `tvg-name` and then the name of the channel, without
+     * regard to case, spaces and punctuation, against the `display-name` of the XMLTV channels.
+     */
     fun programmes(channel: GuideChannel): List<Programme> {
         val listing = xmltv ?: return emptyList()
         val tvgId = channel.tvgId?.lowercase()
         val id = if (tvgId != null && listing.programmes.containsKey(tvgId)) tvgId
-        else listing.idByName[normalizeName(channel.name)] ?: channel.tvgName?.let { listing.idByName[normalizeName(it)] }
+        else channel.tvgName?.let { listing.idByName[normalizeName(it)] } ?: listing.idByName[normalizeName(channel.name)]
         return id?.let { listing.programmes[it] } ?: emptyList()
     }
 
@@ -98,13 +104,16 @@ object GuideRepository {
             if (parsed != null && parsed.key == key && now - parsed.at < MAX_MEMORY_AGE) return@withContext parsed.data
         }
 
+        // Only web addresses are read: a `file:` or `content:` address would make the app open files of the device for whoever wrote it
+        val m3uAddress = StreamSafety.cleanWebAddress(guide.m3uUrl) ?: throw IOException("The channel list is not at a web address (http:// or https://)")
         val m3uFile = cacheFile(app, guide.id, "m3u")
-        var downloaded = fetch(app, guide.m3uUrl, m3uFile, refresh)
+        var downloaded = fetch(app, m3uAddress, m3uFile, refresh)
         val channels = m3uFile.inputStream().use { M3uParser.parse(sniff(it)) }
 
         var xmltv: XmltvResult? = null
-        val xmltvUrl = guide.xmltvUrl?.trim()
-        if (!xmltvUrl.isNullOrEmpty()) {
+        val xmltvUrl = StreamSafety.cleanWebAddress(guide.xmltvUrl)
+        if (xmltvUrl == null && !guide.xmltvUrl.isNullOrBlank()) Log.w(TAG, "The programme listing of ${guide.name} is not at a web address, it is not read")
+        if (xmltvUrl != null) {
             try {
                 val xmlFile = cacheFile(app, guide.id, "xml")
                 if (fetch(app, xmltvUrl, xmlFile, refresh)) downloaded = true
@@ -134,27 +143,21 @@ object GuideRepository {
         data
     }
 
-    /** @return true when a new copy of the file was stored */
+    /**
+     * @param url a web address, cleaned with [StreamSafety.cleanWebAddress]
+     * @return true when a new copy of the file was stored
+     */
     @Throws(IOException::class)
-    private fun fetch(context: Context, location: String, target: File, force: Boolean): Boolean {
-        val url = location.trim()
-        val scheme = Uri.parse(url).scheme?.lowercase()
-        if (scheme != "http" && scheme != "https") {
-            // A file on the device: it is read again each time, copying it is cheap
-            try {
-                val input = context.contentResolver.openInputStream(Uri.parse(url)) ?: throw IOException("Cannot open $url")
-                input.use { store(it, target) }
-            } catch (e: SecurityException) {
-                throw IOException("No access to $url", e)
-            }
-            return true
-        }
-
+    private fun fetch(context: Context, url: String, target: File, force: Boolean): Boolean {
         if (!force && target.exists() && System.currentTimeMillis() - target.lastModified() < MAX_FILE_AGE) return false
         val request = try {
-            Request.Builder().url(url).build()
+            val builder = Request.Builder().url(url)
+            // The user agent that is set for the player is the one that the provider is used to: it is the one these files are asked for with
+            val userAgent = Settings.getInstance(context).getString(HTTP_USER_AGENT, null)?.trim()
+            if (!userAgent.isNullOrEmpty() && StreamSafety.isSafeHeaderValue(userAgent)) builder.header("User-Agent", userAgent)
+            builder.build()
         } catch (e: IllegalArgumentException) {
-            throw IOException("Not a valid address: $url", e)
+            throw IOException("Not a valid address", e)
         }
         return try {
             client.newCall(request).execute().use { response ->
@@ -166,7 +169,8 @@ object GuideRepository {
         } catch (e: IOException) {
             // Keep working with the copy that was downloaded earlier
             if (!target.exists()) throw e
-            Log.w(TAG, "Could not refresh $url, using the previous copy", e)
+            // The address can hold the account of the user: only its host is written to the log
+            Log.w(TAG, "Could not refresh the file of ${StreamSafety.hostOf(url)}, using the previous copy", e)
             false
         }
     }

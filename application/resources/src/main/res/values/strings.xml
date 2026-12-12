@@ -1541,6 +1541,18 @@
     <string name="guide_logo_no_picker">No app on this device can pick a picture</string>
     <string name="guide_name_required">Enter a name</string>
     <string name="guide_url_invalid">Enter a web address starting with http:// or https://</string>
+    <!-- E-VLC: what is said about an address that is not encrypted or that is on a private network. Nothing is blocked. -->
+    <string name="guide_url_note_unencrypted">Not encrypted: what you watch can be seen on the network. Use https when your provider offers it.</string>
+    <string name="guide_url_note_private">Private network address: only use it for a device you set up yourself.</string>
+    <string name="guide_url_note_both">Not encrypted, and on a private network: only use it for a device you set up yourself.</string>
+    <string name="guide_source_warning_unencrypted">This source is not encrypted: what you watch can be seen on the network.</string>
+    <string name="guide_source_warning_private">This source points into a private network: a list can use that to reach devices in your home.</string>
+    <string name="untrusted_source_title">Untrusted Source Warning — Proceed at Your Own Risk</string>
+    <string name="untrusted_source_message">Source: %1$s\nStream: %2$s\n\n%3$s\n\nOnly continue if you know and trust this source.</string>
+    <string name="untrusted_reason_unencrypted">The stream is not encrypted: your provider and anyone on the network can see what you watch.</string>
+    <string name="untrusted_reason_private">The stream is on a private network address: a playlist can use it to reach devices in your home.</string>
+    <string name="untrusted_source_remember">Remember for this source</string>
+    <string name="untrusted_source_trust">Trust &amp; Continue</string>
     <string name="guide_remove_confirm">Remove the guide %1$s? Nothing else is deleted.</string>
     <string name="guide_reload_scheduled">The guide is downloaded again the next time you open it</string>
     <string name="guide_load_failed">The guide could not be loaded: %1$s</string>

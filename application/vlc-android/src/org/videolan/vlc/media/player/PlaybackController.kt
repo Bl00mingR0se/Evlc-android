@@ -325,9 +325,11 @@ class PlaybackController(
                 }
             }
 
-            // E-VLC: Kodi style "url|User-Agent=x&Referer=y" addresses are cut into the address and libvlc options
+            // E-VLC: Kodi style "url|User-Agent=x&Referer=y" addresses are cut into the address and libvlc options.
+            // The address that libvlc gets has no control character (a line break in it could add a line to the request), the options
+            // are the user agent, the referrer and the caching only: that is all a playlist may ask for (see StreamSafety.playerSetting)
             val streamHeaders = StreamHeaders.split(uri.toString())
-            val media = mediaFactory.getFromUri(VLCInstance.getInstance(service.context), if (streamHeaders.options.isEmpty()) uri else streamHeaders.url.toUri())
+            val media = mediaFactory.getFromUri(VLCInstance.getInstance(service.context), if (streamHeaders.url == uri.toString()) uri else streamHeaders.url.toUri())
             if (playlistManager.shouldDisableCookieForwarding) {
                 playlistManager.shouldDisableCookieForwarding = false
                 media.addOption(":no-http-forward-cookies")

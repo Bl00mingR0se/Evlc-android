@@ -36,22 +36,32 @@ import org.videolan.vlc.guide.GuideData
 import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
 import org.videolan.vlc.guide.Programme
+import org.videolan.vlc.mediadb.models.CustomGuide
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.recording.BackgroundRecordings
 import org.videolan.vlc.recording.RecordingSchedule
+import org.videolan.vlc.util.StreamSafety
+import org.videolan.vlc.util.StreamTrust
 
 /**
  * The channels of a custom guide with what is on now and what comes next.
  * A tap plays the channel, a long press records it or one of its shows ([GuideRecordDialog]).
  * Pull down to download the guide again.
+ * When the source of the guide is not encrypted or is on a private network, a banner says so (it does not block
+ * anything) and the first play or recording of a channel asks to trust the source ([UntrustedSourceDialog]).
  * Hosted by [org.videolan.vlc.gui.SecondaryActivity].
  */
 class GuideChannelsFragment : Fragment() {
 
     private var data: GuideData? = null
     private var group: String? = null
+    private var currentGuide: CustomGuide? = null
+
+    /** What the address of the guide and the addresses of its channels have to be warned about */
+    private var sourceRisks: Set<StreamSafety.Risk> = emptySet()
     private lateinit var adapter: ChannelAdapter
     private lateinit var status: TextView
+    private lateinit var warning: TextView
     private lateinit var refresh: SwipeRefreshLayout
     private lateinit var search: EditText
     private lateinit var groupSpinner: Spinner
@@ -62,6 +72,7 @@ class GuideChannelsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         status = view.findViewById(R.id.guide_status)
+        warning = view.findViewById(R.id.guide_source_warning)
         refresh = view.findViewById(R.id.guide_refresh)
         search = view.findViewById(R.id.guide_search)
         groupSpinner = view.findViewById(R.id.guide_group)
@@ -101,6 +112,11 @@ class GuideChannelsFragment : Fragment() {
                 }
                 activity?.title = guide.name
                 val loaded = GuideRepository.load(app, guide, force)
+                currentGuide = guide
+                sourceRisks = withContext(Dispatchers.Default) { StreamSafety.risksOfList(guide.m3uUrl, loaded.channels.asSequence().map { it.url }) }
+                // The logos of the channels come from the playlist: those on a private network are only loaded when the guide itself is
+                adapter.allowPrivateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
+                updateWarning()
                 data = loaded
                 showGroups(loaded)
                 applyFilter()
@@ -142,7 +158,32 @@ class GuideChannelsFragment : Fragment() {
         adapter.submit(current, rows, System.currentTimeMillis())
     }
 
+    /** The source that "remember" is kept for: the host of the playlist of the guide */
+    private fun sourceName() = currentGuide?.let { StreamTrust.sourceOf(it.m3uUrl) }
+
+    /** The banner above the channels: what the source of the guide has to be warned about, nothing once the user trusts it */
+    private fun updateWarning() {
+        val context = context ?: return
+        val source = sourceName()
+        val trusted = source != null && StreamTrust.isTrusted(context, source)
+        val lines = ArrayList<String>()
+        if (!trusted) {
+            if (StreamSafety.Risk.UNENCRYPTED in sourceRisks) lines.add(getString(R.string.guide_source_warning_unencrypted))
+            if (StreamSafety.Risk.PRIVATE_NETWORK in sourceRisks) lines.add(getString(R.string.guide_source_warning_private))
+        }
+        warning.text = lines.joinToString("\n")
+        warning.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
+    }
+
     private fun play(channel: GuideChannel) {
+        val context = context ?: return
+        UntrustedSourceDialog.guard(context, sourceName(), channel.url) {
+            updateWarning()
+            startPlayback(channel)
+        }
+    }
+
+    private fun startPlayback(channel: GuideChannel) {
         val media = MLServiceLocator.getAbstractMediaWrapper(Uri.parse(channel.url))
         media.type = MediaWrapper.TYPE_STREAM
         media.title = channel.name
@@ -152,7 +193,11 @@ class GuideChannelsFragment : Fragment() {
 
     private fun showRecordDialog(channel: GuideChannel) {
         val current = data ?: return
-        GuideRecordDialog.show(requireContext(), channel, current.programmes(channel))
+        val context = context ?: return
+        UntrustedSourceDialog.guard(context, sourceName(), channel.url) {
+            updateWarning()
+            GuideRecordDialog.show(context, channel, current.programmes(channel))
+        }
     }
 
     companion object {
@@ -170,6 +215,9 @@ private class ChannelAdapter(
     private var data: GuideData? = null
     private var rows: List<GuideChannel> = emptyList()
     private var now = 0L
+
+    /** The logos come from the playlist, so the ones on a private network (the home network, this device) are not loaded unless the guide is on one itself */
+    var allowPrivateLogos = false
 
     fun submit(data: GuideData, rows: List<GuideChannel>, now: Long) {
         this.data = data
@@ -224,7 +272,7 @@ private class ChannelAdapter(
             logoJob?.cancel()
             logo.setImageResource(R.drawable.ic_guide_logo_placeholder)
             val location = channel.logo
-            if (!location.isNullOrEmpty()) {
+            if (!location.isNullOrEmpty() && (allowPrivateLogos || !StreamSafety.isPrivateHost(StreamSafety.hostOf(location)))) {
                 logoJob = scope.launch {
                     val bitmap = GuideLogos.load(context, location, 96)
                     if (bitmap != null) logo.setImageBitmap(bitmap)
