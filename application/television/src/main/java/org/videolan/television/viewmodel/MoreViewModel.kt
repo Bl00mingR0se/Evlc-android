@@ -46,6 +46,7 @@ import org.videolan.tools.Settings
 import org.videolan.vlc.R
 import org.videolan.vlc.media.getAll
 import org.videolan.vlc.util.Permissions
+import org.videolan.vlc.util.StreamDeletions
 import javax.inject.Inject
 import kotlin.collections.forEach
 import kotlin.collections.isNullOrEmpty
@@ -66,7 +67,6 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
 
     var historyLoaded = false
     var streamsLoaded = false
-    var deletingMedia: MediaWrapper? = null
 
     /**
      * Reloads the history and the streams, as a playback done meanwhile changes them
@@ -116,20 +116,33 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
         }.let {
             streams.value = mutableListOf<MediaLibraryItem>().apply {
                 add(DummyItem(HEADER_ADD_STREAM, getContext().getString(R.string.new_stream), ""))
-                addAll(it)
+                // a stream that the user deleted and that waits for the end of the time to undo it is not shown
+                addAll(it.filterNot { stream -> StreamDeletions.isPending(stream.id) })
             }
             _streamsFlow.emit(streams.value)
         }
         setLoading(streamsLoading, false)
     }
 
-    fun delete() {
-        deletingMedia?.let { media ->
-            viewModelScope.launch {
-                getContext().getFromMl { removeExternalMedia(media.id) }
-                streamsLoaded = false
-                updateStreams()
-            }
+    /**
+     * Deletes the stream from the history, unless [undoDeleteStream] is called in the next seconds. The list does not show it from now.
+     * The deletion does not depend on this view model: see [StreamDeletions].
+     */
+    fun deleteStream(media: MediaWrapper) {
+        StreamDeletions.schedule(media)
+        reloadStreams()
+    }
+
+    /** The user chose to undo [deleteStream]: the stream stays in the history, and the list shows it again */
+    fun undoDeleteStream(media: MediaWrapper) {
+        StreamDeletions.cancel(media)
+        reloadStreams()
+    }
+
+    private fun reloadStreams() {
+        viewModelScope.launch {
+            streamsLoaded = false
+            updateStreams()
         }
     }
 

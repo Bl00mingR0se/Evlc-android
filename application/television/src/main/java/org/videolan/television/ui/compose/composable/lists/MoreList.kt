@@ -143,12 +143,12 @@ fun MoreScreen(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, viewModel: Mor
             }
 
             CTX_DELETE -> {
-                viewModel?.deletingMedia = item as MediaWrapper
-                UiTools.snackerWithCancel(activity!!, activity.getString(org.videolan.vlc.R.string.stream_deleted), action = { viewModel?.delete() }) {
-                    viewModel?.deletingMedia = null
-                    coroutineScope.launch { viewModel?.updateStreams() }
+                val stream = item as MediaWrapper
+                // the deletion itself is made by the view model (see StreamDeletions), whatever the screen does in the next seconds
+                viewModel?.deleteStream(stream)
+                UiTools.snackerWithCancel(activity!!, activity.getString(org.videolan.vlc.R.string.stream_deleted), action = {}) {
+                    viewModel?.undoDeleteStream(stream)
                 }
-                coroutineScope.launch { viewModel?.updateStreams() }
             }
 
             else -> {}

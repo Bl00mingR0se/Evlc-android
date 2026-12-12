@@ -78,12 +78,11 @@ class StreamsFragmentDelegate : IStreamsFragmentDelegate, CtxActionReceiver {
             }
             CTX_DELETE -> {
                 val media = viewModel.dataset.get(position)
-                viewModel.deletingMedia = media
-                UiTools.snackerWithCancel(fragment.requireActivity(), fragment.requireActivity().getString(R.string.stream_deleted), action = { viewModel.delete() }) {
-                    viewModel.deletingMedia = null
-                    viewModel.refresh()
+                // the deletion itself is made by the model (see StreamDeletions), whatever the screen does in the next seconds
+                viewModel.delete(media)
+                UiTools.snackerWithCancel(fragment.requireActivity(), fragment.requireActivity().getString(R.string.stream_deleted), action = {}) {
+                    viewModel.undoDelete(media)
                 }
-                viewModel.refresh()
             }
             CTX_ADD_SHORTCUT -> fragment.requireActivity().lifecycleScope.launch { fragment.requireActivity().createShortcut(viewModel.dataset.get(position))}
             else -> {}

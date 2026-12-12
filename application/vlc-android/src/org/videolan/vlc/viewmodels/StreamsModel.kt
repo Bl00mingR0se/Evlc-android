@@ -35,15 +35,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
-import org.videolan.resources.util.getFromMl
 import org.videolan.tools.CoroutineContextProvider
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.util.DummyMediaWrapperProvider
 import org.videolan.vlc.util.EmptyPBSCallback
+import org.videolan.vlc.util.StreamDeletions
 
 class StreamsModel(context: Context, private val showDummy: Boolean = false, coroutineContextProvider: CoroutineContextProvider = CoroutineContextProvider()) : MedialibraryModel<MediaWrapper>(context, coroutineContextProvider) {
-    var deletingMedia: MediaWrapper? = null
     val observableSearchText = ObservableField<String>()
     var service: PlaybackService? = null
 
@@ -61,9 +60,9 @@ class StreamsModel(context: Context, private val showDummy: Boolean = false, cor
 
     override suspend fun updateList() {
         dataset.value = withContext(coroutineContextProvider.Default) {
-            medialibrary.history(Medialibrary.HISTORY_TYPE_NETWORK).toMutableList()
+            // a stream that the user deleted and that waits for the end of the time to undo it is not shown
+            medialibrary.history(Medialibrary.HISTORY_TYPE_NETWORK).filterNot { StreamDeletions.isPending(it.id) }.toMutableList()
                     .also {
-                        deletingMedia?.let { remove(it) }
                         if (showDummy) it.add(0, DummyMediaWrapperProvider.getDummyMediaWrapper(-1))
                         loading.postValue(!medialibrary.isStarted)
                     }
@@ -78,13 +77,19 @@ class StreamsModel(context: Context, private val showDummy: Boolean = false, cor
         }
     }
 
-    fun delete() {
-        deletingMedia?.let { media ->
-            viewModelScope.launch {
-                context.getFromMl { removeExternalMedia(media.id) }
-                refresh()
-            }
-        }
+    /**
+     * Deletes the stream from the history, unless [undoDelete] is called in the next seconds. The list does not show it from now.
+     * The deletion does not depend on this model: see [StreamDeletions].
+     */
+    fun delete(media: MediaWrapper) {
+        StreamDeletions.schedule(media)
+        refresh()
+    }
+
+    /** The user chose to undo [delete]: the stream stays in the history, and the list shows it again */
+    fun undoDelete(media: MediaWrapper) {
+        StreamDeletions.cancel(media)
+        refresh()
     }
 
     private fun onServiceChanged(service: PlaybackService?) {
