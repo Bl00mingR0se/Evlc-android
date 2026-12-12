@@ -338,7 +338,7 @@ class PlayerEventHandler(
         val track = player.currentVideoTrack() ?: return
         if (!"av01".equals(track.codec, ignoreCase = true) && !"av01".equals(track.originalCodec, ignoreCase = true)) return
         val frameRate = if (track.frameRateDen > 0) track.frameRateNum.toFloat() / track.frameRateDen.toFloat() else 0f
-        val why = PlaybackProfileResolver.av1SoftwareReason(service, settings, track.width, track.height, frameRate) ?: return
+        val why = PlaybackProfileResolver.av1SoftwareReason(service.context, settings, track.width, track.height, frameRate) ?: return
         media.addFlags(MediaWrapper.MEDIA_NO_HWACCEL)
         Log.w(PlaybackProfileResolver.TAG, "AV1 playback with software decoding because $why")
         service.showToast(service.getString(R.string.av1_software_decoding), Toast.LENGTH_SHORT, true)
