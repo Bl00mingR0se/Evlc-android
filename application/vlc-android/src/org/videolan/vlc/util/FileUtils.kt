@@ -391,6 +391,21 @@ object FileUtils {
         return null
     }
 
+    /**
+     * The authority of a content address is a name that any app can declare for its own provider. What is behind an
+     * authority is trusted only when the app that really owns it is the expected one (CVE-2026-115724: the mail
+     * providers were trusted by their names, and a co-installed app could be the one that answered).
+     * Where the owner can not be seen (the app is not installed, or Android hides it) nothing is trusted.
+     */
+    private fun isProviderOf(ctx: Context, authority: String?, packageName: String): Boolean {
+        if (authority.isNullOrEmpty()) return false
+        return try {
+            ctx.packageManager.resolveContentProvider(authority, 0)?.packageName == packageName
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
     @WorkerThread
     fun getUri(data: Uri?): Uri? {
         var uri = data
@@ -399,8 +414,8 @@ object FileUtils {
             try {
                 if (!Permissions.canReadStorage(ctx)) {
                     uri = getFileDescriptorFromUri(data)
-                // Mail-based apps - download the stream to a temporary file and play it
-                } else if (data.host == "com.amaze.filemanager" && data.path != null) {
+                // Amaze file manager - the path of its address is the path of the file, when the provider is really Amaze's
+                } else if (data.host == "com.amaze.filemanager" && data.path != null && isProviderOf(ctx, data.authority, "com.amaze.filemanager")) {
                     uri = data.path!!.replace("/storage_root", "file://").toUri()
                     uri.let {
                         if (it.path != null && !File(it.path!!).canRead())

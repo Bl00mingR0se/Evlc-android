@@ -181,7 +181,9 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
             val file = File(filePath)
             if (file.exists()) {
                 call.response.header(HttpHeaders.ContentDisposition, ContentDisposition.Attachment.withParameter(ContentDisposition.Parameters.FileName, file.name).toString())
-                call.respondFile(File(filePath))
+                call.respondFile(file)
+                // the file is sent: a second answer would fail
+                return@get
             }
         }
         call.respond(HttpStatusCode.NotFound, "")
@@ -478,9 +480,15 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
         val baseDir = File(RemoteAccessServer.getInstance(appContext).downloadFolder)
         val dstFile = File(baseDir, requested)
 
-        // Enforce that the resolved path stays within the intended download directory
+        // Enforce that the resolved path stays within the intended download directory (CVE-2026-26228):
+        // the canonical paths are compared, so "..", links and encoded separators do not lead out of it
         if (!dstFile.isSafelyWithin(baseDir)) {
             call.respond(HttpStatusCode.Forbidden, "Invalid file path")
+            return@get
+        }
+        // A file only: not the folder itself (the check lets the folder through), and not what is not there
+        if (!dstFile.isFile) {
+            call.respond(HttpStatusCode.NotFound, "")
             return@get
         }
 

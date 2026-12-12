@@ -60,21 +60,33 @@ import java.util.*
 private const val TAG = "RARoutingUtils"
 
 internal val attempts = ArrayList<Pair<String, Long>>()
+
+/**
+ * Counts a wrong code of [ip] and slows its answers down. This runs after a code was found wrong: it does not decide
+ * whether a code is looked at, [org.videolan.vlc.remoteaccessserver.OtpThrottle] does.
+ * The requests are served by several threads, the list is only touched inside `synchronized(attempts)`.
+ */
 internal suspend fun isFlooding(appContext: Context, ip: String): Boolean {
     val now = System.currentTimeMillis()
-    attempts.add(Pair(ip, now))
-    attempts.removeIf { System.currentTimeMillis() - it.second > 3_600_000L }
-    val nbAttemptsBySec = attempts.filter { it.first == ip && it.second > now - 1_000L }.size
+    val counts = synchronized(attempts) {
+        attempts.add(Pair(ip, now))
+        attempts.removeAll { System.currentTimeMillis() - it.second > 3_600_000L }
+        Triple(
+            attempts.count { it.first == ip && it.second > now - 1_000L },
+            attempts.count { it.first == ip && it.second > now - 60_000L },
+            attempts.count { it.first == ip }
+        )
+    }
+    val nbAttemptsBySec = counts.first
     if (nbAttemptsBySec > 1) {
         delay((nbAttemptsBySec - 1) * 500L)
     }
-    val nbAttemptsByMin = attempts.filter { it.first == ip && it.second > now - 60_000L }.size
+    val nbAttemptsByMin = counts.second
     if (nbAttemptsByMin > 10) {
         RemoteAccessOTP.removeAllCodes(appContext)
         delay((nbAttemptsByMin - 10) * 2_000L)
     }
-    val nbAttempts = attempts.filter { it.first == ip }.size
-    return nbAttempts > 20
+    return counts.third > 20
 }
 
 /**

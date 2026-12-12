@@ -27,10 +27,12 @@ package org.videolan.vlc.remoteaccessserver.routing
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.plugins.origin
 import io.ktor.server.request.receiveParameters
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
@@ -39,6 +41,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.videolan.vlc.remoteaccessserver.OtpThrottle
 import org.videolan.vlc.remoteaccessserver.RemoteAccessOTP
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
 import org.videolan.vlc.remoteaccessserver.RemoteAccessSession
@@ -86,8 +89,19 @@ fun Route.publicAuthRouting(appContext: Context, scope: CoroutineScope, settings
             call.respond(HttpStatusCode.BadRequest)
             return@post
         }
+        // The gate comes before the code is looked at: an address that tried too often, or too many addresses together,
+        // are not told whether a code was right (CVE-2026-26227). Every try counts from the moment it starts.
+        val address = call.request.origin.remoteAddress
+        val wait = OtpThrottle.begin(address)
+        if (wait > 0L) {
+            Log.w(TAG, "Too many codes tried from $address, it has to wait ${(wait + 999L) / 1000L} s")
+            call.response.header(HttpHeaders.RetryAfter, ((wait + 999L) / 1000L).toString())
+            call.respond(HttpStatusCode.TooManyRequests)
+            return@post
+        }
         if (RemoteAccessOTP.verifyCode(appContext, idString)) {
             //verification is OK
+            OtpThrottle.succeeded(address)
             RemoteAccessSession.injectCookie(call, settings)
             scope.launch {
                 RemoteAccessUtils.otpFlow.emit(null)
