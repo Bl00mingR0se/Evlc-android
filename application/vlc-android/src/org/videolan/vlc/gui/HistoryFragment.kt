@@ -119,8 +119,10 @@ class HistoryFragment : MediaBrowserFragment<HistoryModel>(), IRefreshable, IHis
         list.nextFocusRightId = android.R.id.list
         list.nextFocusForwardId = android.R.id.list
 
-        itemTouchHelper = ItemTouchHelper(SwipeDragItemTouchHelperCallback(historyAdapter))
+        val swipeCallback = SwipeDragItemTouchHelperCallback(historyAdapter)
+        itemTouchHelper = ItemTouchHelper(swipeCallback)
         itemTouchHelper.attachToRecyclerView(list)
+        swipeCallback.guardSystemGestures(list)
 
         multiSelectHelper = historyAdapter.multiSelectHelper
         list.requestFocus()

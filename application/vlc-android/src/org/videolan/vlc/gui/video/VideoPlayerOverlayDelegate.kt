@@ -930,6 +930,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         val callback = SwipeDragItemTouchHelperCallback(playlistAdapter, true)
         val touchHelper = ItemTouchHelper(callback)
         touchHelper.attachToRecyclerView(playlist)
+        callback.guardSystemGestures(playlist)
     }
 
     fun togglePlaylist() {
