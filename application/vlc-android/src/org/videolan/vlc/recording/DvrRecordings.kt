@@ -23,8 +23,10 @@ import java.io.InputStream
  * @property recordedAt when it was recorded, in milliseconds since the epoch
  * @property size in bytes, 0 when the folder does not tell
  * @property place which of the places that [DvrRecordings] looks in it is in
+ * @property identity what tells the file, whichever way it was found: the same file comes with two different addresses when
+ * the recordings folder is one that the shared videos show too, and the identity is the same for both, see [DvrRecordings.identityOf]
  */
-class DvrRecording(val uri: Uri, val name: String, val recordedAt: Long, val size: Long, val place: Place) {
+class DvrRecording(val uri: Uri, val name: String, val recordedAt: Long, val size: Long, val place: Place, val identity: String) {
 
     enum class Place { FOLDER, SHARED, APP }
 
@@ -127,9 +129,45 @@ object DvrRecordings {
         val names = found.mapTo(HashSet()) { it.name }
         for (file in RecordingManager.leftovers(app)) {
             if (file.name in names) continue
-            found.add(DvrRecording(Uri.fromFile(file), file.name, PendingUpload.startFromName(file.name, file.lastModified()), file.length(), DvrRecording.Place.APP))
+            found.add(DvrRecording(Uri.fromFile(file), file.name, PendingUpload.startFromName(file.name, file.lastModified()), file.length(), DvrRecording.Place.APP, identityOfFile(file)))
         }
-        return found.sortedByDescending { it.recordedAt }
+        return distinct(found).sortedByDescending { it.recordedAt }
+    }
+
+    /**
+     * A row for every file, whichever way it was found: the first one found stays (the recordings folder is looked in before
+     * the shared videos, and a folder of the system's document access is the one that can be played and deleted the same way).
+     * The folder that the user picked may be `Movies/E-VLC`, which the shared videos show as well: the same file then comes
+     * twice, with two addresses that look nothing alike, and is the same file by its place on the storage ([DvrRecording.identity]).
+     * Two files that have the same name in two different places are two files, and both stay.
+     */
+    internal fun distinct(rows: List<DvrRecording>): List<DvrRecording> {
+        val seen = HashSet<String>()
+        val result = ArrayList<DvrRecording>(rows.size)
+        for (row in rows) {
+            if (seen.add(row.identity)) result.add(row)
+        }
+        return result
+    }
+
+    /**
+     * What tells a file on a storage of the phone, the same for the system's document access and for the shared videos:
+     * the storage, a colon and the place on it, the way the documents of the external storage name themselves
+     * (`primary:Movies/E-VLC/name.ts`). The letters of the folders do not count (the storage of the phone does not tell them apart).
+     *
+     * @param volume the storage: `primary`, or the name of a card
+     * @param path the folders and the name of the file, without a slash at the start
+     */
+    internal fun identityOf(volume: String, path: String) = "${volume.lowercase()}:${path.trim('/').lowercase()}"
+
+    /** The shared videos name the storage of the phone `external_primary`, the documents `primary`, and a card has the same name in both */
+    internal fun volumeOfMedia(volumeName: String?) = volumeName.orEmpty().removePrefix("external_").ifEmpty { "primary" }
+
+    /** A file of the storage of the app, by its place: a link or a relative path does not make a second file */
+    private fun identityOfFile(file: File): String = "file:" + try {
+        file.canonicalPath
+    } catch (e: IOException) {
+        file.absolutePath
     }
 
     /**
@@ -150,7 +188,7 @@ object DvrRecordings {
             val shared = inSharedVideos(app) ?: return null
             found.addAll(shared)
         }
-        return found
+        return distinct(found)
     }
 
     /** The recordings in the folder that the user picked, which is a tree of the system's document access. Null when it could not be read. */
@@ -170,8 +208,13 @@ object DvrRecordings {
                 while (it.moveToNext()) {
                     val name = it.getString(1) ?: continue
                     if (it.getString(4) == DocumentsContract.Document.MIME_TYPE_DIR || !isRecordingName(name)) continue
-                    val uri = DocumentsContract.buildDocumentUriUsingTree(folder, it.getString(0))
-                    result.add(DvrRecording(uri, name, PendingUpload.startFromName(name, it.getLong(3)), it.getLong(2), DvrRecording.Place.FOLDER))
+                    val documentId = it.getString(0)
+                    val uri = DocumentsContract.buildDocumentUriUsingTree(folder, documentId)
+                    // The documents of the external storage are named by their place ("primary:Movies/E-VLC/name.ts"), the others by what their app makes up
+                    val identity = if (folder.authority == EXTERNAL_STORAGE_PROVIDER && documentId.contains(':')) {
+                        identityOf(documentId.substringBefore(':'), documentId.substringAfter(':'))
+                    } else "${folder.authority}:$documentId"
+                    result.add(DvrRecording(uri, name, PendingUpload.startFromName(name, it.getLong(3)), it.getLong(2), DvrRecording.Place.FOLDER, identity))
                 }
             }
         } catch (e: Exception) {
@@ -192,7 +235,9 @@ object DvrRecordings {
                     MediaStore.Video.Media._ID,
                     MediaStore.Video.Media.DISPLAY_NAME,
                     MediaStore.Video.Media.SIZE,
-                    MediaStore.Video.Media.DATE_MODIFIED)
+                    MediaStore.Video.Media.DATE_MODIFIED,
+                    MediaStore.Video.Media.VOLUME_NAME,
+                    MediaStore.Video.Media.RELATIVE_PATH)
             val selection = "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?"
             val cursor = context.contentResolver.query(collection, columns, selection, arrayOf("$LEGACY_FOLDER/%"), null) ?: return null
             cursor.use {
@@ -200,8 +245,10 @@ object DvrRecordings {
                     val name = it.getString(1) ?: continue
                     if (!isRecordingName(name)) continue
                     val uri = ContentUris.withAppendedId(collection, it.getLong(0))
+                    // The place of the file on its storage, the same words that the documents of the external storage use
+                    val identity = identityOf(volumeOfMedia(it.getString(4)), "${it.getString(5).orEmpty().trim('/')}/$name")
                     // The date of the file is in seconds
-                    result.add(DvrRecording(uri, name, PendingUpload.startFromName(name, it.getLong(3) * 1000L), it.getLong(2), DvrRecording.Place.SHARED))
+                    result.add(DvrRecording(uri, name, PendingUpload.startFromName(name, it.getLong(3) * 1000L), it.getLong(2), DvrRecording.Place.SHARED, identity))
                 }
             }
         } catch (e: Exception) {
