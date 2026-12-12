@@ -26,7 +26,11 @@ import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
+import java.util.WeakHashMap
 import kotlin.math.absoluteValue
+
+/** How long the release of a libvlc player waits for the calls that are running on it, see [NativeReleaseGuard.awaitIdle] */
+private const val NATIVE_CALLS_WAIT_MS = 500L
 
 class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.EventListener, CoroutineScope {
     override val coroutineContext = Dispatchers.Main.immediate + SupervisorJob()
@@ -66,6 +70,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     /** The libvlc output device [applyAudioRoute] forced on the current libvlc player, if any */
     private var forcedAudioDevice: String? = null
 
+    /** One guard per libvlc player: it tells the release of that player when the calls that change it are over, see [NativeReleaseGuard] */
+    private val nativeGuards = WeakHashMap<MediaPlayer, NativeReleaseGuard>()
+
     var mediaplayer = newMediaPlayer()
         private set
     var switchToVideo = false
@@ -77,6 +84,23 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         private set
 
     fun getVout(): IVLCVout? = mediaplayer.vlcVout
+
+    private fun guardOf(player: MediaPlayer): NativeReleaseGuard = synchronized(nativeGuards) {
+        nativeGuards.getOrPut(player) { NativeReleaseGuard() }
+    }
+
+    /**
+     * Runs [block] on the current libvlc player, unless it is released or its release has started: checking
+     * `isReleased` and making the call are one step as far as the release is concerned, see [NativeReleaseGuard].
+     * Used for the calls that change the player while the user is working with a slider, and that can come
+     * while the player is replaced.
+     *
+     * @param fallback what to return when there is no player to call
+     */
+    private fun <T> withPlayer(fallback: T, block: (MediaPlayer) -> T): T {
+        val player = mediaplayer
+        return guardOf(player).use(fallback) { if (player.isReleased) fallback else block(player) }
+    }
 
     fun canDoPassthrough() = mediaplayer.hasMedia() && !mediaplayer.isReleased && mediaplayer.canDoPassthrough()
 
@@ -117,9 +141,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         if (!mediaplayer.isReleased) {
             if (Settings.getInstance(context).getBoolean(KEY_EQUALIZER_ENABLED, false)) withContext(Dispatchers.IO) {
                 val repository = EqualizerRepository.getInstance(context)
-                mediaplayer.setEqualizer(repository.getCurrentEqualizer(context).getEqualizer())
+                setEqualizer(repository.getCurrentEqualizer(context).getEqualizer())
             } else {
-                mediaplayer.setEqualizer(null)
+                setEqualizer(null)
             }
             mediaplayer.setVideoTitleDisplay(MediaPlayer.Position.Disable, 0)
             mediaplayer.play()
@@ -280,13 +304,13 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     /** Is the audio track in use a Dolby Atmos one? */
     fun isAtmosAudioSelected() = !mediaplayer.isReleased && mediaplayer.hasMedia() && mediaplayer.getSelectedAudioTrack()?.isAtmos() == true
 
-    fun getAudioDelay() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.audioDelay else 0L
+    fun getAudioDelay() = withPlayer(0L) { if (it.hasMedia()) it.audioDelay else 0L }
 
     fun getSpuDelay() = if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.spuDelay else 0L
 
-    fun getRate() = idleSnapshot?.rate ?: if (mediaplayer.hasMedia() && !mediaplayer.isReleased && playbackState != PlaybackStateCompat.STATE_STOPPED) mediaplayer.rate else 1.0f
+    fun getRate() = idleSnapshot?.rate ?: withPlayer(1.0f) { if (it.hasMedia() && playbackState != PlaybackStateCompat.STATE_STOPPED) it.rate else 1.0f }
 
-    fun setSpuDelay(delay: Long) = !mediaplayer.isReleased && mediaplayer.hasMedia() && mediaplayer.setSpuDelay(delay)
+    fun setSpuDelay(delay: Long) = withPlayer(false) { it.hasMedia() && it.setSpuDelay(delay) }
 
     fun setVideoTrackEnabled(enabled: Boolean) = mediaplayer.setVideoTrackEnabled(enabled)
 
@@ -302,9 +326,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun getSpuTracksCount() = if (!mediaplayer.isReleased && mediaplayer.hasMedia()) mediaplayer.getSpuTracksCount() else 0
 
-    fun setAudioDelay(delay: Long) = mediaplayer.setAudioDelay(delay)
+    fun setAudioDelay(delay: Long) = withPlayer(false) { it.setAudioDelay(delay) }
 
-    fun setEqualizer(equalizer: MediaPlayer.Equalizer?) = mediaplayer.setEqualizer(equalizer)
+    fun setEqualizer(equalizer: MediaPlayer.Equalizer?) = withPlayer(false) { it.setEqualizer(equalizer) }
 
     @MainThread
     fun setVideoScale(scale: Float) {
@@ -327,10 +351,14 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     /** Releases [player] and the media that it plays, the state of the playback is left as it is. */
     private fun disposePlayer(player: MediaPlayer) {
+        // No call that changes this player starts from now on; the ones that are running are waited for before the release
+        val nativeGuard = guardOf(player)
+        nativeGuard.close()
         player.setEventListener(null)
         if (isVideoPlaying()) player.vlcVout.detachViews()
         releaseMedia()
         launch(Dispatchers.IO) {
+            nativeGuard.awaitIdle(NATIVE_CALLS_WAIT_MS)
             if (BuildConfig.DEBUG) { // Warn if player release is blocking
                 try {
                     withTimeout(5000) { player.release() }
@@ -379,9 +407,11 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     fun getLength() = progress.value?.length ?: 0L
 
     fun setRate(rate: Float, save: Boolean) {
-        if (mediaplayer.isReleased) return
-        mediaplayer.rate = rate
-        speed.postValue(rate)
+        val applied = withPlayer(false) {
+            it.rate = rate
+            true
+        }
+        if (applied) speed.postValue(rate)
     }
 
     /**

@@ -30,6 +30,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
 import androidx.core.content.edit
+import androidx.lifecycle.lifecycleScope
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.tools.KEY_INCOGNITO
 import org.videolan.tools.KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE
@@ -46,6 +47,7 @@ import org.videolan.vlc.databinding.DialogPlaybackSpeedBinding
 import org.videolan.vlc.gui.helpers.OnRepeatListenerKey
 import org.videolan.vlc.gui.helpers.OnRepeatListenerTouch
 import org.videolan.vlc.media.PlaylistManager
+import org.videolan.vlc.util.LiveSettingDebouncer
 import org.videolan.vlc.util.isSchemeStreaming
 import kotlin.math.ln
 import kotlin.math.pow
@@ -70,6 +72,9 @@ class PlaybackSpeedDialog : PlaybackBottomSheetDialogFragment(), PlaybackService
                 return typedValue.data
         }
 
+    /** A drag of the slider makes dozens of changes a second: only the last one of a burst is applied, 30 ms after it */
+    private val rateDebouncer by lazy(LazyThreadSafetyMode.NONE) { LiveSettingDebouncer(lifecycleScope) }
+
     private val seekBarListener = object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (playbackService == null || playbackService!!.currentMediaWrapper == null)
@@ -77,13 +82,21 @@ class PlaybackSpeedDialog : PlaybackBottomSheetDialogFragment(), PlaybackService
             if (fromUser) {
                 val coef = if (progress < 100) 4.0 else 8.0
                 val rate = (coef).pow(progress.toDouble() / 100.0 - 1).toFloat()
-                changeSpeedTo(rate, true)
+                rateDebouncer.post { changeSpeedTo(rate, true) }
             }
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {}
 
-        override fun onStopTrackingTouch(seekBar: SeekBar) {}
+        // the finger is lifted: the final value is applied right away
+        override fun onStopTrackingTouch(seekBar: SeekBar) {
+            rateDebouncer.flush()
+        }
+    }
+
+    override fun onDestroyView() {
+        rateDebouncer.flush()
+        super.onDestroyView()
     }
 
     private val resetListener = View.OnClickListener {

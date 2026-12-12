@@ -54,6 +54,7 @@ import org.videolan.vlc.mediadb.models.EqualizerWithBands
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.util.EqualizerUtil
 import org.videolan.vlc.util.JsonUtil
+import org.videolan.vlc.util.LiveSettingDebouncer
 import org.videolan.vlc.util.share
 import java.io.File
 
@@ -93,11 +94,27 @@ class EqualizerViewModel(context: Context, private val equalizerRepository: Equa
     fun isCurrentEqCustom() =
         equalizerEntries.value?.firstOrNull { it.equalizerEntry.id == currentEqualizerId }?.equalizerEntry?.presetIndex == -1
 
+    private val equalizerPush = LiveSettingDebouncer(viewModelScope)
+
+    /**
+     * Sends the current equalizer to the player. A band or the preamp that is dragged calls this dozens of times a second,
+     * and each one goes through JNI to libvlc: only the last state of a burst of changes is sent, 30 ms after it.
+     */
     fun updateEqualizer() {
+        equalizerPush.post { pushEqualizer() }
+    }
+
+    private fun pushEqualizer() {
         if (!settings.getBoolean(KEY_EQUALIZER_ENABLED, false))
             PlaybackService.equalizer.value = null
         else
             PlaybackService.equalizer.value = getCurrentEqualizer().getEqualizer()
+    }
+
+    override fun onCleared() {
+        // the last change must reach the player even when the screen is closed right after it
+        equalizerPush.flush()
+        super.onCleared()
     }
 
     init {
