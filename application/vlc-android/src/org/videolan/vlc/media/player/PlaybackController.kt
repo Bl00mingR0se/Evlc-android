@@ -83,6 +83,7 @@ import org.videolan.vlc.util.FileUtils
 import org.videolan.vlc.util.FontCache
 import org.videolan.vlc.util.IntentGuard
 import org.videolan.vlc.util.StreamHeaders
+import org.videolan.vlc.util.StreamSafety
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
 
@@ -156,6 +157,8 @@ class PlaybackController(
     }
 
     fun stop(systemExit: Boolean = false, video: Boolean = false) {
+        // E-VLC: a live stream that waits to be asked for again is let go, and its network and silence are not watched anymore
+        eventHandler.onPlaybackStopped()
         RecordingManager.finish(ctx)
         playlistManager.clearABRepeat()
         if (playlistManager.stopAfter != -1) settings.putSingle(AUDIO_STOP_AFTER, playlistManager.stopAfter)
@@ -251,8 +254,10 @@ class PlaybackController(
      * @param startTimeOverride when it is not negative, the position in milliseconds at which the media starts: the
      * playback goes on where it was paused after the player was released ([FreezeGuard]). It is not a new playback:
      * the play count and the metadata of the media are not handled again.
+     * @param reopen the media that plays is opened again after it broke (a live stream that is asked for again): it
+     * is a new playback only if the first one never got to play, so that the play count does not go up at each try
      */
-    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false, startTimeOverride: Long = -1L) {
+    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false, startTimeOverride: Long = -1L, reopen: Boolean = false) {
         FontCache.await(service.context) {
             service.showToast(service.getString(R.string.font_cache_building), Toast.LENGTH_LONG)
         }
@@ -334,7 +339,8 @@ class PlaybackController(
                 playlistManager.shouldDisableCookieForwarding = false
                 media.addOption(":no-http-forward-cookies")
             }
-            settings.getString(HTTP_USER_AGENT, null)?.let {
+            // A user agent with a line break in it would add a line to the request: only what can be a header value is sent
+            settings.getString(HTTP_USER_AGENT, null)?.trim()?.takeIf { StreamSafety.isSafeHeaderValue(it) }?.let {
                 media.addOption(":http-user-agent=$it")
             }
             streamHeaders.options.forEach { media.addOption(it) }
@@ -359,7 +365,7 @@ class PlaybackController(
             player.startPlayback(media, eventHandler, start)
             player.setSlaves(media, mw)
             if (browserAudioActive) player.setVolume(0)
-            playlistManager.newMedia = startTimeOverride < 0L
+            if (!reopen) playlistManager.newMedia = startTimeOverride < 0L
             playlistManager.determinePrevAndNextIndices()
             service.onNewPlayback()
             if (Settings.tvUI && !wasPlaying && settings.getBoolean(KEY_AUDIO_FORCE_OPEN_PLAYER, false)) {
@@ -377,6 +383,7 @@ class PlaybackController(
     }
 
     fun onServiceDestroyed() {
+        eventHandler.onPlaybackStopped()
         player.freezeGuard.detach()
         player.release()
     }

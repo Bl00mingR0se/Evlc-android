@@ -25,10 +25,15 @@
 package org.videolan.vlc.media.player
 
 import android.content.SharedPreferences
+import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.interfaces.IMedia
@@ -37,6 +42,7 @@ import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.resources.AndroidDevices
 import org.videolan.resources.PlaybackProfileResolver
+import org.videolan.resources.VLCOptions
 import org.videolan.tools.KEY_ALWAYS_FAST_SEEK
 import org.videolan.tools.KEY_HARDWARE_ACCELERATION
 import org.videolan.vlc.BuildConfig
@@ -48,6 +54,7 @@ import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.media.PlaylistOrchestrator
 import org.videolan.vlc.recording.RecordingManager
+import org.videolan.vlc.util.StreamSafety
 import org.videolan.vlc.util.setResumeProgram
 import org.videolan.vlc.util.updateNextProgramAfterThumbnailGeneration
 
@@ -63,6 +70,20 @@ class PlayerEventHandler(
 ) : IMedia.EventListener, MediaPlayerEventListener {
 
     private var lastTimeMetaSaved = 0L
+
+    // E-VLC: live streams that break are asked for again (see ReconnectPolicy). All of it runs on the main thread.
+    private val reconnectPolicy = ReconnectPolicy()
+    private var reconnectJob: Job? = null
+    private var reconnectAddress: String? = null
+    private var watchdog: Job? = null
+    private var networkWatcher: NetworkHandoffWatcher? = null
+    private var lastEventAt = 0L
+
+    /** How long the media that plays is, 0 while it is not known: a live stream has none */
+    private var knownLength = 0L
+
+    /** The address of the media that plays, to count its tries */
+    private var liveKey: String? = null
 
     override fun onEvent(event: IMedia.Event) {
         var update = true
@@ -90,8 +111,18 @@ class PlayerEventHandler(
     }
 
     override suspend fun onEvent(event: MediaPlayer.Event) {
+        lastEventAt = now()
         when (event.type) {
+            MediaPlayer.Event.Opening -> {
+                // a new media is opened: nothing is known about it yet
+                knownLength = 0L
+                liveKey = null
+            }
+            MediaPlayer.Event.LengthChanged -> knownLength = event.lengthChanged
+            MediaPlayer.Event.Buffering -> watchLiveStream()
+            MediaPlayer.Event.Paused, MediaPlayer.Event.Stopped -> stopWatching()
             MediaPlayer.Event.Playing -> {
+                watchLiveStream()
                 val mw: MediaWrapper? = withContext(Dispatchers.IO) {
                     playlistManager.getCurrentMedia()?.let { media ->
                         medialibrary.findMedia(media).apply {
@@ -118,6 +149,8 @@ class PlayerEventHandler(
                 PlaylistManager.playingState.value = true
             }
             MediaPlayer.Event.EndReached -> {
+                // A channel of the guide that ends is a channel that broke: it is asked for again, the playback does not go on to the next media
+                if (isReconnectPending() || reconnectLiveStream("the stream ended", channelOnly = true)) return
                 playlistManager.clearABRepeat()
                 playlistManager.getCurrentMedia()?.addFlags(MediaWrapper.MEDIA_FROM_START)
                 if (playlistManager.currentIndex != playlistManager.nextIndex) {
@@ -143,7 +176,9 @@ class PlayerEventHandler(
                 }
             }
             MediaPlayer.Event.EncounteredError -> {
-                if (RecordingManager.abandon(service.context)) {
+                // A live stream that broke while its recording was working goes on with the recording: the file is opened in append mode
+                // when the stream is asked for again. A recording that wrote nothing may be what the stream could not play with.
+                if (!recordingSurvivesBreak() && RecordingManager.abandon(service.context)) {
                     // The recording may be what the stream could not play with: try once more without it
                     service.showToast(service.getString(R.string.recording_failed), Toast.LENGTH_LONG, true)
                     val flags = if (player.isVideoPlaying()) MediaWrapper.MEDIA_VIDEO else 0
@@ -152,23 +187,12 @@ class PlayerEventHandler(
                 }
                 // E-VLC: a video that cannot be decoded by the hardware is tried once more with software decoding
                 if (retryWithSoftwareDecoding()) return
-                val location: String? = try {
-                    playlistManager.getCurrentMedia()?.location
-                } catch (e: NullPointerException) {
-                    null
-                }
-                Log.w("VLC/PlayerEventHandler", "Invalid location $location")
-
-                service.showToast(
-                    if (location != null && location.toUri().scheme == "missing") service.getString(R.string.missing_location)
-                    else service.getString(R.string.invalid_location, location ?: ""),
-                    Toast.LENGTH_SHORT,
-                    true
-                )
-                if (location != null) PlaybackService.lastError.postValue(location)
-                if (playlistManager.currentIndex != playlistManager.nextIndex) playlistManager.next() else playlistManager.stop()
+                // E-VLC: a live stream that the provider refused (403, 404, 5xx) or that dropped is asked for again, a few times
+                if (reconnectLiveStream("the player reported an error")) return
+                failCurrentMedia()
             }
             MediaPlayer.Event.TimeChanged -> {
+                noteProgress()
                 playlistManager.abRepeat.value?.let {
                     val fastSeek = settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)
                     if (it.stop != -1L && player.getCurrentTime() > it.stop) service.setTime(it.start, false)
@@ -228,5 +252,222 @@ class PlayerEventHandler(
         service.showToast(service.getString(R.string.hardware_decoding_failed_software), Toast.LENGTH_SHORT, true)
         playlistManager.playIndex(playlistManager.currentIndex, MediaWrapper.MEDIA_VIDEO, forceResume = true, forceRestart = true)
         return true
+    }
+
+    /** The media cannot be played: the user is told, and the playback goes on to the next media, or stops */
+    private fun failCurrentMedia() {
+        val location: String? = try {
+            playlistManager.getCurrentMedia()?.location
+        } catch (e: NullPointerException) {
+            null
+        }
+        // The address of a stream can hold the account of the user (providers of IPTV put it in the path): only its host is shown and written
+        val shown = location?.let { readable(it) }
+        Log.w(TAG, "Invalid location $shown")
+
+        service.showToast(
+            if (location != null && location.toUri().scheme == "missing") service.getString(R.string.missing_location)
+            else service.getString(R.string.invalid_location, shown ?: ""),
+            Toast.LENGTH_SHORT,
+            true
+        )
+        // the whole address goes back to the field of the network stream screen, where the user can correct it
+        if (location != null) PlaybackService.lastError.postValue(location)
+        if (playlistManager.currentIndex != playlistManager.nextIndex) playlistManager.next() else playlistManager.stop()
+    }
+
+    /** [location] as it is shown and written to the log: a web address keeps its host only */
+    private fun readable(location: String): String {
+        val uri = location.toUri()
+        if (!VLCOptions.isNetworkStream(uri)) return location
+        val host = StreamSafety.hostOf(location) ?: return uri.scheme.orEmpty() + "://"
+        return uri.scheme.orEmpty() + "://" + host + "/..."
+    }
+
+    private fun now() = SystemClock.uptimeMillis()
+
+    /** The media that plays, null when there is none (the queue was cleared) */
+    private fun currentMedia(): MediaWrapper? = try {
+        playlistManager.getCurrentMedia()
+    } catch (e: NullPointerException) {
+        null
+    }
+
+    /**
+     * A live stream is a network stream that has no length: an IPTV channel, a radio. It has no end, so a stream that
+     * stops is a stream that broke, and what it plays can not be asked for again at the same place.
+     */
+    private fun isLiveStream(media: MediaWrapper?): Boolean =
+            media != null && media.type == MediaWrapper.TYPE_STREAM && VLCOptions.isNetworkStream(media.uri) && knownLength <= 0L
+
+    /** The playback of a live stream moved forward: it works, the tries that were used up are given back after a while */
+    private fun noteProgress() {
+        if (knownLength > 0L) return
+        val key = liveKey ?: currentMedia()?.uri?.toString()?.also { liveKey = it } ?: return
+        reconnectPolicy.onProgress(key, now())
+    }
+
+    /** The recording of a live stream that broke is not what broke it when something was written: it goes on with the stream */
+    private fun recordingSurvivesBreak(): Boolean {
+        val media = currentMedia() ?: return false
+        return isLiveStream(media) && RecordingManager.isRecordingFor(media) && RecordingManager.isWorking()
+    }
+
+    /**
+     * A live stream plays or fills its buffer: its network and its silence are watched, so that a connection that
+     * died without any error is noticed too.
+     */
+    private fun watchLiveStream() {
+        if (!isLiveStream(currentMedia())) return
+        val watcher = networkWatcher ?: NetworkHandoffWatcher(service.context) { onNetworkHandoff() }.also { networkWatcher = it }
+        watcher.start()
+        if (watchdog?.isActive != true) watchdog = playlistManager.launch { watchForSilence() }
+    }
+
+    private fun stopWatching() {
+        watchdog?.cancel()
+        watchdog = null
+        networkWatcher?.stop()
+    }
+
+    /**
+     * Looks every few seconds whether the player still tells something (the time, the buffer, anything). A live stream
+     * that sends nothing for [SILENT_AFTER_MS] is dead: the connection dropped without an error, or the provider stopped
+     * sending. It is asked for again.
+     */
+    private suspend fun watchForSilence() {
+        while (true) {
+            delay(WATCH_INTERVAL_MS)
+            if (!isLiveStream(currentMedia())) {
+                stopWatching()
+                return
+            }
+            if (now() - lastEventAt < SILENT_AFTER_MS) continue
+            // Nothing for a long time. Look once more a moment later: the events of the player may be waiting to be handled
+            delay(RECHECK_MS)
+            if (now() - lastEventAt < SILENT_AFTER_MS) continue
+            watchdog = null
+            Log.w(TAG, "The live stream sent nothing for ${SILENT_AFTER_MS / 1000} s")
+            if (!reconnectLiveStream("the stream went silent")) failCurrentMedia()
+            return
+        }
+    }
+
+    /** The device uses another network now: a connection that was open on the old one is dead, whatever the stream says */
+    private fun onNetworkHandoff() {
+        playlistManager.launch { reconnectLiveStream("the network changed", countsAsTry = false) }
+    }
+
+    /**
+     * Asks for the live stream again after a wait that gets longer at each try (see [ReconnectPolicy]), and when there
+     * is a network again. The playback is restarted like the playback of a media that the user starts, except that the
+     * play count and the saved information of the media are not handled twice.
+     *
+     * @param countsAsTry false for a change of network: the stream did not fail, its connection is dead, so the tries
+     * are not used up and the wait is short
+     * @param channelOnly only a channel of the guide is asked for again (see [LiveChannels])
+     * @return true when the stream is asked for again, or already is. False when it is not a live stream or it has been
+     * tried enough: the caller goes on as it did before.
+     */
+    private fun reconnectLiveStream(reason: String, countsAsTry: Boolean = true, channelOnly: Boolean = false): Boolean {
+        val media = currentMedia() ?: return false
+        if (!isLiveStream(media)) return false
+        if (channelOnly && !LiveChannels.contains(media.uri)) return false
+        val address = media.uri.toString()
+        val index = playlistManager.currentIndex
+        val pending = reconnectJob
+        if (pending != null && pending.isActive) {
+            // It already waits to ask for the same stream again
+            if (reconnectAddress == address && countsAsTry) return true
+            // Another stream, or a network that came back: the wait starts again
+            pending.cancel()
+        }
+        val wait: Long = if (countsAsTry) {
+            reconnectPolicy.nextWait(address) ?: return false
+        } else {
+            HANDOFF_WAIT_MS
+        }
+        if (countsAsTry && reconnectPolicy.isFirstTry()) {
+            service.showToast(service.getString(R.string.stream_reconnecting), Toast.LENGTH_SHORT)
+        }
+        // The address is not written: it can hold the account of the user
+        Log.w(TAG, "Live stream: $reason, asking for it again in $wait ms")
+        reconnectAddress = address
+        val flags = if (player.isVideoPlaying()) MediaWrapper.MEDIA_VIDEO else 0
+        reconnectJob = playlistManager.launch {
+            try {
+                delay(wait)
+                if (!waitForNetwork()) {
+                    // there was no network for too long
+                    if (stillCurrent(index, address)) failCurrentMedia()
+                    return@launch
+                }
+                // The user may have stopped, or started another media, during the wait
+                if (!stillCurrent(index, address)) return@launch
+                // From here a new break is a new reconnection
+                reconnectJob = null
+                playlistManager.playIndex(index, flags, forceResume = true, forceRestart = true, reopen = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not ask for the stream again", e)
+                if (stillCurrent(index, address)) failCurrentMedia()
+            }
+        }
+        return true
+    }
+
+    private fun stillCurrent(index: Int, address: String) =
+            playlistManager.currentIndex == index && currentMedia()?.uri?.toString() == address
+
+    /** A new try of the media that plays waits for its turn: what the player says about the break that started it is not news */
+    private fun isReconnectPending(): Boolean {
+        val pending = reconnectJob ?: return false
+        return pending.isActive && reconnectAddress == currentMedia()?.uri?.toString()
+    }
+
+    /** @return false when there is still no network after [OFFLINE_LIMIT_MS] */
+    private suspend fun waitForNetwork(): Boolean {
+        var waited = 0L
+        while (!isOnline(service.context)) {
+            if (waited >= OFFLINE_LIMIT_MS) return false
+            delay(OFFLINE_POLL_MS)
+            waited += OFFLINE_POLL_MS
+        }
+        return true
+    }
+
+    /**
+     * The playback is stopped (by the user, or because the service goes away): nothing is asked for again, nothing is
+     * watched, the tries start from the beginning with the next stream.
+     */
+    fun onPlaybackStopped() {
+        reconnectJob?.cancel()
+        reconnectJob = null
+        reconnectAddress = null
+        stopWatching()
+        reconnectPolicy.reset()
+        knownLength = 0L
+        liveKey = null
+    }
+
+    private companion object {
+        const val TAG = "VLC/PlayerEventHandler"
+
+        /** How often the silence of a live stream is looked at */
+        const val WATCH_INTERVAL_MS = 5_000L
+
+        /** A live stream that told nothing for this long is dead (the buffer of 60 s is empty by then, the player still tells its time while it plays) */
+        const val SILENT_AFTER_MS = 30_000L
+
+        /** The second look at a silent stream */
+        const val RECHECK_MS = 2_000L
+
+        /** The wait before a stream is asked for again after a change of network */
+        const val HANDOFF_WAIT_MS = 500L
+
+        /** How often there is looked for a network, and how long before it is given up */
+        const val OFFLINE_POLL_MS = 2_000L
+        const val OFFLINE_LIMIT_MS = 120_000L
     }
 }

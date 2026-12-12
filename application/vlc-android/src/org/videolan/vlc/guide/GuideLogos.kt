@@ -18,13 +18,14 @@ object GuideLogos {
     /**
      * @param location a `content:` or `file:` URI, or an `http(s):` address
      * @param maxSize the larger side of the wanted picture in pixels, the picture is only ever scaled down by powers of 2
+     * @param headers sent when the picture is at a web address: the user agent and the referrer of the playlist (see [GuideRepository.headersFor])
      * @return null when there is nothing to load or the picture can't be read
      */
-    suspend fun load(context: Context, location: String?, maxSize: Int): Bitmap? {
+    suspend fun load(context: Context, location: String?, maxSize: Int, headers: Map<String, String> = emptyMap()): Bitmap? {
         val text = location?.trim()
         if (text.isNullOrEmpty()) return null
         val scheme = Uri.parse(text).scheme?.lowercase()
-        if (scheme == "http" || scheme == "https") return HttpImageLoader.downloadBitmap(text)
+        if (scheme == "http" || scheme == "https") return HttpImageLoader.downloadBitmap(text, headers)
         val key = "guide-logo:$maxSize:$text"
         BitmapCache.getBitmapFromMemCache(key)?.let { return it }
         val app = context.applicationContext

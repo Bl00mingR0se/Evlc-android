@@ -370,7 +370,11 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun setSlaves(media: IMedia, mw: MediaWrapper) = launch {
-        if (mediaplayer.isReleased) return@launch
+        if (mediaplayer.isReleased) {
+            // The player went away before it took the media: nobody else lets go of it
+            media.release()
+            return@launch
+        }
         val slaves = mw.slaves
         slaves?.let { it.forEach { slave -> media.addSlave(slave) } }
         media.release()

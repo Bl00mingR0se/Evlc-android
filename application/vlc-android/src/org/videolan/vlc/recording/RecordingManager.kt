@@ -44,6 +44,12 @@ object RecordingManager {
     /** True when [recording] is still in progress and nothing was written to its file: the recording does not work. */
     fun isEmpty(recording: Session) = session === recording && recording.file.length() == 0L
 
+    /** True when a recording is in progress and its file holds something: the recording works, whatever the stream does */
+    fun isWorking(): Boolean {
+        val current = session ?: return false
+        return current.file.length() > 0L
+    }
+
     /**
      * The player failed while a recording was in progress, which may be because of the recording: it is ended
      * (what was written, if anything, is still saved).

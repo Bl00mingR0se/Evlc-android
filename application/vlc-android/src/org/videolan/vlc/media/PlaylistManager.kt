@@ -187,8 +187,8 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
 
     fun setRenderer(item: RendererItem?) = playbackController.setRenderer(item)
 
-    override suspend fun playIndex(index: Int, flags: Int, forceResume: Boolean, forceRestart: Boolean) {
-        playbackController.playIndex(index, flags, forceResume, forceRestart)
+    override suspend fun playIndex(index: Int, flags: Int, forceResume: Boolean, forceRestart: Boolean, reopen: Boolean) {
+        playbackController.playIndex(index, flags, forceResume, forceRestart, reopen = reopen)
     }
 
     fun onServiceDestroyed() = playbackController.onServiceDestroyed()

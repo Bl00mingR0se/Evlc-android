@@ -210,13 +210,9 @@ object GuideRepository {
     private suspend fun refresh(context: Context, url: String, headers: List<String>, target: File, verify: (File) -> String?): Boolean {
         val request = try {
             val builder = Request.Builder().url(url)
-            // The user agent that is set for the player is the one that the provider is used to: it is the one these files are asked for with
-            builder.addSafe("User-Agent", Settings.getInstance(context).getString(HTTP_USER_AGENT, null)?.trim())
-            // what the address itself asks for wins over the setting
-            for (option in headers) {
-                if (option.startsWith(":http-user-agent=")) builder.addSafe("User-Agent", option.substringAfter('='))
-                else if (option.startsWith(":http-referrer=")) builder.addSafe("Referer", option.substringAfter('='))
-            }
+            // The user agent that is set for the player is the one that the provider is used to: it is the one these files are asked for with.
+            // What the address itself asks for wins over the setting.
+            for ((name, value) in headersOf(context, headers)) builder.addSafe(name, value)
             val validators = readValidators(target)
             builder.addSafe("If-None-Match", validators?.etag)
             builder.addSafe("If-Modified-Since", validators?.lastModified)
@@ -249,6 +245,32 @@ object GuideRepository {
         // The address can hold the account of the user: only its host is written to the log
         Log.w(TAG, "Could not refresh the file of ${StreamSafety.hostOf(url)}, using the previous copy", last)
         return false
+    }
+
+    /**
+     * The headers that the files of a guide and the logos of its channels are asked for with: the user agent that is set
+     * for the player, then what the address of the playlist asks for behind a pipe (`url|User-Agent=x&Referer=y`).
+     */
+    fun headersFor(context: Context, guide: CustomGuide): Map<String, String> =
+            headersOf(context.applicationContext, StreamHeaders.split(guide.m3uUrl.trim()).options)
+
+    /**
+     * @param options the player options that stand for headers of an address (see [StreamHeaders.split]): they win over the setting
+     * @return the headers, only with values that can be sent
+     */
+    private fun headersOf(context: Context, options: List<String>): Map<String, String> {
+        val headers = LinkedHashMap<String, String>()
+        val setting = Settings.getInstance(context).getString(HTTP_USER_AGENT, null)?.trim()
+        if (setting != null && StreamSafety.isSafeHeaderValue(setting)) headers["User-Agent"] = setting
+        for (option in options) {
+            val value = option.substringAfter('=', "")
+            if (!StreamSafety.isSafeHeaderValue(value)) continue
+            when {
+                option.startsWith(":http-user-agent=") -> headers["User-Agent"] = value
+                option.startsWith(":http-referrer=") -> headers["Referer"] = value
+            }
+        }
+        return headers
     }
 
     /** Sets a header, unless there is nothing to send or the value is not one that can be sent */

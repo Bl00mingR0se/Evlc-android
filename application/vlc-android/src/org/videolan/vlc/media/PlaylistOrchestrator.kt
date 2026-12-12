@@ -68,7 +68,7 @@ interface PlaylistOrchestrator : CoroutineScope, MediaWrapperList.EventListener 
     fun clearABRepeat()
     fun getStartTime(mw: MediaWrapper): Long
     fun notifyUpdate()
-    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false)
+    suspend fun playIndex(index: Int, flags: Int = 0, forceResume: Boolean = false, forceRestart: Boolean = false, reopen: Boolean = false)
     fun stop(systemExit: Boolean = false, video: Boolean = false)
     fun next(force: Boolean = false)
     fun shuffle()

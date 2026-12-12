@@ -38,6 +38,7 @@ import org.videolan.vlc.guide.GuideRepository
 import org.videolan.vlc.guide.Programme
 import org.videolan.vlc.mediadb.models.CustomGuide
 import org.videolan.vlc.media.MediaUtils
+import org.videolan.vlc.media.player.LiveChannels
 import org.videolan.vlc.recording.BackgroundRecordings
 import org.videolan.vlc.recording.RecordingSchedule
 import org.videolan.vlc.util.StreamSafety
@@ -116,6 +117,8 @@ class GuideChannelsFragment : Fragment() {
                 sourceRisks = withContext(Dispatchers.Default) { StreamSafety.risksOfList(guide.m3uUrl, loaded.channels.asSequence().map { it.url }) }
                 // The logos of the channels come from the playlist: those on a private network are only loaded when the guide itself is
                 adapter.allowPrivateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
+                // and they are asked for with the same user agent and referrer as the playlist
+                adapter.logoHeaders = GuideRepository.headersFor(app, guide)
                 updateWarning()
                 data = loaded
                 showGroups(loaded)
@@ -187,6 +190,8 @@ class GuideChannelsFragment : Fragment() {
         val media = MLServiceLocator.getAbstractMediaWrapper(Uri.parse(channel.url))
         media.type = MediaWrapper.TYPE_STREAM
         media.title = channel.name
+        // A channel that ends is a channel that broke: the player asks for it again (see PlayerEventHandler)
+        LiveChannels.add(media.uri)
         if (media.uri.scheme?.startsWith("rtsp") == true) VideoPlayerActivity.start(requireContext(), media.uri)
         else MediaUtils.openMedia(activity, media)
     }
@@ -218,6 +223,9 @@ private class ChannelAdapter(
 
     /** The logos come from the playlist, so the ones on a private network (the home network, this device) are not loaded unless the guide is on one itself */
     var allowPrivateLogos = false
+
+    /** The headers that the logos are asked for with: the user agent and the referrer of the playlist */
+    var logoHeaders: Map<String, String> = emptyMap()
 
     fun submit(data: GuideData, rows: List<GuideChannel>, now: Long) {
         this.data = data
@@ -273,8 +281,9 @@ private class ChannelAdapter(
             logo.setImageResource(R.drawable.ic_guide_logo_placeholder)
             val location = channel.logo
             if (!location.isNullOrEmpty() && (allowPrivateLogos || !StreamSafety.isPrivateHost(StreamSafety.hostOf(location)))) {
+                val headers = logoHeaders
                 logoJob = scope.launch {
-                    val bitmap = GuideLogos.load(context, location, 96)
+                    val bitmap = GuideLogos.load(context, location, 96, headers)
                     if (bitmap != null) logo.setImageBitmap(bitmap)
                 }
             }
