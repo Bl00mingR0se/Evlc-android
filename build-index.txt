@@ -1,0 +1,2 @@
+1:### 20:27:06 remote access web UI (pinned release)
+64:### 20:27:20 compile.sh --init -vlc4 (libvlcjni + VLC sources, Gradle wrapper)

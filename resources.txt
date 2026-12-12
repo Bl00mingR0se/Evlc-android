@@ -1,0 +1,13 @@
+20:28:06
+               total        used        free      shared  buff/cache   available
+Mem:           15701        3517        9085          48        3472       12184
+Swap:           9215           0        9215
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   49G   96G  34% /
+--- biggest processes (RSS)
+    PID   RSS     ELAPSED COMMAND
+   2635 1433572     00:41 /usr/lib/jvm/temurin-21-jdk-amd64/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-
+   2753 877780      00:10 /usr/lib/jvm/temurin-21-jdk-amd64/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-
+   2000 190540      02:14 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Worker spawnclient 142 145
+   1964 134320      02:16 /tmp/provjobd992094187
+   2718 102036      00:11 /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64/bin/java -Xmx64m -Xms64m -javaagent:/home/runner/work/Evlc-android/Evlc-android/gradle-9.6.0/lib/agents/gradle-ins
