@@ -340,7 +340,12 @@ if [ ! -e "./gradlew" ] || [ ! -x "./gradlew" ]; then
         rm -rf ${GRADLE_DOWNLOADED_ZIP}
     fi
 
-    gradle wrapper ${gradle_prop} || fail "gradle: wrapper failed"
+    # The wrapper checks the SHA-256 of the distribution when it downloads it (GRADLE_SHA256, from the release checksums of
+    # Gradle): a distribution that was changed on the way is not used. (A distribution that is already unpacked in
+    # ~/.gradle/wrapper/dists, from the cache of the CI, is not downloaded and so is not checked again.)
+    gradle wrapper ${gradle_prop} --gradle-distribution-sha256-sum "${GRADLE_SHA256}" || fail "gradle: wrapper failed"
+    grep -q "^distributionSha256Sum=${GRADLE_SHA256}\$" gradle/wrapper/gradle-wrapper.properties \
+        || fail "gradle: the wrapper does not check the distribution"
 
     chmod a+x gradlew
 fi
