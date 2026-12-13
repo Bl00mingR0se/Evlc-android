@@ -24,6 +24,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 
@@ -309,8 +310,11 @@ class QuickJsSandbox(
             safe { playCall(arg(args, 0)) }
         })
         QuickJsBridge.defineAsync(js, "__evlc_http", QuickJsBridge.AsyncNative { args, continuation ->
+            // the library hands over the continuation of the promise of the script; the answer goes to it when the request is done
+            @Suppress("UNCHECKED_CAST")
+            val completion = continuation as Continuation<String>
             val request: suspend () -> String = { httpCall(arg(args, 0), arg(args, 1)) }
-            request.startCoroutineUninterceptedOrReturn(continuation)
+            request.startCoroutineUninterceptedOrReturn(completion)
         })
     }
 

@@ -28,9 +28,13 @@ public final class QuickJsBridge {
         String call(Object[] args);
     }
 
-    /** A function of the script that answers later (the script sees a promise). It returns the answer or the suspended marker. */
+    /**
+     * A function of the script that answers later (the script sees a promise). It returns the answer or the suspended marker.
+     * The continuation is a kotlin.coroutines.Continuation; it is typed as Object here because Kotlin reads a method with a
+     * Continuation as its last parameter as a suspend function and then does not accept an ordinary lambda for it.
+     */
     public interface AsyncNative {
-        Object call(Object[] args, Continuation<Object> continuation);
+        Object call(Object[] args, Object continuation);
     }
 
     public static void define(QuickJs js, String name, final Native handler) {
@@ -42,12 +46,11 @@ public final class QuickJsBridge {
         });
     }
 
-    @SuppressWarnings("unchecked")
     public static void defineAsync(QuickJs js, String name, final AsyncNative handler) {
         js.defineBinding(name, new AsyncFunctionBinding<String>() {
             @Override
             public Object invoke(Object[] args, Continuation<? super String> continuation) {
-                return handler.call(args, (Continuation<Object>) (Continuation<?>) continuation);
+                return handler.call(args, continuation);
             }
         });
     }
