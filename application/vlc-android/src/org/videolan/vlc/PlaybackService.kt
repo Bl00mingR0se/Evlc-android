@@ -184,6 +184,7 @@ import org.videolan.vlc.media.AtmosRoutePlan
 import org.videolan.vlc.media.FreezeGuard
 import org.videolan.vlc.media.MediaSessionBrowser
 import org.videolan.vlc.media.MediaUtils
+import org.videolan.vlc.media.MusicVideoMatcher
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
@@ -1853,16 +1854,18 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     /**
      * Looks up the audio track <-> music video link of the current media and publishes it in
      * [PlaylistManager.linkedMedia], which the players observe to show their "Switch to video" / "Switch to audio" button.
+     * A song that has no link but has a video of its name in its own folder is offered that video ([MusicVideoMatcher.companionOf]).
      * Called when the current media changes, and when a link is made or removed.
      */
     fun updateLinkedMedia() {
-        val uri = currentMediaWrapper?.uri
-        if (uri == null) {
+        val current = currentMediaWrapper
+        val uri = current?.uri
+        if (current == null || uri == null) {
             PlaylistManager.linkedMedia.postValue(null)
             return
         }
         lifecycleScope.launch {
-            val found = TrackVideoLinks.find(applicationContext, uri)
+            val found = TrackVideoLinks.find(applicationContext, uri) ?: MusicVideoMatcher.companionOf(current)
             // The media may have changed while the database was read
             if (currentMediaWrapper?.uri == uri) PlaylistManager.linkedMedia.value = found
         }
@@ -1884,7 +1887,12 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         if (now - lastLinkedSwitch < 1500L) return false
         val current = currentMediaWrapper ?: return false
         val index = playlistManager.currentIndex
-        val found = TrackVideoLinks.find(applicationContext, current.uri) ?: return false
+        // A video that was only offered (found next to the song by its name) counts as the link too
+        val found = TrackVideoLinks.find(applicationContext, current.uri)
+                ?: PlaylistManager.linkedMedia.value?.takeIf { it.suggested && it.link.audioUri == current.uri.toString() }
+                ?: return false
+        // A YouTube video is played by its own screen (OnlineVideoActivity), never by the player of the app
+        if (found.isOnlineVideo) return false
         val position = getTime()
         val replacement = withContext(Dispatchers.IO) {
             if (found.canOpen(applicationContext)) found.createCounterpart(position) else null
@@ -1895,6 +1903,8 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         }
         if (!playlistManager.replaceItem(index, replacement)) return false
         lastLinkedSwitch = now
+        // The switch is the user's choice: the link is kept, which is also how the video finds its way back to the song
+        if (found.suggested) TrackVideoLinks.link(applicationContext, Uri.parse(found.link.audioUri), Uri.parse(found.link.videoUri), found.link.offsetMs)
         // Carry on from the same moment, whatever the "resume playback" settings say
         if (found.toVideo) playlistManager.videoResumeStatus = ResumeStatus.ALWAYS
         else playlistManager.audioResumeStatus = ResumeStatus.ALWAYS

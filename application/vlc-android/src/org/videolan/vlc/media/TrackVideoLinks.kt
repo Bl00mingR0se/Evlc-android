@@ -14,12 +14,21 @@ import java.io.File
 /**
  * What the current media can be switched to: the music video linked to a playing audio track
  * ([toVideo] is true), or the audio track linked to a playing music video ([toVideo] is false).
+ * [suggested] is true for a link that the user did not make: [MusicVideoMatcher] found the video next to the song. It is saved
+ * (see [TrackVideoLinks.link]) when the user switches to it, so that the way back to the song works.
  */
-data class LinkedMedia(val link: TrackVideoLink, val toVideo: Boolean) {
+data class LinkedMedia(val link: TrackVideoLink, val toVideo: Boolean, val suggested: Boolean = false) {
 
     /** The URI of the media that would be played. */
     val targetUri: Uri
         get() = Uri.parse(if (toVideo) link.videoUri else link.audioUri)
+
+    /**
+     * The video is a YouTube video ([OnlineVideo]), chosen with "Look up online": the player of the app never opens it,
+     * [org.videolan.vlc.gui.video.OnlineVideoActivity] does, and only with the internet. A link to a file never goes online.
+     */
+    val isOnlineVideo: Boolean
+        get() = toVideo && OnlineVideo.isLink(link.videoUri)
 
     /**
      * Builds the queue item that takes the place of the current media. It starts [positionMs], the position in the

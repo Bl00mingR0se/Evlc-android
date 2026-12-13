@@ -122,6 +122,7 @@ import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
 import org.videolan.vlc.gui.helpers.UiTools.isTablet
 import org.videolan.vlc.gui.helpers.UiTools.showPinIfNeeded
+import org.videolan.vlc.gui.video.OnlineVideoActivity
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.gui.view.AudioMediaSwitcher
 import org.videolan.vlc.gui.view.AudioMediaSwitcher.AudioMediaSwitcherListener
@@ -355,7 +356,13 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         }
         binding.switchMediaQuickAction.setOnClickListener {
             val service = playlistModel.service ?: return@setOnClickListener
-            lifecycleScope.launch { service.switchToLinkedMedia() }
+            val linked = PlaylistManager.linkedMedia.value
+            // The button goes to the source that the user chose: YouTube for a link made with "Look up online", the file for the others
+            if (linked != null && linked.isOnlineVideo) {
+                OnlineVideoActivity.show(requireActivity(), service, linked)
+            } else {
+                lifecycleScope.launch { service.switchToLinkedMedia() }
+            }
         }
 
         binding.songTitle?.setOnClickListener { coverMediaSwitcherListener.onTextClicked() }
