@@ -7,8 +7,11 @@ in the repository (a commit made by the build would have to be pushed back, and 
 people who work there). It is read from the releases that the builds publish. Each release has a fixed tag and holds one APK
 with the version in its file name:
 
-  stable build   4.0.<patch>          EVLC-Media-Player-4.0.7-preview-3807000-release-universal-arm.apk   (tag evlc-release-latest)
+  stable build   4.0.<patch>          EVLC-Media-Player-4.0.7-3807000-release-universal-arm.apk           (tag evlc-release-latest)
   debug build    4.0.<patch>-dev<n>   EVLC-Media-Player-4.0.7-dev3-3807003-debug-universal-arm.apk        (tag evlc-debug-latest)
+
+  (The stable builds from before the word "-preview" was dropped have it in the name, EVLC-Media-Player-4.0.7-preview-3807000-
+  release-universal-arm.apk, and so do the first debug builds: both forms are read.)
 
   stable: the patch number of the published stable build plus one.
   debug:  the patch number of the published stable build (the current stable version), and <n>, counted from 1 for every
@@ -60,8 +63,9 @@ MAX_DEV = 999
 
 
 def stable_patches(release, series):
-    """The patch numbers in the APK file names of the stable release: EVLC-Media-Player-4.0.7-preview-3807000-release-universal-arm.apk gives 7."""
-    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)-preview-[0-9]+-release-universal-arm\.apk$")
+    """The patch numbers in the APK file names of the stable release: EVLC-Media-Player-4.0.7-3807000-release-universal-arm.apk gives 7,
+    and so does the older name with the word preview in it (...-4.0.7-preview-3807000-...)."""
+    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)(?:-preview)?-[0-9]+-release-universal-arm\.apk$")
     found = []
     for asset in (release or {}).get("assets") or []:
         match = pattern.match(str(asset.get("name", "")))
@@ -73,7 +77,7 @@ def stable_patches(release, series):
 def debug_versions(release, series):
     """(patch, n) of the APK file names of the debug release: ...-4.0.7-dev3-3807003-debug-... gives (7, 3). The names from before
     the counting (4.0.1-preview-3800071-debug) give (1, 0)."""
-    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)-(?:dev([0-9]+)|preview)-[0-9]+-debug-universal-arm\.apk$")
+    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)(?:-dev([0-9]+)|-preview)?-[0-9]+-debug-universal-arm\.apk$")
     found = []
     for asset in (release or {}).get("assets") or []:
         match = pattern.match(str(asset.get("name", "")))

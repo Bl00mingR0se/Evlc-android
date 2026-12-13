@@ -390,7 +390,7 @@ jobs:
           [ -n "$apk" ] || apk="$(find application -path '*/build/outputs/apk/release/*' -name '*.apk' | head -n 1)"
           [ -n "$apk" ] || { echo "ERROR: no release APK found"; exit 1; }
           # The name Gradle gave it (application/app/build.gradle.kts) already holds the version, e.g.
-          # EVLC-Media-Player-4.0.2-preview-3802000-universal-arm.apk: the word "release" goes in before the CPU part, like
+          # EVLC-Media-Player-4.0.2-3802000-universal-arm.apk: the word "release" goes in before the CPU part, like
           # "debug" does in a debug build. (The version name is not read from build.gradle.kts here: its line is an
           # if-expression, which a sed pattern for a plain string does not match, and the name came out as 4.0.0.)
           base="$(basename "$apk" .apk | sed 's/-unsigned//')"

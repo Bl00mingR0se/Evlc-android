@@ -66,7 +66,7 @@ object GitHubReleaseChecker {
         }
     }
 
-    /** The version name of the app that runs ("4.0.91-preview - 3891000") */
+    /** The version name of the app that runs ("4.0.93", or "4.0.93-dev2" for a test build) */
     fun installedName(context: Context): String = try {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     } catch (e: PackageManager.NameNotFoundException) {

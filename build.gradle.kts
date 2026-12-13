@@ -40,10 +40,12 @@ val remoteAccessVersions = Properties().apply {
 extra["appId"] = "io.github.bl00mingr0se.evlc"
 extra["versionCode"] = versionCodeVal
 extra["vlcMajorVersion"] = vlcMajorVersionVal
+// The version name is only the version: 4.0.93 for a stable build, 4.0.93-dev2 for a test build, nothing else. The version
+// code is not part of it: it is added to the file name of the APK (application/app/build.gradle.kts).
 extra["versionName"] = when {
     vlcMajorVersionVal == 3 -> "3.80.0 Alpha 7"
-    devNumberVal != null -> "4.0.$patchNumberVal-dev$devNumberVal - $versionCodeVal"
-    else -> "4.0.$patchNumberVal-preview - $versionCodeVal"
+    devNumberVal != null -> "4.0.$patchNumberVal-dev$devNumberVal"
+    else -> "4.0.$patchNumberVal"
 }
 extra["remoteAccessVersion"] = remoteAccessVersions.getProperty(if (vlcMajorVersionVal == 3) "remoteAccessVersionVlc3" else "remoteAccessVersionVlc4")
 extra["libvlcVersion"] = if (vlcMajorVersionVal == 3) "3.7.8" else "4.0.0-eap29"

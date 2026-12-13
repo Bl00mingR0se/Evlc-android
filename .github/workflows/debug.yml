@@ -553,7 +553,7 @@ jobs:
           subject="$(git log -1 --format=%s "$GITHUB_SHA" || true)"
           apk="$(ls apk-out/*.apk | head -n 1)"
           id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
-          # The version that the APK itself carries (version name and code), e.g. "4.0.1-dev1 - 3801001"
+          # The version that the APK itself carries (the version name), e.g. "4.0.1-dev1"
           bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
           vers="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" | head -n 1 || true)"
           short="${vers%% - *}"

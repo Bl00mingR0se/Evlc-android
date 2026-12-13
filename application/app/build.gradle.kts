@@ -166,11 +166,13 @@ android {
             }
 
             outputImpl?.versionCodeOverride = 10000000 + (variant.versionCode) + abiCode
-            // The file name of the APK, e.g. EVLC-Media-Player-4.0.1-preview-3800071-debug-universal-arm.apk. The version name
-            // is "4.0.1-preview - 3800071": swapping only the spaces for dashes made "---" in the name, so every run of
-            // spaces and dashes becomes one "-" instead.
+            // The file name of the APK: the version name, the version code, the type and the CPU part, e.g.
+            // EVLC-Media-Player-4.0.93-3893000-universal-arm.apk for a stable build (the workflow puts "release" before the CPU
+            // part) and EVLC-Media-Player-4.0.93-dev2-3893002-debug-universal-arm.apk for a test build. The version name holds
+            // only the version ("4.0.93", "4.0.93-dev2"); the code is added here because the build number script and the
+            // download page read it from the file name. Every run of spaces and dashes in the version name becomes one "-".
             val versionPart = variant.versionName.replace(Regex("[\\s-]+"), "-").trim('-')
-            var outputName = "EVLC-Media-Player-$versionPart"
+            var outputName = "EVLC-Media-Player-$versionPart-$versionCodeVal"
             if (variant.buildType.name == "debug") outputName += "-debug"
             outputName += "-$cpuLabel.apk"
             outputImpl?.outputFileName = outputName

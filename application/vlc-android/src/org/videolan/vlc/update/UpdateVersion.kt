@@ -1,10 +1,11 @@
 package org.videolan.vlc.update
 
 /**
- * The version of an E-VLC build, as it is written in the version name of the app ("4.0.91-preview - 3891000" for a stable
- * build, "4.0.89-dev1 - 3889001" for a test build) and in the name of the APK of a release
- * ("EVLC-Media-Player-4.0.91-preview-3891000-release-universal-arm.apk"). Builds are in order by the three numbers; for the
- * same three numbers the test builds ("dev1", "dev2", ...) come in order of their number and before the stable build.
+ * The version of an E-VLC build, as it is written in the version name of the app ("4.0.93" for a stable build, "4.0.93-dev2"
+ * for a test build) and in the name of the APK of a release ("EVLC-Media-Player-4.0.93-3893000-release-universal-arm.apk").
+ * Builds from before the label was dropped have "-preview" and the version code in the name ("4.0.92-preview - 3892000"):
+ * they are read too, as stable builds. Builds are in order by the three numbers; for the same three numbers the test builds
+ * ("dev1", "dev2", ...) come in order of their number and before the stable build.
  *
  * Pure Kotlin: the rules are mirrored in the checks of the build tools (update_mirror.py).
  */
@@ -12,7 +13,7 @@ class BuildVersion private constructor(
         val major: Int,
         val minor: Int,
         val patch: Int,
-        /** The version as it is shown to the user: "4.0.91-preview", "4.0.89-dev1" */
+        /** The version as it is shown to the user: "4.0.93", "4.0.93-dev2" */
         val text: String,
         /** True for a test build ("-devN") */
         val isTest: Boolean,
