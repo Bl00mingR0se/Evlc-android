@@ -11,7 +11,8 @@
 # VideoLAN's finished contribs ("prebuilt contribs", the libraries VLC needs, built by VideoLAN for the same VLC commit).
 # It does NOT pass --release, because the published package is not a release build either: it was built with assertions
 # (its libvlc.so holds the message of 210 of them), and a library that is meant to take the place of it keeps that.
-# Then the libraries are stripped like Android's Gradle plugin strips them when it makes an AAR (llvm-strip --strip-unneeded).
+# Then libvlc.so and libvlcjni.so are stripped (llvm-strip --strip-unneeded; ndk-build has already stripped them, which this only
+# confirms), as the published ones are.
 #
 # The image is used as it is meant to be: as its own user (videolan, uid 499), which has to own /work. The workflow gives the
 # folder to that user before the run and takes it back after.
@@ -61,8 +62,10 @@ for f in libvlc.so libvlcjni.so; do
   if [ ! -f "$libs/$f" ]; then echo "the build did not make $libs/$f" >&2; exit 5; fi
   llvm-strip --strip-unneeded -o "$out/$f" "$libs/$f"
 done
+# The C++ runtime is the NDK's own file and is kept as it is: the published package holds it unstripped too (9,290,184 bytes for
+# arm64-v8a), and stripping it would make it a different file for nothing.
 if [ -f "$libs/libc++_shared.so" ]; then
-  llvm-strip --strip-unneeded -o "$out/libc++_shared.so" "$libs/libc++_shared.so"
+  cp "$libs/libc++_shared.so" "$out/libc++_shared.so"
 else
   cp "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$triplet/libc++_shared.so" "$out/libc++_shared.so"
 fi
@@ -74,7 +77,7 @@ fi
   echo "build took:          $(( $(date +%s) - start )) s"
   echo "prebuilt contribs:   $url"
   for f in libvlc.so libvlcjni.so libc++_shared.so; do
-    echo "$f: unstripped $(stat -c %s "$libs/$f" 2>/dev/null || echo '?') bytes, stripped $(stat -c %s "$out/$f") bytes"
+    echo "$f: as built $(stat -c %s "$libs/$f" 2>/dev/null || echo '?') bytes, delivered $(stat -c %s "$out/$f") bytes"
   done
 } | tee "$out/info.txt"
 chmod -R a+rX "$out"

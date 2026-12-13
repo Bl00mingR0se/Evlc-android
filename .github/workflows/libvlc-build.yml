@@ -243,9 +243,15 @@ jobs:
           for ext in aar pom module; do
             ok=0
             for round in 1 2 3 4 5 6; do
+              missing=0
               for base in $bases; do
-                if curl -fsSL --retry 2 -o "$dir/libvlc-all-$LIBVLC_VERSION.$ext" "$base/$path.$ext"; then ok=1; break 2; fi
+                code="$(curl -sSL --retry 2 -o "$dir/libvlc-all-$LIBVLC_VERSION.$ext" -w '%{http_code}' "$base/$path.$ext" || true)"
+                if [ "$code" = 200 ]; then ok=1; break 2; fi
+                [ "$code" = 404 ] && missing=1
               done
+              rm -f "$dir/libvlc-all-$LIBVLC_VERSION.$ext"
+              # a server that answers "not found" does not have the file: waiting does not help (the .module is optional)
+              [ "$missing" = 1 ] && break
               sleep $((round * 20))
             done
             [ "$ok" = 1 ] || { echo "no .$ext of the published package"; [ "$ext" = module ] || exit 1; }
