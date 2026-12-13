@@ -1,0 +1,7 @@
+67435ee input: display discoverer/preparsers logs
+7a5bada stream_ReadLine: increase line length limit
+0fb07fb input: es_out: set video exclusive
+6aa5331 access_output: file: Add error dialog for write/open
+63c6c9c network: tls: Handle errors from older kernels
+7b39d94 compat: Workaround sendmsg bug on android
+c84ef1e CI: update the Android Docker image to use NDK29

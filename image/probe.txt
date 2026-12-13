@@ -1,0 +1,105 @@
+--- who and where
+uid=499(videolan) gid=499(videolan) groups=499(videolan)
+x86_64
+HOME=/home/videolan
+/
+--- os
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+--- environment
+ANDROID_HOME=/sdk/android-sdk-linux
+ANDROID_NDK_FULL_VERSION=29.0.14206865
+ANDROID_NDK=/sdk/android-sdk-linux/ndk/29.0.14206865
+ANDROID_SDK=/sdk/android-sdk-linux
+CARGO_HOME=/opt/rust/cargo
+GRADLE_SHA256=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06
+GRADLE_VERSION=9.3.1
+PATH=/sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/:/opt/tools/bin:/opt/tools/gradle/bin:/opt/tools/libexec:/opt/rust/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUST_HOME=/opt/rust
+RUSTUP_HOME=/opt/rust/rustup
+--- ndk
+/sdk/android-sdk-linux/ndk/29.0.14206865
+Pkg.Desc = Android NDK
+Pkg.Revision = 29.0.14206865
+Pkg.BaseRevision = 29.0.14206865
+Pkg.ReleaseName = r29
+--- top folders
+/opt/rust
+/opt/tools
+/sdk
+/usr/local/bin
+/usr/local/etc
+/usr/local/games
+/usr/local/include
+/usr/local/lib
+/usr/local/libexec
+/usr/local/man
+/usr/local/sbin
+/usr/local/share
+/usr/local/src
+--- tools
+clang: /sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang
+gcc: /usr/bin/gcc
+make: /usr/bin/make
+cmake: /usr/bin/cmake
+ninja: /usr/bin/ninja
+meson: /usr/bin/meson
+autoconf: /usr/bin/autoconf
+automake: /usr/bin/automake
+libtool: /usr/bin/libtool
+pkg-config: /usr/bin/pkg-config
+autopoint: /usr/bin/autopoint
+gettext: /usr/bin/gettext
+python3: /usr/bin/python3
+java: /usr/bin/java
+gradle: /opt/tools/gradle/bin/gradle
+git: /usr/bin/git
+curl: /usr/bin/curl
+wget: /usr/bin/wget
+bzip2: /usr/bin/bzip2
+zstd: MISSING
+xz: /usr/bin/xz
+yasm: /sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/yasm
+nasm: /usr/bin/nasm
+ragel: MISSING
+protoc: /opt/tools/bin/protoc
+cargo: /opt/rust/cargo/bin/cargo
+rustc: /opt/rust/cargo/bin/rustc
+flex: /usr/bin/flex
+bison: /usr/bin/bison
+lua: MISSING
+perl: /usr/bin/perl
+m4: /usr/bin/m4
+patch: /usr/bin/patch
+unzip: /usr/bin/unzip
+zip: MISSING
+sudo: MISSING
+--- versions
+$ gcc --version
+gcc (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+$ cmake --version
+cmake version 3.31.6
+
+$ meson --version
+1.7.0
+$ ninja --version
+1.12.1
+$ autoconf --version
+autoconf (GNU Autoconf) 2.72
+Copyright (C) 2023 Free Software Foundation, Inc.
+$ automake --version
+automake (GNU automake) 1.17
+Features: subsecond-mtime
+$ python3 --version
+Python 3.13.5
+$ java -version
+openjdk version "21.0.11" 2026-04-21
+OpenJDK Runtime Environment (build 21.0.11+10-1-deb13u2-Debian)
+$ git --version
+git version 2.47.3
+--- disk
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         145G   66G   79G  46% /
+overlay         145G   66G   79G  46% /

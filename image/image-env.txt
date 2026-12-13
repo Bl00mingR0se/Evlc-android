@@ -1,0 +1,13 @@
+PATH=/sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/:/opt/tools/bin:/opt/tools/gradle/bin:/opt/tools/libexec:/opt/rust/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+IMAGE_DATE=202306021100
+ANDROID_HOME=/sdk/android-sdk-linux
+ANDROID_NDK_FULL_VERSION=29.0.14206865
+ANDROID_NDK=/sdk/android-sdk-linux/ndk/29.0.14206865
+ANDROID_SDK=/sdk/android-sdk-linux
+GRADLE_VERSION=9.3.1
+GRADLE_SHA256=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06
+RUST_HOME=/opt/rust
+RUSTUP_HOME=/opt/rust/rustup
+CARGO_HOME=/opt/rust/cargo
+LANG=en_US.UTF-8
+

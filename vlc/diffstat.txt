@@ -1,0 +1,13 @@
+ modules/access_output/file.c           |  8 ++++++
+ modules/audio_filter/scaletempo.c      |  3 +++
+ modules/demux/ogg.c                    |  4 +--
+ modules/video_output/android/display.c |  1 +
+ src/audio_output/dec.c                 | 48 ++++++++++++++++++++--------------
+ src/input/decoder.c                    | 23 ++++++++++++----
+ src/input/es_out.c                     |  2 +-
+ src/input/input.c                      |  1 -
+ src/input/stream.c                     |  2 +-
+ src/network/stream.c                   |  5 +++-
+ src/posix/filesystem.c                 | 16 +++++++++++-
+ src/preparser/internal.c               | 19 +++++++++++---
+ 12 files changed, 96 insertions(+), 36 deletions(-)

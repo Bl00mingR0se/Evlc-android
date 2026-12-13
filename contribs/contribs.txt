@@ -1,0 +1,4 @@
+status=200 size=213737157  https://artifacts.videolan.org/vlc/android-arm64/vlc-contrib-aarch64-linux-android-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+status=200 size=213120616  https://artifacts.videolan.org/vlc/android-arm/vlc-contrib-arm-linux-androideabi-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+status=200 size=217411577  https://artifacts.videolan.org/vlc/android-x86_64/vlc-contrib-x86_64-linux-android-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+status=200 size=205716725  https://artifacts.videolan.org/vlc/android-x86/vlc-contrib-i686-linux-android-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2

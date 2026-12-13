@@ -1,0 +1,16 @@
+arm64-v8a: total 60460
+arm64-v8a: -rw-r--r-- 1 runner runner  9290184 Feb  1  1980 libc++_shared.so
+arm64-v8a: -rw-r--r-- 1 runner runner 52521416 Feb  1  1980 libvlc.so
+arm64-v8a: -rw-r--r-- 1 runner runner    92968 Feb  1  1980 libvlcjni.so
+armeabi-v7a: total 51548
+armeabi-v7a: -rw-r--r-- 1 runner runner  7422084 Feb  1  1980 libc++_shared.so
+armeabi-v7a: -rw-r--r-- 1 runner runner 45295804 Feb  1  1980 libvlc.so
+armeabi-v7a: -rw-r--r-- 1 runner runner    60752 Feb  1  1980 libvlcjni.so
+x86: total 62524
+x86: -rw-r--r-- 1 runner runner  7463420 Feb  1  1980 libc++_shared.so
+x86: -rw-r--r-- 1 runner runner 56456120 Feb  1  1980 libvlc.so
+x86: -rw-r--r-- 1 runner runner    96840 Feb  1  1980 libvlcjni.so
+x86_64: total 69816
+x86_64: -rw-r--r-- 1 runner runner  9015544 Feb  1  1980 libc++_shared.so
+x86_64: -rw-r--r-- 1 runner runner 62381408 Feb  1  1980 libvlc.so
+x86_64: -rw-r--r-- 1 runner runner    88872 Feb  1  1980 libvlcjni.so

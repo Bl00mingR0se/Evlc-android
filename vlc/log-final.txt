@@ -1,0 +1,18 @@
+7fcdb08 scaletempo: handle a NULL block from the resampler
+8402b5f demux: ogg: report 48 kHz as the Opus sample rate
+42871aa android: release the native window when closing ASurfaceControl
+178c29e decoder: don't drain the audio output again before a flush
+8f60e02 decoder: acknowledge all pause requests
+988bfc6 audio_output: keep clock_id in sync on seek
+5b7c82d audio_output: stop resampling on flush
+08ab7ca aout: fix the stream delay at rate != 1
+e41f7bb aout: account for drained filter samples
+6d1053b audio_output: apply the output delay first
+4138415 preparser: hold the request before submitting it
+67435ee input: display discoverer/preparsers logs
+7a5bada stream_ReadLine: increase line length limit
+0fb07fb input: es_out: set video exclusive
+6aa5331 access_output: file: Add error dialog for write/open
+63c6c9c network: tls: Handle errors from older kernels
+7b39d94 compat: Workaround sendmsg bug on android
+c84ef1e CI: update the Android Docker image to use NDK29

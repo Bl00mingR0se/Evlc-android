@@ -1,0 +1,29 @@
+== libvlcjni patches (git am --message-id, as get-vlc.sh does)
+OK    0001-compat-Workaround-sendmsg-bug-on-android.patch
+OK    0002-network-tls-Handle-errors-from-older-kernels.patch
+OK    0003-access_output-file-Add-error-dialog-for-write-open.patch
+OK    0004-input-es_out-set-video-exclusive.patch
+OK    0005-stream_ReadLine-increase-line-length-limit.patch
+OK    0006-input-display-discoverer-preparsers-logs.patch
+== E-VLC patch series
+OK    0001-preparser-hold-the-request-before-submitting-it.patch
+OK    0002-audio_output-apply-the-output-delay-first.patch
+OK    0003-aout-account-for-drained-filter-samples.patch
+OK    0004-aout-fix-the-stream-delay-at-rate-not-1.patch
+OK    0005-audio_output-stop-resampling-on-flush.patch
+OK    0006-audio_output-keep-clock_id-in-sync-on-seek.patch
+FAIL  0007-es_out-scale-preroll-clock-origin-by-the-rate.patch
+        error: patch failed: src/input/es_out.c:1304
+        error: src/input/es_out.c: patch does not apply
+        hint: Use 'git am --show-current-patch=diff' to see the failed patch
+        hint: When you have resolved this problem, run "git am --continue".
+        hint: If you prefer to skip this patch, run "git am --skip" instead.
+        hint: To restore the original branch and stop patching, run "git am --abort".
+        hint: Disable this message with "git config set advice.mergeConflict false"
+        Applying: es_out: scale preroll clock-origin compensation by the playback rate
+        Patch failed at 0001 es_out: scale preroll clock-origin compensation by the playback rate
+OK    0008-decoder-acknowledge-all-pause-requests.patch
+OK    0009-decoder-do-not-drain-the-audio-output-again-before-a-flush.patch
+OK    0010-android-release-the-native-window-when-closing-ASurfaceControl.patch
+OK    0011-demux-ogg-report-48-kHz-as-the-Opus-sample-rate.patch
+OK    0012-scaletempo-handle-a-NULL-block-from-the-resampler.patch

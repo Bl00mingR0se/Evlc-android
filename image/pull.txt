@@ -1,0 +1,20 @@
+20260611083443: Pulling from vlc-debian-android
+8211d5969d2e: Pulling fs layer
+4420c940213f: Pulling fs layer
+a04a16dafa91: Pulling fs layer
+00bb2d59ed3b: Pulling fs layer
+00bb2d59ed3b: Waiting
+8211d5969d2e: Verifying Checksum
+8211d5969d2e: Download complete
+00bb2d59ed3b: Download complete
+8211d5969d2e: Pull complete
+a04a16dafa91: Verifying Checksum
+a04a16dafa91: Download complete
+4420c940213f: Verifying Checksum
+4420c940213f: Download complete
+4420c940213f: Pull complete
+a04a16dafa91: Pull complete
+00bb2d59ed3b: Pull complete
+Digest: sha256:9201c35f9d019afd0b830c672e7bf7a32aeed9681978f570fe00badbd7eb3126
+Status: Downloaded newer image for registry.videolan.org/vlc-debian-android:20260611083443
+registry.videolan.org/vlc-debian-android:20260611083443

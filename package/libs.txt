@@ -1,0 +1,106 @@
+== arm64-v8a libvlc.so (52521416 bytes)
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: 2e6cd6b794d53c176392d824c875cec735f29118
+-- comment section (compilers)
+
+String dump of section '.comment':
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+
+-- load segments (alignment)
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x30b8510 0x30b8510 R E 0x4000
+  LOAD           0x30b8510 0x00000000030bc510 0x00000000030bc510 0x13f640 0x13faf0 RW  0x4000
+  LOAD           0x31f7b80 0x00000000031ffb80 0x00000000031ffb80 0x01e4e4 0xc03cd8 RW  0x4000
+-- needed
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [liblog.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libandroid.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libmediandk.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++_shared.so]
+ 0x000000000000000e (SONAME)             Library soname: [libvlc.so]
+-- section names with debug or symtab
+-- strings: assertion messages: 210; version strings:
+4.0.0-dev
+4.0.0-dev Otto Chriek
+4.0.0-dev stream output
+4.0.0-dev-37538-gc84ef1eda4
+VLC version %s (%s)
+== arm64-v8a libvlcjni.so (92968 bytes)
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: 50667384200d68b484a463a0f22dc1e211b6945d
+-- comment section (compilers)
+
+String dump of section '.comment':
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+
+-- load segments (alignment)
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x015aa0 0x015aa0 R E 0x4000
+  LOAD           0x015aa0 0x0000000000019aa0 0x0000000000019aa0 0x000808 0x001560 RW  0x4000
+  LOAD           0x0162a8 0x000000000001e2a8 0x000000000001e2a8 0x000000 0x000198 RW  0x4000
+-- needed
+ 0x0000000000000001 (NEEDED)             Shared library: [libvlc.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [liblog.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
+ 0x000000000000000e (SONAME)             Library soname: [libvlcjni.so]
+-- section names with debug or symtab
+-- strings: assertion messages: 0; version strings:
+== armeabi-v7a libvlc.so (45295804 bytes)
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: 1e16829967f32fb99f259c532ed5f3c126bd49f4
+-- comment section (compilers)
+
+String dump of section '.comment':
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+
+-- load segments (alignment)
+  LOAD           0x000000 0x00000000 0x00000000 0x2a55a70 0x2a55a70 R E 0x4000
+  LOAD           0x2a55a70 0x02a59a70 0x02a59a70 0xc1f88 0xc2590 RW  0x4000
+  LOAD           0x2b17a00 0x02b1fa00 0x02b1fa00 0x1a7c4 0xbf5c30 RW  0x4000
+-- needed
+ 0x00000001 (NEEDED)                     Shared library: [libEGL.so]
+ 0x00000001 (NEEDED)                     Shared library: [libGLESv2.so]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so]
+ 0x00000001 (NEEDED)                     Shared library: [liblog.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so]
+ 0x00000001 (NEEDED)                     Shared library: [libdl.so]
+ 0x00000001 (NEEDED)                     Shared library: [libandroid.so]
+ 0x00000001 (NEEDED)                     Shared library: [libmediandk.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc++_shared.so]
+ 0x0000000e (SONAME)                     Library soname: [libvlc.so]
+-- section names with debug or symtab
+-- strings: assertion messages: 210; version strings:
+4.0.0-dev
+4.0.0-dev Otto Chriek
+4.0.0-dev stream output
+4.0.0-dev-37538-gc84ef1eda4
+VLC version %s (%s)
+== armeabi-v7a libvlcjni.so (60752 bytes)
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: 5f5e5c3cf804c47aefe1f455f9b338e952d9d618
+-- comment section (compilers)
+
+String dump of section '.comment':
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+
+-- load segments (alignment)
+  LOAD           0x000000 0x00000000 0x00000000 0x0e2b0 0x0e2b0 R E 0x4000
+  LOAD           0x00e2b0 0x000122b0 0x000122b0 0x00408 0x00d50 RW  0x4000
+  LOAD           0x00e6b8 0x000166b8 0x000166b8 0x00000 0x000c0 RW  0x4000
+-- needed
+ 0x00000001 (NEEDED)                     Shared library: [libvlc.so]
+ 0x00000001 (NEEDED)                     Shared library: [liblog.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so]
+ 0x00000001 (NEEDED)                     Shared library: [libdl.so]
+ 0x0000000e (SONAME)                     Library soname: [libvlcjni.so]
+-- section names with debug or symtab
+-- strings: assertion messages: 0; version strings:
