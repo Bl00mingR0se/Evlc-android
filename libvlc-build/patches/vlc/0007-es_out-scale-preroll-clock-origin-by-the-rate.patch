@@ -13,15 +13,15 @@ buffering.
 Fixes #21890
 
 Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/77a5cc11b4328329d2b9fd96172387cdd4d97b35
-E-VLC: taken unchanged from VLC master for roadmap item 8. After buffering at a speed other than 1 the clock started at the wrong time (a 12 s stall at x0.25, buffering again above x1).
+E-VLC: taken from VLC master for roadmap item 8, with the surrounding lines adapted to the code of the package (it has b_paused where master has EsOutIsPaused(); the change itself is the same). After buffering at a speed other than 1 the clock started at the wrong time (a 12 s stall at x0.25, buffering again above x1).
 ---
 diff --git a/src/input/es_out.c b/src/input/es_out.c
-index 38cb9cc409..1617513cc6 100644
+index d7f6520..b422e09 100644
 --- a/src/input/es_out.c
 +++ b/src/input/es_out.c
-@@ -1304,7 +1304,10 @@ static void EsOutDecodersStopBuffering(es_out_sys_t *p_sys, bool b_forced)
+@@ -1218,7 +1218,10 @@ static void EsOutDecodersStopBuffering(es_out_sys_t *p_sys, bool b_forced)
      /* */
-     const vlc_tick_t i_current_date = EsOutIsPaused(p_sys) ? p_sys->i_pause_date : vlc_tick_now();
+     const vlc_tick_t i_current_date = p_sys->b_paused ? p_sys->i_pause_date : vlc_tick_now();
  
 -    const vlc_tick_t update = i_current_date - i_buffering_duration;
 +    /* The preroll is stream time, unlike the pts_delay margin: convert it to

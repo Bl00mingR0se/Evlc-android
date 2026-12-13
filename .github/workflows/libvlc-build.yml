@@ -1,0 +1,329 @@
+name: libvlc rebuild (manual)
+
+# Builds libvlc, the engine of VLC, from its source, the way VideoLAN builds the package that E-VLC uses (libvlc-all
+# 4.0.0-eap29 of Maven Central), and puts a few reviewed fixes on top. Read libvlc-build/README.md first.
+#
+# WHAT IT DOES
+#   settings   reads what to build (see STARTING IT).
+#   build      one job per CPU type and variant, in VideoLAN's own build image (the one libvlcjni's CI uses):
+#                plain    VLC at the commit of the package + the six patches of libvlcjni (what VideoLAN built)
+#                patched  the same + the patches of libvlc-build/patches/vlc (what E-VLC wants)
+#              The libraries are made with VideoLAN's finished contribs for that VLC commit, so only VLC itself is compiled.
+#   assemble   compares the rebuilt libraries with the published ones (size, compiler, sections, exported symbols), puts them
+#              into a copy of the published package (the Java classes and everything else stay as they are), publishes the
+#              answers on the branch "libvlc-build", and, when asked, the package as the release "libvlc-rebuilt-<version>".
+#
+# STARTING IT
+#   Push a change to libvlc-build/build-trigger.txt (it holds the settings), or Actions > "libvlc rebuild (manual)" >
+#   Run workflow. Nothing in the APK build uses the result until a person decides it should.
+#
+# PROGRESS: every build job publishes its log, every 7 minutes and at the end, to its own branch
+# libvlc-build-<abi>-<variant>; the branch libvlc-build holds the comparison and the assembled package's report.
+
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: "CPU types, comma separated: arm64-v8a, armeabi-v7a, x86_64, x86"
+        required: true
+        default: "arm64-v8a,armeabi-v7a,x86_64,x86"
+      variants:
+        description: "plain (as VideoLAN built it), patched (with the E-VLC patches), or both"
+        required: true
+        default: "patched"
+      publish:
+        description: "yes = publish the patched package as the release libvlc-rebuilt-<version>"
+        required: true
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
+  push:
+    branches: [master]
+    paths:
+      - 'libvlc-build/build-trigger.txt'
+
+permissions:
+  contents: write # the logs go to branches, the package to a release
+
+concurrency:
+  group: libvlc-build
+  cancel-in-progress: false
+
+env:
+  LIBVLC_VERSION: "4.0.0-eap29"
+  # SHA-256 of libvlc-all-4.0.0-eap29.aar as VideoLAN published it (the same on Maven Central and in the file that the
+  # owner of the project downloaded by hand)
+  LIBVLC_SHA256: "2033a8552d7c62c2c2deb52568c91ceb97378c532cdb69e9d457755654cbc727"
+  # The libvlcjni commit that the package was built from: res/values/values.xml of the package says a8d53a9
+  LIBVLCJNI_COMMIT: "a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21"
+  LIBVLCJNI_URL: "https://code.videolan.org/videolan/libvlcjni.git"
+  VLC_MIRROR: "https://github.com/videolan/vlc.git"
+  # The image that libvlcjni's CI builds in (buildsystem/gitlab/.gitlab-ci.yml): Debian 13, NDK r29, Gradle, CMake, Meson
+  ANDROID_IMAGE: "registry.videolan.org/vlc-debian-android:20260611083443"
+
+jobs:
+  settings:
+    name: Read the settings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      publish: ${{ steps.read.outputs.publish }}
+      abis: ${{ steps.read.outputs.abis }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Read the settings
+        id: read
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_ABIS: ${{ github.event.inputs.abis }}
+          IN_VARIANTS: ${{ github.event.inputs.variants }}
+          IN_PUBLISH: ${{ github.event.inputs.publish }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ]; then
+            abis="$IN_ABIS"; variants="$IN_VARIANTS"; publish="$IN_PUBLISH"
+          else
+            file=libvlc-build/build-trigger.txt
+            get() { sed -n "s/^$1=//p" "$file" | head -n 1 | tr -d ' \r'; }
+            abis="$(get abis)"; variants="$(get variants)"; publish="$(get publish)"
+          fi
+          abis="$(printf '%s' "$abis" | tr -d ' ')"; variants="$(printf '%s' "$variants" | tr -d ' ')"
+          echo "abis=$abis variants=$variants publish=$publish"
+          matrix="["; sep=""
+          for variant in ${variants//,/ }; do
+            case "$variant" in plain | patched) ;; *) echo "unknown variant '$variant'" >&2; exit 1 ;; esac
+            for abi in ${abis//,/ }; do
+              case "$abi" in arm64-v8a | armeabi-v7a | x86_64 | x86) ;; *) echo "unknown CPU type '$abi'" >&2; exit 1 ;; esac
+              matrix="$matrix$sep{\"abi\":\"$abi\",\"variant\":\"$variant\"}"; sep=","
+            done
+          done
+          matrix="$matrix]"
+          [ "$matrix" != "[]" ] || { echo "nothing to build" >&2; exit 1; }
+          case "$publish" in yes | no) ;; *) echo "publish must be yes or no" >&2; exit 1 ;; esac
+          if [ "$publish" = yes ]; then
+            case ",$abis," in *,arm64-v8a,*) ;; *) echo "publish needs arm64-v8a" >&2; exit 1 ;; esac
+            case ",$abis," in *,armeabi-v7a,*) ;; *) echo "publish needs armeabi-v7a" >&2; exit 1 ;; esac
+            case ",$variants," in *,patched,*) ;; *) echo "publish needs the patched variant" >&2; exit 1 ;; esac
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "abis=$abis" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+
+  build:
+    name: ${{ matrix.abi }} ${{ matrix.variant }}
+    needs: settings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.settings.outputs.matrix) }}
+
+    env:
+      ABI: ${{ matrix.abi }}
+      VARIANT: ${{ matrix.variant }}
+      CI_LOG_BRANCH: libvlc-build-${{ matrix.abi }}-${{ matrix.variant }}
+      GH_TOKEN: ${{ github.token }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # LIBVLCJNI_URL, LIBVLCJNI_COMMIT and VLC_MIRROR (workflow level) tell the script what to fetch
+      - name: Fetch the sources
+        run: bash libvlc-build/prepare-sources.sh "$RUNNER_TEMP/b" "$VARIANT" 2>&1 | tee "$RUNNER_TEMP/prepare.log"
+
+      - name: Pull the build image
+        run: docker pull --platform linux/amd64 "$ANDROID_IMAGE" | tail -n 3
+
+      # The long step (about half an hour). While it runs, the end of its log is published on the branch of this job every
+      # 7 minutes, so that the progress can be read without the Actions page.
+      - name: Build libvlc
+        env:
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/b/info
+          JOB_STATUS: running
+        run: |
+          # no "-e": the status of the build is read below, and the folder has to be given back whatever it was
+          set +e
+          set -uo pipefail
+          work="$RUNNER_TEMP/b"
+          mkdir -p "$work/out"
+          # The image is used as it is meant to be, as its own user (uid 499, "videolan"), which has to own the folder
+          # while the build runs. The folder is given back to the runner's user afterwards.
+          sudo chown -R 499:499 "$work"
+          ( while sleep 420; do bash .github/scripts/push-ci-log.sh running; done ) &
+          pusher=$!
+          docker run --rm --platform linux/amd64 \
+            -v "$work:/work" \
+            -v "$GITHUB_WORKSPACE/libvlc-build:/scripts:ro" \
+            -w /work/libvlcjni \
+            "$ANDROID_IMAGE" \
+            bash /scripts/build-in-container.sh "$ABI" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          status=${PIPESTATUS[0]}
+          kill "$pusher" 2>/dev/null || true
+          sudo chown -R "$(id -u):$(id -g)" "$work"
+          exit "$status"
+
+      - name: Look at the result
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/b/out/$ABI"
+          cp "$RUNNER_TEMP/b/info/"*.txt "$out/" 2>/dev/null || true
+          {
+            ls -l "$out"
+            echo
+            for lib in libvlc.so libvlcjni.so; do
+              echo "== $lib"
+              readelf -n "$out/$lib" | grep -i 'build id' || true
+              readelf -p .comment "$out/$lib" | sed -n 3,4p || true
+              strings -a "$out/$lib" | grep -E '^4\.0\.0-dev-[0-9a-z-]+$' | sort -u || true
+              echo "assertion messages: $(strings -a "$out/$lib" | grep -ci assertion || true)"
+            done
+          } 2>&1 | tee "$out/result.txt"
+          cp "$out/result.txt" "$RUNNER_TEMP/b/info/result.txt"
+
+      - name: Keep the libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: libs-${{ matrix.abi }}-${{ matrix.variant }}
+          path: ${{ runner.temp }}/b/out
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish the log of this job
+        if: ${{ always() }}
+        env:
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/b/info
+          JOB_STATUS: ${{ job.status }}
+        run: bash .github/scripts/push-ci-log.sh finished
+
+  assemble:
+    name: Compare, assemble, publish
+    needs: [settings, build]
+    if: ${{ !cancelled() && needs.settings.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CI_LOG_BRANCH: libvlc-build
+      PUBLISH: ${{ needs.settings.outputs.publish }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Get the libraries of the build jobs
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: libs-*
+          path: ${{ runner.temp }}/artifacts
+
+      # The package as VideoLAN published it: the base of the new one, and what the rebuilt libraries are compared with.
+      - name: Get the published package
+        run: |
+          set -uo pipefail
+          dir="$RUNNER_TEMP/published"; mkdir -p "$dir"
+          bases="https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2"
+          path="org/videolan/android/libvlc-all/$LIBVLC_VERSION/libvlc-all-$LIBVLC_VERSION"
+          for ext in aar pom module; do
+            ok=0
+            for round in 1 2 3 4 5 6; do
+              for base in $bases; do
+                if curl -fsSL --retry 2 -o "$dir/libvlc-all-$LIBVLC_VERSION.$ext" "$base/$path.$ext"; then ok=1; break 2; fi
+              done
+              sleep $((round * 20))
+            done
+            [ "$ok" = 1 ] || { echo "no .$ext of the published package"; [ "$ext" = module ] || exit 1; }
+          done
+          echo "$LIBVLC_SHA256  $dir/libvlc-all-$LIBVLC_VERSION.aar" | sha256sum -c -
+          ls -l "$dir"
+
+      - name: Compare, assemble
+        run: |
+          set -uo pipefail
+          art="$RUNNER_TEMP/artifacts"; answers="$RUNNER_TEMP/answers"; mkdir -p "$answers"
+          for variant in plain patched; do
+            libs="$RUNNER_TEMP/libs-$variant"; rm -rf "$libs"; mkdir -p "$libs"
+            for d in "$art"/libs-*-"$variant"; do
+              [ -d "$d" ] || continue
+              for abi_dir in "$d"/*/; do cp -r "$abi_dir" "$libs/"; done
+            done
+            ls "$libs" > /dev/null 2>&1 && [ -n "$(ls -A "$libs")" ] || { echo "no $variant libraries"; continue; }
+            echo "##### $variant: $(ls "$libs" | tr '\n' ' ')"
+            python3 -I libvlc-build/compare-libs.py --published-aar "$RUNNER_TEMP/published/libvlc-all-$LIBVLC_VERSION.aar" --libs "$libs" \
+              | tee "$answers/compare-$variant.txt"
+            rev=""
+            for abi_dir in "$libs"/*/; do
+              [ -f "$abi_dir/vlc-revision.txt" ] && rev="$(tr -d '[:space:]' < "$abi_dir/vlc-revision.txt")" && break
+            done
+            for abi_dir in "$libs"/*/; do
+              abi="$(basename "$abi_dir")"
+              cp "$abi_dir/sources.txt" "$answers/sources-$variant-$abi.txt" 2>/dev/null || true
+              cp "$abi_dir/info.txt" "$answers/info-$variant-$abi.txt" 2>/dev/null || true
+              cp "$abi_dir/result.txt" "$answers/result-$variant-$abi.txt" 2>/dev/null || true
+            done
+            args=(--version "$LIBVLC_VERSION" --published "$RUNNER_TEMP/published" --libs "$libs" --out "$RUNNER_TEMP/repo-$variant" --expect-sha256 "$LIBVLC_SHA256")
+            [ -n "$rev" ] && args+=(--vlc-revision "$rev")
+            python3 -I libvlc-build/assemble-aar.py "${args[@]}" | tee "$answers/assemble-$variant.txt"
+            cp "$RUNNER_TEMP/repo-$variant/org/videolan/android/libvlc-all/$LIBVLC_VERSION/SHA256SUMS" "$answers/SHA256SUMS-$variant.txt"
+          done
+
+      - name: Publish the release
+        if: ${{ needs.settings.outputs.publish == 'yes' && needs.build.result == 'success' }}
+        run: |
+          set -euo pipefail
+          tag="libvlc-rebuilt-$LIBVLC_VERSION"
+          repo="$RUNNER_TEMP/repo-patched/org/videolan/android/libvlc-all/$LIBVLC_VERSION"
+          [ -f "$repo/libvlc-all-$LIBVLC_VERSION.aar" ] || { echo "no patched package to publish"; exit 1; }
+          notes="$RUNNER_TEMP/notes.md"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          series="$(grep -v '^#' libvlc-build/patches/vlc/series.txt | cut -f1,2 | sed 's/^/    /')"
+          cat > "$notes" <<EOF
+          libvlc-all $LIBVLC_VERSION (the libvlc engine of VLC for Android) rebuilt from source by the E-VLC project, with fixes of VLC added. The Java classes, the resources and everything that is not a native library are exactly those of the package that VideoLAN published on Maven Central. The libraries of the CPU types listed in libvlc-build-report.txt are rebuilt; any other CPU type is VideoLAN's own.
+
+          How it was built: VLC at the commit that the published package was built from, with the six patches of libvlcjni that VideoLAN puts on it, then the patches of the folder libvlc-build/patches/vlc of this repository (each one is a commit of VLC's own history, with its author and message), built with VideoLAN's own build image (registry.videolan.org/vlc-debian-android) and VideoLAN's finished contribs for that commit. Like VideoLAN's package it is built with assertions (not as a release build).
+
+          This is a modified copy, not VideoLAN's own file: VideoLAN did not make it and does not support it. libvlc is free software under the GNU Lesser General Public License, version 2.1 or later. The source is VLC at https://code.videolan.org/videolan/vlc plus the patch files of this repository; the whole recipe is libvlc-build/ and the workflow .github/workflows/libvlc-build.yml.
+
+          The patches (file, roadmap item of E-VLC):
+
+          $series
+
+          Made by the workflow run $run_url from commit $GITHUB_SHA. SHA-256 of the files:
+
+          $(sed 's/^/    /' "$repo/SHA256SUMS")
+          EOF
+          cp "$RUNNER_TEMP/answers/compare-patched.txt" "$RUNNER_TEMP/answers/assemble-patched.txt" "$repo/" 2>/dev/null || true
+          cat "$RUNNER_TEMP"/answers/sources-patched-*.txt "$RUNNER_TEMP/answers/assemble-patched.txt" > "$repo/libvlc-build-report.txt" 2>/dev/null || true
+          cd "$repo"
+          files=(libvlc-all-* SHA256SUMS libvlc-build-report.txt compare-patched.txt)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$notes" --prerelease
+            gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "libvlc $LIBVLC_VERSION rebuilt from source with fixes (input of the E-VLC build)" --notes-file "$notes"
+          fi
+          echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the answers on the branch libvlc-build
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/answers
+        run: bash .github/scripts/push-ci-log.sh finished

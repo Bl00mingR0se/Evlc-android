@@ -1,0 +1,12 @@
+# Settings of the workflow "libvlc rebuild (manual)" (.github/workflows/libvlc-build.yml).
+# Push a change to this file and the workflow starts with the lines below. Lines that start with # are not read.
+#
+#   abis      CPU types, comma separated: arm64-v8a, armeabi-v7a, x86_64, x86
+#   variants  plain   = VLC as VideoLAN built the published package (the test that the rebuild is the same engine)
+#             patched = the same plus the patches of libvlc-build/patches/vlc (what E-VLC wants)
+#   publish   yes = publish the patched package as the release libvlc-rebuilt-4.0.0-eap29 (needs arm64-v8a and armeabi-v7a)
+#   number    change it to start a run with unchanged settings
+abis=arm64-v8a
+variants=plain,patched
+publish=no
+number=1
