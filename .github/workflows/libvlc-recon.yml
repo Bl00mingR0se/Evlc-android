@@ -320,6 +320,24 @@ jobs:
             strings -a -n 4 "$so" | grep -E -i 'popen|readdir|loadfile|realpath|execv|waitpid|opendir|js_std|js_os|os_|std_|load module|module_loader|import\.meta|settimeout|interrupt|Java_com_dokar' | sort -u | head -n 120
           } > "$out/native-strings.txt"
           cat "$out/native-strings.txt" | head -n 60
+          # the bytecode level of the library classes (52 = Java 8, 55 = Java 11, 61 = Java 17): a call into an inline function of a class with a higher level fails to compile in a module that targets a lower one
+          cls="$RUNNER_TEMP/qj-1.0.5/x/classes.jar"
+          {
+            for c in com.dokar.quickjs.QuickJs com.dokar.quickjs.binding.Bindings_dslKt com.dokar.quickjs.QuickJsException com.dokar.quickjs.binding.JsObject com.dokar.quickjs.converter.TypeConverters; do
+              echo "$c: $(javap -v -cp "$cls" "$c" 2>/dev/null | grep -m1 'major version')"
+            done
+            echo
+            echo "# synthetic helper methods of inline functions (name contains forInline)"
+            javap -p -cp "$cls" com.dokar.quickjs.QuickJs 2>/dev/null | grep -i 'forInline' || echo "none in QuickJs"
+            javap -p -cp "$cls" com.dokar.quickjs.binding.Bindings_dslKt 2>/dev/null | grep -i 'forInline' || echo "none in Bindings_dslKt"
+            echo
+            echo "# javap -p of Bindings_dslKt"
+            javap -p -cp "$cls" com.dokar.quickjs.binding.Bindings_dslKt 2>/dev/null
+            echo
+            echo "# inline marker check: methods of QuickJs that mention reified or mark inline in the bytecode body (evaluate)"
+            javap -c -p -cp "$cls" com.dokar.quickjs.QuickJs 2>/dev/null | grep -n -A12 'Object evaluate(java.lang.String, java.lang.String, boolean' | head -n 40
+          } > "$out/bytecode-version.txt" 2>&1
+          cat "$out/bytecode-version.txt" | head -n 80
 
       - name: Publish the answers on the branch quickjs-recon
         if: ${{ !cancelled() }}
