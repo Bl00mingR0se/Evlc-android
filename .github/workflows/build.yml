@@ -51,6 +51,7 @@ on:
     # The same goes for the emulator test helpers: they test an APK that was already built, they do not change it.
     # And for the sources of libprojectM's bridge (native/projectm/): the APK build never compiles them, the manual workflow
     # projectm-android.yml does, and the APK build only takes its finished libraries from a release.
+    # And for the rebuild of libvlc (libvlc-build/ and its two workflows): nothing of it is part of the APK until a rebuilt package is used.
     # (The publish step below keeps the same list in its own words: change both together.)
     paths-ignore:
       - 'docs/**'
@@ -58,6 +59,9 @@ on:
       - '.github/workflows/smoke-test.yml'
       - '.github/workflows/stress-test.yml'
       - '.github/workflows/libvlc-repaired.yml'
+      - '.github/workflows/libvlc-recon.yml'
+      - '.github/workflows/libvlc-build.yml'
+      - 'libvlc-build/**'
       - '.github/workflows/projectm-android.yml'
       - 'native/projectm/**'
       - '.github/scripts/smoke-test.sh'
@@ -605,7 +609,7 @@ jobs:
           tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)"
           if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
             changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" --jq '.files[].filename' 2>/dev/null || echo '?')"
-            newer="$(printf '%s\n' "$changed" | grep -v -E '^$|^docs/|^native/projectm/|^\.github/workflows/debug\.yml$|^\.github/workflows/smoke-test\.yml$|^\.github/workflows/stress-test\.yml$|^\.github/workflows/libvlc-repaired\.yml$|^\.github/workflows/projectm-android\.yml$|^\.github/scripts/smoke-test\.sh$|^\.github/scripts/stress-test\.sh$|^\.github/scripts/stress_[^/]*\.py$' || true)"
+            newer="$(printf '%s\n' "$changed" | grep -v -E '^$|^docs/|^native/projectm/|^\.github/workflows/debug\.yml$|^\.github/workflows/smoke-test\.yml$|^\.github/workflows/stress-test\.yml$|^\.github/workflows/libvlc-repaired\.yml$|^\.github/workflows/libvlc-recon\.yml$|^\.github/workflows/libvlc-build\.yml$|^libvlc-build/|^\.github/workflows/projectm-android\.yml$|^\.github/scripts/smoke-test\.sh$|^\.github/scripts/stress-test\.sh$|^\.github/scripts/stress_[^/]*\.py$' || true)"
             if [ -n "$newer" ]; then
               echo "::notice::Release not updated: this run built ${GITHUB_SHA::7}, but $GITHUB_REF_NAME is now at ${tip::7}"
               exit 0
