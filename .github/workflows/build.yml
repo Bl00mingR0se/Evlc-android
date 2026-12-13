@@ -20,6 +20,12 @@ name: Build E-VLC release APK (universal ARM)
 # and has the ABI splits switched off, so the build gives one single APK, named
 # EVLC-Media-Player-<version>-release-universal-arm.apk.
 #
+# Every build has its own version, 4.0.<number>: the step "Version of this build" takes the number of the stable build that is
+# published (the release with the tag below) plus one, so the numbers go up by one for every build that is published (a build
+# that fails publishes nothing and leaves its number to the next one). The number goes to Gradle as ORG_GRADLE_PROJECT_evlcPatch,
+# and build.gradle.kts makes the version name and code of it. The debug builds (debug.yml) count their own dev builds from the
+# stable version that is current: 4.0.<number>-dev1, -dev2, ... The script .github/scripts/next-build-number.py tells how.
+#
 # Two checks guard the package. Before the build, .github/scripts/check-app-id.py: every file that spells out the
 # application ID agrees with build.gradle.kts. After it, the step "Verify the APK" (.github/scripts/check-apk.py, apksigner,
 # zipalign): the APK has the expected package name, a valid signature and alignment, and no permission, provider authority
@@ -92,6 +98,17 @@ jobs:
       # one of them disagrees, instead of after the build.
       - name: Check the application ID
         run: python3 -I .github/scripts/check-app-id.py
+
+      # The version of this build, 4.0.<number>: the number of the stable build that is published plus one (the release of the
+      # tag RELEASE_TAG holds its APK, named with the version). The later steps hand it to Gradle (ORG_GRADLE_PROJECT_evlcPatch in
+      # GITHUB_ENV). Not allowed to fail quietly: without the number the build would be 4.0.1 again, and a phone does not take
+      # an update that has a lower version.
+      - name: Version of this build
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          python3 -I .github/scripts/next-build-number.py stable --tag "$RELEASE_TAG" --fallback "$GITHUB_RUN_NUMBER" \
+            --github-env "$GITHUB_ENV" --report "$RUNNER_TEMP/ci-extra/build-number.txt"
 
       - name: Announce run start on the log branch
         env:
@@ -369,7 +386,7 @@ jobs:
           [ -n "$apk" ] || apk="$(find application -path '*/build/outputs/apk/release/*' -name '*.apk' | head -n 1)"
           [ -n "$apk" ] || { echo "ERROR: no release APK found"; exit 1; }
           # The name Gradle gave it (application/app/build.gradle.kts) already holds the version, e.g.
-          # EVLC-Media-Player-4.0.1-preview-3800071-universal-arm.apk: the word "release" goes in before the CPU part, like
+          # EVLC-Media-Player-4.0.2-preview-3802000-universal-arm.apk: the word "release" goes in before the CPU part, like
           # "debug" does in a debug build. (The version name is not read from build.gradle.kts here: its line is an
           # if-expression, which a sed pattern for a plain string does not match, and the name came out as 4.0.0.)
           base="$(basename "$apk" .apk | sed 's/-unsigned//')"
@@ -600,6 +617,7 @@ jobs:
           id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
           bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
           vers="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" | head -n 1 || true)"
+          short="${vers%% - *}"
           cert="$("$bt/apksigner" verify --print-certs "$apk" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
           # The size and the SHA-256 are there to compare with the file on the phone: a download that was cut off or damaged
           # is refused with "App not installed as package appears to be invalid".
@@ -622,7 +640,7 @@ jobs:
           gh release create "$tag" apk-out/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "EVLC Media Player release build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
+            --title "EVLC Media Player ${short:-?} release build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
 
       # The website's button "Get the test builds" (docs/index.html) belongs to the debug builds of debug.yml, which keeps it on

@@ -14,8 +14,18 @@ plugins {
 }
 
 val vlcMajorVersionVal = 4
-// 3800071 / 4.0.1: the first build with the repaired libvlc (see .github/scripts/patch-libvlc.py) and the one universal ARM APK.
-val versionCodeVal = 3800071
+// The version of a build: 4.0.<patch> for a stable build, 4.0.<patch>-dev<n> for a debug build (the stable version that was
+// current, and the count of the debug builds since it, from 1). The cloud build works both numbers out from the builds that
+// are published (.github/scripts/next-build-number.py) and gives them to Gradle as the properties evlcPatch and evlcDev (the
+// variables ORG_GRADLE_PROJECT_evlcPatch and ORG_GRADLE_PROJECT_evlcDev). So every build has its own version, and the phone
+// takes it for an update. Without the properties (a build on a computer, a sync of the IDE) the version is 4.0.1.
+val patchNumberVal = (findProperty("evlcPatch") as? String)?.trim()?.toIntOrNull()?.takeIf { it in 1..9999 } ?: 1
+val devNumberVal = (findProperty("evlcDev") as? String)?.trim()?.toIntOrNull()?.takeIf { it in 1..999 }
+// The version code follows the version: 3800000 + 1000 * patch + n (n is 0 for a stable build). Android only installs an APK
+// over another one when its code is higher, and this goes up with every build that is published: 4.0.2 is 3802000, and
+// 4.0.2-dev3 is 3802003. (4.0.1 was 3800071: the first build with the repaired libvlc, see .github/scripts/patch-libvlc.py,
+// and the one universal ARM APK.)
+val versionCodeVal = 3800000 + patchNumberVal * 1000 + (devNumberVal ?: 0)
 
 // Remote Access release tags, shared with buildsystem/compile-remoteaccess.sh
 val remoteAccessVersions = Properties().apply {
@@ -30,7 +40,11 @@ val remoteAccessVersions = Properties().apply {
 extra["appId"] = "io.github.bl00mingr0se.evlc"
 extra["versionCode"] = versionCodeVal
 extra["vlcMajorVersion"] = vlcMajorVersionVal
-extra["versionName"] = if (vlcMajorVersionVal == 3) "3.80.0 Alpha 7" else "4.0.1-preview - $versionCodeVal"
+extra["versionName"] = when {
+    vlcMajorVersionVal == 3 -> "3.80.0 Alpha 7"
+    devNumberVal != null -> "4.0.$patchNumberVal-dev$devNumberVal - $versionCodeVal"
+    else -> "4.0.$patchNumberVal-preview - $versionCodeVal"
+}
 extra["remoteAccessVersion"] = remoteAccessVersions.getProperty(if (vlcMajorVersionVal == 3) "remoteAccessVersionVlc3" else "remoteAccessVersionVlc4")
 extra["libvlcVersion"] = if (vlcMajorVersionVal == 3) "3.7.8" else "4.0.0-eap29"
 extra["medialibraryVersion"] = if (vlcMajorVersionVal == 3) "0.13.25" else "0.13.22-vlc4"
