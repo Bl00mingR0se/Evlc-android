@@ -60,31 +60,41 @@
                     android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
-                android:id="@+id/guide_channel_now"
+        <!-- What is on now with its bar: a tap plays the channel, a press and hold opens the menu of that show -->
+        <LinearLayout
+                android:id="@+id/guide_channel_live"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="?attr/list_subtitle"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:background="?attr/selectableItemBackground"
+                android:orientation="vertical">
 
-        <ProgressBar
-                android:id="@+id/guide_channel_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_marginTop="3dp"
-                android:layout_marginBottom="3dp"
-                android:max="1000"
-                android:progressTint="?attr/colorPrimary"
-                android:visibility="gone" />
+            <TextView
+                    android:id="@+id/guide_channel_now"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/list_subtitle"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+            <ProgressBar
+                    android:id="@+id/guide_channel_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="3dp"
+                    android:max="1000"
+                    android:progressTint="?attr/colorPrimary"
+                    android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
                 android:id="@+id/guide_channel_next"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="?attr/list_subtitle"

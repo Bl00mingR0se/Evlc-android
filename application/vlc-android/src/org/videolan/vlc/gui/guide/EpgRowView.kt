@@ -44,8 +44,8 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** A tap on a show */
     var onBlockClick: ((Programme) -> Unit)? = null
 
-    /** A long press on a show */
-    var onBlockLongClick: ((Programme) -> Unit)? = null
+    /** A long press on a show, with where it is in the row (pixels from the left edge of the row) */
+    var onBlockLongClick: ((Programme, Int) -> Unit)? = null
 
     /** A long press on the row where there is no show */
     var onRowLongClick: (() -> Unit)? = null
@@ -65,7 +65,7 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
                 onRowLongClick?.invoke()
             } else {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                onBlockLongClick?.invoke(block.programme)
+                onBlockLongClick?.invoke(block.programme, e.x.toInt())
             }
         }
     })

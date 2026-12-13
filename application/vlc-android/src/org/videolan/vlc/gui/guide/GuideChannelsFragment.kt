@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.appcompat.widget.ListPopupWindow
 import androidx.core.view.doOnLayout
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -85,6 +86,9 @@ class GuideChannelsFragment : Fragment() {
     private var gridNowLine: View? = null
     private var gridAdapter: GuideGridAdapter? = null
 
+    /** The drop-down of a show, while it is open: it is closed when the screen goes */
+    private var programmeMenu: ListPopupWindow? = null
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
             inflater.inflate(R.layout.guide_channels_fragment, container, false)
 
@@ -96,7 +100,7 @@ class GuideChannelsFragment : Fragment() {
         search = view.findViewById(R.id.guide_search)
         groupSpinner = view.findViewById(R.id.guide_group)
         val list = view.findViewById<RecyclerView>(R.id.guide_channels)
-        adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog)
+        adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgrammeMenu)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = adapter
         listView = list
@@ -295,10 +299,14 @@ class GuideChannelsFragment : Fragment() {
         GuideRecordDialog.showProgramme(context, programme, watch = { play(channel) }, summary = { showSummary(programme) })
     }
 
-    /** A long press on a show of the grid: to record or schedule it, and its summary */
-    private fun showProgrammeMenu(channel: GuideChannel, programme: Programme) {
+    /**
+     * A long press on a show, in the grid or on the line of what is on now (or next) in the list: a drop-down at it to record
+     * or schedule it, and its summary. It opens under [anchor], [x] pixels from its left edge, and upward near the bottom of the screen.
+     */
+    private fun showProgrammeMenu(channel: GuideChannel, programme: Programme, anchor: View, x: Int) {
         val context = context ?: return
-        GuideRecordDialog.showProgrammeMenu(context, channel, programme,
+        programmeMenu?.dismiss()
+        programmeMenu = GuideRecordDialog.showProgrammeMenu(context, anchor, x, channel, programme,
                 guard = { proceed -> guarded(channel, proceed) },
                 summary = { showSummary(programme) })
     }
@@ -319,6 +327,8 @@ class GuideChannelsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        programmeMenu?.dismiss()
+        programmeMenu = null
         gridScroll = null
         gridRows = null
         gridRuler = null
@@ -380,7 +390,8 @@ class GuideChannelsFragment : Fragment() {
 private class ChannelAdapter(
         private val scope: CoroutineScope,
         private val onClick: (GuideChannel) -> Unit,
-        private val onLongClick: (GuideChannel) -> Unit
+        private val onLongClick: (GuideChannel) -> Unit,
+        private val onProgrammeMenu: (GuideChannel, Programme, View, Int) -> Unit
 ) : RecyclerView.Adapter<ChannelAdapter.ViewHolder>() {
 
     private var data: GuideData? = null
@@ -425,10 +436,13 @@ private class ChannelAdapter(
         private val name: TextView = view.findViewById(R.id.guide_channel_name)
         private val nowLine: TextView = view.findViewById(R.id.guide_channel_now)
         private val progress: ProgressBar = view.findViewById(R.id.guide_channel_progress)
+        private val live: View = view.findViewById(R.id.guide_channel_live)
         private val nextLine: TextView = view.findViewById(R.id.guide_channel_next)
         private val mark: TextView = view.findViewById(R.id.guide_channel_rec)
         private var logoJob: Job? = null
         private var channel: GuideChannel? = null
+        private var currentShow: Programme? = null
+        private var nextShow: Programme? = null
 
         fun bind(channel: GuideChannel) {
             val context = itemView.context
@@ -442,6 +456,10 @@ private class ChannelAdapter(
                 true
             }
 
+            live.setOnClickListener { onClick(channel) }
+            live.setOnLongClickListener { holdShow(channel, currentShow, live) }
+            nextLine.setOnClickListener { onClick(channel) }
+            nextLine.setOnLongClickListener { holdShow(channel, nextShow, nextLine) }
             showShows()
             showMark(channel)
 
@@ -462,6 +480,8 @@ private class ChannelAdapter(
             val channel = channel ?: return
             val context = itemView.context
             val (current, next) = data?.nowAndNext(channel, now) ?: Pair<Programme?, Programme?>(null, null)
+            currentShow = current
+            nextShow = next
             if (current != null) {
                 nowLine.text = context.getString(R.string.guide_now_line, current.title, time(context, current.stop))
                 nowLine.visibility = View.VISIBLE
@@ -477,6 +497,12 @@ private class ChannelAdapter(
             } else {
                 nextLine.visibility = View.GONE
             }
+        }
+
+        /** A press and hold on the line of a show opens the drop-down of that show (the press is taken even when there is no show) */
+        private fun holdShow(channel: GuideChannel, show: Programme?, anchor: View): Boolean {
+            if (show != null) onProgrammeMenu(channel, show, anchor, 0)
+            return true
         }
 
         /** "REC" when the channel is being recorded, "Scheduled" when a show of it is going to be */

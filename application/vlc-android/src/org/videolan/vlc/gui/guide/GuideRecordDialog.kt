@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.ListPopupWindow
 import org.videolan.vlc.R
 import org.videolan.vlc.guide.GuideChannel
 import org.videolan.vlc.guide.Programme
@@ -82,12 +83,16 @@ object GuideRecordDialog {
     }
 
     /**
-     * What a long press on a show in the grid offers, by when the show is: one that is on is recorded from now to where it
-     * ends (where the next show begins on the ruler), one that is later is scheduled (or the schedule is cancelled), and
-     * when the channel is already being recorded that recording can be stopped. The summary of the show is always there.
+     * What a long press on a show offers, as a drop-down at the show: by when the show is, one that is on is recorded from
+     * now to where it ends (where the next show begins on the ruler), one that is later is scheduled (or the schedule is
+     * cancelled), and when the channel is already being recorded that recording can be stopped. The summary of the show
+     * is always there. The drop-down opens under [anchor], [x] pixels from its left edge, and upward when there is not
+     * enough room below it, so that it is never cut off ([ListPopupWindow] decides by the room on each side).
      * [guard] asks to trust the source of the guide first when that is needed (the summary does not need it).
+     * @return the drop-down, so that the screen can close it
      */
-    fun showProgrammeMenu(context: Context, channel: GuideChannel, show: Programme, guard: (() -> Unit) -> Unit, summary: () -> Unit) {
+    fun showProgrammeMenu(context: Context, anchor: View, x: Int, channel: GuideChannel, show: Programme,
+                          guard: (() -> Unit) -> Unit, summary: () -> Unit): ListPopupWindow {
         val app = context.applicationContext
         val now = System.currentTimeMillis()
         val running = BackgroundRecordings.forUri(channel.url)
@@ -108,12 +113,25 @@ object GuideRecordDialog {
             }
         }
         choices.add(Choice(context.getString(R.string.guide_programme_summary)) { summary() })
-        val labels = choices.map { it.label }.toTypedArray()
-        AlertDialog.Builder(context)
-                .setTitle(show.title)
-                .setItems(labels) { _, which -> choices[which].onClick() }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+        val labels = choices.map { it.label }
+        val popup = ListPopupWindow(context)
+        popup.anchorView = anchor
+        popup.horizontalOffset = x
+        popup.width = menuWidth(context)
+        popup.isModal = true
+        popup.setAdapter(ArrayAdapter(context, android.R.layout.simple_list_item_1, labels))
+        popup.setOnItemClickListener { _, _, position, _ ->
+            popup.dismiss()
+            choices[position].onClick()
+        }
+        popup.show()
+        return popup
+    }
+
+    /** As wide as the longest label usually is, and never wider than the screen */
+    private fun menuWidth(context: Context): Int {
+        val metrics = context.resources.displayMetrics
+        return (280 * metrics.density).toInt().coerceAtMost(metrics.widthPixels - (32 * metrics.density).toInt())
     }
 
     /** Recording is only available once the user chose, in the settings, where the recordings go */
