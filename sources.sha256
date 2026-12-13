@@ -1,0 +1,6 @@
+459e21ac5a3a48e0f1b09948699acd605ab03f0ea56f3956cf30b4a4de56d218  tagsrc/application/vlc-android/src/org/videolan/vlc/tags/AudioTagEditor.kt
+6becac9cb7a183ea5c4749ba43db4ad635f069a6e1a8a1c9b5b9f71a9be789cc  tagsrc/application/vlc-android/src/org/videolan/vlc/tags/Flac.kt
+f9c9fb907b25362a7cddb6157503f8f9287fbe12cc8b9dcf308fad5fb990512e  tagsrc/application/vlc-android/src/org/videolan/vlc/tags/Id3v2.kt
+10ae28d58bd1641d28804b9652bb9f19a7fc2e3a9037bdc52438f63432782440  tagsrc/application/vlc-android/src/org/videolan/vlc/tags/TagStorage.kt
+edfc2cdb3491c6f5274fb9800f69c59ce286d6de5e75a8f9455692c3e4e92b3f  tagsrc/application/vlc-android/src/org/videolan/vlc/tags/TagTypes.kt
+c4280c09a341071fe28ce4247a81b64493ff06f6e0778b15985c2a0c3876a99e  tagsrc/tags-check/TagsCli.kt

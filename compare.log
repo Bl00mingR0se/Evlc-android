@@ -1,0 +1,4 @@
+scenarios: 4784  same: 4784  different: 0  kotlin crashes: 0  no result: 0  reference crashed (not compared): 0
+ways written in the same scenarios: {'in place': 1693, 'rewritten': 1027, 'nothing to do': 75}
+refusals in the same scenarios: {'ERR:BAD_TAG': 1056, 'ERR:BAD_YEAR': 228, 'ERR:UNSUPPORTED_TAG': 138, 'ERR:UNSUPPORTED_TYPE': 482}
+RESULT: the engine and the reference agree on every scenario
