@@ -454,6 +454,14 @@
     <string name="fastplay_speed_title">Fastplay speed</string>
     <string name="fastplay_title">Playing at %sx</string>
     <string name="fastplay_subtitle">Release to stop</string>
+    <string name="chapter_skip_button_title">Skip intro and credits button</string>
+    <string name="chapter_skip_button_summary">Show a button while a chapter is playing whose name says that it is an intro, an opening, a recap or the credits. It jumps to the next chapter. A video without such chapter names gets no button.</string>
+    <string name="chapter_auto_skip_title">Skip intros and credits automatically</string>
+    <string name="chapter_auto_skip_summary">Jump over such a chapter without a tap, once for each chapter of a video, and say so for a moment. Off by default.</string>
+    <string name="chapter_skip_intro">Skip intro</string>
+    <string name="chapter_skip_credits">Skip credits</string>
+    <string name="chapter_skipped_intro">Intro skipped</string>
+    <string name="chapter_skipped_credits">Credits skipped</string>
     <string name="show_bookmark_buttons">Show bookmark buttons</string>
     <string name="show_bookmark_buttons_summary">Show buttons to navigate between bookmarks</string>
     <string name="show_bookmark_markers">Show bookmark markers</string>

@@ -237,6 +237,17 @@
                 vlc:length="@{progress.length}"
                 vlc:time="@{progress.time}" />
 
+<!-- E-VLC: the ticks of the chapters; under the seek bar, which takes the touches and draws its thumb over them -->
+        <org.videolan.vlc.gui.view.ChapterScrubberView
+                android:id="@+id/chapter_scrubber"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layoutDirection="ltr"
+                vlc:layout_constraintBottom_toBottomOf="@+id/player_overlay_seekbar"
+                vlc:layout_constraintEnd_toEndOf="@+id/player_overlay_seekbar"
+                vlc:layout_constraintStart_toStartOf="@+id/player_overlay_seekbar"
+                vlc:layout_constraintTop_toTopOf="@+id/player_overlay_seekbar" />
+
 <!--           ⚠️ margin are set in code!!!-->
         <org.videolan.vlc.gui.view.AccessibleSeekBar
                 android:id="@+id/player_overlay_seekbar"

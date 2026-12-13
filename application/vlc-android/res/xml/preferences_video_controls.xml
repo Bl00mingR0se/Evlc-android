@@ -117,6 +117,20 @@
                 app:seekBarIncrement="1"
                 app:singleLineTitle="false"
                 app:updatesContinuously="true" />
+        <CheckBoxPreference
+                android:defaultValue="true"
+                android:key="chapter_skip_button"
+                android:summary="@string/chapter_skip_button_summary"
+                android:title="@string/chapter_skip_button_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false" />
+        <CheckBoxPreference
+                android:defaultValue="false"
+                android:key="chapter_auto_skip"
+                android:summary="@string/chapter_auto_skip_summary"
+                android:title="@string/chapter_auto_skip_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false" />
 
     </PreferenceCategory>
 

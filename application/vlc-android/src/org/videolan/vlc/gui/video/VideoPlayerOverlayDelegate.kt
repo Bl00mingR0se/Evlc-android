@@ -569,6 +569,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 hudBinding = DataBindingUtil.bind(player.findViewById(R.id.progress_overlay)) ?: return
                 hudBinding.player = player
                 hudBinding.progress = service.playlistManager.player.progress
+                player.chapterSkipDelegate.attachScrubber(hudBinding.chapterScrubber)
                 abRepeatAddMarker = hudBinding.abRepeatContainer.findViewById(R.id.ab_repeat_add_marker)
                 service.playlistManager.abRepeat.observe(player) { abvalues ->
                     if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {
@@ -831,6 +832,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
             hudBinding.playerOverlaySeekbar.setPadding(overscanHorizontal, 0, overscanHorizontal, 0)
             hudBinding.bookmarkMarkerContainer.setPadding(overscanHorizontal, 0, overscanHorizontal, 0)
+            hudBinding.chapterScrubber.setPadding(overscanHorizontal, 0, overscanHorizontal, 0)
 
             if (player.isTv) {
                 applyVerticalMargin(hudBinding.playerOverlayPlay, overscanVertical)

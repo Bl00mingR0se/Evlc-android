@@ -333,6 +333,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     val delayDelegate: VideoDelayDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoDelayDelegate(this@VideoPlayerActivity) }
     val screenshotDelegate: VideoPlayerScreenshotDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerScreenshotDelegate(this@VideoPlayerActivity) }
     val overlayDelegate: VideoPlayerOverlayDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerOverlayDelegate(this@VideoPlayerActivity) }
+    /** E-VLC: the chapter ticks of the seek bar and the skip intro / skip credits button */
+    val chapterSkipDelegate: ChapterSkipDelegate by lazy(LazyThreadSafetyMode.NONE) { ChapterSkipDelegate(this@VideoPlayerActivity) }
     val resizeDelegate: VideoPlayerResizeDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerResizeDelegate(this@VideoPlayerActivity) }
     val orientationDelegate: VideoPlayerOrientationDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerOrientationDelegate(this@VideoPlayerActivity) }
     private val playerKeyListenerDelegate: PlayerKeyListenerDelegate by lazy(LazyThreadSafetyMode.NONE) { PlayerKeyListenerDelegate(this@VideoPlayerActivity) }
@@ -1079,6 +1081,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             onCleared()
         }
         optionsDelegate = null
+        chapterSkipDelegate.release()
         overlayDelegate.onDestroy()
 
         // Dismiss the presentation when the activity is not visible.
@@ -1651,6 +1654,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 MediaPlayer.Event.Paused -> overlayDelegate.updateOverlayPausePlay()
                 MediaPlayer.Event.Opening -> {
                     forcedTime = -1
+                    chapterSkipDelegate.clear()
                     if (!subtitlesExtraPath.isNullOrEmpty()) {
                         service.addSubtitleTrack(subtitlesExtraPath!!, true)
                         subtitlesExtraPath = null
@@ -1795,6 +1799,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     private fun onPlaying() {
         val mw = service?.currentMediaWrapper ?: return
         isPlaying = true
+        chapterSkipDelegate.reload()
         overlayDelegate.hasPlaylist = service?.hasPlaylist() == true
         setPlaybackParameters()
         stopLoading()
@@ -2675,12 +2680,14 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 if (volSave > 100 && service.volume != volSave) service.setVolume(volSave)
             }
             service.addCallback(this)
+            chapterSkipDelegate.attach(service)
             service.playlistManager.waitForConfirmation.observe(this, resumeDialogObserver)
             service.atmosRoute.observe(this, atmosRouteObserver)
             PlaylistManager.linkedMedia.observe(this, linkedMediaObserver)
             //if (isTalkbackIsEnabled()) overlayDelegate.showOverlayTimeout(OVERLAY_INFINITE)
         } else if (this.service != null) {
             this.service?.removeCallback(this)
+            chapterSkipDelegate.detach()
             this.service?.playlistManager?.waitForConfirmation?.removeObserver(resumeDialogObserver)
             this.service?.atmosRoute?.removeObserver(atmosRouteObserver)
             PlaylistManager.linkedMedia.removeObserver(linkedMediaObserver)
