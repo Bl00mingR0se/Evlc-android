@@ -145,7 +145,7 @@ jobs:
       - name: Pull the build image
         run: docker pull --platform linux/amd64 "$ANDROID_IMAGE" | tail -n 3
 
-      # The long step (about half an hour). While it runs, the end of its log is published on the branch of this job every
+      # The long step (about three minutes with the finished contribs of VideoLAN; the build image alone takes a minute to pull). While it runs, the end of its log is published on the branch of this job every
       # 7 minutes, so that the progress can be read without the Actions page.
       - name: Build libvlc
         env:
@@ -302,7 +302,7 @@ jobs:
           cat > "$notes" <<EOF
           libvlc-all $LIBVLC_VERSION (the libvlc engine of VLC for Android) rebuilt from source by the E-VLC project, with fixes of VLC added. The Java classes, the resources and everything that is not a native library are exactly those of the package that VideoLAN published on Maven Central. The libraries of the CPU types listed in libvlc-build-report.txt are rebuilt; any other CPU type is VideoLAN's own.
 
-          How it was built: VLC at the commit that the published package was built from, with the six patches of libvlcjni that VideoLAN puts on it, then the patches of the folder libvlc-build/patches/vlc of this repository (each one is a commit of VLC's own history, with its author and message), built with VideoLAN's own build image (registry.videolan.org/vlc-debian-android) and VideoLAN's finished contribs for that commit. Like VideoLAN's package it is built with assertions (not as a release build).
+          How it was built: VLC at the commit that the published package was built from, with the six patches of libvlcjni that VideoLAN puts on it, then the patches of the folder libvlc-build/patches/vlc of this repository (each one is a commit of VLC's own history, with its author and message; number 7, the preroll of es_out, is adapted to the code of this older VLC and says so in its header), built with VideoLAN's own build image (registry.videolan.org/vlc-debian-android) and VideoLAN's finished contribs for that commit. Like VideoLAN's package it is built with assertions (not as a release build).
 
           This is a modified copy, not VideoLAN's own file: VideoLAN did not make it and does not support it. libvlc is free software under the GNU Lesser General Public License, version 2.1 or later. The source is VLC at https://code.videolan.org/videolan/vlc plus the patch files of this repository; the whole recipe is libvlc-build/ and the workflow .github/workflows/libvlc-build.yml.
 

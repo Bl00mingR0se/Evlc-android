@@ -5,9 +5,10 @@ Central, `org.videolan.android:libvlc-all:4.0.0-eap29`, with one repair made to 
 (`.github/scripts/patch-libvlc.py`). That works for a change of a few machine instructions and for nothing bigger. This folder
 is the start of something better: building libvlc ourselves from VLC's source, with a few reviewed source fixes on top.
 
-Nothing here is used by the app yet. The stable and debug builds still take the package from Maven Central (repaired) until a
-rebuilt package has been built, looked at and tried on a phone. The build of the app and this rebuild do not start each other:
-the app's workflow ignores every change in this folder and in the two workflows of the rebuild.
+The test (debug) builds of the app take the rebuilt package from the release `libvlc-rebuilt-4.0.0-eap29` as soon as it exists
+and is pinned (see "Using the rebuilt package" below); the stable builds still take the package from Maven Central, repaired,
+until a rebuilt package has been tried on a phone. The build of the app and this rebuild do not start each other: the app's
+workflow ignores every change in this folder and in the workflows of the rebuild.
 
 ## Why
 
@@ -45,11 +46,15 @@ the app's workflow ignores every change in this folder and in the two workflows 
 * `compare-libs.py`: compares rebuilt libraries with the published ones (size, compiler, alignment, the sections, the symbols).
 * `assemble-aar.py`: puts the rebuilt libraries into a copy of the published package, writes the Maven files (`.aar`, `.pom`,
   `.module` with the new size and checksums) and `SHA256SUMS`.
+* `use-rebuilt-libvlc.py`: what the app builds run to take the rebuilt package (see below), and to check that the finished APK
+  holds it.
+* `rebuilt-package.txt`: the pin: the SHA-256 of the package that the app builds may use, and the CPU types that were rebuilt.
 * `recon-trigger.txt`: change the number in it and push, and the workflow `libvlc-recon.yml` runs once more.
 
 The workflows are in `.github/workflows/`:
 
-* `libvlc-build.yml` ("libvlc rebuild (manual)"): the rebuild. One job per CPU type and variant (about half an hour each), then
+* `libvlc-build.yml` ("libvlc rebuild (manual)"): the rebuild. One job per CPU type and variant (about three minutes each, the
+  contribs come finished from VideoLAN), then
   one job that compares, assembles the package and, when asked, publishes it as the release `libvlc-rebuilt-4.0.0-eap29`. The
   log of each build job is on its own branch, `libvlc-build-<cpu type>-<variant>`, and the comparison and the report of the
   package are on the branch `libvlc-build`.
@@ -64,6 +69,27 @@ build), by Android clang 21 of NDK r29. The variant `plain` repeats exactly that
 for bit (VLC puts the date and the hashes of its own commits into the library), but the compiler, the alignment of the
 segments, the sizes of the sections and the set of exported symbols have to match the published library. Only when they do
 is the variant `patched` trusted to be the same engine plus the patches, and nothing else.
+
+Result of the second run (all four CPU types, `plain` against the published package): compiler and linker (Android clang
+21.0.0, LLD 21), the alignment of the segments (16 KB), the libraries that each one needs, the number of assertion messages
+(210; 208 on x86) and the exported symbols (37,966 on arm64-v8a, 39,466 on armeabi-v7a, 35,686 on x86, 38,544 on x86_64) are the
+same; libvlcjni.so has exactly the size of the published one, libvlc.so is 320 to 448 bytes smaller (the sections `.text` and
+`.rodata` differ by that, the paths of the build and the hash of the commit that VLC prints are different); libc++_shared.so is
+the same file. The variant `patched` has the same figures, with libvlc.so a little different (the patches) and the version
+string of VLC `4.0.0-dev-37556-g144ddacfb5` (12 commits more than `plain`).
+
+## Using the rebuilt package
+
+1. Run the workflow with `publish=yes` (all four CPU types, variant `patched`): it makes the package and publishes the files as
+   the release `libvlc-rebuilt-4.0.0-eap29` (prerelease). Two runs do not give the same bytes, so the SHA-256 of the package is
+   new every time.
+2. Write the SHA-256 of the `.aar` (it is in the notes of the release and on the branch `libvlc-build`) into
+   `rebuilt-package.txt` and push. Only a package with that SHA-256 is used.
+3. `use-rebuilt-libvlc.py` downloads the release, checks every file against the SHA-256 list of the release and the package
+   against the pin, and writes it to `build/repaired-libvlc`, the local Maven repository that `build.gradle.kts` puts first. If
+   anything does not fit it removes what it wrote and the build goes on with the package of Maven Central (the debug build then
+   repairs that one instead). After the build, `--check-apk` compares the GNU build-id of every `libvlc.so` and `libvlcjni.so`
+   of the APK with the one in the package: an APK that was not built with the rebuilt libraries is reported.
 
 ## Licence
 
