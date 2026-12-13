@@ -7,6 +7,6 @@
 #   publish   yes = publish the patched package as the release libvlc-rebuilt-4.0.0-eap29 (needs arm64-v8a and armeabi-v7a)
 #   number    change it to start a run with unchanged settings
 abis=arm64-v8a,armeabi-v7a,x86_64,x86
-variants=plain,patched
-publish=no
-number=2
+variants=patched
+publish=yes
+number=3
