@@ -1593,6 +1593,8 @@
     <string name="guide_programme_schedule">Schedule recording</string>
     <string name="guide_programme_unschedule">Cancel recording</string>
     <string name="guide_programme_no_description">No description for this programme</string>
+    <string name="guide_programme_note_now">Recording starts now and stops at %1$s, where the next show begins.</string>
+    <string name="guide_programme_note_later">Recording starts a minute before the show and stops at %1$s, where the next show begins.</string>
     <string name="record_start">Record stream</string>
     <string name="record_stop">Stop recording</string>
     <string name="record_folder_title">Recordings folder</string>

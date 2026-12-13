@@ -26,8 +26,11 @@ object RecordingSchedule {
     /** The recording starts this long before the show... (the times of a listing are not exact) */
     const val LEAD_MS = 60_000L
 
-    /** ...and ends this long after it */
-    const val TAIL_MS = 3 * 60_000L
+    /**
+     * ...and ends this long after it. None: the recording stops where the show ends in the listing, which is where the next
+     * show begins on the ruler of the guide, so it does not run into that one.
+     */
+    const val TAIL_MS = 0L
 
     private const val TAG = "VLC/RecordingSchedule"
     private const val KEY = "recording_schedule"

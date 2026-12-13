@@ -64,26 +64,36 @@ object GuideRecordDialog {
         val range = context.getString(R.string.record_row_range, dayAndTime(context, show.start), time(context, show.stop))
         val description = show.description?.trim()
         val text = if (description.isNullOrEmpty()) context.getString(R.string.guide_programme_no_description) else description
+        val recording = BackgroundRecordings.forUri(channel.url) != null
+        val scheduled = !airing && show.start > now && RecordingSchedule.find(context.applicationContext, channel.url, show.start) != null
+        // The button that records: none for a show that is over or that is on while the channel is already being recorded
+        val label = when {
+            show.stop <= now -> 0
+            airing && recording -> 0
+            airing -> R.string.guide_programme_record
+            scheduled -> R.string.guide_programme_unschedule
+            else -> R.string.guide_programme_schedule
+        }
+        // What the recording covers: from the moment of the press, or a minute before the show (RecordingSchedule.LEAD_MS), to where the next show begins
+        val note = when {
+            label == R.string.guide_programme_record -> context.getString(R.string.guide_programme_note_now, time(context, show.stop))
+            label == R.string.guide_programme_schedule -> context.getString(R.string.guide_programme_note_later, time(context, show.stop))
+            airing && recording -> context.getString(R.string.record_row_recording, time(context, show.stop))
+            else -> null
+        }
+        val message = StringBuilder(range)
+        if (note != null) message.append("\n").append(note)
+        message.append("\n\n").append(text)
         val builder = AlertDialog.Builder(context)
                 .setTitle(show.title)
-                .setMessage(range + "\n\n" + text)
+                .setMessage(message.toString())
                 .setNegativeButton(R.string.close, null)
         if (airing) builder.setPositiveButton(R.string.guide_programme_watch) { _, _ -> watch() }
-        if (show.stop > now) {
-            val recording = BackgroundRecordings.forUri(channel.url) != null
-            val scheduled = !airing && RecordingSchedule.find(context.applicationContext, channel.url, show.start) != null
-            val label = when {
-                airing && recording -> 0
-                airing -> R.string.guide_programme_record
-                scheduled -> R.string.guide_programme_unschedule
-                else -> R.string.guide_programme_schedule
-            }
-            if (label != 0) {
-                builder.setNeutralButton(label) { _, _ ->
-                    // Recording is only available once the user chose, in the settings, where the recordings go
-                    if (RecordingSetup.isDone(context)) showRow(context, channel, show, System.currentTimeMillis(), recording).onClick()
-                    else RecordingSetup.showRequired(context)
-                }
+        if (label != 0) {
+            builder.setNeutralButton(label) { _, _ ->
+                // Recording is only available once the user chose, in the settings, where the recordings go
+                if (RecordingSetup.isDone(context)) showRow(context, channel, show, System.currentTimeMillis(), recording).onClick()
+                else RecordingSetup.showRequired(context)
             }
         }
         builder.show()
