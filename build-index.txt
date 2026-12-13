@@ -1,0 +1,6 @@
+1:### the image
+6:### finished contribs of VideoLAN: https://artifacts.videolan.org/vlc/android-arm/vlc-contrib-arm-linux-androideabi-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+7:### compile-libvlc.sh -a arm --with-prebuilt-contribs
+4662:/sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm: error: a.out: No such file or directory
+4697:### the build took 174 s
+4710:### done: /work/out/armeabi-v7a

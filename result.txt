@@ -1,0 +1,24 @@
+total 51568
+-rw-r--r-- 1 runner runner      473 Dec 13 01:56 info.txt
+-rwxr-xr-x 1 runner runner  7422084 Dec 13 01:56 libc++_shared.so
+-rwxr-xr-x 1 runner runner 45295484 Dec 13 01:56 libvlc.so
+-rwxr-xr-x 1 runner runner    60752 Dec 13 01:56 libvlcjni.so
+-rw-r--r-- 1 runner runner        0 Dec 13 01:57 result.txt
+-rw-r--r-- 1 runner runner     2563 Dec 13 01:57 sources.txt
+-rw-r--r-- 1 runner runner       28 Dec 13 01:57 vlc-describe-base.txt
+-rw-r--r-- 1 runner runner       41 Dec 13 01:57 vlc-head-libvlcjni.txt
+-rw-r--r-- 1 runner runner       11 Dec 13 01:57 vlc-revision.txt
+
+== libvlc.so
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: f2afbe7cfe8f361351fcdc1f590e4dd46ca0a107
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+4.0.0-dev-37538-gc84ef1eda4
+assertion messages: 210
+== libvlcjni.so
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: af9671955cdf6726bd7517f484997ae62de92454
+  [     0]  Android (13989888, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+  [    b9]  Linker: LLD 21.0.0 (/mnt/disks/build-disk/src/googleplex-android/llvm-r563880-release/out/llvm-project/llvm 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+assertion messages: 0

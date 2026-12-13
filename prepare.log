@@ -1,0 +1,62 @@
+### libvlcjni a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
+### VLC c84ef1eda4f14f8b57a5b266b51c843cf51ed28b (pinned by libvlcjni)
+### the six patches of libvlcjni
+  0001-compat-Workaround-sendmsg-bug-on-android.patch
+  0002-network-tls-Handle-errors-from-older-kernels.patch
+  0003-access_output-file-Add-error-dialog-for-write-open.patch
+  0004-input-es_out-set-video-exclusive.patch
+  0005-stream_ReadLine-increase-line-length-limit.patch
+  0006-input-display-discoverer-preparsers-logs.patch
+### the E-VLC patches
+  0001-preparser-hold-the-request-before-submitting-it.patch
+  0002-audio_output-apply-the-output-delay-first.patch
+  0003-aout-account-for-drained-filter-samples.patch
+  0004-aout-fix-the-stream-delay-at-rate-not-1.patch
+  0005-audio_output-stop-resampling-on-flush.patch
+  0006-audio_output-keep-clock_id-in-sync-on-seek.patch
+  0007-es_out-scale-preroll-clock-origin-by-the-rate.patch
+  0008-decoder-acknowledge-all-pause-requests.patch
+  0009-decoder-do-not-drain-the-audio-output-again-before-a-flush.patch
+  0010-android-release-the-native-window-when-closing-ASurfaceControl.patch
+  0011-demux-ogg-report-48-kHz-as-the-Opus-sample-rate.patch
+  0012-scaletempo-handle-a-NULL-block-from-the-resampler.patch
+variant:            patched
+libvlcjni:          a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21  (Bump vlc 4 version)
+VLC base commit:    c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+VLC head:           144ddacfb50a7eec6ce452ecef08e87b58a725f6
+VLC head (short):   144ddacfb5
+VLC describe:       4.0.0-dev-37556-g144ddacfb5
+contrib commit:     c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+commits on top:     18
+  144ddacfb5 Pierre Bogdanovscky: scaletempo: handle a NULL block from the resampler
+  b424b5b426 Alaric Senat: demux: ogg: report 48 kHz as the Opus sample rate
+  f1db00c70b Nir Halay: android: release the native window when closing ASurfaceControl
+  ce3c5213a7 Saifelden Mohamed Ismail: decoder: don't drain the audio output again before a flush
+  2d612ea6a9 Thomas Guillem: decoder: acknowledge all pause requests
+  35ab761bda Ismail Degani: es_out: scale preroll clock-origin compensation by the playback rate
+  4bc4b3e658 Alexandre Janniaux: audio_output: keep clock_id in sync on seek
+  b28dd43f41 Alexandre Janniaux: audio_output: stop resampling on flush
+  b168357aaf Thomas Guillem: aout: fix the stream delay at rate != 1
+  53c5019283 Thomas Guillem: aout: account for drained filter samples
+  c8c7e326b7 Alexandre Janniaux: audio_output: apply the output delay first
+  cac2aa201a Michal Porubcin: preparser: hold the request before submitting it
+  f9c1f99353 Thomas Guillem: input: display discoverer/preparsers logs
+  83a34985e0 Pierre Ynard: stream_ReadLine: increase line length limit
+  e04c62040b Thomas Guillem: input: es_out: set video exclusive
+  3e2b8b4199 Soomin Lee: access_output: file: Add error dialog for write/open
+  97f1a47415 Hugo Beauzée-Luyssen: network: tls: Handle errors from older kernels
+  859318df73 Hugo Beauzée-Luyssen: compat: Workaround sendmsg bug on android
+files changed against the base:
+   modules/access_output/file.c           |  8 ++++++
+   modules/audio_filter/scaletempo.c      |  3 +++
+   modules/demux/ogg.c                    |  4 +--
+   modules/video_output/android/display.c |  1 +
+   src/audio_output/dec.c                 | 48 ++++++++++++++++++++--------------
+   src/input/decoder.c                    | 23 ++++++++++++----
+   src/input/es_out.c                     |  7 +++--
+   src/input/input.c                      |  1 -
+   src/input/stream.c                     |  2 +-
+   src/network/stream.c                   |  5 +++-
+   src/posix/filesystem.c                 | 16 +++++++++++-
+   src/preparser/internal.c               | 19 +++++++++++---
+   12 files changed, 100 insertions(+), 37 deletions(-)
