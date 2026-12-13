@@ -572,13 +572,30 @@ jobs:
             echo
             echo "If the phone says \"App not installed as package appears to be invalid\", the download is most likely cut off or damaged: compare the size above with the file on the phone and download it again."
           } > "$RUNNER_TEMP/release-notes.md"
-          gh release delete "$tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
-          gh release create "$tag" apk-out/*.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "EVLC Media Player ${short:-?} debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
+          # The tag goes to the commit that the branch is at now: the built commit, unless the branch moved while the build
+          # ran (only files that the build ignores changed then). GitHub refuses a token without the "workflows"
+          # permission to make a tag at an OLDER commit when files of .github/workflows differ between that commit and the
+          # tip of the branch (HTTP 403 "Resource not accessible by integration"): the builds 84, 85 and 86 deleted the old
+          # release and then published nothing, and the link of the download page led nowhere. The title and the notes say
+          # which commit was built. A try that fails is repeated: the old release is deleted again first, so that a half
+          # made one does not stand in the way.
+          target="${tip:-$GITHUB_SHA}"
+          published=0
+          for attempt in 1 2 3; do
+            gh release delete "$tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+            if gh release create "$tag" apk-out/*.apk \
+                --repo "$GITHUB_REPOSITORY" \
+                --target "$target" \
+                --prerelease \
+                --title "EVLC Media Player ${short:-?} debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
+                --notes-file "$RUNNER_TEMP/release-notes.md"; then
+              published=1
+              break
+            fi
+            echo "::warning::Publishing the release $tag failed (try $attempt of 3)"
+            sleep 15
+          done
+          [ "$published" = 1 ] || exit 1
           # The next step reads this: only a run that published the release points the website at it
           echo "$tag" > "$RUNNER_TEMP/published-release.txt"
 
