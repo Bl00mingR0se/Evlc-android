@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:key="updates_screen"
+        android:title="@string/evlc_update_title">
+    <!-- A debug build follows the test builds, a stable build the releases (UpdateChannel). Nothing is asked of GitHub by
+         itself until the daily look is turned on here (UpdateSettings). -->
+    <Preference
+            android:key="update_channel"
+            android:persistent="false"
+            android:selectable="false"
+            android:title="@string/evlc_update_channel_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="update_installed"
+            android:persistent="false"
+            android:selectable="false"
+            android:title="@string/evlc_update_installed_title"
+            app:singleLineTitle="false" />
+    <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="evlc_update_auto"
+            android:summary="@string/evlc_update_auto_summary"
+            android:title="@string/evlc_update_auto_title"
+            app:singleLineTitle="false" />
+    <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="evlc_update_wifi_only"
+            android:summary="@string/evlc_update_wifi_summary"
+            android:title="@string/evlc_update_wifi_title"
+            app:singleLineTitle="false" />
+    <Preference
+            android:key="update_check"
+            android:persistent="false"
+            android:summary="@string/evlc_update_check_never"
+            android:title="@string/evlc_update_check_title"
+            app:singleLineTitle="false" />
+</androidx.preference.PreferenceScreen>

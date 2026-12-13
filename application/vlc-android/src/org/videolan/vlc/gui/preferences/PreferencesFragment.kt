@@ -168,6 +168,7 @@ class PreferencesFragment : BasePreferenceFragment(), SharedPreferences.OnShared
             "adv_category" -> loadFragment(PreferencesAdvanced())
             "casting_category" -> loadFragment(PreferencesCasting())
             "cloud_dvr_category" -> loadFragment(PreferencesCloudDvr())
+            "updates_category" -> loadFragment(PreferencesUpdates())
             "parental_control" -> {
                 if (requireActivity().isPinCodeSet())
                     loadFragment(PreferencesParentalControl())

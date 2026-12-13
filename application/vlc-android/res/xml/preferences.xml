@@ -130,6 +130,10 @@
                 android:key="cloud_dvr_category"
                 android:icon="@drawable/ic_pref_cloud_dvr"/>
         <Preference
+                android:title="@string/evlc_update_title"
+                android:key="updates_category"
+                android:icon="@drawable/ic_pref_updates"/>
+        <Preference
             android:title="@string/android_auto"
             android:key="android_auto_category"
                 android:icon="@drawable/ic_pref_android_auto"

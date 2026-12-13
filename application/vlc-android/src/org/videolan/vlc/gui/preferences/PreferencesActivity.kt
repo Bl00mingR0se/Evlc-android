@@ -54,6 +54,10 @@ const val EXTRA_PREF_END_POINT = "extra_pref_end_point"
 
 /** Set to open the Recording and Cloud DVR screen straight away, on top of the list of settings (see RecordingSetup.openSettings) */
 const val EXTRA_OPEN_RECORDING = "extra_open_recording"
+
+/** Set to open the Updates screen straight away, on top of the list of settings, and look for a newer build (the notice of one does) */
+const val EXTRA_OPEN_UPDATES = "extra_open_updates"
+
 class PreferencesActivity : BaseActivity() {
 
     private val searchRequestCode = 167
@@ -83,6 +87,12 @@ class PreferencesActivity : BaseActivity() {
                 // On top of the list of settings, so that back goes to the list
                 supportFragmentManager.beginTransaction()
                         .replace(R.id.fragment_placeholder, PreferencesCloudDvr())
+                        .addToBackStack("main")
+                        .commit()
+            }
+            if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) {
+                supportFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_placeholder, PreferencesUpdates().apply { arguments = bundleOf(PreferencesUpdates.ARG_CHECK to true) })
                         .addToBackStack("main")
                         .commit()
             }
