@@ -20,11 +20,13 @@ name: Build E-VLC release APK (universal ARM)
 # and has the ABI splits switched off, so the build gives one single APK, named
 # EVLC-Media-Player-<version>-release-universal-arm.apk.
 #
-# Every build has its own version, 4.0.<number>: the step "Version of this build" takes the number of the stable build that is
-# published (the release with the tag below) plus one, so the numbers go up by one for every build that is published (a build
-# that fails publishes nothing and leaves its number to the next one). The number goes to Gradle as ORG_GRADLE_PROJECT_evlcPatch,
-# and build.gradle.kts makes the version name and code of it. The debug builds (debug.yml) count their own dev builds from the
-# stable version that is current: 4.0.<number>-dev1, -dev2, ... The script .github/scripts/next-build-number.py tells how.
+# Every build has its own version, 4.<minor>.<patch>: the step "Version of this build" takes the build number of the stable
+# build that is published (the release with the tag below) plus one, so the numbers go up by one for every build that is
+# published (a build that fails publishes nothing and leaves its number to the next one). The patch counts 0 to 99 and then the
+# minor goes up: build 99 is 4.0.99, build 100 is 4.1.0. The build number goes to Gradle as ORG_GRADLE_PROJECT_evlcBuild, and
+# build.gradle.kts makes the version name and code of it. The debug builds (debug.yml) count their own dev builds from the
+# stable version that is current: 4.0.99-dev1, -dev2, ... and 4.1.0-dev1 when the stable build has moved on. The script
+# .github/scripts/next-build-number.py tells how.
 #
 # Two checks guard the package. Before the build, .github/scripts/check-app-id.py: every file that spells out the
 # application ID agrees with build.gradle.kts. After it, the step "Verify the APK" (.github/scripts/check-apk.py, apksigner,
@@ -103,10 +105,10 @@ jobs:
       - name: Check the application ID
         run: python3 -I .github/scripts/check-app-id.py
 
-      # The version of this build, 4.0.<number>: the number of the stable build that is published plus one (the release of the
-      # tag RELEASE_TAG holds its APK, named with the version). The later steps hand it to Gradle (ORG_GRADLE_PROJECT_evlcPatch in
-      # GITHUB_ENV). Not allowed to fail quietly: without the number the build would be 4.0.1 again, and a phone does not take
-      # an update that has a lower version.
+      # The version of this build, 4.<minor>.<patch>: the build number of the stable build that is published plus one (the release
+      # of the tag RELEASE_TAG holds its APK, named with the version). The later steps hand it to Gradle
+      # (ORG_GRADLE_PROJECT_evlcBuild in GITHUB_ENV). Not allowed to fail quietly: without the number the build would be 4.0.1
+      # again, and a phone does not take an update that has a lower version.
       - name: Version of this build
         run: |
           set -eu
