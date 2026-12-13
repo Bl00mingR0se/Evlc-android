@@ -83,6 +83,13 @@ object EpgGrid {
     /** Whether the show is on at [now] (it is over at the minute it stops) */
     fun isAiring(programme: Programme, now: Long): Boolean = programme.start <= now && now < programme.stop
 
+    /** How far the show is at [now], from 0 (not started) to 1000 (over) */
+    fun progress(programme: Programme, now: Long): Int {
+        val length = programme.stop - programme.start
+        if (length <= 0L) return 0
+        return ((now - programme.start) * 1000L / length).coerceIn(0L, 1000L).toInt()
+    }
+
     /** How long to wait for the next minute of the clock: a little more than that, so the minute has changed when the wait is over */
     fun untilNextMinute(now: Long): Long = MINUTE_MS - now.mod(MINUTE_MS) + 200L
 }

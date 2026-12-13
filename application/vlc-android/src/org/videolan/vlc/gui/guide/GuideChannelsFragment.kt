@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.view.doOnLayout
@@ -276,6 +277,7 @@ class GuideChannelsFragment : Fragment() {
     }
 
     private fun onMinute(now: Long) {
+        adapter.tick(now, listView)
         val rows = gridRows
         if (rows != null) gridAdapter?.tick(now, rows)
         gridScroll?.let { updateNowLine(it.scrollX, now) }
@@ -401,6 +403,15 @@ private class ChannelAdapter(
     /** The recordings changed: show again which channels are being recorded or scheduled */
     fun refreshMarkers() = notifyDataSetChanged()
 
+    /** A minute went by: what is on now, how far it is and what is next change in the rows that are on screen (their logos are left alone) */
+    fun tick(now: Long, recycler: RecyclerView) {
+        this.now = now
+        for (index in 0 until recycler.childCount) {
+            val holder = recycler.getChildViewHolder(recycler.getChildAt(index)) as? ViewHolder ?: continue
+            holder.showShows()
+        }
+    }
+
     override fun getItemCount() = rows.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -410,14 +421,20 @@ private class ChannelAdapter(
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val logo: ImageView = view.findViewById(R.id.guide_channel_logo)
+        private val number: TextView = view.findViewById(R.id.guide_channel_number)
         private val name: TextView = view.findViewById(R.id.guide_channel_name)
         private val nowLine: TextView = view.findViewById(R.id.guide_channel_now)
+        private val progress: ProgressBar = view.findViewById(R.id.guide_channel_progress)
         private val nextLine: TextView = view.findViewById(R.id.guide_channel_next)
         private val mark: TextView = view.findViewById(R.id.guide_channel_rec)
         private var logoJob: Job? = null
+        private var channel: GuideChannel? = null
 
         fun bind(channel: GuideChannel) {
             val context = itemView.context
+            this.channel = channel
+            number.text = channel.number
+            number.visibility = if (channel.number.isNullOrEmpty()) View.GONE else View.VISIBLE
             name.text = channel.name
             itemView.setOnClickListener { onClick(channel) }
             itemView.setOnLongClickListener {
@@ -425,20 +442,7 @@ private class ChannelAdapter(
                 true
             }
 
-            val (current, next) = data?.nowAndNext(channel, now) ?: Pair<Programme?, Programme?>(null, null)
-            if (current != null) {
-                nowLine.text = context.getString(R.string.guide_now_line, current.title, time(context, current.stop))
-                nowLine.visibility = View.VISIBLE
-            } else {
-                nowLine.visibility = View.GONE
-            }
-            if (next != null) {
-                nextLine.text = context.getString(R.string.guide_next_line, next.title, time(context, next.start))
-                nextLine.visibility = View.VISIBLE
-            } else {
-                nextLine.visibility = View.GONE
-            }
-
+            showShows()
             showMark(channel)
 
             logoJob?.cancel()
@@ -450,6 +454,28 @@ private class ChannelAdapter(
                     val bitmap = GuideLogos.load(context, location, 96, headers)
                     if (bitmap != null) logo.setImageBitmap(bitmap)
                 }
+            }
+        }
+
+        /** What is on now with a bar for how far it is, and what is next */
+        fun showShows() {
+            val channel = channel ?: return
+            val context = itemView.context
+            val (current, next) = data?.nowAndNext(channel, now) ?: Pair<Programme?, Programme?>(null, null)
+            if (current != null) {
+                nowLine.text = context.getString(R.string.guide_now_line, current.title, time(context, current.stop))
+                nowLine.visibility = View.VISIBLE
+                progress.progress = EpgGrid.progress(current, now)
+                progress.visibility = View.VISIBLE
+            } else {
+                nowLine.visibility = View.GONE
+                progress.visibility = View.GONE
+            }
+            if (next != null) {
+                nextLine.text = context.getString(R.string.guide_next_line, next.title, time(context, next.start))
+                nextLine.visibility = View.VISIBLE
+            } else {
+                nextLine.visibility = View.GONE
             }
         }
 
