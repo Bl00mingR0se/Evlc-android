@@ -338,6 +338,17 @@ jobs:
             javap -c -p -cp "$cls" com.dokar.quickjs.QuickJs 2>/dev/null | grep -n -A12 'Object evaluate(java.lang.String, java.lang.String, boolean' | head -n 40
           } > "$out/bytecode-version.txt" 2>&1
           cat "$out/bytecode-version.txt" | head -n 80
+          # which public functions are inline in the Kotlin sense: their bytecode carries a local variable named $i$f$<name>
+          {
+            unzip -Z1 "$cls" | grep '\.class$' | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | grep '^com\.dokar\.quickjs' | while read -r c; do
+              javap -p -c -l -cp "$cls" "$c" 2>/dev/null | awk -v cls="$c" '
+                /^  [a-zA-Z].*\(.*\)/ { sig = $0 }
+                /\$i\$f\$/ { if (sig != last) { print cls ": " sig; last = sig } }
+                /^  [a-zA-Z].*;$/ && !/\(/ { }'
+            done
+          } > "$out/inline-functions.txt" 2>&1
+          echo "inline functions found: $(wc -l < "$out/inline-functions.txt")"
+          head -n 60 "$out/inline-functions.txt"
 
       - name: Publish the answers on the branch quickjs-recon
         if: ${{ !cancelled() }}
