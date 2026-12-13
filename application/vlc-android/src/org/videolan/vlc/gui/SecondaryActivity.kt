@@ -55,6 +55,8 @@ import org.videolan.tools.RESULT_RESCAN
 import org.videolan.tools.RESULT_RESTART
 import org.videolan.tools.Settings
 import org.videolan.vlc.R
+import org.videolan.vlc.gui.addons.AddonHostFragment
+import org.videolan.vlc.gui.addons.PluginsFragment
 import org.videolan.vlc.gui.audio.AudioAlbumsSongsFragment
 import org.videolan.vlc.gui.audio.AudioBrowserFragment
 import org.videolan.vlc.gui.browser.FileBrowserFragment
@@ -208,6 +210,10 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
             }
             ABOUT -> fragment = AboutFragment()
             DVR_BROWSER -> fragment = DvrBrowserFragment()
+            ADDONS -> fragment = PluginsFragment()
+            ADDON_HOST -> fragment = AddonHostFragment().apply {
+                arguments = bundleOf(AddonHostFragment.KEY_ADDON_ID to intent.getStringExtra(AddonHostFragment.KEY_ADDON_ID))
+            }
             STREAMS -> fragment = MRLPanelFragment()
             GUIDE_CHANNELS -> {
                 fragment = GuideChannelsFragment().apply {
@@ -251,6 +257,8 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
         const val ALBUMS_SONGS = "albumsSongs"
         const val ABOUT = "about"
         const val DVR_BROWSER = "dvr_browser"
+        const val ADDONS = "addons"
+        const val ADDON_HOST = "addon_host"
         const val STREAMS = "streams"
         const val GUIDE_CHANNELS = "guide_channels"
         const val HISTORY = "history"

@@ -291,6 +291,7 @@ dependencies {
     api(libs.kotlinx.coroutines.android)
 
     implementation(libs.konfetti.xml)
+    implementation(libs.quickjs.kt)
     implementation(libs.zxing.core)
     implementation(libs.androidx.palette.ktx)
     implementation(libs.colorpicker)

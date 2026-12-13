@@ -67,6 +67,8 @@ okhttp = "4.2.1"
 
 # Utility Third Party
 konfetti = "2.0.5"
+# JavaScript engine of the add-ons (More > Add-ons). 1.0.5 is the last version that works with Kotlin 2.2 (1.0.6 and later are built with Kotlin 2.4)
+quickjs-kt = "1.0.5"
 zxing = "3.5.4"
 colorpicker = "1.1.0"
 leakcanary = "2.12"
@@ -179,6 +181,7 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 # Network / Utilities
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 konfetti-xml = { module = "nl.dionsegijn:konfetti-xml", version.ref = "konfetti" }
+quickjs-kt = { module = "io.github.dokar3:quickjs-kt", version.ref = "quickjs-kt" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }

@@ -80,6 +80,7 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
     private lateinit var settingsButton: Button
     private lateinit var aboutButton: Button
     private lateinit var dvrBrowserButton: Button
+    private lateinit var addonsButton: Button
     private lateinit var donationsButton: CardView
     private lateinit var viewModel: HistoryModel
     private lateinit var streamsViewModel: StreamsModel
@@ -111,6 +112,7 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
         settingsButton = view.findViewById(R.id.settingsButton)
         aboutButton = view.findViewById(R.id.aboutButton)
         dvrBrowserButton = view.findViewById(R.id.dvrBrowserButton)
+        addonsButton = view.findViewById(R.id.addonsButton)
         donationsButton = view.findViewById(R.id.donationsButton)
         if (!Settings.getInstance(requireActivity()).getBoolean(PLAYBACK_HISTORY, true)) historyEntry.setGone()
         viewModel.dataset.observe(viewLifecycleOwner) { list ->
@@ -175,6 +177,11 @@ class MoreFragment : BaseFragment(), IRefreshable, IHistory, IDialogManager,
         dvrBrowserButton.setOnClickListener {
             val i = Intent(requireActivity(), SecondaryActivity::class.java)
             i.putExtra("fragment", SecondaryActivity.DVR_BROWSER)
+            requireActivity().startActivityForResult(i, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+        }
+        addonsButton.setOnClickListener {
+            val i = Intent(requireActivity(), SecondaryActivity::class.java)
+            i.putExtra("fragment", SecondaryActivity.ADDONS)
             requireActivity().startActivityForResult(i, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
         }
         updateDvrBrowserButton()

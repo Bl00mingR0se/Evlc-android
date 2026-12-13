@@ -90,6 +90,22 @@
                 app:layout_constraintTop_toBottomOf="@+id/settingsButton"
                 tools:visibility="visible" />
 
+        <!-- E-VLC: the add-ons (scripts and theme packs, see org.videolan.vlc.addons) -->
+        <org.videolan.vlc.gui.view.AutofitButton
+                android:id="@+id/addonsButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:text="@string/evlc_addons_title"
+                app:icon="@drawable/ic_more_addons"
+                app:iconSize="24dp"
+                app:layout_constraintEnd_toEndOf="@+id/aboutButton"
+                app:layout_constraintStart_toStartOf="@+id/settingsButton"
+                app:layout_constraintTop_toBottomOf="@+id/dvrBrowserButton" />
+
         <androidx.cardview.widget.CardView
                 android:id="@+id/donationsButton"
                 android:layout_width="0dp"
@@ -100,7 +116,7 @@
                 app:cardCornerRadius="4dp"
                 app:layout_constraintEnd_toEndOf="@+id/aboutButton"
                 app:layout_constraintStart_toStartOf="@+id/settingsButton"
-                app:layout_constraintTop_toBottomOf="@+id/dvrBrowserButton"
+                app:layout_constraintTop_toBottomOf="@+id/addonsButton"
                 tools:visibility="visible">
 
             <androidx.constraintlayout.widget.ConstraintLayout

@@ -1,0 +1,17 @@
+{
+  "id": "example.dark-blue",
+  "name": "Dark blue",
+  "version": "1.0.0",
+  "author": "E-VLC",
+  "description": "A dark blue palette for the add-on screens.",
+  "type": "theme",
+  "colors": {
+    "background": "#0B1F33",
+    "surface": "#13304D",
+    "primary": "#4FC3F7",
+    "onPrimary": "#06202F",
+    "text": "#EAF4FB",
+    "textSecondary": "#9DB7CC",
+    "divider": "#2A4A68"
+  }
+}
