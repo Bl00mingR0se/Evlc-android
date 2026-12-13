@@ -16,6 +16,11 @@ name: libvlc rebuild, look around (manual)
 # (io.github.dokar3:quickjs-kt, from Maven Central) and writes its class list, manifest and native libraries to the branch
 # quickjs-recon. It runs only from a manual start with the choice "quickjs" (the push of the trigger file runs the libvlc one).
 # It is in this file because pushes that touch only this file and libvlc-build/ do not start an APK build.
+#
+# A third one, the job "tags", compiles the engine of the tag editor (the Kotlin files of org.videolan.vlc.tags) on its own with the
+# Kotlin compiler of the app, runs it on real MP3 and FLAC files (also damaged ones) and compares every result, byte for byte, with the
+# reference version that was tested with other tag libraries. The files it tests come from the branch "tags-check"; the answers go to
+# the branch tags-recon. It runs only from a manual start with the choice "tags".
 
 on:
   workflow_dispatch:
@@ -28,6 +33,7 @@ on:
         options:
           - libvlc
           - quickjs
+          - tags
   push:
     branches: [master]
     paths:
@@ -55,7 +61,7 @@ env:
 jobs:
   recon:
     name: Look at what a libvlc rebuild needs
-    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.which != 'quickjs' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.which == 'libvlc' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -364,4 +370,62 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
           CI_LOG_EXTRA_DIR: ${{ runner.temp }}/quickjs
+        run: bash .github/scripts/push-ci-log.sh finished
+
+  tags:
+    name: Compile the tag editor engine on its own and compare it with the reference
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.which == 'tags' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      CI_LOG_BRANCH: tags-recon
+      KOTLIN_VERSION: "2.2.10"
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check out the branch with the engine to test
+        uses: actions/checkout@v4
+        with:
+          ref: tags-check
+          path: tagsrc
+
+      - name: Get the Kotlin compiler of the app
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o kotlin.zip "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip"
+          unzip -q kotlin.zip -d kotlin
+          java -version 2>&1 | head -n 1
+          kotlin/kotlinc/bin/kotlinc -version 2>&1 | tail -n 1
+
+      - name: Compile the engine and the harness
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/tags"; mkdir -p "$out/publish"
+          src=tagsrc/application/vlc-android/src/org/videolan/vlc/tags
+          sha256sum $src/*.kt tagsrc/tags-check/TagsCli.kt | tee "$out/publish/sources.sha256"
+          "$RUNNER_TEMP/kotlin/kotlinc/bin/kotlinc" -jvm-target 1.8 -include-runtime -d "$out/tagscli.jar" \
+              $src/TagTypes.kt $src/TagStorage.kt $src/Id3v2.kt $src/Flac.kt $src/AudioTagEditor.kt tagsrc/tags-check/TagsCli.kt 2>&1 | tee "$out/publish/compile.log"
+
+      - name: Compare the engine with the reference
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/tags"; work="$out/work"
+          python3 -I tagsrc/tags-check/diff_test.py gen "$work" | tee "$out/publish/gen.log"
+          java -jar "$out/tagscli.jar" "$work/scenarios.tsv" "$work/results.tsv" "$work/scratch" 2>&1 | tee "$out/publish/cli.log"
+          python3 -I tagsrc/tags-check/diff_test.py compare "$work" 2>&1 | tee "$out/publish/compare.log"
+
+      - name: Publish the answers on the branch tags-recon
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/tags/publish
         run: bash .github/scripts/push-ci-log.sh finished
