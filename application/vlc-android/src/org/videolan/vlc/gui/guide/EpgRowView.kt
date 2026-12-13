@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.text.format.DateUtils
 import android.util.AttributeSet
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import org.videolan.vlc.guide.EpgGrid
@@ -17,7 +18,8 @@ import org.videolan.vlc.guide.Programme
  * The row of a channel in the programme grid: its shows drawn as blocks along the hours. The row is as wide as the whole
  * grid and the screen around it scrolls it, so it only draws the blocks that are on screen ([setShown]). The title of a
  * block that begins behind the column of the channels slides along, so that it can still be read.
- * A tap on a block is passed to [onBlockClick], a long press anywhere on the row to [onRowLongClick].
+ * A tap on a block is passed to [onBlockClick], a long press on a block to [onBlockLongClick] and a long press on
+ * the row where there is no block to [onRowLongClick].
  */
 class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -42,7 +44,10 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** A tap on a show */
     var onBlockClick: ((Programme) -> Unit)? = null
 
-    /** A long press on the row */
+    /** A long press on a show */
+    var onBlockLongClick: ((Programme) -> Unit)? = null
+
+    /** A long press on the row where there is no show */
     var onRowLongClick: (() -> Unit)? = null
 
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
@@ -55,7 +60,13 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         }
 
         override fun onLongPress(e: MotionEvent) {
-            onRowLongClick?.invoke()
+            val block = blockAt(e.x)
+            if (block == null) {
+                onRowLongClick?.invoke()
+            } else {
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onBlockLongClick?.invoke(block.programme)
+            }
         }
     })
 

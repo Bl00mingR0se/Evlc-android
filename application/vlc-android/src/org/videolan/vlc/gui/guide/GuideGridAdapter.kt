@@ -24,14 +24,15 @@ import java.util.TimeZone
  * The channels of the guide as the rows of a programme grid: the channel on the left and its shows along the hours, as
  * in a TV guide. The screen around the rows scrolls the hours sideways and tells the rows about it ([setShown]); the
  * column with the channel stays at the left edge. A tap on the channel plays it, a long press on the channel or on a row
- * is [onChannelMenu], a tap on a show is [onProgramme].
+ * where there is no show is [onChannelMenu], a tap on a show is [onProgramme] and a long press on a show is [onProgrammeMenu].
  */
 class GuideGridAdapter(
         context: Context,
         private val scope: CoroutineScope,
         private val onPlay: (GuideChannel) -> Unit,
         private val onChannelMenu: (GuideChannel) -> Unit,
-        private val onProgramme: (GuideChannel, Programme) -> Unit
+        private val onProgramme: (GuideChannel, Programme) -> Unit,
+        private val onProgrammeMenu: (GuideChannel, Programme) -> Unit
 ) : RecyclerView.Adapter<GuideGridAdapter.ViewHolder>() {
 
     val style = EpgStyle(context)
@@ -136,6 +137,7 @@ class GuideGridAdapter(
                     .toSet()
             blocks.bind(style, window, shown, scheduled, now)
             blocks.onBlockClick = { programme -> onProgramme(channel, programme) }
+            blocks.onBlockLongClick = { programme -> onProgrammeMenu(channel, programme) }
             blocks.onRowLongClick = { onChannelMenu(channel) }
             GuideMarks.show(mark, channel)
             showLogo(channel)

@@ -52,6 +52,8 @@ import org.videolan.vlc.util.StreamTrust
 /**
  * The channels of a custom guide with what is on now and what comes next.
  * A tap plays the channel, a long press records it or one of its shows ([GuideRecordDialog]).
+ * In the grid a tap on a show tells what it is, and a long press on it records or schedules it (by whether it is on now or
+ * later) or gives its summary from the internet ([GuideSummaryDialog]).
  * Pull down to download the guide again.
  * In landscape a guide that has programmes is shown as a grid, as in a TV guide: the channels down the left and the hours
  * across the top ([GuideGridAdapter]). In portrait, and for a guide without programmes, it is the list.
@@ -205,7 +207,7 @@ class GuideChannelsFragment : Fragment() {
     private fun setUpGrid(view: View) {
         val scroll = view.findViewById<HorizontalScrollView?>(R.id.guide_grid_scroll) ?: return
         val rows = view.findViewById<RecyclerView>(R.id.guide_grid_rows)
-        val grid = GuideGridAdapter(requireContext(), viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgramme)
+        val grid = GuideGridAdapter(requireContext(), viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgramme, ::showProgrammeMenu)
         rows.layoutManager = LinearLayoutManager(requireContext())
         rows.adapter = grid
         scroll.setOnScrollChangeListener { _, x, _, _, _ -> gridScrolled(x) }
@@ -285,13 +287,33 @@ class GuideChannelsFragment : Fragment() {
         gridAdapter?.refreshMarkers()
     }
 
-    /** A tap on a show of the grid: what it is, and to watch it or record it */
+    /** A tap on a show of the grid: what it is, to watch it, and its summary (watching asks to trust the source in [play]) */
     private fun showProgramme(channel: GuideChannel, programme: Programme) {
+        val context = context ?: return
+        GuideRecordDialog.showProgramme(context, programme, watch = { play(channel) }, summary = { showSummary(programme) })
+    }
+
+    /** A long press on a show of the grid: to record or schedule it, and its summary */
+    private fun showProgrammeMenu(channel: GuideChannel, programme: Programme) {
+        val context = context ?: return
+        GuideRecordDialog.showProgrammeMenu(context, channel, programme,
+                guard = { proceed -> guarded(channel, proceed) },
+                summary = { showSummary(programme) })
+    }
+
+    /** What recording asks first: to trust the source of the guide, when it is not encrypted or is on a private network */
+    private fun guarded(channel: GuideChannel, proceed: () -> Unit) {
         val context = context ?: return
         UntrustedSourceDialog.guard(context, sourceName(), channel.url) {
             updateWarning()
-            GuideRecordDialog.showProgramme(context, channel, programme) { play(channel) }
+            proceed()
         }
+    }
+
+    /** The summary of a show, looked up on the internet when the user asks for it */
+    private fun showSummary(programme: Programme) {
+        val context = context ?: return
+        GuideSummaryDialog.show(context, viewLifecycleOwner.lifecycleScope, programme)
     }
 
     override fun onDestroyView() {
