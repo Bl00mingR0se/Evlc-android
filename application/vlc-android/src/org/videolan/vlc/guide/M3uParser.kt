@@ -36,6 +36,12 @@ object M3uParser {
 
     private val ATTRIBUTE = Regex("([A-Za-z0-9_.-]+)\\s*=\\s*\"([^\"]*)\"")
 
+    /** The attributes of the first line of a playlist that tell where its programme listing is: `url-tvg` is the usual one */
+    private val LISTING_ATTRIBUTES = arrayOf("url-tvg", "x-tvg-url", "tvg-url")
+
+    /** How much of the first line of a playlist is read to look for them */
+    private const val MAX_HEADER = 8 * 1024
+
     private class Extinf(
             val name: String,
             val tvgId: String?,
@@ -96,6 +102,40 @@ object M3uParser {
         }
         if (refused > 0) Log.w(TAG, "$refused entries of the playlist are not the address of a stream, they are left out")
         return channels
+    }
+
+    /**
+     * The address of the programme listing (XMLTV) that the first line of a playlist names, like
+     * `#EXTM3U url-tvg="https://host/epg.xml"`: playlists that come with their own guide say it there. The line can name
+     * several listings (separated by commas or spaces), the first one that is a web address is taken.
+     * @return null when the playlist names none
+     */
+    fun listingAddress(input: InputStream): String? {
+        val reader = BufferedReader(InputStreamReader(input, Charsets.UTF_8), MAX_HEADER)
+        val line = StringBuilder()
+        while (line.length < MAX_HEADER) {
+            val c = reader.read()
+            if (c < 0) break
+            if (c == '\n'.code || c == '\r'.code) {
+                if (line.isBlank()) continue
+                break
+            }
+            line.append(c.toChar())
+        }
+        val first = line.toString().trim().removePrefix("\uFEFF").trim()
+        if (!first.startsWith("#EXTM3U", ignoreCase = true)) return null
+        val values = HashMap<String, String>()
+        for (match in ATTRIBUTE.findAll(first)) {
+            values[match.groupValues[1].lowercase()] = match.groupValues[2].trim()
+        }
+        for (name in LISTING_ATTRIBUTES) {
+            val value = values[name] ?: continue
+            for (candidate in value.split(',', ';', ' ', '\t')) {
+                val address = StreamSafety.cleanWebAddress(candidate)
+                if (address != null) return address
+            }
+        }
+        return null
     }
 
     private fun parseExtinf(line: String): Extinf {

@@ -26,10 +26,29 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 
+/** How the programme listing (XMLTV) of a guide went. A guide without shows says here why, so that the guide screen can tell. */
+enum class ListingState {
+    /** The guide has no listing address, and its playlist names none */
+    NO_ADDRESS,
+
+    /** The listing could not be downloaded or read */
+    FAILED,
+
+    /** The listing was read, but it has no show of the channels of the playlist for the coming days (their ids and names do not match, or the listing is old) */
+    NO_MATCH,
+
+    /** The listing has shows */
+    READY
+}
+
 /** The channels of a guide and, when it has an XMLTV listing, their programmes. */
 class GuideData(
         val channels: List<GuideChannel>,
-        private val xmltv: XmltvResult?
+        private val xmltv: XmltvResult?,
+        /** How the programme listing went */
+        val listing: ListingState,
+        /** The listing is the one that the playlist names: the guide has no address of its own */
+        val listingFromPlaylist: Boolean
 ) {
     /** The categories of the channels, sorted */
     val groups: List<String> = channels.mapNotNull { it.group }.distinct().sortedBy { it.lowercase() }
@@ -158,13 +177,33 @@ object GuideRepository {
         val channels = m3uFile.inputStream().use { M3uParser.parse(sniff(it)) }
 
         var xmltv: XmltvResult? = null
+        var listing = ListingState.NO_ADDRESS
+        var fromPlaylist = false
         val xmltvSource = guide.xmltvUrl?.let { StreamHeaders.split(it.trim()) }
-        val xmltvUrl = StreamSafety.cleanWebAddress(xmltvSource?.url)
+        var xmltvUrl = StreamSafety.cleanWebAddress(xmltvSource?.url)
+        var xmltvOptions: List<String> = xmltvSource?.options ?: emptyList()
         if (xmltvUrl == null && !guide.xmltvUrl.isNullOrBlank()) Log.w(TAG, "The programme listing of ${guide.name} is not at a web address, it is not read")
+        if (xmltvUrl == null && guide.xmltvUrl.isNullOrBlank()) {
+            // The guide has no listing of its own: the one that its playlist names in the first line (`#EXTM3U url-tvg="..."`)
+            val named = try {
+                m3uFile.inputStream().use { M3uParser.listingAddress(sniff(it)) }
+            } catch (e: IOException) {
+                null
+            }
+            if (named != null && mayFollow(named, m3uAddress)) {
+                xmltvUrl = named
+                // what the address of the playlist asks for behind a pipe is meant for the provider of the playlist, not for another host
+                xmltvOptions = emptyList()
+                fromPlaylist = true
+            } else if (named != null) {
+                Log.w(TAG, "The playlist of ${guide.name} names a programme listing on a private network, it is not read")
+            }
+        }
         if (xmltvUrl != null) {
+            listing = ListingState.FAILED
             try {
                 val xmlFile = cacheFile(app, guide.id, "xml")
-                val replaced = fetch(app, xmltvUrl, xmltvSource?.options ?: emptyList(), xmlFile, refresh) { checkListing(it) }
+                val replaced = fetch(app, xmltvUrl, xmltvOptions, xmlFile, refresh) { checkListing(it) }
                 if (replaced) downloaded = true
                 val ids = HashSet<String>()
                 val names = HashSet<String>()
@@ -174,7 +213,9 @@ object GuideRepository {
                     channel.tvgName?.let { names.add(normalizeName(it)) }
                 }
                 names.remove("")
-                xmltv = xmlFile.inputStream().use { XmltvParser.parse(sniff(it), ids, names, now - PAST, now + FUTURE) }
+                val read = xmlFile.inputStream().use { XmltvParser.parse(sniff(it), ids, names, now - PAST, now + FUTURE) }
+                xmltv = read
+                listing = if (read.programmes.isEmpty()) ListingState.NO_MATCH else ListingState.READY
             } catch (e: IOException) {
                 Log.w(TAG, "No programme listing for ${guide.name}", e)
             }
@@ -187,7 +228,7 @@ object GuideRepository {
                 Log.w(TAG, "Could not store the synchronisation time of ${guide.name}", e)
             }
         }
-        val data = GuideData(channels, xmltv)
+        val data = GuideData(channels, xmltv, listing, fromPlaylist)
         synchronized(memory) { memory[guide.id] = Parsed(key, now, data) }
         data
     }
@@ -421,6 +462,13 @@ object GuideRepository {
         }
         return tail
     }
+
+    /**
+     * Whether the programme listing that a playlist names may be downloaded: the playlist is written by whoever runs its
+     * address, so it does not get to send the app into a private network (a device at home) unless it is on one itself.
+     */
+    private fun mayFollow(listing: String, playlist: String): Boolean =
+            !StreamSafety.isPrivateHost(StreamSafety.hostOf(listing)) || StreamSafety.isPrivateHost(StreamSafety.hostOf(playlist))
 
     /** Playlists and listings are often served compressed: [input] is unzipped when it starts with the gzip signature. */
     private fun sniff(input: InputStream): InputStream {
