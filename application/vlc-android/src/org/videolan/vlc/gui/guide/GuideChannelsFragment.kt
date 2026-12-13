@@ -9,10 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
-import android.widget.ImageView
-import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.widget.ListPopupWindow
@@ -26,9 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,8 +37,8 @@ import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.guide.EpgGrid
 import org.videolan.vlc.guide.GuideChannel
 import org.videolan.vlc.guide.GuideData
-import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
+import org.videolan.vlc.guide.ListingState
 import org.videolan.vlc.guide.Programme
 import org.videolan.vlc.mediadb.models.CustomGuide
 import org.videolan.vlc.media.MediaUtils
@@ -52,16 +49,19 @@ import org.videolan.vlc.util.StreamSafety
 import org.videolan.vlc.util.StreamTrust
 
 /**
- * The channels of a custom guide with what is on now and what comes next.
- * A tap plays the channel, a long press records it or one of its shows ([GuideRecordDialog]).
- * In the grid a tap on a show tells what it is, and a long press on it records or schedules it (by whether it is on now or
- * later) or gives its summary from the internet ([GuideSummaryDialog]).
+ * The channels of a custom guide, built like a TV guide: the channels down the left, the hours across the top and the shows
+ * as blocks ([GuideGridAdapter]). On the right are the search and the details of the show that is selected: its title,
+ * time, channel and description, to watch it, to record or schedule it, and its summary from the internet ([GuideSummaryDialog]).
+ * The screen is always in landscape ([org.videolan.vlc.gui.GuideActivity]).
+ * A tap on a show selects it, a long press on a show selects it and opens a drop-down at it to record or schedule it (by
+ * whether it is on now or later) or to get its summary ([GuideRecordDialog]). A tap on a channel plays it, a long press on
+ * a channel records it or one of its shows.
  * Pull down to download the guide again.
- * In landscape a guide that has programmes is shown as a grid, as in a TV guide: the channels down the left and the hours
- * across the top ([GuideGridAdapter]). In portrait, and for a guide without programmes, it is the list.
+ * A guide without shows has the grid all the same, with a block that says so for each channel, and the panel says why
+ * ([ListingState]).
  * When the source of the guide is not encrypted or is on a private network, a banner says so (it does not block
  * anything) and the first play or recording of a channel asks to trust the source ([UntrustedSourceDialog]).
- * Hosted by [org.videolan.vlc.gui.SecondaryActivity].
+ * Hosted by [org.videolan.vlc.gui.GuideActivity].
  */
 class GuideChannelsFragment : Fragment() {
 
@@ -71,20 +71,36 @@ class GuideChannelsFragment : Fragment() {
 
     /** What the address of the guide and the addresses of its channels have to be warned about */
     private var sourceRisks: Set<StreamSafety.Risk> = emptySet()
-    private lateinit var adapter: ChannelAdapter
     private lateinit var status: TextView
     private lateinit var warning: TextView
     private lateinit var refresh: SwipeRefreshLayout
     private lateinit var search: EditText
     private lateinit var groupSpinner: Spinner
-    private lateinit var listView: RecyclerView
 
-    // The landscape view of a guide that has programmes: a grid with the hours across the top. The portrait layout has none of these.
-    private var gridScroll: HorizontalScrollView? = null
-    private var gridRows: RecyclerView? = null
-    private var gridRuler: EpgRulerView? = null
-    private var gridNowLine: View? = null
-    private var gridAdapter: GuideGridAdapter? = null
+    // The grid: the hours scroll sideways, the channels up and down
+    private lateinit var gridScroll: HorizontalScrollView
+    private lateinit var gridRows: RecyclerView
+    private lateinit var gridRuler: EpgRulerView
+    private lateinit var gridNowLine: View
+    private lateinit var gridAdapter: GuideGridAdapter
+
+    // The details of the selected show
+    private lateinit var detailHint: TextView
+    private lateinit var detailContent: View
+    private lateinit var detailTitle: TextView
+    private lateinit var detailEpisode: TextView
+    private lateinit var detailTime: TextView
+    private lateinit var detailChannel: TextView
+    private lateinit var detailDescription: TextView
+    private lateinit var detailWatch: Button
+    private lateinit var detailRecord: Button
+    private lateinit var detailSummary: Button
+
+    /** The show that is selected: its channel (by address) and when it starts. They are kept when the screen is saved. */
+    private var selectedUrl: String? = null
+    private var selectedStart = 0L
+    private var selectedChannel: GuideChannel? = null
+    private var selectedShow: Programme? = null
 
     /** The drop-down of a show, while it is open: it is closed when the screen goes */
     private var programmeMenu: ListPopupWindow? = null
@@ -99,18 +115,18 @@ class GuideChannelsFragment : Fragment() {
         refresh = view.findViewById(R.id.guide_refresh)
         search = view.findViewById(R.id.guide_search)
         groupSpinner = view.findViewById(R.id.guide_group)
-        val list = view.findViewById<RecyclerView>(R.id.guide_channels)
-        adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgrammeMenu)
-        list.layoutManager = LinearLayoutManager(requireContext())
-        list.adapter = adapter
-        listView = list
         setUpGrid(view)
+        setUpDetails(view)
+        if (savedInstanceState != null) {
+            selectedUrl = savedInstanceState.getString(STATE_URL)
+            selectedStart = savedInstanceState.getLong(STATE_START)
+        }
         // The marks on the channels that are being recorded or scheduled follow the recordings
         BackgroundRecordings.running.observe(viewLifecycleOwner) { refreshMarkers() }
         RecordingSchedule.scheduled(requireContext().applicationContext).observe(viewLifecycleOwner) { refreshMarkers() }
         refresh.setOnRefreshListener { load(true) }
-        // The grid scrolls inside the pull to refresh: pulling only counts when the one that is shown is at its top
-        refresh.setOnChildScrollUpCallback { _, _ -> (if (gridShown()) gridRows else listView)?.canScrollVertically(-1) ?: false }
+        // The grid scrolls inside the pull to refresh: pulling only counts when the rows are at their top
+        refresh.setOnChildScrollUpCallback { _, _ -> gridRows.canScrollVertically(-1) }
         startClock()
         search.doAfterTextChanged { applyFilter() }
         groupSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -122,7 +138,14 @@ class GuideChannelsFragment : Fragment() {
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+        showDetails()
         load(false)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_URL, selectedUrl)
+        outState.putLong(STATE_START, selectedStart)
     }
 
     private fun load(force: Boolean) {
@@ -143,13 +166,9 @@ class GuideChannelsFragment : Fragment() {
                 currentGuide = guide
                 sourceRisks = withContext(Dispatchers.Default) { StreamSafety.risksOfList(guide.m3uUrl, loaded.channels.asSequence().map { it.url }) }
                 // The logos of the channels come from the playlist: those on a private network are only loaded when the guide itself is
-                val privateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
-                adapter.allowPrivateLogos = privateLogos
-                gridAdapter?.allowPrivateLogos = privateLogos
+                gridAdapter.allowPrivateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
                 // and they are asked for with the same user agent and referrer as the playlist
-                val logoHeaders = GuideRepository.headersFor(app, guide)
-                adapter.logoHeaders = logoHeaders
-                gridAdapter?.logoHeaders = logoHeaders
+                gridAdapter.logoHeaders = GuideRepository.headersFor(app, guide)
                 updateWarning()
                 data = loaded
                 showGroups(loaded)
@@ -190,37 +209,37 @@ class GuideChannelsFragment : Fragment() {
             (selected == null || channel.group == selected) && (query.isEmpty() || channel.name.contains(query, ignoreCase = true))
         }
         val now = System.currentTimeMillis()
-        if (gridScroll != null && current.hasProgrammes) {
-            // Landscape, and the guide has programmes: the grid
-            chooseView(true)
-            layoutGrid(gridAdapter?.submit(current, rows, now) ?: false)
-        } else {
-            chooseView(false)
-            adapter.submit(current, rows, now)
-        }
+        layoutGrid(gridAdapter.submit(current, rows, now))
+        resolveSelection(current, rows, now)
     }
 
-    /** The grid or the list. The grid only exists in the landscape layout, and only has something to show for a guide with programmes. */
-    private fun chooseView(grid: Boolean) {
-        gridScroll?.visibility = if (grid) View.VISIBLE else View.GONE
-        listView.visibility = if (grid) View.GONE else View.VISIBLE
-    }
-
-    private fun gridShown() = gridScroll?.visibility == View.VISIBLE
-
-    /** Finds the views of the grid in the landscape layout (the portrait layout has none) and connects them */
+    /** Finds the views of the grid and connects them */
     private fun setUpGrid(view: View) {
-        val scroll = view.findViewById<HorizontalScrollView?>(R.id.guide_grid_scroll) ?: return
+        val scroll = view.findViewById<HorizontalScrollView>(R.id.guide_grid_scroll)
         val rows = view.findViewById<RecyclerView>(R.id.guide_grid_rows)
-        val grid = GuideGridAdapter(requireContext(), viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgramme, ::showProgrammeMenu)
+        val grid = GuideGridAdapter(requireContext(), viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::selectProgramme, ::showProgrammeMenu)
         rows.layoutManager = LinearLayoutManager(requireContext())
         rows.adapter = grid
         scroll.setOnScrollChangeListener { _, x, _, _, _ -> gridScrolled(x) }
         gridScroll = scroll
         gridRows = rows
         gridAdapter = grid
-        gridRuler = view.findViewById<EpgRulerView>(R.id.guide_grid_ruler)
-        gridNowLine = view.findViewById<View>(R.id.guide_grid_now)
+        gridRuler = view.findViewById(R.id.guide_grid_ruler)
+        gridNowLine = view.findViewById(R.id.guide_grid_now)
+    }
+
+    /** Finds the views of the panel with the details of the selected show */
+    private fun setUpDetails(view: View) {
+        detailHint = view.findViewById(R.id.guide_detail_hint)
+        detailContent = view.findViewById(R.id.guide_detail_content)
+        detailTitle = view.findViewById(R.id.guide_detail_title)
+        detailEpisode = view.findViewById(R.id.guide_detail_episode)
+        detailTime = view.findViewById(R.id.guide_detail_time)
+        detailChannel = view.findViewById(R.id.guide_detail_channel)
+        detailDescription = view.findViewById(R.id.guide_detail_description)
+        detailWatch = view.findViewById(R.id.guide_detail_watch)
+        detailRecord = view.findViewById(R.id.guide_detail_record)
+        detailSummary = view.findViewById(R.id.guide_detail_summary)
     }
 
     /**
@@ -228,46 +247,40 @@ class GuideChannelsFragment : Fragment() {
      * is now. [newHours]: the guide was loaded again, so the grid has other hours than before.
      */
     private fun layoutGrid(newHours: Boolean) {
-        val scroll = gridScroll ?: return
-        val rows = gridRows ?: return
-        val ruler = gridRuler ?: return
-        val grid = gridAdapter ?: return
+        val grid = gridAdapter
         val width = grid.contentWidthPx
-        for (view in arrayOf<View>(rows, ruler)) {
+        for (view in arrayOf<View>(gridRows, gridRuler)) {
             val params = view.layoutParams
             if (params.width != width) {
                 params.width = width
                 view.layoutParams = params
             }
         }
-        if (newHours) ruler.bind(grid.style, grid.window)
-        scroll.doOnLayout {
-            if (newHours) scroll.scrollTo((EpgGrid.offsetDp(grid.window, grid.window.opening) * grid.style.density).toInt(), 0)
-            gridScrolled(scroll.scrollX)
+        if (newHours) gridRuler.bind(grid.style, grid.window)
+        gridScroll.doOnLayout {
+            if (newHours) gridScroll.scrollTo((EpgGrid.offsetDp(grid.window, grid.window.opening) * grid.style.density).toInt(), 0)
+            gridScrolled(gridScroll.scrollX)
         }
     }
 
     /** The grid was scrolled sideways: the rows and the ruler draw what is on screen, and the line of "now" moves with the hours */
     private fun gridScrolled(x: Int) {
-        val scroll = gridScroll ?: return
-        val rows = gridRows ?: return
-        gridAdapter?.setShown(x, x + scroll.width, rows)
-        gridRuler?.scrolledTo(x)
+        gridAdapter.setShown(x, x + gridScroll.width, gridRows)
+        gridRuler.scrolledTo(x)
         updateNowLine(x, System.currentTimeMillis())
     }
 
     /** The line of the time that it is now: it is hidden when it is under the column of the channels or off the screen */
     private fun updateNowLine(scrollX: Int, now: Long) {
-        val line = gridNowLine ?: return
-        val grid = gridAdapter ?: return
+        val grid = gridAdapter
         val x = grid.style.headerPx + EpgGrid.offsetDp(grid.window, now) * grid.style.density
-        line.translationX = x
-        val inside = x >= scrollX + grid.style.headerPx && x <= scrollX + (gridScroll?.width ?: 0)
+        gridNowLine.translationX = x
+        val inside = x >= scrollX + grid.style.headerPx && x <= scrollX + gridScroll.width
         val wanted = if (inside) View.VISIBLE else View.INVISIBLE
-        if (line.visibility != wanted) line.visibility = wanted
+        if (gridNowLine.visibility != wanted) gridNowLine.visibility = wanted
     }
 
-    /** Every minute while the screen is shown: what is on, the bars and the line of "now" move on */
+    /** Every minute while the screen is shown: what is on, the bars, the line of "now" and the buttons of the details move on */
     private fun startClock() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -281,27 +294,111 @@ class GuideChannelsFragment : Fragment() {
     }
 
     private fun onMinute(now: Long) {
-        adapter.tick(now, listView)
-        val rows = gridRows
-        if (rows != null) gridAdapter?.tick(now, rows)
-        gridScroll?.let { updateNowLine(it.scrollX, now) }
+        gridAdapter.tick(now, gridRows)
+        updateNowLine(gridScroll.scrollX, now)
+        showDetails()
     }
 
-    /** The recordings changed: the marks of the channels follow */
+    /** The recordings changed: the marks of the channels and the buttons of the details follow */
     private fun refreshMarkers() {
-        adapter.refreshMarkers()
-        gridAdapter?.refreshMarkers()
+        gridAdapter.refreshMarkers()
+        showDetails()
     }
 
-    /** A tap on a show of the grid: what it is, to watch it, and its summary (watching asks to trust the source in [play]) */
-    private fun showProgramme(channel: GuideChannel, programme: Programme) {
-        val context = context ?: return
-        GuideRecordDialog.showProgramme(context, programme, watch = { play(channel) }, summary = { showSummary(programme) })
+    /** A tap on a show of the grid, or a long press on it: it is highlighted and the panel at the right tells about it */
+    private fun selectProgramme(channel: GuideChannel, programme: Programme) = setSelection(channel, programme)
+
+    private fun setSelection(channel: GuideChannel?, show: Programme?) {
+        selectedChannel = channel
+        selectedShow = show
+        selectedUrl = channel?.url
+        selectedStart = show?.start ?: 0L
+        gridAdapter.select(channel, show, gridRows)
+        showDetails()
     }
 
     /**
-     * A long press on a show, in the grid or on the line of what is on now (or next) in the list: a drop-down at it to record
-     * or schedule it, and its summary. It opens under [anchor], [x] pixels from its left edge, and upward near the bottom of the screen.
+     * Keeps the selected show when it is still in the rows. Otherwise (nothing was selected yet, or the show is gone or
+     * filtered out) the show that is on now in the first row that has one is selected, so that the panel has something to tell.
+     */
+    private fun resolveSelection(current: GuideData, rows: List<GuideChannel>, now: Long) {
+        var channel: GuideChannel? = null
+        var show: Programme? = null
+        val url = selectedUrl
+        if (url != null) {
+            channel = rows.firstOrNull { it.url == url }
+            if (channel != null) show = current.programmes(channel).firstOrNull { it.start == selectedStart }
+            if (show == null) channel = null
+        }
+        if (channel == null) {
+            for (row in rows) {
+                val airing = current.nowAndNext(row, now).first
+                if (airing != null) {
+                    channel = row
+                    show = airing
+                    break
+                }
+            }
+        }
+        setSelection(channel, show)
+    }
+
+    /** The panel at the right: what the selected show is, and what can be done with it. Without a selected show it tells what to do, or why there are no shows. */
+    private fun showDetails() {
+        val context = context ?: return
+        val channel = selectedChannel
+        val show = selectedShow
+        if (channel == null || show == null) {
+            detailContent.visibility = View.GONE
+            detailHint.setText(hintText())
+            detailHint.visibility = View.VISIBLE
+            return
+        }
+        detailHint.visibility = View.GONE
+        detailContent.visibility = View.VISIBLE
+        val now = System.currentTimeMillis()
+        detailTitle.text = show.title
+        val episode = show.subTitle
+        detailEpisode.text = episode
+        detailEpisode.visibility = if (episode.isNullOrEmpty()) View.GONE else View.VISIBLE
+        detailTime.text = DateUtils.formatDateRange(context, show.start, show.stop,
+                DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY)
+        detailChannel.text = listOfNotNull(channel.number?.takeIf { it.isNotEmpty() }, channel.name).joinToString(" ")
+        val description = show.description?.trim()
+        detailDescription.text = if (description.isNullOrEmpty()) getString(R.string.guide_programme_no_description) else description
+        // Watching is for a show that is on (a tap on the channel plays it whatever is on)
+        detailWatch.visibility = if (EpgGrid.isAiring(show, now)) View.VISIBLE else View.GONE
+        detailWatch.setOnClickListener { play(channel) }
+        detailSummary.setOnClickListener { showSummary(show) }
+        val record = GuideRecordDialog.recordAction(context, channel, show)
+        if (record == null) {
+            detailRecord.visibility = View.GONE
+        } else {
+            detailRecord.setText(when (record.kind) {
+                GuideRecordDialog.RecordKind.STOP -> R.string.evlc_guide_stop_recording
+                GuideRecordDialog.RecordKind.NOW -> R.string.evlc_guide_record_now
+                GuideRecordDialog.RecordKind.SCHEDULE -> R.string.evlc_guide_schedule
+                GuideRecordDialog.RecordKind.UNSCHEDULE -> R.string.evlc_guide_unschedule
+            })
+            detailRecord.setOnClickListener { guarded(channel) { GuideRecordDialog.whenSetUp(context) { record.perform() } } }
+            detailRecord.visibility = View.VISIBLE
+        }
+    }
+
+    /** What the panel says while no show is selected */
+    private fun hintText(): Int {
+        val current = data ?: return R.string.evlc_guide_pick_show
+        return when (current.listing) {
+            ListingState.NO_ADDRESS -> R.string.evlc_guide_listing_none
+            ListingState.FAILED -> R.string.evlc_guide_listing_failed
+            ListingState.NO_MATCH -> R.string.evlc_guide_listing_no_match
+            ListingState.READY -> R.string.evlc_guide_pick_show
+        }
+    }
+
+    /**
+     * A long press on a show of the grid: a drop-down at it to record or schedule it, and its summary. It opens under
+     * [anchor], [x] pixels from its left edge, and upward near the bottom of the screen.
      */
     private fun showProgrammeMenu(channel: GuideChannel, programme: Programme, anchor: View, x: Int) {
         val context = context ?: return
@@ -329,11 +426,6 @@ class GuideChannelsFragment : Fragment() {
     override fun onDestroyView() {
         programmeMenu?.dismiss()
         programmeMenu = null
-        gridScroll = null
-        gridRows = null
-        gridRuler = null
-        gridNowLine = null
-        gridAdapter = null
         super.onDestroyView()
     }
 
@@ -384,131 +476,7 @@ class GuideChannelsFragment : Fragment() {
     companion object {
         const val KEY_GUIDE_ID = "guide_id"
         private const val TAG = "VLC/GuideChannels"
-    }
-}
-
-private class ChannelAdapter(
-        private val scope: CoroutineScope,
-        private val onClick: (GuideChannel) -> Unit,
-        private val onLongClick: (GuideChannel) -> Unit,
-        private val onProgrammeMenu: (GuideChannel, Programme, View, Int) -> Unit
-) : RecyclerView.Adapter<ChannelAdapter.ViewHolder>() {
-
-    private var data: GuideData? = null
-    private var rows: List<GuideChannel> = emptyList()
-    private var now = 0L
-
-    /** The logos come from the playlist, so the ones on a private network (the home network, this device) are not loaded unless the guide is on one itself */
-    var allowPrivateLogos = false
-
-    /** The headers that the logos are asked for with: the user agent and the referrer of the playlist */
-    var logoHeaders: Map<String, String> = emptyMap()
-
-    fun submit(data: GuideData, rows: List<GuideChannel>, now: Long) {
-        this.data = data
-        this.rows = rows
-        this.now = now
-        notifyDataSetChanged()
-    }
-
-    /** The recordings changed: show again which channels are being recorded or scheduled */
-    fun refreshMarkers() = notifyDataSetChanged()
-
-    /** A minute went by: what is on now, how far it is and what is next change in the rows that are on screen (their logos are left alone) */
-    fun tick(now: Long, recycler: RecyclerView) {
-        this.now = now
-        for (index in 0 until recycler.childCount) {
-            val holder = recycler.getChildViewHolder(recycler.getChildAt(index)) as? ViewHolder ?: continue
-            holder.showShows()
-        }
-    }
-
-    override fun getItemCount() = rows.size
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            ViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.guide_channel_item, parent, false))
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(rows[position])
-
-    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val logo: ImageView = view.findViewById(R.id.guide_channel_logo)
-        private val number: TextView = view.findViewById(R.id.guide_channel_number)
-        private val name: TextView = view.findViewById(R.id.guide_channel_name)
-        private val nowLine: TextView = view.findViewById(R.id.guide_channel_now)
-        private val progress: ProgressBar = view.findViewById(R.id.guide_channel_progress)
-        private val live: View = view.findViewById(R.id.guide_channel_live)
-        private val nextLine: TextView = view.findViewById(R.id.guide_channel_next)
-        private val mark: TextView = view.findViewById(R.id.guide_channel_rec)
-        private var logoJob: Job? = null
-        private var channel: GuideChannel? = null
-        private var currentShow: Programme? = null
-        private var nextShow: Programme? = null
-
-        fun bind(channel: GuideChannel) {
-            val context = itemView.context
-            this.channel = channel
-            number.text = channel.number
-            number.visibility = if (channel.number.isNullOrEmpty()) View.GONE else View.VISIBLE
-            name.text = channel.name
-            itemView.setOnClickListener { onClick(channel) }
-            itemView.setOnLongClickListener {
-                onLongClick(channel)
-                true
-            }
-
-            live.setOnClickListener { onClick(channel) }
-            live.setOnLongClickListener { holdShow(channel, currentShow, live) }
-            nextLine.setOnClickListener { onClick(channel) }
-            nextLine.setOnLongClickListener { holdShow(channel, nextShow, nextLine) }
-            showShows()
-            showMark(channel)
-
-            logoJob?.cancel()
-            logo.setImageResource(R.drawable.ic_guide_logo_placeholder)
-            val location = channel.logo
-            if (!location.isNullOrEmpty() && (allowPrivateLogos || !StreamSafety.isPrivateHost(StreamSafety.hostOf(location)))) {
-                val headers = logoHeaders
-                logoJob = scope.launch {
-                    val bitmap = GuideLogos.load(context, location, 96, headers)
-                    if (bitmap != null) logo.setImageBitmap(bitmap)
-                }
-            }
-        }
-
-        /** What is on now with a bar for how far it is, and what is next */
-        fun showShows() {
-            val channel = channel ?: return
-            val context = itemView.context
-            val (current, next) = data?.nowAndNext(channel, now) ?: Pair<Programme?, Programme?>(null, null)
-            currentShow = current
-            nextShow = next
-            if (current != null) {
-                nowLine.text = context.getString(R.string.guide_now_line, current.title, time(context, current.stop))
-                nowLine.visibility = View.VISIBLE
-                progress.progress = EpgGrid.progress(current, now)
-                progress.visibility = View.VISIBLE
-            } else {
-                nowLine.visibility = View.GONE
-                progress.visibility = View.GONE
-            }
-            if (next != null) {
-                nextLine.text = context.getString(R.string.guide_next_line, next.title, time(context, next.start))
-                nextLine.visibility = View.VISIBLE
-            } else {
-                nextLine.visibility = View.GONE
-            }
-        }
-
-        /** A press and hold on the line of a show opens the drop-down of that show (the press is taken even when there is no show) */
-        private fun holdShow(channel: GuideChannel, show: Programme?, anchor: View): Boolean {
-            if (show != null) onProgrammeMenu(channel, show, anchor, 0)
-            return true
-        }
-
-        /** "REC" when the channel is being recorded, "Scheduled" when a show of it is going to be */
-        private fun showMark(channel: GuideChannel) = GuideMarks.show(mark, channel)
-
-        private fun time(context: android.content.Context, millis: Long) =
-                DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_TIME)
+        private const val STATE_URL = "selected_url"
+        private const val STATE_START = "selected_start"
     }
 }

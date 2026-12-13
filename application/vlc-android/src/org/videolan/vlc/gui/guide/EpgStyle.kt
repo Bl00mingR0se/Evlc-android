@@ -33,11 +33,15 @@ class EpgStyle(context: Context) {
 
     val fill = fillPaint(themeColor(context, R.attr.background_default_darker, Color.LTGRAY))
     val airingFill = fillPaint(ColorUtils.setAlphaComponent(primary, 70))
+
+    /** The show that is selected: stronger than the one that is on now */
+    val selectedFill = fillPaint(ColorUtils.setAlphaComponent(primary, 150))
     val progress = fillPaint(primary)
     val background = fillPaint(themeColor(context, R.attr.background_default, Color.WHITE))
     val scheduledDot = fillPaint(ContextCompat.getColor(context, R.color.red))
     val outline = strokePaint(ColorUtils.setAlphaComponent(subtitleColor, 90), 1f * density)
     val airingOutline = strokePaint(primary, 1.5f * density)
+    val selectedOutline = strokePaint(primary, 2.5f * density)
     val divider = strokePaint(ColorUtils.setAlphaComponent(subtitleColor, 60), 1f * density)
     val title = textPaint(titleColor, spToPx(context, 12f), true)
     val time = textPaint(subtitleColor, spToPx(context, 11f), false)

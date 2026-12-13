@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The guide, built like a TV guide (see GuideChannelsFragment) and always shown in landscape (GuideActivity): on the left
+     the channels down the side and the hours across the top with the shows as blocks, on the right the search and the
+     details of the show that is selected. The sizes of the grid are set in code. -->
 <LinearLayout
         xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,50 +10,20 @@
         android:background="?attr/background_default"
         android:orientation="vertical">
 
-    <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="8dp">
-
-        <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="@string/guide_search_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/guide_search"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:singleLine="true" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <Spinner
-                android:id="@+id/guide_group"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:visibility="gone" />
-    </LinearLayout>
-
     <!-- What the source of the guide has to be warned about (not encrypted, private network). It does not block anything. -->
     <TextView
             android:id="@+id/guide_source_warning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/background_default_darker"
+            android:ellipsize="end"
+            android:maxLines="2"
             android:paddingStart="16dp"
-            android:paddingTop="8dp"
+            android:paddingTop="4dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="8dp"
+            android:paddingBottom="4dp"
             android:textColor="?attr/list_title"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:visibility="gone" />
 
     <TextView
@@ -58,21 +31,234 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:padding="16dp"
+            android:padding="8dp"
             android:textColor="?attr/list_subtitle"
             android:visibility="gone" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-            android:id="@+id/guide_refresh"
+    <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/guide_channels"
-                android:layout_width="match_parent"
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/guide_refresh"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingBottom="72dp" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                android:layout_weight="1">
+
+            <!-- The grid: the hours scroll sideways, the channels scroll up and down -->
+            <HorizontalScrollView
+                    android:id="@+id/guide_grid_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layoutDirection="ltr"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
+
+                <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent">
+
+                    <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical">
+
+                        <org.videolan.vlc.gui.guide.EpgRulerView
+                                android:id="@+id/guide_grid_ruler"
+                                android:layout_width="1dp"
+                                android:layout_height="28dp"
+                                android:background="?attr/background_default" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/guide_grid_rows"
+                                android:layout_width="1dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1"
+                                android:clipToPadding="false"
+                                android:paddingBottom="120dp" />
+                    </LinearLayout>
+
+                    <!-- The line of the time that it is now -->
+                    <View
+                            android:id="@+id/guide_grid_now"
+                            android:layout_width="2dp"
+                            android:layout_height="match_parent"
+                            android:background="?attr/colorPrimary"
+                            android:visibility="invisible" />
+                </FrameLayout>
+            </HorizontalScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- The column on the right: the search, and what the selected show is -->
+        <LinearLayout
+                android:layout_width="280dp"
+                android:layout_height="match_parent"
+                android:background="?attr/background_default_darker"
+                android:orientation="vertical">
+
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/guide_search_hint">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/guide_search"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionSearch|flagNoExtractUi"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Spinner
+                        android:id="@+id/guide_group"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- The bottom is left free for the mini player, which covers it while something plays (72dp), and for the 48dp of the screen that the toolbar takes while it is showing -->
+            <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:paddingBottom="120dp">
+
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                    <!-- Shown while no show is selected: what to do, or why there are no shows -->
+                    <TextView
+                            android:id="@+id/guide_detail_hint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/list_subtitle"
+                            android:textSize="13sp" />
+
+                    <LinearLayout
+                            android:id="@+id/guide_detail_content"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                        <TextView
+                                android:id="@+id/guide_detail_title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="3"
+                                android:textColor="?attr/list_title"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                        <TextView
+                                android:id="@+id/guide_detail_episode"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:textColor="?attr/list_title"
+                                android:textSize="13sp"
+                                android:textStyle="italic" />
+
+                        <TextView
+                                android:id="@+id/guide_detail_time"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                        <TextView
+                                android:id="@+id/guide_detail_channel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="?attr/list_subtitle"
+                                android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                                android:id="@+id/guide_detail_record"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="36dp"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
+
+                        <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/guide_detail_watch"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="4dp"
+                                    android:layout_weight="1"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minHeight="36dp"
+                                    android:text="@string/guide_programme_watch"
+                                    android:textSize="12sp"
+                                    android:visibility="gone" />
+
+                            <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/guide_detail_summary"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minHeight="36dp"
+                                    android:text="@string/guide_programme_summary"
+                                    android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                                android:id="@+id/guide_detail_description"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:textColor="?attr/list_title"
+                                android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

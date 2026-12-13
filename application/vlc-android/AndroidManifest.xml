@@ -990,6 +990,12 @@
             android:name=".gui.SecondaryActivity"
             android:theme="@style/Theme.VLC"
             android:windowSoftInputMode="adjustPan"/>
+        <!-- The guide is a grid of hours, so it is always in landscape: sensorLandscape turns the screen even when the phone has its rotation locked -->
+        <activity
+            android:name=".gui.GuideActivity"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.VLC"
+            android:windowSoftInputMode="adjustPan"/>
         <activity
             android:name=".gui.HeaderMediaListActivity"
             android:theme="@style/Theme.VLC.NoStatus"/>

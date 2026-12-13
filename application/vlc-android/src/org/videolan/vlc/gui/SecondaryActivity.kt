@@ -75,7 +75,7 @@ import org.videolan.vlc.util.IDialogManager
 import org.videolan.vlc.util.Permissions
 import org.videolan.vlc.util.isSchemeNetwork
 
-class SecondaryActivity : ContentActivity(), IDialogManager {
+open class SecondaryActivity : ContentActivity(), IDialogManager {
 
     private var fragment: Fragment? = null
     override val displayTitle = true

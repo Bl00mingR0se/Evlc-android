@@ -63,6 +63,16 @@
                     android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- The note of the field above is taken by what the address means (not encrypted, private network), so this one is apart -->
+        <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:text="@string/evlc_guide_xmltv_helper"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp" />
+
         <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

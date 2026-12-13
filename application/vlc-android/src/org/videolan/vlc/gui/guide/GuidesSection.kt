@@ -22,6 +22,7 @@ import org.videolan.tools.Settings
 import org.videolan.vlc.R
 import org.videolan.vlc.database.MediaDatabase
 import org.videolan.vlc.databinding.MrlPanelBinding
+import org.videolan.vlc.gui.GuideActivity
 import org.videolan.vlc.gui.SecondaryActivity
 import org.videolan.vlc.guide.GuideLogos
 import org.videolan.vlc.guide.GuideRepository
@@ -62,7 +63,7 @@ class GuidesSection(private val fragment: Fragment, private val binding: MrlPane
     }
 
     private fun openGuide(guide: CustomGuide) {
-        context.startActivity(Intent(context, SecondaryActivity::class.java)
+        context.startActivity(Intent(context, GuideActivity::class.java)
                 .putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.GUIDE_CHANNELS)
                 .putExtra(GuideChannelsFragment.KEY_GUIDE_ID, guide.id))
     }

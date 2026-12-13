@@ -24,8 +24,9 @@ import java.util.TimeZone
  * The channels of the guide as the rows of a programme grid: the channel on the left and its shows along the hours, as
  * in a TV guide. The screen around the rows scrolls the hours sideways and tells the rows about it ([setShown]); the
  * column with the channel stays at the left edge. A tap on the channel plays it, a long press on the channel or on a row
- * where there is no show is [onChannelMenu], a tap on a show is [onProgramme] and a long press on a show is [onProgrammeMenu]
- * (with the view of the row and where the press was in it, for the drop-down).
+ * where there is no show is [onChannelMenu], a tap on a show selects it ([onProgramme]: the screen tells about it) and a long
+ * press on a show selects it and opens [onProgrammeMenu] (with the view of the row and where the press was in it, for the
+ * drop-down). The block of the selected show is highlighted ([select]). A row without any show says so.
  */
 class GuideGridAdapter(
         context: Context,
@@ -49,6 +50,10 @@ class GuideGridAdapter(
     /** What of the rows is on screen, in pixels from their left edge */
     private var shownLeft = 0
     private var shownRight = Int.MAX_VALUE
+
+    /** The show that is selected: its block is highlighted in the row of its channel */
+    private var selectedUrl: String? = null
+    private var selectedStart = EpgRowView.NO_SELECTION
 
     /** The logos come from the playlist, so the ones on a private network are not loaded unless the guide is on one itself */
     var allowPrivateLogos = false
@@ -79,6 +84,13 @@ class GuideGridAdapter(
     fun tick(now: Long, recycler: RecyclerView) {
         this.now = now
         forEachShown(recycler) { it.setNow(now) }
+    }
+
+    /** Highlights the block of [programme] of [channel] (nothing for null), in the rows on screen and in the ones that come on screen later */
+    fun select(channel: GuideChannel?, programme: Programme?, recycler: RecyclerView) {
+        selectedUrl = channel?.url
+        selectedStart = programme?.start ?: EpgRowView.NO_SELECTION
+        forEachShown(recycler) { it.showSelection() }
     }
 
     /** The grid was scrolled sideways: [left] is how far and [right] the right edge of the screen, in pixels */
@@ -115,16 +127,18 @@ class GuideGridAdapter(
         private val logo: ImageView = view.findViewById(R.id.guide_grid_logo)
         private val number: TextView = view.findViewById(R.id.guide_grid_number)
         private val name: TextView = view.findViewById(R.id.guide_grid_name)
-        private val info: TextView = view.findViewById(R.id.guide_grid_info)
         private val mark: TextView = view.findViewById(R.id.guide_grid_rec)
         private var logoJob: Job? = null
+        private var channel: GuideChannel? = null
 
         init {
             // The hours of the row start behind this column, so it has to be as wide as the row thinks
             header.layoutParams.width = style.headerPx
+            blocks.emptyText = view.context.getString(R.string.guide_grid_no_info)
         }
 
         fun bind(channel: GuideChannel) {
+            this.channel = channel
             number.text = channel.number
             number.visibility = if (channel.number.isNullOrEmpty()) View.GONE else View.VISIBLE
             name.text = channel.name
@@ -134,17 +148,27 @@ class GuideGridAdapter(
                 true
             }
             val shown = EpgGrid.blocks(data?.programmes(channel).orEmpty(), window)
-            info.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
             val scheduled = RecordingSchedule.all(itemView.context.applicationContext)
                     .filter { it.uri == channel.url }
                     .map { it.start }
                     .toSet()
             blocks.bind(style, window, shown, scheduled, now)
             blocks.onBlockClick = { programme -> onProgramme(channel, programme) }
-            blocks.onBlockLongClick = { programme, x -> onProgrammeMenu(channel, programme, blocks, x) }
+            blocks.onBlockLongClick = { programme, x ->
+                // The show that is held is the one that the screen tells about
+                onProgramme(channel, programme)
+                onProgrammeMenu(channel, programme, blocks, x)
+            }
             blocks.onRowLongClick = { onChannelMenu(channel) }
             GuideMarks.show(mark, channel)
+            showSelection()
             showLogo(channel)
+        }
+
+        /** The block of the selected show is highlighted, when it is in this row */
+        fun showSelection() {
+            val current = channel
+            blocks.setSelected(if (current != null && current.url == selectedUrl) selectedStart else EpgRowView.NO_SELECTION)
         }
 
         private fun showLogo(channel: GuideChannel) {

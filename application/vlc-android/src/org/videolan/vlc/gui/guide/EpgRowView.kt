@@ -19,7 +19,8 @@ import org.videolan.vlc.guide.Programme
  * grid and the screen around it scrolls it, so it only draws the blocks that are on screen ([setShown]). The title of a
  * block that begins behind the column of the channels slides along, so that it can still be read.
  * A tap on a block is passed to [onBlockClick], a long press on a block to [onBlockLongClick] and a long press on
- * the row where there is no block to [onRowLongClick].
+ * the row where there is no block to [onRowLongClick]. The block of the show that is selected ([setSelected]) is highlighted.
+ * A row without any show draws one block that says so ([emptyText]), so that every channel has its place in the grid.
  */
 class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -28,6 +29,12 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private var blocks: List<EpgGrid.Block> = emptyList()
     private var scheduled: Set<Long> = emptySet()
     private var now = 0L
+
+    /** The start of the selected show of this row, [NO_SELECTION] when the selected show is not in this row */
+    private var selectedStart = NO_SELECTION
+
+    /** What the block of a row without shows says */
+    var emptyText: String = ""
 
     /** What of the row is on screen, in pixels from its left edge */
     private var shownLeft = 0f
@@ -81,6 +88,13 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         invalidate()
     }
 
+    /** Highlights the block of the show that starts at [start], [NO_SELECTION] for none */
+    fun setSelected(start: Long) {
+        if (selectedStart == start) return
+        selectedStart = start
+        invalidate()
+    }
+
     /** A minute went by: the show that is on and how far it is change */
     fun setNow(now: Long) {
         if (this.now == now) return
@@ -116,6 +130,10 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val top = style.blockInsetPx
         val bottom = height - style.blockInsetPx
         canvas.drawLine(0f, height - 0.5f, width.toFloat(), height - 0.5f, style.divider)
+        if (blocks.isEmpty()) {
+            drawEmpty(canvas, style)
+            return
+        }
         for (index in blocks.indices) {
             val block = blocks[index]
             val left = leftOf(style, window, block.start)
@@ -124,18 +142,34 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
             rect.set(left + style.blockGapPx, top, right - style.blockGapPx, bottom)
             if (rect.width() <= 0f) continue
             val airing = EpgGrid.isAiring(block.programme, now)
-            canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, if (airing) style.airingFill else style.fill)
+            val selected = block.programme.start == selectedStart
+            canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, if (selected) style.selectedFill else if (airing) style.airingFill else style.fill)
             if (airing) {
                 // How far the show is: the bar ends where the line of "now" is
                 val nowX = leftOf(style, window, now).coerceIn(rect.left, rect.right)
                 canvas.drawRect(rect.left, rect.bottom - style.progressPx, nowX, rect.bottom, style.progress)
             }
-            canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, if (airing) style.airingOutline else style.outline)
+            canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, if (selected) style.selectedOutline else if (airing) style.airingOutline else style.outline)
             drawTexts(canvas, style, index, block)
             if (block.programme.start in scheduled) {
                 canvas.drawCircle(rect.right - style.dotPx * 2f, rect.top + style.dotPx * 2f, style.dotPx, style.scheduledDot)
             }
         }
+    }
+
+    /** The one block of a row without shows: it starts behind the column of the channels and ends at the edge of the screen */
+    private fun drawEmpty(canvas: Canvas, style: EpgStyle) {
+        val left = maxOf(shownLeft, 0f) + style.headerPx
+        val right = minOf(shownRight, width.toFloat())
+        rect.set(left + style.blockGapPx, style.blockInsetPx, right - style.blockGapPx, height - style.blockInsetPx)
+        if (rect.width() <= 0f) return
+        canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, style.fill)
+        canvas.drawRoundRect(rect, style.cornerPx, style.cornerPx, style.outline)
+        val room = rect.width() - 2f * style.padPx
+        if (emptyText.isEmpty() || room <= 0f) return
+        val text = TextUtils.ellipsize(emptyText, style.time, room, TextUtils.TruncateAt.END)
+        val baseline = rect.centerY() - (style.time.ascent() + style.time.descent()) / 2f
+        canvas.drawText(text, 0, text.length, rect.left + style.padPx, baseline, style.time)
     }
 
     /** The time and the title of a block, inside [rect] */
@@ -183,5 +217,10 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val made = DateUtils.formatDateRange(context, block.programme.start, block.programme.stop, DateUtils.FORMAT_SHOW_TIME)
         times[index] = made
         return made
+    }
+
+    companion object {
+        /** For [setSelected]: no show of this row is selected */
+        const val NO_SELECTION = Long.MIN_VALUE
     }
 }

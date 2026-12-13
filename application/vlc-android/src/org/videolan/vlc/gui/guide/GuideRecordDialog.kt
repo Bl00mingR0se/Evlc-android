@@ -57,29 +57,41 @@ object GuideRecordDialog {
                 .show()
     }
 
+    /** What recording a show comes to */
+    enum class RecordKind {
+        /** The channel is being recorded and the show is on: stop that recording */
+        STOP,
+
+        /** The show is on: record it from now to where it ends */
+        NOW,
+
+        /** The show is later: schedule its recording */
+        SCHEDULE,
+
+        /** The show is scheduled already: cancel that */
+        UNSCHEDULE
+    }
+
+    /** [perform] does what [kind] says. Ask [whenSetUp] first, and to trust the source of the guide. */
+    class RecordAction(val kind: RecordKind, val perform: () -> Unit)
+
     /**
-     * What a tap on a show in the grid of the guide offers: its time and description, to watch the channel when the show
-     * is on ([watch] opens it), and its summary from the internet ([summary]). Recording is in the menu of a long press
-     * on the show ([showProgrammeMenu]).
+     * What recording [show] of [channel] comes to now, for the drop-down of the show and for the panel with its details.
+     * @return null when the show is over: there is nothing to record
      */
-    fun showProgramme(context: Context, show: Programme, watch: () -> Unit, summary: () -> Unit) {
+    fun recordAction(context: Context, channel: GuideChannel, show: Programme): RecordAction? {
         val now = System.currentTimeMillis()
+        if (show.stop <= now) return null
+        val running = BackgroundRecordings.forUri(channel.url)
         val airing = show.start <= now && now < show.stop
-        val range = context.getString(R.string.record_row_range, dayAndTime(context, show.start), time(context, show.stop))
-        val description = show.description?.trim()
-        val text = if (description.isNullOrEmpty()) context.getString(R.string.guide_programme_no_description) else description
-        val message = StringBuilder(range)
-        val episode = show.subTitle
-        if (!episode.isNullOrEmpty()) message.append("\n").append(episode)
-        message.append("\n\n").append(text)
-        if (show.stop > now) message.append("\n\n").append(context.getString(R.string.guide_programme_hold_hint))
-        val builder = AlertDialog.Builder(context)
-                .setTitle(show.title)
-                .setMessage(message.toString())
-                .setNeutralButton(R.string.guide_programme_summary) { _, _ -> summary() }
-                .setNegativeButton(R.string.close, null)
-        if (airing) builder.setPositiveButton(R.string.guide_programme_watch) { _, _ -> watch() }
-        builder.show()
+        if (airing && running != null) return RecordAction(RecordKind.STOP, channelRow(context, channel, running).onClick)
+        val row = showRow(context, channel, show, now, false)
+        val kind = when {
+            airing -> RecordKind.NOW
+            RecordingSchedule.find(context.applicationContext, channel.url, show.start) != null -> RecordKind.UNSCHEDULE
+            else -> RecordKind.SCHEDULE
+        }
+        return RecordAction(kind, row.onClick)
     }
 
     /**
@@ -93,24 +105,16 @@ object GuideRecordDialog {
      */
     fun showProgrammeMenu(context: Context, anchor: View, x: Int, channel: GuideChannel, show: Programme,
                           guard: (() -> Unit) -> Unit, summary: () -> Unit): ListPopupWindow {
-        val app = context.applicationContext
-        val now = System.currentTimeMillis()
-        val running = BackgroundRecordings.forUri(channel.url)
-        val airing = show.start <= now && now < show.stop
         val choices = ArrayList<Choice>()
-        if (show.stop > now) {
-            if (airing && running != null) {
-                val stop = channelRow(context, channel, running)
-                choices.add(Choice(stop.title) { guard { whenSetUp(context) { stop.onClick() } } })
-            } else {
-                val row = showRow(context, channel, show, now, false)
-                val label = when {
-                    airing -> context.getString(R.string.guide_menu_record_now, time(context, show.stop))
-                    RecordingSchedule.find(app, channel.url, show.start) != null -> context.getString(R.string.guide_menu_unschedule)
-                    else -> context.getString(R.string.guide_menu_schedule, dayAndTime(context, show.start), time(context, show.stop))
-                }
-                choices.add(Choice(label) { guard { whenSetUp(context) { row.onClick() } } })
+        val record = recordAction(context, channel, show)
+        if (record != null) {
+            val label = when (record.kind) {
+                RecordKind.STOP -> context.getString(R.string.record_stop_channel)
+                RecordKind.NOW -> context.getString(R.string.guide_menu_record_now, time(context, show.stop))
+                RecordKind.SCHEDULE -> context.getString(R.string.guide_menu_schedule, dayAndTime(context, show.start), time(context, show.stop))
+                RecordKind.UNSCHEDULE -> context.getString(R.string.guide_menu_unschedule)
             }
+            choices.add(Choice(label) { guard { whenSetUp(context) { record.perform() } } })
         }
         choices.add(Choice(context.getString(R.string.guide_programme_summary)) { summary() })
         val labels = choices.map { it.label }
@@ -134,8 +138,8 @@ object GuideRecordDialog {
         return (280 * metrics.density).toInt().coerceAtMost(metrics.widthPixels - (32 * metrics.density).toInt())
     }
 
-    /** Recording is only available once the user chose, in the settings, where the recordings go */
-    private fun whenSetUp(context: Context, action: () -> Unit) {
+    /** Recording is only available once the user chose, in the settings, where the recordings go: [action] runs when that is done, otherwise the user is asked to do it */
+    fun whenSetUp(context: Context, action: () -> Unit) {
         if (RecordingSetup.isDone(context)) action() else RecordingSetup.showRequired(context)
     }
 

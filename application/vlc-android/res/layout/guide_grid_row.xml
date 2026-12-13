@@ -61,17 +61,6 @@
                     android:textSize="11sp" />
 
             <TextView
-                    android:id="@+id/guide_grid_info"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/guide_grid_no_info"
-                    android:textColor="?attr/list_subtitle"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-
-            <TextView
                     android:id="@+id/guide_grid_rec"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
