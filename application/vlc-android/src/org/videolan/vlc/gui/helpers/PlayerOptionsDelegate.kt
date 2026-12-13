@@ -26,6 +26,7 @@ import org.videolan.resources.AndroidDevices
 import org.videolan.resources.VLCOptions
 import org.videolan.tools.AppScope
 import org.videolan.tools.KEY_AOUT
+import org.videolan.tools.KEY_QUEUE_LOCK
 import org.videolan.tools.Settings
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
@@ -49,6 +50,7 @@ import org.videolan.vlc.gui.view.TvFocusFrameLayout
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.gui.visualizer.VisualizerActivity
 import org.videolan.vlc.media.PlayerController
+import org.videolan.vlc.media.queue.QueueLock
 import org.videolan.vlc.recording.RecordingLocation
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.recording.RecordingSetup
@@ -87,6 +89,7 @@ private const val ID_SHARE = 23L
 private const val ID_RECORD = 24L
 private const val ID_RECORD_FOLDER = 25L
 private const val ID_VISUALIZER = 26L
+private const val ID_QUEUE_LOCK = 27L
 @SuppressLint("ShowToast")
 class PlayerOptionsDelegate(val activity: FragmentActivity, val service: PlaybackService, private val showABReapeat:Boolean = true)  {
 
@@ -145,6 +148,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         if (::bookmarkClickedListener.isInitialized) options.add(PlayerOption(ID_BOOKMARK, R.drawable.ic_bookmark, res.getString(R.string.bookmarks)))
         if (showABReapeat) options.add(PlayerOption(ID_ABREPEAT, R.drawable.ic_abrepeat, res.getString(R.string.ab_repeat)))
         options.add(PlayerOption(ID_SAVE_PLAYLIST, R.drawable.ic_addtoplaylist, res.getString(R.string.playlist_save)))
+        // E-VLC: the lock of the queue (see QueueLock)
+        val queueLocked = QueueLock.isOn(settings)
+        options.add(PlayerOption(ID_QUEUE_LOCK, if (queueLocked) R.drawable.ic_pin_unlock else R.drawable.ic_lock_player,
+                res.getString(if (queueLocked) R.string.queue_lock_action_off else R.string.queue_lock_action_on)))
         if (service.playlistManager.player.canDoPassthrough() && settings.getString(KEY_AOUT, "0") != "2")
             options.add(PlayerOption(ID_PASSTHROUGH, R.drawable.ic_passthrough, res.getString(R.string.audio_digital_title)))
 
@@ -335,6 +342,13 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             ID_SAFE_MODE_UNLOCK -> {
                 hide()
                 activity.lifecycleScope.launch { activity.checkPIN(true) }
+            }
+            ID_QUEUE_LOCK -> {
+                val locked = !QueueLock.isOn(settings)
+                settings.edit().putBoolean(KEY_QUEUE_LOCK, locked).apply()
+                toast.setText(if (locked) R.string.queue_locked_toast else R.string.queue_unlocked_toast)
+                toast.show()
+                hide()
             }
             else -> showFragment(option.id)
         }

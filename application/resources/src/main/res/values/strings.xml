@@ -462,6 +462,13 @@
     <string name="chapter_skip_credits">Skip credits</string>
     <string name="chapter_skipped_intro">Intro skipped</string>
     <string name="chapter_skipped_credits">Credits skipped</string>
+    <string name="queue_lock_title">Lock the queue</string>
+    <string name="queue_lock_summary">While the queue is playing, a new request to play music (a tap in the library or in a folder, another app opening a music file) adds it to the end of the queue instead of replacing the queue. Videos are not held back. You can also switch the lock in the options of the player.</string>
+    <string name="queue_lock_action_on">Lock the queue</string>
+    <string name="queue_lock_action_off">Unlock the queue</string>
+    <string name="queue_locked_toast">The queue is locked</string>
+    <string name="queue_unlocked_toast">The queue is unlocked</string>
+    <string name="queue_locked_added">The queue is locked, so this was added to its end. You can unlock it in the options of the player.</string>
     <string name="show_bookmark_buttons">Show bookmark buttons</string>
     <string name="show_bookmark_buttons_summary">Show buttons to navigate between bookmarks</string>
     <string name="show_bookmark_markers">Show bookmark markers</string>

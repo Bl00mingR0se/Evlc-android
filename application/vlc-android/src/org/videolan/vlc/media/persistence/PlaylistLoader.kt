@@ -26,6 +26,7 @@ package org.videolan.vlc.media.persistence
 
 import android.content.SharedPreferences
 import android.util.Log
+import android.widget.Toast
 import androidx.annotation.MainThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,10 +40,12 @@ import org.videolan.tools.SLEEP_TIMER_DEFAULT_WAIT
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
 import org.videolan.vlc.BuildConfig
+import org.videolan.vlc.R
 import org.videolan.vlc.media.PlaybackServiceCallback
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistOrchestrator
 import org.videolan.vlc.media.queue.PlayQueue
+import org.videolan.vlc.media.queue.QueueLock
 import org.videolan.vlc.util.updateWithMLMeta
 import java.util.Calendar
 
@@ -72,6 +75,15 @@ class PlaylistLoader(
         mlUpdate: Boolean = false,
         avoidErasingStop: Boolean = false
     ) {
+        // E-VLC: with the queue locked (see QueueLock), a new request to play music goes to the end of the queue that is playing
+        if (QueueLock.keeps(
+                        locked = QueueLock.isOn(settings),
+                        newPlayback = !mlUpdate && !avoidErasingStop,
+                        queueIsActive = playQueue.isValidPosition(playlistManager.currentIndex) && playlistManager.isAudioList(),
+                        requestIsVideo = QueueLock.isVideo(list.getOrNull(position)))) {
+            keepQueue(list)
+            return
+        }
         playlistManager.saveMediaList()
         playlistManager.savePosition()
         playQueue.removeEventListener(playlistManager)
@@ -132,6 +144,20 @@ class PlaylistLoader(
             sleepTime.set(Calendar.SECOND, 0)
             service.setSleepTimer(sleepTime)
         }
+    }
+
+    /** The queue is locked: what was asked for is put at the end of the queue, nothing else changes, and a message says so */
+    private suspend fun keepQueue(list: List<MediaWrapper>) {
+        if (list.isEmpty()) return
+        val added = withContext(Dispatchers.IO) { list.updateWithMLMeta() }
+        playQueue.removeEventListener(playlistManager)
+        try {
+            playQueue.append(added)
+        } finally {
+            playQueue.addEventListener(playlistManager)
+        }
+        playlistManager.notifyUpdate()
+        service.showToast(service.getString(R.string.queue_locked_added), Toast.LENGTH_LONG)
     }
 
     fun loadLastPlaylist(type: Int = PLAYLIST_TYPE_AUDIO): Boolean {
