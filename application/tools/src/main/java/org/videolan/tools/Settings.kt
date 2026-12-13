@@ -408,6 +408,8 @@ const val KEY_SUBTITLES_OUTLINE_COLOR_OPACITY = "subtitles_outline_color_opacity
 const val KEY_SUBTITLES_SHADOW = "subtitles_shadow"
 const val KEY_SUBTITLES_SHADOW_COLOR = "subtitles_shadow_color"
 const val KEY_SUBTITLES_SHADOW_COLOR_OPACITY = "subtitles_shadow_color_opacity"
+// E-VLC: how far the subtitles are raised from the bottom edge, in percent of the short side of the screen
+const val KEY_SUBTITLES_POSITION = "subtitles_position"
 const val KEY_SUBTITLES_AUTOLOAD = "subtitles_autoload"
 const val KEY_OPENGL = "opengl"
 

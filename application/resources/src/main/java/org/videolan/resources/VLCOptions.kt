@@ -63,6 +63,7 @@ import org.videolan.tools.KEY_SUBTITLES_OUTLINE
 import org.videolan.tools.KEY_SUBTITLES_OUTLINE_COLOR
 import org.videolan.tools.KEY_SUBTITLES_OUTLINE_COLOR_OPACITY
 import org.videolan.tools.KEY_SUBTITLES_OUTLINE_SIZE
+import org.videolan.tools.KEY_SUBTITLES_POSITION
 import org.videolan.tools.KEY_SUBTITLES_SHADOW
 import org.videolan.tools.KEY_SUBTITLES_SHADOW_COLOR
 import org.videolan.tools.KEY_SUBTITLES_SHADOW_COLOR_OPACITY
@@ -151,6 +152,10 @@ object VLCOptions {
             val freetypeShadowColor = Integer.decode(String.format("0x%06X", (0xFFFFFF and pref.getInt(KEY_SUBTITLES_SHADOW_COLOR, ContextCompat.getColor(context, R.color.black)))))
             val freetypeShadowOpacity = pref.getInt(KEY_SUBTITLES_SHADOW_COLOR_OPACITY, 128)
 
+            // E-VLC: libvlc moves every subtitle (text, SSA, ASS, bitmap) up by a number of screen pixels with sub-margin; the setting
+            // is a share of the short side of the screen, so that it means the same on every phone
+            val subtitlesRaise = pref.getInt(KEY_SUBTITLES_POSITION, 0).coerceIn(0, 40)
+
 
             val opengl = Integer.parseInt(pref.getString(KEY_OPENGL, "-1")!!)
             if (castingAudioOnly) options.add("--no-sout-chromecast-video")
@@ -172,6 +177,10 @@ object VLCOptions {
             options.add("--audiotrack-session-id=$audiotrackSessionId")
 
             if (isVLC4()) options.add("--sub-text-scale=" + (1600 / freetypeRelFontsize!!.toFloat()).toString()) else options.add("--freetype-rel-fontsize=" + freetypeRelFontsize!!)
+            if (subtitlesRaise > 0) {
+                val metrics = context.resources.displayMetrics
+                options.add("--sub-margin=" + Math.round(Math.min(metrics.widthPixels, metrics.heightPixels) * subtitlesRaise / 100f))
+            }
             if (freetypeBold) options.add("--freetype-bold")
             options.add("--freetype-color=$freetypeColor")
             options.add("--freetype-opacity=$freetypeColorOpacity")

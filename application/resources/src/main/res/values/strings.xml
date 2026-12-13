@@ -878,6 +878,9 @@
     <string name="atmos_routing_info_title">Detected audio output</string>
     <string name="atmos_routing_info_more">Channels %1$s · Spatializer %2$s</string>
     <string name="atmos_routing_info_summary">%1$s\nE-AC-3 JOC %2$s · AC-4 %3$s · TrueHD %4$s · MAT %5$s</string>
+    <string name="subtitles_position_category">Position</string>
+    <string name="subtitles_position_title">Raise the subtitles</string>
+    <string name="subtitles_position_summary">How far the subtitles are lifted from the bottom edge, in percent of the short side of the screen. 0 keeps the usual place. It applies to every kind of subtitle, SSA and ASS included. The player restarts when you leave this screen.</string>
     <string name="subtitles_font_info_title">Chinese, Japanese and Korean fonts</string>
     <string name="subtitles_font_info_summary">%1$s\nFont files found in /system/fonts: %2$s</string>
     <string name="subtitles_font_info_fallback">Available: libvlc reaches %1$s through the system font list.</string>

@@ -66,6 +66,18 @@
                 app:min="50" />
 
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/subtitles_position_category">
+        <SeekBarPreference
+                android:defaultValue="0"
+                android:key="subtitles_position"
+                android:max="40"
+                android:summary="@string/subtitles_position_summary"
+                android:title="@string/subtitles_position_title"
+                app:iconSpaceReserved="false"
+                app:min="0"
+                app:seekBarIncrement="1"
+                app:showSeekBarValue="true" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/subtitles_background_title">
         <CheckBoxPreference
                 android:defaultValue="false"
