@@ -1,0 +1,43 @@
+Compiled from "QuickJs.jni.kt"
+public final class com.dokar.quickjs.QuickJs implements java.io.Closeable {
+  public static final com.dokar.quickjs.QuickJs$Companion Companion;
+  public final com.dokar.quickjs.converter.TypeConverters getTypeConverters();
+  public static void getTypeConverters$annotations();
+  public final boolean isClosed();
+  public final java.lang.String getVersion();
+  public final long getMemoryLimit();
+  public final void setMemoryLimit(long);
+  public final long getMaxStackSize();
+  public final void setMaxStackSize(long);
+  public final com.dokar.quickjs.MemoryUsage getMemoryUsage();
+  public final void addTypeConverters(com.dokar.quickjs.converter.TypeConverter<?, ?>...);
+  public final long defineBinding-NW8rdx8(java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long);
+  public static long defineBinding-NW8rdx8$default(com.dokar.quickjs.QuickJs, java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long, int, java.lang.Object);
+  public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+  public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+  public final void addModule(java.lang.String, java.lang.String) throws com.dokar.quickjs.QuickJsException;
+  public final void addModule(byte[]);
+  public final byte[] compile(java.lang.String, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+  public static byte[] compile$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+  public final <T> java.lang.Object evaluate(byte[], kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public final <T> java.lang.Object evaluate(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public static java.lang.Object evaluate$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public final java.lang.Object evaluateInternal(byte[], kotlin.coroutines.Continuation<java.lang.Object>);
+  public final java.lang.Object evaluateInternal(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<java.lang.Object>);
+  public final void gc();
+  public void close();
+  public final void invokeAsyncFunction$quickjs_release(java.lang.Object[], kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<java.lang.Object>, ? extends java.lang.Object>);
+  public static final java.lang.Throwable access$getEvalException$p(com.dokar.quickjs.QuickJs);
+  public static final void access$setEvalException$p(com.dokar.quickjs.QuickJs, java.lang.Throwable);
+  public static final java.lang.Object access$evaluateBytecode(com.dokar.quickjs.QuickJs, long, long, byte[]);
+  public static final long access$getContext$p(com.dokar.quickjs.QuickJs);
+  public static final long access$getGlobals$p(com.dokar.quickjs.QuickJs);
+  public static final java.lang.Object access$evaluate(com.dokar.quickjs.QuickJs, long, long, java.lang.String, java.lang.String, boolean);
+  public static final java.lang.Object access$evalAndAwait(com.dokar.quickjs.QuickJs, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
+  public static final java.lang.Object access$awaitAsyncJobs(com.dokar.quickjs.QuickJs, kotlin.coroutines.Continuation);
+  public static final java.lang.Object access$loadModules(com.dokar.quickjs.QuickJs, kotlin.coroutines.Continuation);
+  public static final kotlinx.coroutines.sync.Mutex access$getJsMutex$p(com.dokar.quickjs.QuickJs);
+  public static final void access$invokeJsFunction(com.dokar.quickjs.QuickJs, long, long, long, java.lang.Object[]);
+  public static final boolean access$executePendingJob(com.dokar.quickjs.QuickJs, long, long);
+  public com.dokar.quickjs.QuickJs(kotlinx.coroutines.CoroutineDispatcher, kotlin.jvm.internal.DefaultConstructorMarker);
+}

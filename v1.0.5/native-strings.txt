@@ -1,0 +1,47 @@
+# does the library hold the file and process helpers of the stand-alone QuickJS tool (std and os modules)?
+popen: 0 matching strings
+readdir: 0 matching strings
+loadFile: 0 matching strings
+realpath: 0 matching strings
+execv: 0 matching strings
+waitpid: 0 matching strings
+fopen: 0 matching strings
+opendir: 0 matching strings
+js_std: 1 matching strings
+js_os: 0 matching strings
+os_: 0 matching strings
+std_: 1 matching strings
+could not load module: 1 matching strings
+js_module_loader: 0 matching strings
+import.meta: 2 matching strings
+setTimeout: 0 matching strings
+JS_SetInterruptHandler: 0 matching strings
+interrupt: 2 matching strings
+Java_com_dokar: 38 matching strings
+
+# the matching strings themselves (first 120)
+Java_com_dokar_quickjs_QuickJs_compile
+Java_com_dokar_quickjs_QuickJs_defineFunction
+Java_com_dokar_quickjs_QuickJs_defineObject
+Java_com_dokar_quickjs_QuickJs_evaluate
+Java_com_dokar_quickjs_QuickJs_evaluateBytecode
+Java_com_dokar_quickjs_QuickJs_executePendingJob
+Java_com_dokar_quickjs_QuickJs_gc
+Java_com_dokar_quickjs_QuickJs_getEvaluateResult
+Java_com_dokar_quickjs_QuickJs_getMemoryUsage
+Java_com_dokar_quickjs_QuickJs_initGlobals
+Java_com_dokar_quickjs_QuickJs_invokeJsFunction
+Java_com_dokar_quickjs_QuickJs_nativeGetVersion
+Java_com_dokar_quickjs_QuickJs_newContext
+Java_com_dokar_quickjs_QuickJs_newRuntime
+Java_com_dokar_quickjs_QuickJs_releaseContext
+Java_com_dokar_quickjs_QuickJs_releaseGlobals
+Java_com_dokar_quickjs_QuickJs_releaseRuntime
+Java_com_dokar_quickjs_QuickJs_setMaxStackSize
+Java_com_dokar_quickjs_QuickJs_setMemoryLimit
+__js_poll_interrupts
+could not load module '%s'
+import.meta not supported in this context
+import.meta only valid in module code
+interrupted
+js_std_class_def

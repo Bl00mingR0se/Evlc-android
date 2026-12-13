@@ -1,0 +1,34 @@
+com.dokar.quickjs.QuickJs:   major version: 55
+com.dokar.quickjs.binding.Bindings_dslKt:   major version: 55
+com.dokar.quickjs.QuickJsException:   major version: 55
+com.dokar.quickjs.binding.JsObject:   major version: 55
+com.dokar.quickjs.converter.TypeConverters:   major version: 55
+
+# synthetic helper methods of inline functions (name contains forInline)
+none in QuickJs
+none in Bindings_dslKt
+
+# javap -p of Bindings_dslKt
+Compiled from "Bindings.dsl.kt"
+public final class com.dokar.quickjs.binding.Bindings_dslKt {
+  public static final void define(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public static final <R> void function(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.Object[], ? extends R>);
+  public static final <R> void asyncFunction(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <R> java.lang.Object adaptedCall(com.dokar.quickjs.converter.TypeConverters, kotlin.jvm.functions.Function0<? extends R>);
+  private static final long define-QgMOcUA(com.dokar.quickjs.QuickJs, com.dokar.quickjs.binding.ObjectBindingScopeImpl, long);
+}
+
+# inline marker check: methods of QuickJs that mention reified or mark inline in the bytecode body (evaluate)
+633:  public final <T> java.lang.Object evaluate(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+634-    Code:
+635-       0: iconst_0
+636-       1: istore        5
+637-       3: aload_0
+638-       4: aload_1
+639-       5: aload_2
+640-       6: iload_3
+641-       7: aload         4
+642-       9: iconst_0
+643-      10: invokestatic  #362                // Method kotlin/jvm/internal/InlineMarker.mark:(I)V
+644-      13: invokevirtual #394                // Method evaluateInternal:(Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+645-      16: iconst_1

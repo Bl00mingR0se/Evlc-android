@@ -1,0 +1,9 @@
+199 ./AndroidManifest.xml
+157 ./META-INF/com/android/build/gradle/aar-metadata.properties
+0 ./R.txt
+166556 ./classes.jar
+898808 ./jni/arm64-v8a/libquickjs.so
+627400 ./jni/armeabi-v7a/libquickjs.so
+842956 ./jni/x86/libquickjs.so
+880280 ./jni/x86_64/libquickjs.so
+403 ./proguard.txt

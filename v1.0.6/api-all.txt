@@ -1,0 +1,437 @@
+Compiled from "ExperimentalQuickJsApi.kt"
+public interface com.dokar.quickjs.ExperimentalQuickJsApi extends java.lang.annotation.Annotation {
+}
+Compiled from "MemoryUsage.kt"
+public final class com.dokar.quickjs.MemoryUsage {
+  public com.dokar.quickjs.MemoryUsage(long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long);
+  public final long getMallocLimit();
+  public final long getMallocCount();
+  public final long getMallocSize();
+  public final long getMemoryUsedCount();
+  public final long getMemoryUsedSize();
+  public final long getAtomCount();
+  public final long getAtomSize();
+  public final long getStrCount();
+  public final long getStrSize();
+  public final long getObjCount();
+  public final long getObjSize();
+  public final long getPropCount();
+  public final long getPropSize();
+  public final long getShapeCount();
+  public final long getShapeSize();
+  public final long getJsFuncCount();
+  public final long getJsFuncSize();
+  public final long getJsFuncCodeSize();
+  public final long getJsFuncPc2lineCount();
+  public final long getJsFuncPc2lineSize();
+  public final long getCFuncCount();
+  public final long getArrayCount();
+  public final long getFastArrayCount();
+  public final long getFastArrayElements();
+  public final long getBinaryObjectCount();
+  public final long getBinaryObjectSize();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+Compiled from "NativeLibraryLoader.android.kt"
+public final class com.dokar.quickjs.NativeLibraryLoader {
+  public static final com.dokar.quickjs.NativeLibraryLoader INSTANCE;
+  public final void loadLibrary(java.lang.String);
+}
+Compiled from "QuickJs.jni.kt"
+final class com.dokar.quickjs.QuickJs$AsyncJob {
+  public com.dokar.quickjs.QuickJs$AsyncJob(kotlinx.coroutines.Job, com.dokar.quickjs.QuickJs$EvaluationSession);
+  public final kotlinx.coroutines.Job getJob();
+  public final com.dokar.quickjs.QuickJs$EvaluationSession getSession();
+  public final kotlinx.coroutines.Job component1();
+  public final com.dokar.quickjs.QuickJs$EvaluationSession component2();
+  public final com.dokar.quickjs.QuickJs$AsyncJob copy(kotlinx.coroutines.Job, com.dokar.quickjs.QuickJs$EvaluationSession);
+  public static com.dokar.quickjs.QuickJs$AsyncJob copy$default(com.dokar.quickjs.QuickJs$AsyncJob, kotlinx.coroutines.Job, com.dokar.quickjs.QuickJs$EvaluationSession, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+Compiled from "QuickJs.jni.kt"
+public final class com.dokar.quickjs.QuickJs$Companion {
+  public final com.dokar.quickjs.QuickJs create(kotlinx.coroutines.CoroutineDispatcher) throws com.dokar.quickjs.QuickJsException;
+  public com.dokar.quickjs.QuickJs$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+}
+Compiled from "QuickJs.jni.kt"
+public final class com.dokar.quickjs.QuickJs$EvaluationSession$Key implements kotlin.coroutines.CoroutineContext$Key<com.dokar.quickjs.QuickJs$EvaluationSession> {
+  public com.dokar.quickjs.QuickJs$EvaluationSession$Key(kotlin.jvm.internal.DefaultConstructorMarker);
+}
+Compiled from "QuickJs.jni.kt"
+final class com.dokar.quickjs.QuickJs$EvaluationSession extends kotlin.coroutines.AbstractCoroutineContextElement {
+  public static final com.dokar.quickjs.QuickJs$EvaluationSession$Key Key;
+  public com.dokar.quickjs.QuickJs$EvaluationSession();
+  public final java.util.Map<java.lang.Long, com.dokar.quickjs.QuickJs$EvaluationState> getEvaluations();
+  public final java.util.LinkedHashMap<java.lang.Long, java.lang.Throwable> getUnhandledRejections();
+}
+Compiled from "QuickJs.jni.kt"
+final class com.dokar.quickjs.QuickJs$EvaluationState {
+  public com.dokar.quickjs.QuickJs$EvaluationState(long, long, java.lang.Throwable);
+  public com.dokar.quickjs.QuickJs$EvaluationState(long, long, java.lang.Throwable, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final long getHandle();
+  public final void setHandle(long);
+  public final long getPromiseId();
+  public final void setPromiseId(long);
+  public final java.lang.Throwable getException();
+  public final void setException(java.lang.Throwable);
+  public final long component1();
+  public final long component2();
+  public final java.lang.Throwable component3();
+  public final com.dokar.quickjs.QuickJs$EvaluationState copy(long, long, java.lang.Throwable);
+  public static com.dokar.quickjs.QuickJs$EvaluationState copy$default(com.dokar.quickjs.QuickJs$EvaluationState, long, long, java.lang.Throwable, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+  public com.dokar.quickjs.QuickJs$EvaluationState();
+}
+Compiled from "QuickJs.jni.kt"
+public final class com.dokar.quickjs.QuickJs implements java.io.Closeable {
+  public static final com.dokar.quickjs.QuickJs$Companion Companion;
+  public final com.dokar.quickjs.converter.TypeConverters getTypeConverters();
+  public static void getTypeConverters$annotations();
+  public final boolean isClosed();
+  public final java.lang.String getVersion();
+  public final long getMemoryLimit();
+  public final void setMemoryLimit(long);
+  public final long getMaxStackSize();
+  public final void setMaxStackSize(long);
+  public final com.dokar.quickjs.MemoryUsage getMemoryUsage();
+  public final void addTypeConverters(com.dokar.quickjs.converter.TypeConverter<?, ?>...);
+  public final long defineBinding-NW8rdx8(java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long);
+  public static long defineBinding-NW8rdx8$default(com.dokar.quickjs.QuickJs, java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long, int, java.lang.Object);
+  public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+  public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+  public final void addModule(java.lang.String, java.lang.String) throws com.dokar.quickjs.QuickJsException;
+  public final void addModule(byte[]);
+  public final byte[] compile(java.lang.String, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+  public static byte[] compile$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+  public final <T> java.lang.Object evaluate(byte[], kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public final <T> java.lang.Object evaluate(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public static java.lang.Object evaluate$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public final java.lang.Object evaluateInternal(byte[], kotlin.coroutines.Continuation<java.lang.Object>);
+  public final java.lang.Object evaluateInternal(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<java.lang.Object>);
+  public final void gc();
+  public void close();
+  public final void invokeAsyncFunction$quickjs_kt_quickjs_release(java.lang.Object[], kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<java.lang.Object>, ? extends java.lang.Object>);
+  public static final java.lang.Throwable access$getEvalException$p(com.dokar.quickjs.QuickJs);
+  public static final void access$setEvalException$p(com.dokar.quickjs.QuickJs, java.lang.Throwable);
+  public static final long access$evaluateBytecode(com.dokar.quickjs.QuickJs, long, long, byte[]);
+  public static final long access$getContext$p(com.dokar.quickjs.QuickJs);
+  public static final long access$getGlobals$p(com.dokar.quickjs.QuickJs);
+  public static final long access$evaluate(com.dokar.quickjs.QuickJs, long, long, java.lang.String, java.lang.String, boolean);
+  public static final java.lang.Object access$evalAndAwait(com.dokar.quickjs.QuickJs, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
+  public static final java.lang.Object access$evalInSession(com.dokar.quickjs.QuickJs, com.dokar.quickjs.QuickJs$EvaluationSession, boolean, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
+  public static final kotlinx.coroutines.sync.Mutex access$getJobsMutex$p(com.dokar.quickjs.QuickJs);
+  public static final java.util.Set access$getActiveEvaluateResults$p(com.dokar.quickjs.QuickJs);
+  public static final kotlinx.coroutines.sync.Mutex access$getJsMutex$p(com.dokar.quickjs.QuickJs);
+  public static final void access$releaseEvaluateResult(com.dokar.quickjs.QuickJs, long, long, long);
+  public static final java.lang.Object access$awaitEvaluateResult(com.dokar.quickjs.QuickJs, com.dokar.quickjs.QuickJs$EvaluationSession, com.dokar.quickjs.QuickJs$EvaluationState, boolean, kotlin.coroutines.Continuation);
+  public static final java.lang.Object access$loadModules(com.dokar.quickjs.QuickJs, com.dokar.quickjs.QuickJs$EvaluationSession, kotlin.coroutines.Continuation);
+  public static final void access$invokeJsFunction(com.dokar.quickjs.QuickJs, long, long, long, java.lang.Object[]);
+  public static final void access$signalRuntimeProgress(com.dokar.quickjs.QuickJs);
+  public static final com.dokar.quickjs.QuickJs$EvaluationSession access$getCurrentEvaluationSession$p(com.dokar.quickjs.QuickJs);
+  public static final void access$setCurrentEvaluationSession$p(com.dokar.quickjs.QuickJs, com.dokar.quickjs.QuickJs$EvaluationSession);
+  public com.dokar.quickjs.QuickJs(kotlinx.coroutines.CoroutineDispatcher, kotlin.jvm.internal.DefaultConstructorMarker);
+}
+Compiled from "QuickJsException.kt"
+public final class com.dokar.quickjs.QuickJsException extends java.lang.Exception {
+  public com.dokar.quickjs.QuickJsException(java.lang.String);
+  public java.lang.String getMessage();
+}
+Compiled from "QuickJsException.kt"
+public final class com.dokar.quickjs.QuickJsExceptionKt {
+  public static final java.lang.Void qjsError(java.lang.String);
+}
+Compiled from "QuickJs.kt"
+public final class com.dokar.quickjs.QuickJsKt {
+  public static final <T> java.lang.Object quickJs(kotlin.jvm.functions.Function1<? super com.dokar.quickjs.QuickJs, ? extends T>, kotlin.coroutines.Continuation<? super T>);
+  public static final <T> T quickJs(kotlinx.coroutines.CoroutineDispatcher, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.QuickJs, ? extends T>);
+}
+Compiled from "QuickJs.jni.kt"
+public final class com.dokar.quickjs.QuickJs_jniKt {
+  public static final <T> java.lang.Object evaluate(com.dokar.quickjs.QuickJs, byte[], kotlin.reflect.KType, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static final <T> java.lang.Object evaluate(com.dokar.quickjs.QuickJs, byte[], java.lang.Class<T>, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static final <T> java.lang.Object evaluate(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.reflect.KType, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static java.lang.Object evaluate$default(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.reflect.KType, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+  public static final <T> java.lang.Object evaluate(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class<T>, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static java.lang.Object evaluate$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+}
+Compiled from "dslAlias.kt"
+public final class com.dokar.quickjs.alias.DslAliasKt {
+  public static final void def(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public static final <R> void func(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.Object[], ? extends R>);
+  public static final <T, R> void funcWithTypedArg(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super T, ? extends R>);
+  public static final <R> void asyncFunc(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <T, R> void asyncFuncWithTypedArg(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super T, ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <T> java.lang.Object eval(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public static java.lang.Object eval$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public static final <T> java.lang.Object eval(com.dokar.quickjs.QuickJs, byte[], kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+  public static final void def(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public static final <T> void prop(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.PropertyScope<T>, kotlin.Unit>);
+  public static final <R> void func(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+  public static final <T, R> void func(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function1<? super T, ? extends R>);
+  public static final <R> void asyncFunc(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+  public static final <T, R> void asyncFunc(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function2<? super T, ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+}
+Compiled from "dslAlias.jni.kt"
+public final class com.dokar.quickjs.alias.DslAlias_jniKt {
+  public static final <T> void def-GEJz6z8(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Object, long);
+  public static void def-GEJz6z8$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Object, long, int, java.lang.Object);
+  public static final <T> void def-sn7yTnE(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class<T>, java.lang.Object, long);
+  public static void def-sn7yTnE$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class, java.lang.Object, long, int, java.lang.Object);
+  public static final <T> java.lang.Object eval(com.dokar.quickjs.QuickJs, byte[], kotlin.reflect.KType, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static final <T> java.lang.Object eval(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.reflect.KType, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException;
+  public static java.lang.Object eval$default(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.reflect.KType, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+}
+Compiled from "Bindings.kt"
+public interface com.dokar.quickjs.binding.AsyncFunctionBinding<R> extends com.dokar.quickjs.binding.Binding {
+  public abstract java.lang.Object invoke(java.lang.Object[], kotlin.coroutines.Continuation<? super R>);
+}
+Compiled from "Bindings.kt"
+public interface com.dokar.quickjs.binding.Binding {
+}
+Compiled from "Bindings.dsl.kt"
+public final class com.dokar.quickjs.binding.Bindings_dslKt {
+  public static final void define(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public static final <R> void function(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.Object[], ? extends R>);
+  public static final <R> void asyncFunction(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <R> java.lang.Object adaptedCall(com.dokar.quickjs.converter.TypeConverters, kotlin.jvm.functions.Function0<? extends R>);
+}
+Compiled from "Bindings.dsl.typedArg.kt"
+public final class com.dokar.quickjs.binding.Bindings_dsl_typedArgKt {
+  public static final <T, R> void function(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super T, ? extends R>);
+  public static final <T, R> void asyncFunction(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super T, ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <T, R> void function(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function1<? super T, ? extends R>);
+  public static final <T, R> void asyncFunction(com.dokar.quickjs.binding.ObjectBindingScope, java.lang.String, kotlin.jvm.functions.Function2<? super T, ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>);
+  public static final <T, R> java.lang.Object callNormalWithTypedArg(java.lang.String, com.dokar.quickjs.converter.TypeConverters, java.lang.Object[], kotlin.reflect.KType, kotlin.jvm.functions.Function1<? super T, ? extends R>);
+  public static final <T, R> java.lang.Object callSuspendWithTypedArg(java.lang.String, com.dokar.quickjs.converter.TypeConverters, java.lang.Object[], kotlin.reflect.KType, kotlin.jvm.functions.Function2<? super T, ? super kotlin.coroutines.Continuation<? super R>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<java.lang.Object>);
+}
+Compiled from "Bindings.reflect.kt"
+public final class com.dokar.quickjs.binding.Bindings_reflectKt {
+  public static final <T> void define-GEJz6z8(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Object, long);
+  public static void define-GEJz6z8$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Object, long, int, java.lang.Object);
+  public static final <T> void define-sn7yTnE(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class<T>, java.lang.Object, long);
+  public static void define-sn7yTnE$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.Class, java.lang.Object, long, int, java.lang.Object);
+  public static final boolean canBeCalledAsSuspend(java.lang.reflect.Method);
+}
+Compiled from "DslObjectBinding.kt"
+public final class com.dokar.quickjs.binding.DslFunction {
+  public com.dokar.quickjs.binding.DslFunction(java.lang.String, com.dokar.quickjs.binding.Binding);
+  public final java.lang.String getName();
+  public final com.dokar.quickjs.binding.Binding getCall();
+}
+Compiled from "DslObjectBinding.kt"
+public final class com.dokar.quickjs.binding.DslObjectBinding implements com.dokar.quickjs.binding.ObjectBinding {
+  public com.dokar.quickjs.binding.DslObjectBinding(com.dokar.quickjs.binding.ObjectBindingScopeImpl, com.dokar.quickjs.QuickJs);
+  public java.util.List<com.dokar.quickjs.binding.JsProperty> getProperties();
+  public java.util.List<com.dokar.quickjs.binding.JsFunction> getFunctions();
+  public java.lang.Object getter(java.lang.String);
+  public void setter(java.lang.String, java.lang.Object);
+  public java.lang.Object invoke(java.lang.String, java.lang.Object[]);
+  public static final com.dokar.quickjs.QuickJs access$getQuickJs$p(com.dokar.quickjs.binding.DslObjectBinding);
+}
+Compiled from "DslObjectBinding.kt"
+public final class com.dokar.quickjs.binding.DslObjectBindingKt {
+  public static final java.util.List access$toJsProperties(java.util.List);
+  public static final java.util.List access$toJsFunctions(java.util.List);
+}
+Compiled from "DslObjectBinding.kt"
+public final class com.dokar.quickjs.binding.DslProperty<T> implements com.dokar.quickjs.binding.PropertyScope<T> {
+  public com.dokar.quickjs.binding.DslProperty(java.lang.String, boolean, java.lang.Boolean, boolean);
+  public com.dokar.quickjs.binding.DslProperty(java.lang.String, boolean, java.lang.Boolean, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getName();
+  public boolean getConfigurable();
+  public void setConfigurable(boolean);
+  public java.lang.Boolean getWritable();
+  public void setWritable(java.lang.Boolean);
+  public boolean getEnumerable();
+  public void setEnumerable(boolean);
+  public final kotlin.jvm.functions.Function0<java.lang.Object> getGetter();
+  public final void setGetter(kotlin.jvm.functions.Function0<? extends java.lang.Object>);
+  public final kotlin.jvm.functions.Function1<java.lang.Object, kotlin.Unit> getSetter();
+  public final void setSetter(kotlin.jvm.functions.Function1<java.lang.Object, kotlin.Unit>);
+  public void getter(kotlin.jvm.functions.Function0<? extends T>);
+  public void setter(kotlin.jvm.functions.Function1<? super T, kotlin.Unit>);
+}
+Compiled from "Bindings.kt"
+public interface com.dokar.quickjs.binding.FunctionBinding<R> extends com.dokar.quickjs.binding.Binding {
+  public abstract R invoke(java.lang.Object[]);
+}
+Compiled from "JsFunction.kt"
+public final class com.dokar.quickjs.binding.JsFunction {
+  public com.dokar.quickjs.binding.JsFunction(java.lang.String, boolean);
+  public final java.lang.String getName();
+  public final boolean isAsync();
+}
+Compiled from "JsObject.kt"
+public final class com.dokar.quickjs.binding.JsObject implements java.util.Map<java.lang.String, java.lang.Object>, kotlin.jvm.internal.markers.KMappedMarker {
+  public com.dokar.quickjs.binding.JsObject(java.util.Map<java.lang.String, ? extends java.lang.Object>);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public boolean isEmpty();
+  public boolean containsKey(java.lang.String);
+  public boolean containsValue(java.lang.Object);
+  public java.lang.Object get(java.lang.String);
+  public int getSize();
+  public java.util.Set<java.lang.String> getKeys();
+  public java.util.Collection<java.lang.Object> getValues();
+  public java.util.Set<java.util.Map$Entry<java.lang.String, java.lang.Object>> getEntries();
+  public java.lang.Object put(java.lang.String, java.lang.Object);
+  public java.lang.Object remove(java.lang.Object);
+  public boolean remove(java.lang.Object, java.lang.Object);
+  public void putAll(java.util.Map<? extends java.lang.String, ? extends java.lang.Object>);
+  public void clear();
+  public java.lang.Object compute(java.lang.String, java.util.function.BiFunction<? super java.lang.String, ? super java.lang.Object, ? extends java.lang.Object>);
+  public java.lang.Object computeIfAbsent(java.lang.String, java.util.function.Function<? super java.lang.String, ? extends java.lang.Object>);
+  public java.lang.Object computeIfPresent(java.lang.String, java.util.function.BiFunction<? super java.lang.String, ? super java.lang.Object, ? extends java.lang.Object>);
+  public java.lang.Object merge(java.lang.String, java.lang.Object, java.util.function.BiFunction<? super java.lang.Object, ? super java.lang.Object, ? extends java.lang.Object>);
+  public java.lang.Object putIfAbsent(java.lang.String, java.lang.Object);
+  public java.lang.Object replace(java.lang.String, java.lang.Object);
+  public boolean replace(java.lang.String, java.lang.Object, java.lang.Object);
+  public void replaceAll(java.util.function.BiFunction<? super java.lang.String, ? super java.lang.Object, ? extends java.lang.Object>);
+  public final boolean containsKey(java.lang.Object);
+  public final java.lang.Object get(java.lang.Object);
+  public final int size();
+  public final java.util.Set<java.lang.String> keySet();
+  public final java.util.Collection<java.lang.Object> values();
+  public final java.util.Set<java.util.Map$Entry<java.lang.String, java.lang.Object>> entrySet();
+  public java.lang.Object put(java.lang.Object, java.lang.Object);
+  public java.lang.Object compute(java.lang.Object, java.util.function.BiFunction);
+  public java.lang.Object computeIfAbsent(java.lang.Object, java.util.function.Function);
+  public java.lang.Object computeIfPresent(java.lang.Object, java.util.function.BiFunction);
+  public java.lang.Object merge(java.lang.Object, java.lang.Object, java.util.function.BiFunction);
+  public java.lang.Object putIfAbsent(java.lang.Object, java.lang.Object);
+  public java.lang.Object replace(java.lang.Object, java.lang.Object);
+  public boolean replace(java.lang.Object, java.lang.Object, java.lang.Object);
+}
+Compiled from "JsObjectHandle.kt"
+public final class com.dokar.quickjs.binding.JsObjectHandle$Companion {
+  public final long getGlobalThis-Gu9xDPs();
+  public com.dokar.quickjs.binding.JsObjectHandle$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+}
+Compiled from "JsObjectHandle.kt"
+public final class com.dokar.quickjs.binding.JsObjectHandle {
+  public static final com.dokar.quickjs.binding.JsObjectHandle$Companion Companion;
+  public final long getNativeHandle();
+  public static java.lang.String toString-impl(long);
+  public java.lang.String toString();
+  public static int hashCode-impl(long);
+  public int hashCode();
+  public static boolean equals-impl(long, java.lang.Object);
+  public boolean equals(java.lang.Object);
+  public static long constructor-impl(long);
+  public static final com.dokar.quickjs.binding.JsObjectHandle box-impl(long);
+  public final long unbox-impl();
+  public static final boolean equals-impl0(long, long);
+  public static final long access$getGlobalThis$cp();
+}
+Compiled from "JsObjectHandle.jni.kt"
+public final class com.dokar.quickjs.binding.JsObjectHandle_jniKt {
+  public static final long getGlobalThisNativeHandle();
+}
+Compiled from "JsObject.kt"
+public final class com.dokar.quickjs.binding.JsObjectKt {
+  public static final com.dokar.quickjs.binding.JsObject toJsObject(java.util.Map<java.lang.String, ? extends java.lang.Object>);
+}
+Compiled from "JsProperty.kt"
+public final class com.dokar.quickjs.binding.JsProperty {
+  public com.dokar.quickjs.binding.JsProperty(java.lang.String, boolean, boolean, boolean);
+  public final java.lang.String getName();
+  public final boolean getConfigurable();
+  public final boolean getWritable();
+  public final boolean getEnumerable();
+}
+Compiled from "Bindings.kt"
+public interface com.dokar.quickjs.binding.ObjectBinding extends com.dokar.quickjs.binding.Binding {
+  public abstract java.util.List<com.dokar.quickjs.binding.JsProperty> getProperties();
+  public abstract java.util.List<com.dokar.quickjs.binding.JsFunction> getFunctions();
+  public abstract java.lang.Object getter(java.lang.String);
+  public abstract void setter(java.lang.String, java.lang.Object);
+  public abstract java.lang.Object invoke(java.lang.String, java.lang.Object[]);
+}
+Compiled from "Bindings.dsl.kt"
+public interface com.dokar.quickjs.binding.ObjectBindingScope {
+  public abstract void define(java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public abstract <T> void property(java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.PropertyScope<T>, kotlin.Unit>);
+  public abstract <R> void function(java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+  public abstract <R> void asyncFunction(java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+}
+Compiled from "DslObjectBinding.kt"
+public final class com.dokar.quickjs.binding.ObjectBindingScopeImpl implements com.dokar.quickjs.binding.ObjectBindingScope {
+  public com.dokar.quickjs.binding.ObjectBindingScopeImpl(com.dokar.quickjs.converter.TypeConverters, java.lang.String);
+  public final com.dokar.quickjs.converter.TypeConverters getTypeConverters();
+  public final java.lang.String getName();
+  public final java.util.List<com.dokar.quickjs.binding.DslProperty<?>> getProperties();
+  public final java.util.List<com.dokar.quickjs.binding.DslFunction> getFunctions();
+  public final java.util.List<com.dokar.quickjs.binding.ObjectBindingScopeImpl> getSubScopes();
+  public void define(java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+  public <T> void property(java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.PropertyScope<T>, kotlin.Unit>);
+  public <R> void function(java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+  public <R> void asyncFunction(java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+}
+Compiled from "Bindings.dsl.kt"
+public interface com.dokar.quickjs.binding.PropertyScope<T> {
+  public abstract boolean getConfigurable();
+  public abstract void setConfigurable(boolean);
+  public abstract java.lang.Boolean getWritable();
+  public abstract void setWritable(java.lang.Boolean);
+  public abstract boolean getEnumerable();
+  public abstract void setEnumerable(boolean);
+  public abstract void getter(kotlin.jvm.functions.Function0<? extends T>);
+  public abstract void setter(kotlin.jvm.functions.Function1<? super T, kotlin.Unit>);
+}
+Compiled from "builtinTypes.kt"
+public final class com.dokar.quickjs.converter.BuiltinTypesKt {
+  public static final boolean canConvertReturnInternally(java.lang.Object);
+  public static final kotlin.reflect.KType typeOfClass(com.dokar.quickjs.converter.TypeConverters, kotlin.reflect.KClass<?>);
+  public static final kotlin.reflect.KType typeOfInstance(com.dokar.quickjs.converter.TypeConverters, java.lang.Object);
+}
+Compiled from "castValueOr.kt"
+public final class com.dokar.quickjs.converter.CastValueOrKt {
+  public static final byte safeCastToByteOrThrow(long);
+  public static final short safeCastToShortOrThrow(long);
+  public static final int safeCastToIntOrThrow(long);
+  public static final float safeCastToFloatOrThrow(double);
+}
+Compiled from "castValueOr.jvm.kt"
+public final class com.dokar.quickjs.converter.CastValueOr_jvmKt {
+  public static final <T> T castValueOr(java.lang.Object, kotlin.reflect.KType, kotlin.jvm.functions.Function1<java.lang.Object, ? extends T>);
+}
+Compiled from "JsObjectConverter.kt"
+public final class com.dokar.quickjs.converter.JsObjectConverter$DefaultImpls {
+  public static <T> kotlin.reflect.KType getSourceType(com.dokar.quickjs.converter.JsObjectConverter<T>);
+  public static <T> com.dokar.quickjs.binding.JsObject convertToSource(com.dokar.quickjs.converter.JsObjectConverter<T>, T);
+}
+Compiled from "JsObjectConverter.kt"
+public interface com.dokar.quickjs.converter.JsObjectConverter<T> extends com.dokar.quickjs.converter.TypeConverter<com.dokar.quickjs.binding.JsObject, T> {
+  public default kotlin.reflect.KType getSourceType();
+  public static kotlin.reflect.KType access$getSourceType$jd(com.dokar.quickjs.converter.JsObjectConverter);
+  public static com.dokar.quickjs.binding.JsObject access$convertToSource$jd(com.dokar.quickjs.converter.JsObjectConverter, java.lang.Object);
+}
+Compiled from "TypeConverter.kt"
+public final class com.dokar.quickjs.converter.TypeConverter$DefaultImpls {
+  public static <Source, Target> Source convertToSource(com.dokar.quickjs.converter.TypeConverter<Source, Target>, Target);
+}
+Compiled from "TypeConverter.kt"
+public interface com.dokar.quickjs.converter.TypeConverter<Source, Target> {
+  public abstract kotlin.reflect.KType getSourceType();
+  public abstract kotlin.reflect.KType getTargetType();
+  public abstract Target convertToTarget(Source);
+  public default Source convertToSource(Target);
+  public static java.lang.Object access$convertToSource$jd(com.dokar.quickjs.converter.TypeConverter, java.lang.Object);
+}
+Compiled from "TypeConverters.kt"
+public final class com.dokar.quickjs.converter.TypeConverters {
+  public com.dokar.quickjs.converter.TypeConverters();
+  public final void addConverters(com.dokar.quickjs.converter.TypeConverter<?, ?>...);
+  public final kotlin.reflect.KType typeOfClass(kotlin.reflect.KClass<?>);
+  public final <S, T> T convert(S, kotlin.reflect.KType, kotlin.reflect.KType);
+}
+Compiled from "Mutex.ext.kt"
+public final class com.dokar.quickjs.util.Mutex_extKt {
+  public static final <T> T withLockSync(kotlinx.coroutines.sync.Mutex, kotlin.jvm.functions.Function0<? extends T>);
+}

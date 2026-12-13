@@ -1,0 +1,135 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../quickjs-kt/1.0.3/quickjs-kt-1.0.3.module",
+    "group": "io.github.dokar3",
+    "module": "quickjs-kt",
+    "version": "1.0.3",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "quickjs-release.aar",
+          "url": "quickjs-kt-android-1.0.3.aar",
+          "size": 1729717,
+          "sha512": "fb5dafa7e1b3c951ec6116e8d202cd4d4ad148882c72a73a1156d5bbdcd3b11e2699362d09405d99f136c430b2347260cd6b2abda1e8b14d6323f4cb80a323a6",
+          "sha256": "ca9dfc52042ebb8d679b43ae09602d7af0dfe5cb485e5e5a22ee4f3a5895f99e",
+          "sha1": "37a9ca54ce362f09c512031d42381e48c719840b",
+          "md5": "c1ae1fb00991928da23f295dd151872a"
+        }
+      ]
+    },
+    {
+      "name": "releaseRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.10"
+          },
+          "excludes": [
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-stdlib-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-annotations-common"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          },
+          "excludes": [
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-stdlib-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-annotations-common"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "quickjs-release.aar",
+          "url": "quickjs-kt-android-1.0.3.aar",
+          "size": 1729717,
+          "sha512": "fb5dafa7e1b3c951ec6116e8d202cd4d4ad148882c72a73a1156d5bbdcd3b11e2699362d09405d99f136c430b2347260cd6b2abda1e8b14d6323f4cb80a323a6",
+          "sha256": "ca9dfc52042ebb8d679b43ae09602d7af0dfe5cb485e5e5a22ee4f3a5895f99e",
+          "sha1": "37a9ca54ce362f09c512031d42381e48c719840b",
+          "md5": "c1ae1fb00991928da23f295dd151872a"
+        }
+      ]
+    },
+    {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "quickjs-android-sources.jar",
+          "url": "quickjs-kt-android-1.0.3-sources.jar",
+          "size": 24227,
+          "sha512": "23b93ca9c36d48e4e5609871d3b4601c07f843e8d8c9a91e81791c803bc0525583cf184fab466d27ef2f162c064b4d37419961bc60de0e4e0d743f66a050b601",
+          "sha256": "26aa3edf1b7868671babfeac9c63f8629bbac3963b8f7f9d4ba54934bcecfa92",
+          "sha1": "8a62d860d3d880d22c278c5f7604303f690a63b3",
+          "md5": "6a712c43588e37910bdbf75c0f77e086"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+## com.dokar.quickjs.binding.Bindings_dslKt
+public static final void define(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super com.dokar.quickjs.binding.ObjectBindingScope, kotlin.Unit>);
+public static final <R> void function(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.Object[], ? extends R>);
+20      18     3 $i$f$function   I
+public static final <R> void asyncFunction(com.dokar.quickjs.QuickJs, java.lang.String, kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<? super R>, ? 
+20      18     3 $i$f$asyncFunction   I
+public static final <R> java.lang.Object adaptedCall(com.dokar.quickjs.converter.TypeConverters, kotlin.jvm.functions.Function0<? extends R>);
+14      32     2 $i$f$adaptedCall   I
+private static final long define-QgMOcUA(com.dokar.quickjs.QuickJs, com.dokar.quickjs.binding.ObjectBindingScopeImpl, long);
+## com.dokar.quickjs.QuickJs
+private com.dokar.quickjs.QuickJs(kotlinx.coroutines.CoroutineDispatcher);
+54      17     2 $i$f$CoroutineExceptionHandler   I
+public final com.dokar.quickjs.converter.TypeConverters getTypeConverters();
+public static void getTypeConverters$annotations();
+public final boolean isClosed();
+public final java.lang.String getVersion();
+public final long getMemoryLimit();
+public final void setMemoryLimit(long);
+public final long getMaxStackSize();
+public final void setMaxStackSize(long);
+public final com.dokar.quickjs.MemoryUsage getMemoryUsage();
+public final void addTypeConverters(com.dokar.quickjs.converter.TypeConverter<?, ?>...);
+public final long defineBinding-NW8rdx8(java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long);
+65      15     9 $i$f$toTypedArray   I
+97      15     9 $i$f$toTypedArray   I
+21     169     6 $i$f$withLockSync   I
+public static long defineBinding-NW8rdx8$default(com.dokar.quickjs.QuickJs, java.lang.String, com.dokar.quickjs.binding.ObjectBinding, long, int, java.lang.Object);
+public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.FunctionBinding<R>);
+20      72     4 $i$f$withLockSync   I
+public final <R> void defineBinding(java.lang.String, com.dokar.quickjs.binding.AsyncFunctionBinding<R>);
+20      72     4 $i$f$withLockSync   I
+public final void addModule(java.lang.String, java.lang.String) throws com.dokar.quickjs.QuickJsException;
+public final void addModule(byte[]);
+public final byte[] compile(java.lang.String, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+27      30     5 $i$f$withLockSync   I
+70      13     5 $i$f$withLockSync   I
+59      10     5 $i$f$withLockSync   I
+public static byte[] compile$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, int, java.lang.Object) throws com.dokar.quickjs.QuickJsException;
+public final <T> java.lang.Object evaluate(byte[], kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.CancellationException;
+2      41     3 $i$f$evaluate   I
+public final <T> java.lang.Object evaluate(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<? super T>) throws com.dokar.quickjs.QuickJsException, java.util.concurrent.Cance
+3      44     5 $i$f$evaluate   I
+public static java.lang.Object evaluate$default(com.dokar.quickjs.QuickJs, java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation, int, java.lang.Object) throws com.dokar.quickjs.
+24      44     5 $i$f$evaluate   I
+public final java.lang.Object evaluateInternal(byte[], kotlin.coroutines.Continuation<java.lang.Object>);
+public final java.lang.Object evaluateInternal(java.lang.String, java.lang.String, boolean, kotlin.coroutines.Continuation<java.lang.Object>);
+private final java.lang.Object evalAndAwait(kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<java.lang.Object>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<java.la
+285      77    11 $i$f$withLock   I
+760      81    11 $i$f$withLock   I
+182      46     6 $i$f$withLock   I
+235     127     6 $i$f$withLock   I
+383     142     6 $i$f$withLock   I
+369     156    11 $i$f$withLock   I
+553     146     6 $i$f$withLock   I
+539      97    11 $i$f$withLock   I
+713     128     6 $i$f$withLock   I
+862     151     6 $i$f$withLock   I
+848     133    11 $i$f$withLock   I
+public final void gc();
+public void close();
+45      51     5 $i$f$forEach   I
+20     111     2 $i$f$withLockSync   I
+138     136     2 $i$f$withLockSync   I
+private final java.lang.Object awaitAsyncJobs(kotlin.coroutines.Continuation<? super kotlin.Unit>);
+115      37     4 $i$f$withLock   I
+349      63    11 $i$f$filterTo   I
+330      86     8 $i$f$filter   I
+249      38     5 $i$f$withLock   I
+159      78     4 $i$f$withLock   I
+294     152     5 $i$f$withLock   I
+private final void handleException();
+private final java.lang.Object loadModules(kotlin.coroutines.Continuation<? super kotlin.Unit>);
+107      37     4 $i$f$withLock   I
+151     114     4 $i$f$withLock   I
+public final void invokeAsyncFunction$quickjs_release(java.lang.Object[], kotlin.jvm.functions.Function2<? super java.lang.Object[], ? super kotlin.coroutines.Continuation<java.lang.Object>, ? extends
+92      60    10 $i$f$withLockSync   I
+private final kotlin.Pair<java.lang.Long, java.lang.Long> promiseHandlesFromArgs(java.lang.Object[]);
+private final java.lang.Object onCallGetter(long, java.lang.String);
+private final void onCallSetter(long, java.lang.String, java.lang.Object);
+private final java.lang.Object onCallFunction(long, java.lang.String, java.lang.Object[]);
+private final void setEvalException(java.lang.Throwable);
+private final void setUnhandledPromiseRejection(java.lang.Object);
+86      51     6 $i$f$forEach   I
+60     105     3 $i$f$withLockSync   I
+private final void clearHandledPromiseRejection();
+private final void ensureNotClosed();
+private final native long newRuntime();
+private final native long newContext(long) throws com.dokar.quickjs.QuickJsException;
+private final native long initGlobals(long, java.lang.Class<?>[]);
+private final native void releaseGlobals(long, long) throws com.dokar.quickjs.QuickJsException;
+private final native void releaseRuntime(long) throws com.dokar.quickjs.QuickJsException;
+private final native void releaseContext(long) throws com.dokar.quickjs.QuickJsException;
+private final native long defineObject(long, long, long, java.lang.String, com.dokar.quickjs.binding.JsProperty[], com.dokar.quickjs.binding.JsFunction[]) throws com.dokar.quickjs.QuickJsException;
+private final native void defineFunction(long, long, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+private final native void gc(long, long) throws com.dokar.quickjs.QuickJsException;
+private final native java.lang.String nativeGetVersion() throws com.dokar.quickjs.QuickJsException;
+private final native void setMemoryLimit(long, long, long) throws com.dokar.quickjs.QuickJsException;
+private final native void setMaxStackSize(long, long, long) throws com.dokar.quickjs.QuickJsException;
+private final native com.dokar.quickjs.MemoryUsage getMemoryUsage(long, long) throws com.dokar.quickjs.QuickJsException;
+private final native byte[] compile(long, long, java.lang.String, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+private final native java.lang.Object evaluate(long, long, java.lang.String, java.lang.String, boolean) throws com.dokar.quickjs.QuickJsException;
+private final native java.lang.Object evaluateBytecode(long, long, byte[]) throws com.dokar.quickjs.QuickJsException;
+private final native void invokeJsFunction(long, long, long, java.lang.Object[]) throws com.dokar.quickjs.QuickJsException;
+private final native boolean executePendingJob(long, long) throws com.dokar.quickjs.QuickJsException;
+private final native java.lang.Object getEvaluateResult(long, long) throws com.dokar.quickjs.QuickJsException;
+private static final kotlin.Unit invokeAsyncFunction$lambda$1(com.dokar.quickjs.QuickJs, kotlinx.coroutines.Job, java.lang.Throwable);
+8      56     4 $i$f$withLockSync   I
+public static final java.lang.Throwable access$getEvalException$p(com.dokar.quickjs.QuickJs);
+public static final void access$setEvalException$p(com.dokar.quickjs.QuickJs, java.lang.Throwable);
+public static final java.lang.Object access$evaluateBytecode(com.dokar.quickjs.QuickJs, long, long, byte[]);
+public static final long access$getContext$p(com.dokar.quickjs.QuickJs);
+public static final long access$getGlobals$p(com.dokar.quickjs.QuickJs);
+public static final java.lang.Object access$evaluate(com.dokar.quickjs.QuickJs, long, long, java.lang.String, java.lang.String, boolean);
+public static final java.lang.Object access$evalAndAwait(com.dokar.quickjs.QuickJs, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
+public static final java.lang.Object access$awaitAsyncJobs(com.dokar.quickjs.QuickJs, kotlin.coroutines.Continuation);
+public static final java.lang.Object access$loadModules(com.dokar.quickjs.QuickJs, kotlin.coroutines.Continuation);
+public static final kotlinx.coroutines.sync.Mutex access$getJsMutex$p(com.dokar.quickjs.QuickJs);
+public static final void access$invokeJsFunction(com.dokar.quickjs.QuickJs, long, long, long, java.lang.Object[]);
+public static final boolean access$executePendingJob(com.dokar.quickjs.QuickJs, long, long);
+public com.dokar.quickjs.QuickJs(kotlinx.coroutines.CoroutineDispatcher, kotlin.jvm.internal.DefaultConstructorMarker);
+## com.dokar.quickjs.QuickJs$Companion
+private com.dokar.quickjs.QuickJs$Companion();
+public final com.dokar.quickjs.QuickJs create(kotlinx.coroutines.CoroutineDispatcher) throws com.dokar.quickjs.QuickJsException;
+public com.dokar.quickjs.QuickJs$Companion(kotlin.jvm.internal.DefaultConstructorMarker);

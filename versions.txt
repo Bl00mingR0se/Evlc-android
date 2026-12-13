@@ -1,0 +1,16 @@
+v1.0.1: aar 1728153 bytes
+classes: 41
+v1.0.2: aar 1729717 bytes
+classes: 41
+v1.0.3: aar 1729717 bytes
+classes: 41
+v1.0.4: aar 1730620 bytes
+classes: 41
+v1.0.5: aar 1730542 bytes
+classes: 41
+v1.0.6: aar 1753632 bytes
+classes: 45
+v1.0.10: aar 1814124 bytes
+classes: 56
+v1.0.16: aar 1834206 bytes
+classes: 58
