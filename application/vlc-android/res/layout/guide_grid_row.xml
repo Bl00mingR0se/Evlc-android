@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A channel in the programme grid of the guide (landscape): the shows along the hours, and on top of them the column with
-     the channel. The column stays at the left edge while the hours scroll (see GuideGridAdapter). -->
+     the channel: its logo, its number and its name. The column stays at the left edge while the hours scroll (see GuideGridAdapter). -->
 <FrameLayout
         xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -16,7 +16,7 @@
             android:id="@+id/guide_grid_header"
             android:layout_width="120dp"
             android:layout_height="match_parent"
-            android:background="?attr/background_default"
+            android:background="?attr/background_default_darker"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
@@ -42,14 +42,23 @@
                 android:orientation="vertical">
 
             <TextView
+                    android:id="@+id/guide_grid_number"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/list_title"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+            <TextView
                     android:id="@+id/guide_grid_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="?attr/list_title"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textColor="?attr/list_subtitle"
+                    android:textSize="11sp" />
 
             <TextView
                     android:id="@+id/guide_grid_info"

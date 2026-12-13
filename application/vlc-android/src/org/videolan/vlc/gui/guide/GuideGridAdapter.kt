@@ -112,6 +112,7 @@ class GuideGridAdapter(
         private val blocks: EpgRowView = view.findViewById(R.id.guide_grid_blocks)
         private val header: View = view.findViewById(R.id.guide_grid_header)
         private val logo: ImageView = view.findViewById(R.id.guide_grid_logo)
+        private val number: TextView = view.findViewById(R.id.guide_grid_number)
         private val name: TextView = view.findViewById(R.id.guide_grid_name)
         private val info: TextView = view.findViewById(R.id.guide_grid_info)
         private val mark: TextView = view.findViewById(R.id.guide_grid_rec)
@@ -123,6 +124,8 @@ class GuideGridAdapter(
         }
 
         fun bind(channel: GuideChannel) {
+            number.text = channel.number
+            number.visibility = if (channel.number.isNullOrEmpty()) View.GONE else View.VISIBLE
             name.text = channel.name
             header.setOnClickListener { onPlay(channel) }
             header.setOnLongClickListener {

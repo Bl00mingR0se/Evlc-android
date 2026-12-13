@@ -169,7 +169,7 @@ class EpgRowView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     }
 
     private fun makeTitle(block: EpgGrid.Block, width: Int, style: EpgStyle): StaticLayout {
-        val text = block.programme.title
+        val text = block.programme.displayTitle
         return StaticLayout.Builder.obtain(text, 0, text.length, style.title, width)
                 .setMaxLines(2)
                 .setEllipsize(TextUtils.TruncateAt.END)

@@ -67,7 +67,10 @@ object GuideRecordDialog {
         val range = context.getString(R.string.record_row_range, dayAndTime(context, show.start), time(context, show.stop))
         val description = show.description?.trim()
         val text = if (description.isNullOrEmpty()) context.getString(R.string.guide_programme_no_description) else description
-        val message = StringBuilder(range).append("\n\n").append(text)
+        val message = StringBuilder(range)
+        val episode = show.subTitle
+        if (!episode.isNullOrEmpty()) message.append("\n").append(episode)
+        message.append("\n\n").append(text)
         if (show.stop > now) message.append("\n\n").append(context.getString(R.string.guide_programme_hold_hint))
         val builder = AlertDialog.Builder(context)
                 .setTitle(show.title)

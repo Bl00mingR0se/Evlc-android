@@ -116,6 +116,7 @@ object XmltvParser {
         val end = if (stop > start) stop else start + DEFAULT_LENGTH
         val keep = !channel.isNullOrEmpty() && start >= 0 && (channel in matched || channel in wantedIds) && end >= from && start <= until
         var title: String? = null
+        var subTitle: String? = null
         var description: String? = null
         val depth = parser.depth
         var event = parser.next()
@@ -123,6 +124,8 @@ object XmltvParser {
             if (keep && event == XmlPullParser.START_TAG) {
                 if (parser.name == "title" && title == null) {
                     title = parser.nextText().trim()
+                } else if (parser.name == "sub-title" && subTitle == null) {
+                    subTitle = parser.nextText().trim()
                 } else if (parser.name == "desc" && description == null) {
                     description = parser.nextText().trim()
                 }
@@ -132,7 +135,8 @@ object XmltvParser {
         if (keep && channel != null) {
             val list = out.getOrPut(channel) { ArrayList() }
             if (list.size < MAX_PROGRAMMES_PER_CHANNEL) {
-                list.add(Programme(start, end, StreamSafety.cleanText(title, MAX_TITLE) ?: "?", StreamSafety.cleanText(description, MAX_DESCRIPTION)))
+                list.add(Programme(start, end, StreamSafety.cleanText(title, MAX_TITLE) ?: "?", StreamSafety.cleanText(description, MAX_DESCRIPTION),
+                        StreamSafety.cleanText(subTitle, MAX_TITLE)))
             }
         }
     }

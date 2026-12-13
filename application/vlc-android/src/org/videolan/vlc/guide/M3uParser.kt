@@ -9,7 +9,7 @@ import java.io.InputStreamReader
 
 /**
  * Reads the channels of an `#EXTM3U` playlist: the `#EXTINF` metadata (`tvg-id`, `tvg-name`, `tvg-logo`,
- * `group-title`, `catchup`, `catchup-source`, `catchup-days`, the display name after the comma) and the URL on the line
+ * `tvg-chno`, `group-title`, `catchup`, `catchup-source`, `catchup-days`, the display name after the comma) and the URL on the line
  * that follows it. Plain playlists (URLs only) work too, the channel is then named after its URL.
  *
  * A playlist is written by whoever runs its address, so what it holds is checked ([StreamSafety]):
@@ -29,6 +29,9 @@ object M3uParser {
 
     private const val MAX_CATCHUP_DAYS = 3650
 
+    /** The number of a channel (`5`, `810`, `5.1`) is cut after this many characters */
+    private const val MAX_NUMBER = 8
+
     private const val EXTVLCOPT = "#EXTVLCOPT:"
 
     private val ATTRIBUTE = Regex("([A-Za-z0-9_.-]+)\\s*=\\s*\"([^\"]*)\"")
@@ -41,7 +44,8 @@ object M3uParser {
             val group: String?,
             val catchup: String?,
             val catchupSource: String?,
-            val catchupDays: Int?
+            val catchupDays: Int?,
+            val number: String?
     )
 
     fun parse(input: InputStream): List<GuideChannel> {
@@ -81,7 +85,8 @@ object M3uParser {
                                 info?.group ?: extGroup,
                                 info?.catchup,
                                 info?.catchupSource,
-                                info?.catchupDays
+                                info?.catchupDays,
+                                info?.number ?: (channels.size + 1).toString()
                         ))
                     }
                     pending = null
@@ -121,7 +126,8 @@ object M3uParser {
                 group = StreamSafety.cleanText(values["group-title"], MAX_TEXT),
                 catchup = StreamSafety.cleanText(values["catchup"], 32)?.lowercase(),
                 catchupSource = StreamSafety.cleanText(values["catchup-source"], StreamSafety.MAX_URL_LENGTH),
-                catchupDays = values["catchup-days"]?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_CATCHUP_DAYS }
+                catchupDays = values["catchup-days"]?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_CATCHUP_DAYS },
+                number = StreamSafety.cleanText(values["tvg-chno"] ?: values["channel-number"], MAX_NUMBER)
         )
     }
 
