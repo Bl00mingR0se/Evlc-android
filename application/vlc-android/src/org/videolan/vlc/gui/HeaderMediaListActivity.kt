@@ -120,6 +120,9 @@ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
 import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
 import org.videolan.vlc.util.ContextOption.CTX_EDIT_TAGS
+import org.videolan.vlc.util.ContextOption.CTX_EXPORT_MIDI
+import org.videolan.vlc.media.chiptune.canExportMidi
+import org.videolan.vlc.gui.helpers.hf.MidiExportPicker.Companion.exportToMidi
 import org.videolan.vlc.gui.dialogs.canEditTags
 import org.videolan.vlc.gui.dialogs.editTags
 import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
@@ -469,6 +472,7 @@ open class HeaderMediaListActivity : AudioPlayerContainerActivity(), IEventsHand
                     if (media.type == MediaWrapper.TYPE_AUDIO) {
                         add(CTX_LINK_VIDEO)
                         if (media.canEditTags()) add(CTX_EDIT_TAGS)
+                        if (media.canExportMidi()) add(CTX_EXPORT_MIDI)
                         add(CTX_GO_TO_ARTIST)
                         if (BuildConfig.DEBUG) Log.d("CtxPrep", "Artist id is: ${media.artistId}, album artist is: ${media.albumArtistId}")
                         if (media.artistId != media.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
@@ -585,6 +589,7 @@ open class HeaderMediaListActivity : AudioPlayerContainerActivity(), IEventsHand
             CTX_INFORMATION -> showInfoDialog(media)
             CTX_LINK_VIDEO -> linkToVideo(media)
             CTX_EDIT_TAGS -> editTags(media)
+            CTX_EXPORT_MIDI -> exportToMidi(media)
             CTX_DELETE -> lifecycleScope.launch { removeItem(position, media) }
             CTX_APPEND -> MediaUtils.appendMedia(this, media.tracks)
             CTX_PLAY_NEXT -> MediaUtils.insertNext(this, media.tracks)

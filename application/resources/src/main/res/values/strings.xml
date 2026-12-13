@@ -1967,4 +1967,9 @@
     <string name="evlc_tags_write_failed">The file could not be written. It may be read-only, or its storage may be locked. Check that it still plays.</string>
     <string name="evlc_tags_no_space">There is not enough free space to rewrite this file. The file was not changed.</string>
     <string name="evlc_tags_verify_failed">The file was written, but reading the tags back did not give the new values. Check the file before relying on it.</string>
+    <string name="evlc_midi_menu">Export to MIDI</string>
+    <string name="evlc_midi_saved">MIDI file saved: %1$d notes on %2$d tracks</string>
+    <string name="evlc_midi_failed">Could not export to MIDI: %1$s</string>
+    <string name="evlc_midi_write_failed">The MIDI file could not be written</string>
+    <string name="evlc_midi_no_picker">No app is available to choose where to save the file</string>
 </resources>

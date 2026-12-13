@@ -66,6 +66,7 @@ import org.videolan.vlc.util.ContextOption.CTX_GROUP_SIMILAR
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
 import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
 import org.videolan.vlc.util.ContextOption.CTX_EDIT_TAGS
+import org.videolan.vlc.util.ContextOption.CTX_EXPORT_MIDI
 import org.videolan.vlc.util.ContextOption.CTX_MARK_ALL_AS_PLAYED
 import org.videolan.vlc.util.ContextOption.CTX_MARK_ALL_AS_UNPLAYED
 import org.videolan.vlc.util.ContextOption.CTX_MARK_AS_PLAYED
@@ -201,6 +202,7 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
             if (flags.contains(CTX_ADD_TO_PLAYLIST)) add(Simple(CTX_ADD_TO_PLAYLIST, context.getString(R.string.add_to_playlist), R.drawable.ic_add_to_playlist))
             if (flags.contains(CTX_LINK_VIDEO)) add(Simple(CTX_LINK_VIDEO, context.getString(R.string.link_to_video), R.drawable.ic_video))
             if (flags.contains(CTX_EDIT_TAGS)) add(Simple(CTX_EDIT_TAGS, context.getString(R.string.evlc_tags_menu), R.drawable.ic_edit))
+            if (flags.contains(CTX_EXPORT_MIDI)) add(Simple(CTX_EXPORT_MIDI, context.getString(R.string.evlc_midi_menu), R.drawable.ic_export))
             if (flags.contains(CTX_SET_RINGTONE) && AndroidDevices.isPhone) add(Simple(CTX_SET_RINGTONE, context.getString(R.string.set_song), R.drawable.ic_set_ringtone))
             if (flags.contains(CTX_FAV_ADD)) add(Simple(CTX_FAV_ADD, context.getString(R.string.favorites_add), R.drawable.ic_fav_add))
             if (flags.contains(CTX_ADD_SCANNED)) add(Simple(CTX_ADD_SCANNED, context.getString(R.string.add_to_scanned), R.drawable.ic_add_to_scan))
