@@ -468,6 +468,11 @@
     <string name="queue_lock_action_off">Unlock the queue</string>
     <string name="queue_locked_toast">The queue is locked</string>
     <string name="queue_unlocked_toast">The queue is unlocked</string>
+    <string name="browser_stream_badges_title">Stream tags in file lists</string>
+    <string name="browser_stream_badges_summary">Show small tags (HDR, DV, 10-Bit, Atmos) after the description of a file when its name says so, and ASS when a subtitle file of that kind with the same name is in the folder</string>
+    <string name="browser_last_played_title">Mark the file that played last</string>
+    <string name="browser_last_played_summary">Give the row of the file that played last a soft background and a Last played tag in file lists</string>
+    <string name="last_played_badge">Last played</string>
     <string name="queue_locked_added">The queue is locked, so this was added to its end. You can unlock it in the options of the player.</string>
     <string name="show_bookmark_buttons">Show bookmark buttons</string>
     <string name="show_bookmark_buttons_summary">Show buttons to navigate between bookmarks</string>

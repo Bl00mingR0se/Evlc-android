@@ -65,6 +65,7 @@ import org.videolan.vlc.R
 import org.videolan.vlc.gui.SecondaryActivity
 import org.videolan.vlc.gui.browser.KEY_JUMP_TO
 import org.videolan.vlc.gui.browser.KEY_MEDIA
+import org.videolan.vlc.gui.browser.RowBadges
 import java.io.File
 import java.lang.ref.WeakReference
 import java.net.URI
@@ -255,9 +256,13 @@ private fun setTextAsync(view: TextView, text: CharSequence, params: Precomputed
 const val folderReplacementMarker = "§*§"
 const val fileReplacementMarker = "*§*"
 
-@BindingAdapter("app:browserDescription", requireAll = false)
-fun browserDescription(view: TextView, description: String?) {
-    (view as AppCompatTextView).text = description?.getDescriptionSpan(view.context)
+/**
+ * The description line of a row of the file browser. [badges] (E-VLC) are the little tags that follow the description, if there are any.
+ */
+@BindingAdapter(value = ["app:browserDescription", "app:browserBadges"], requireAll = false)
+fun browserDescription(view: TextView, description: String?, badges: RowBadges?) {
+    val text = description?.getDescriptionSpan(view.context)
+    (view as AppCompatTextView).text = if (badges == null) text else badges.decorate(view.context, text)
 }
 
 fun CharSequence.getDescriptionSpan(context: Context):SpannableString {

@@ -23,6 +23,7 @@
 package org.videolan.vlc.gui.browser
 
 import android.annotation.TargetApi
+import android.net.Uri
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.view.LayoutInflater
@@ -41,9 +42,15 @@ import org.videolan.medialibrary.media.MediaLibraryItem.TYPE_STORAGE
 import org.videolan.medialibrary.media.Storage
 import org.videolan.resources.AndroidDevices
 import org.videolan.resources.UPDATE_SELECTION
+import org.videolan.tools.BROWSER_LAST_PLAYED
+import org.videolan.tools.BROWSER_STREAM_BADGES
+import org.videolan.tools.KEY_CURRENT_MEDIA_RESUME
+import org.videolan.tools.KEY_INCOGNITO
 import org.videolan.tools.MultiSelectAdapter
 import org.videolan.tools.MultiSelectHelper
+import org.videolan.tools.PLAYBACK_HISTORY
 import org.videolan.tools.Settings
+import org.videolan.vlc.BR
 import org.videolan.vlc.R
 import org.videolan.vlc.databinding.BrowserItemBinding
 import org.videolan.vlc.databinding.BrowserItemSeparatorBinding
@@ -58,6 +65,8 @@ import org.videolan.vlc.viewmodels.PlaylistModel
 import org.videolan.vlc.util.isPodcastEpisode
 
 const val UPDATE_PROGRESS = "update_progress"
+/** E-VLC: the soft background of the row of the file that was played last (orange, 15 percent) */
+private const val LAST_PLAYED_TINT = 0x26FF8800
 open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibraryItem>, var sort:Int = Medialibrary.SORT_FILENAME, var asc:Boolean = true, val forMain:Boolean = true) : DiffUtilAdapter<MediaLibraryItem, BaseBrowserAdapter.ViewHolder<ViewDataBinding>>(), MultiSelectAdapter<MediaLibraryItem>, FastScroller.SeparatedAdapter {
 
     protected val TAG = "VLC/BaseBrowserAdapter"
@@ -98,10 +107,19 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
             if (former != null) notifyItemChanged(dataset.indexOf(former))
             if (media != null) {
                 notifyItemChanged(dataset.indexOf(media))
+                markLastPlayed(media)
             }
         }
 
     private var scheduler: LifecycleAwareScheduler? = null
+
+    // E-VLC: the tags of the rows (see StreamBadges and RowBadges). The keys of the ASS and SSA subtitle files of the folder that
+    // is shown (made from the list that is about to be shown, off the main thread), and where the file that was played last is
+    // (decoded, null when there is none or when the mark is off)
+    private val appSettings by lazy(LazyThreadSafetyMode.NONE) { Settings.getInstance(browserContainer.containerActivity()) }
+    @Volatile
+    private var assKeys: Set<String> = emptySet()
+    private var lastPlayed: String? = null
 
     fun changeSort(sort:Int, asc:Boolean) {
         diffCallback.oldSort = diffCallback.newSort
@@ -124,6 +142,7 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
         diffCallback.newSort = sort
         diffCallback.oldAsc = asc
         diffCallback.newAsc = asc
+        lastPlayed = if (lastPlayedMarkIsOn()) appSettings.getString(KEY_CURRENT_MEDIA_RESUME, null)?.takeIf { it.isNotEmpty() }?.let { Uri.decode(it) } else null
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder<ViewDataBinding> {
@@ -153,6 +172,42 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
 
     fun setModel(model: PlaylistModel) {
         this.model = model
+    }
+
+    /** E-VLC: whether the mark of the file that was played last is wanted: the setting is on, the history is kept, and it is not the incognito mode */
+    private fun lastPlayedMarkIsOn() = appSettings.getBoolean(BROWSER_LAST_PLAYED, true)
+            && appSettings.getBoolean(PLAYBACK_HISTORY, true)
+            && !appSettings.getBoolean(KEY_INCOGNITO, false)
+
+    private fun isLastPlayed(media: MediaWrapper): Boolean {
+        val last = lastPlayed ?: return false
+        return (media.type == MediaWrapper.TYPE_VIDEO || media.type == MediaWrapper.TYPE_AUDIO) && Uri.decode(media.location) == last
+    }
+
+    /** The file that plays now is the one that was played last: its row gets the mark and the row that had it loses it */
+    private fun markLastPlayed(media: MediaWrapper) {
+        if (!lastPlayedMarkIsOn()) return
+        val location = Uri.decode(media.location) ?: return
+        val former = lastPlayed
+        if (location == former) return
+        val formerIndex = if (former == null) -1 else dataset.indexOfFirst { it is MediaWrapper && isLastPlayed(it) }
+        lastPlayed = location
+        if (formerIndex >= 0) notifyItemChanged(formerIndex)
+        val newIndex = dataset.indexOfFirst { it is MediaWrapper && isLastPlayed(it) }
+        if (newIndex >= 0) notifyItemChanged(newIndex)
+    }
+
+    /** The tags that the row of a file shows after its description: the mark of the file that was played last, then the stream tags */
+    private fun rowBadges(media: MediaWrapper): RowBadges? {
+        if (media.type != MediaWrapper.TYPE_VIDEO && media.type != MediaWrapper.TYPE_AUDIO) return null
+        val labels = if (appSettings.getBoolean(BROWSER_STREAM_BADGES, true)) streamLabels(media) else emptyList<String>()
+        return RowBadges.of(isLastPlayed(media), labels)
+    }
+
+    private fun streamLabels(media: MediaWrapper): List<String> {
+        val name: String? = media.fileName ?: media.title
+        val labels = StreamBadges.fromName(name)
+        return if (name != null && media.type == MediaWrapper.TYPE_VIDEO && StreamBadges.hasAss(name, assKeys)) labels + StreamBadges.ASS else labels
     }
 
     override fun onBindViewHolder(holder: ViewHolder<ViewDataBinding>, position: Int) {
@@ -196,6 +251,7 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
         vh.bindingContainer.setProgress(vh.bindingContainer.container.context, progress, max)
         if (media.type != MediaWrapper.TYPE_AUDIO || media.isPodcastEpisode) vh.bindingContainer.setIsPlayed(vh.bindingContainer.container.context, media.playCount > 0)
         vh.bindingContainer.setItem(media)
+        vh.bindingContainer.setBadges(rowBadges(media))
         vh.bindingContainer.setIsFavorite(isFavorite)
         val scheme = media.uri?.scheme ?: ""
         vh.bindingContainer.setHasContextMenu(((!networkRoot || isFavorite)
@@ -205,6 +261,7 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
         vh.bindingContainer.setFileName(if ((sort == Medialibrary.SORT_FILENAME || sort == Medialibrary.SORT_DEFAULT) && media.type != MediaWrapper.TYPE_DIR && "file" == scheme) media.fileName else null)
         if (networkRoot || (isFavorite && getProtocol(media)?.contains("file") == false)) vh.bindingContainer.setProtocol(getProtocol(media))
         vh.bindingContainer.setCover(getIcon(media, specialIcons))
+        vh.lastPlayedRow = isLastPlayed(media)
         vh.selectView(multiSelectHelper.isSelected(position))
         itemFocusChanged(position, false, vh.bindingContainer)
         if (currentMedia == media) {
@@ -258,6 +315,8 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
     inner class MediaViewHolder(val bindingContainer: BrowserItemBindingContainer) : ViewHolder<ViewDataBinding>(bindingContainer.binding), MarqueeViewHolder {
         override val titleView: TextView = bindingContainer.title
         var job : Job? = null
+        /** E-VLC: the row is the one of the file that was played last (set when the row is bound) */
+        var lastPlayedRow = false
 
         init {
             bindingContainer.setHolder(this)
@@ -281,6 +340,8 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
         override fun selectView(selected: Boolean) {
             super.selectView(selected)
             bindingContainer.moreIcon.visibility = if (multiSelectHelper.inActionMode) View.INVISIBLE else View.VISIBLE
+            // E-VLC: the row of the file that was played last has a soft background, unless it is selected or has the focus
+            if (lastPlayedRow && !selected && !itemView.hasFocus()) binding.setVariable(BR.bgColor, LAST_PLAYED_TINT)
         }
 
         override fun onCheckBoxClick(v: View) {
@@ -390,6 +451,7 @@ open class BaseBrowserAdapter(val browserContainer: BrowserContainer<MediaLibrar
     override fun prepareList(list: List<MediaLibraryItem>): List<MediaLibraryItem> {
         val internalList = ArrayList(list)
         mediaCount = internalList.filterNotNull().map {item -> item.itemType == TYPE_MEDIA && ((item as MediaWrapper).type == MediaWrapper.TYPE_AUDIO || item.type == MediaWrapper.TYPE_VIDEO) }.size
+        assKeys = StreamBadges.assKeys(internalList.mapNotNull { item -> (item as? MediaWrapper)?.takeIf { it.type == MediaWrapper.TYPE_SUBTITLE }?.fileName })
         return internalList
     }
 

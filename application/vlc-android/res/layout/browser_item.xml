@@ -60,6 +60,10 @@
                 type="String" />
 
         <variable
+                name="badges"
+                type="org.videolan.vlc.gui.browser.RowBadges" />
+
+        <variable
                 name="cover"
                 type="android.graphics.drawable.BitmapDrawable" />
 
@@ -193,8 +197,9 @@
                 android:maxLines="1"
                 android:textColor="?attr/list_subtitle"
                 android:textSize="12sp"
-                android:visibility="@{TextUtils.isEmpty(item.description) &amp;&amp; !isBanned ? View.GONE : View.VISIBLE, default=gone}"
+                android:visibility="@{TextUtils.isEmpty(item.description) &amp;&amp; badges == null &amp;&amp; !isBanned ? View.GONE : View.VISIBLE, default=gone}"
                 app:browserDescription="@{isBannedParent ? @string/banned_parent : isBanned ? isTv ? @string/banned_tv : @string/banned : item.description}"
+                app:browserBadges="@{badges}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/item_ban"
                 app:layout_constraintHorizontal_bias="1.0"

@@ -354,6 +354,9 @@ const val KEY_INCLUDE_MISSING = "include_missing"
 
 //files
 const val BROWSER_SHOW_HIDDEN_FILES = "browser_show_hidden_files"
+// E-VLC: the stream tags and the mark of the file that was played last, in the rows of the file browser (see StreamBadges and RowBadges)
+const val BROWSER_STREAM_BADGES = "browser_stream_badges"
+const val BROWSER_LAST_PLAYED = "browser_last_played"
 const val BROWSER_SHOW_ONLY_MULTIMEDIA = "browser_show_only_multimedia"
 const val BROWSER_DISPLAY_IN_CARDS = "browser_display_in_cards"
 

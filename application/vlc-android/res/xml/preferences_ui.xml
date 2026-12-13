@@ -64,6 +64,20 @@
             android:summary="@string/browser_show_missing_media_summary"
             android:title="@string/browser_show_missing_media"/>
 
+    <CheckBoxPreference
+            app:singleLineTitle="false"
+            android:key="browser_stream_badges"
+            android:defaultValue="true"
+            android:summary="@string/browser_stream_badges_summary"
+            android:title="@string/browser_stream_badges_title"/>
+
+    <CheckBoxPreference
+            app:singleLineTitle="false"
+            android:key="browser_last_played"
+            android:defaultValue="true"
+            android:summary="@string/browser_last_played_summary"
+            android:title="@string/browser_last_played_title"/>
+
     <PreferenceScreen
             app:singleLineTitle="false"
             android:defaultValue="-1"

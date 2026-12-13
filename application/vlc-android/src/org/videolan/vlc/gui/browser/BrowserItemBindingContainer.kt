@@ -59,6 +59,15 @@ class BrowserItemBindingContainer(val binding: ViewDataBinding) {
         }
     }
 
+    /** E-VLC: the tags that follow the description of the row (null: none) */
+    fun setBadges(badges: RowBadges?) {
+        when (binding) {
+            is CardBrowserItemBinding -> binding.badges = badges
+            is BrowserItemBinding -> binding.badges = badges
+            else -> throw IllegalStateException("Binding should be either a CardBrowserItemBinding or BrowserItemBinding")
+        }
+    }
+
     fun setProtocol(protocol: String?) {
         when (binding) {
             is CardBrowserItemBinding -> binding.protocol = protocol

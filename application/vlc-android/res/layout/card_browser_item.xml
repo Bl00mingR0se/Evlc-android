@@ -75,6 +75,10 @@
                 type="String" />
 
         <variable
+                name="badges"
+                type="org.videolan.vlc.gui.browser.RowBadges" />
+
+        <variable
                 name="cover"
                 type="android.graphics.drawable.BitmapDrawable" />
 
@@ -221,9 +225,10 @@
                     android:layout_marginBottom="4dp"
                     android:maxLines="1"
                     app:browserDescription="@{item.description}"
+                    app:browserBadges="@{badges}"
                     android:textColor="?attr/list_subtitle"
                     android:textSize="12sp"
-                    android:visibility="@{TextUtils.isEmpty(item.description) ? View.GONE : View.VISIBLE}"
+                    android:visibility="@{TextUtils.isEmpty(item.description) &amp;&amp; badges == null ? View.GONE : View.VISIBLE}"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/item_more"
                     app:layout_constraintStart_toStartOf="parent"
