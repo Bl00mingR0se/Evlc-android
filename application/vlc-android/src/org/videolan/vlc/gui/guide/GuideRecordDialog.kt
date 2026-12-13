@@ -76,7 +76,7 @@ object GuideRecordDialog {
     class RecordAction(val kind: RecordKind, val perform: () -> Unit)
 
     /**
-     * What recording [show] of [channel] comes to now, for the drop-down of the show and for the panel with its details.
+     * What recording [show] of [channel] comes to now, for the drop-down of the show.
      * @return null when the show is over: there is nothing to record
      */
     fun recordAction(context: Context, channel: GuideChannel, show: Programme): RecordAction? {
@@ -95,17 +95,20 @@ object GuideRecordDialog {
     }
 
     /**
-     * What a long press on a show offers, as a drop-down at the show: by when the show is, one that is on is recorded from
-     * now to where it ends (where the next show begins on the ruler), one that is later is scheduled (or the schedule is
-     * cancelled), and when the channel is already being recorded that recording can be stopped. The summary of the show
-     * is always there. The drop-down opens under [anchor], [x] pixels from its left edge, and upward when there is not
-     * enough room below it, so that it is never cut off ([ListPopupWindow] decides by the room on each side).
-     * [guard] asks to trust the source of the guide first when that is needed (the summary does not need it).
+     * What a long press on a show offers, as a drop-down at the show: a show that is on can be watched ([watch]); by when
+     * the show is, one that is on is recorded from now to where it ends (where the next show begins on the ruler), one that
+     * is later is scheduled (or the schedule is cancelled), and when the channel is already being recorded that recording
+     * can be stopped. The summary of the show is always there. The drop-down opens under [anchor], [x] pixels from its left
+     * edge, and upward when there is not enough room below it, so that it is never cut off ([ListPopupWindow] decides by
+     * the room on each side). [guard] asks to trust the source of the guide first when that is needed (the summary does not
+     * need it; [watch] asks by itself).
      * @return the drop-down, so that the screen can close it
      */
     fun showProgrammeMenu(context: Context, anchor: View, x: Int, channel: GuideChannel, show: Programme,
-                          guard: (() -> Unit) -> Unit, summary: () -> Unit): ListPopupWindow {
+                          guard: (() -> Unit) -> Unit, watch: () -> Unit, summary: () -> Unit): ListPopupWindow {
         val choices = ArrayList<Choice>()
+        val now = System.currentTimeMillis()
+        if (show.start <= now && now < show.stop) choices.add(Choice(context.getString(R.string.guide_programme_watch)) { watch() })
         val record = recordAction(context, channel, show)
         if (record != null) {
             val label = when (record.kind) {

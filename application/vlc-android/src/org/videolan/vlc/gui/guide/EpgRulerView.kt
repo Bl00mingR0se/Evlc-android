@@ -2,7 +2,6 @@ package org.videolan.vlc.gui.guide
 
 import android.content.Context
 import android.graphics.Canvas
-import android.text.TextUtils
 import android.text.format.DateUtils
 import android.util.AttributeSet
 import android.view.View
@@ -11,7 +10,8 @@ import java.util.TimeZone
 
 /**
  * The hours above the programme grid: a mark and a time every half hour. The first half hour of a new day says which
- * day it is. The date of the first hour stays at the left edge, over the first hours, while the grid scrolls.
+ * day it is. The corner at the left edge stays over the first hours while the grid scrolls: the screen puts the button
+ * of the groups of channels over it.
  */
 class EpgRulerView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -19,7 +19,6 @@ class EpgRulerView @JvmOverloads constructor(context: Context, attrs: AttributeS
     private var window: EpgGrid.Window? = null
     private var ticks: List<Long> = emptyList()
     private var labels: List<String> = emptyList()
-    private var date = ""
     private var pinnedLeft = 0
 
     fun bind(style: EpgStyle, window: EpgGrid.Window) {
@@ -40,8 +39,6 @@ class EpgRulerView @JvmOverloads constructor(context: Context, attrs: AttributeS
         }
         ticks = times
         labels = texts
-        date = DateUtils.formatDateTime(context, window.opening,
-                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL)
         invalidate()
     }
 
@@ -63,10 +60,8 @@ class EpgRulerView @JvmOverloads constructor(context: Context, attrs: AttributeS
             canvas.drawLine(x, height * 0.4f, x, height.toFloat(), style.divider)
             canvas.drawText(labels[index], x + pad, baseline, style.time)
         }
-        // The date, pinned to the left edge over the first hours
+        // The corner, pinned to the left edge over the first hours
         val left = pinnedLeft.toFloat()
         canvas.drawRect(left, 0f, left + style.headerPx, height.toFloat(), style.background)
-        val text = TextUtils.ellipsize(date, style.time, style.headerPx - 2f * pad, TextUtils.TruncateAt.END)
-        canvas.drawText(text, 0, text.length, left + pad, baseline, style.time)
     }
 }

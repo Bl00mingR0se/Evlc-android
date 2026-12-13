@@ -168,6 +168,13 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
 
     open fun isTransparent(): Boolean = false
 
+    /**
+     * Whether the toolbar may scroll out of the way of the content. The content of a scrolling toolbar is as much taller than
+     * the screen as the toolbar takes, so a screen that has to reach the bottom edge (see GuideActivity) keeps the toolbar.
+     */
+    protected open val toolbarCanScroll: Boolean
+        get() = true
+
     open val insetListener: (Insets) -> Unit = {}
 
     var bottomInset = 0
@@ -301,6 +308,7 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
         }
         audioPlayerContainer = findViewById(R.id.audio_player_container)
         (audioPlayerContainer.layoutParams as CoordinatorLayout.LayoutParams).bottomMargin = bottomInset
+        if (!toolbarCanScroll) updateToolbarScrollability(false)
     }
 
     private fun updateToolbarScrollability(enabled: Boolean) {
@@ -308,7 +316,7 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             val params = toolbar.layoutParams as AppBarLayout.LayoutParams
             val appBarLayoutParams = appBarLayout.layoutParams as CoordinatorLayout.LayoutParams
 
-            if (!enabled) {
+            if (!enabled || !toolbarCanScroll) {
                 params.scrollFlags = 0
                 appBarLayoutParams.behavior = null
                 appBarLayout.setLayoutParams(appBarLayoutParams)
