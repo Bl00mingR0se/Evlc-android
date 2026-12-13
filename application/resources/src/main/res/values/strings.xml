@@ -1912,4 +1912,27 @@
     <string name="evlc_addon_log_link">Add-on log (%1$d lines)</string>
     <string name="evlc_addon_log_title">Add-on log</string>
     <string name="evlc_addon_log_empty">Nothing was logged yet.</string>
+    <!-- E-VLC: edit the tags of a music file (title, artist, album, genre, year) -->
+    <string name="evlc_tags_menu">Edit tags</string>
+    <string name="evlc_tags_title">Edit tags</string>
+    <string name="evlc_tags_hint_title">Title</string>
+    <string name="evlc_tags_hint_artist">Artist</string>
+    <string name="evlc_tags_hint_album">Album</string>
+    <string name="evlc_tags_hint_genre">Genre</string>
+    <string name="evlc_tags_hint_year">Year</string>
+    <string name="evlc_tags_intro">The tags are written into the music file itself. Only the fields you change are touched.</string>
+    <string name="evlc_tags_saving">Saving the tags...</string>
+    <string name="evlc_tags_saved">Tags saved</string>
+    <string name="evlc_tags_nothing">Nothing was changed.</string>
+    <string name="evlc_tags_remote">Only music files on this phone can be edited.</string>
+    <string name="evlc_tags_unsupported_type">Only MP3 and FLAC files can be edited here. This file was left as it is.</string>
+    <string name="evlc_tags_unsupported_tag">This file has a rare kind of tag that cannot be edited safely, so it was left as it is.</string>
+    <string name="evlc_tags_bad_tag">The tags in this file are damaged or not in the expected form, so the file was left as it is.</string>
+    <string name="evlc_tags_too_big">The tag area of this file is too large to edit safely, so the file was left as it is.</string>
+    <string name="evlc_tags_bad_year">The year must be four digits, or empty.</string>
+    <string name="evlc_tags_no_access">Android did not allow changing this file. Allow it when asked, or give the app access to all files in the system settings. The file was not changed.</string>
+    <string name="evlc_tags_read_failed">The file could not be read.</string>
+    <string name="evlc_tags_write_failed">The file could not be written. It may be read-only, or its storage may be locked. Check that it still plays.</string>
+    <string name="evlc_tags_no_space">There is not enough free space to rewrite this file. The file was not changed.</string>
+    <string name="evlc_tags_verify_failed">The file was written, but reading the tags back did not give the new values. Check the file before relying on it.</string>
 </resources>

@@ -137,6 +137,9 @@ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
 import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
+import org.videolan.vlc.util.ContextOption.CTX_EDIT_TAGS
+import org.videolan.vlc.gui.dialogs.canEditTags
+import org.videolan.vlc.gui.dialogs.editTags
 import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
 import org.videolan.vlc.util.ContextOption.CTX_REMOVE_FROM_PLAYLIST
 import org.videolan.vlc.util.ContextOption.CTX_SET_RINGTONE
@@ -492,6 +495,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
                 }
                 CTX_SHARE -> lifecycleScope.launch { (requireActivity() as AppCompatActivity).share(playlistAdapter.getItemByPosition(position)) }
                 CTX_LINK_VIDEO -> requireActivity().linkToVideo(playlistAdapter.getItemByPosition(position))
+                CTX_EDIT_TAGS -> requireActivity().editTags(playlistAdapter.getItemByPosition(position))
                 else -> {}
             }
         }
@@ -512,6 +516,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
             if (item?.album != null) add(CTX_GO_TO_ALBUM)
             if (item?.artist != null) add(CTX_GO_TO_ARTIST)
             if (item?.type == MediaWrapper.TYPE_AUDIO) add(CTX_LINK_VIDEO)
+            if (item?.canEditTags() == true) add(CTX_EDIT_TAGS)
             if (item?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
         }
         showContext(activity, ctxReceiver, position, item, flags)

@@ -99,6 +99,9 @@ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
 import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
 import org.videolan.vlc.util.ContextOption.CTX_INFORMATION
 import org.videolan.vlc.util.ContextOption.CTX_LINK_VIDEO
+import org.videolan.vlc.util.ContextOption.CTX_EDIT_TAGS
+import org.videolan.vlc.gui.dialogs.canEditTags
+import org.videolan.vlc.gui.dialogs.editTags
 import org.videolan.vlc.gui.helpers.hf.VideoLinkPicker.Companion.linkToVideo
 import org.videolan.vlc.util.ContextOption.CTX_PLAY
 import org.videolan.vlc.util.ContextOption.CTX_PLAY_AS_AUDIO
@@ -460,6 +463,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
             MediaLibraryItem.TYPE_MEDIA -> {
                 createCtxTrackFlags().apply {
                     if ((item as? MediaWrapper)?.type == MediaWrapper.TYPE_AUDIO) add(CTX_LINK_VIDEO)
+                    if ((item as? MediaWrapper)?.canEditTags() == true) add(CTX_EDIT_TAGS)
                     if ((item as? MediaWrapper)?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                     if ((item as? MediaWrapper)?.artistId != (item as? MediaWrapper)?.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
                 }
@@ -556,6 +560,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
                 startActivity(i)
             }
             CTX_LINK_VIDEO -> (media as? MediaWrapper)?.let { requireActivity().linkToVideo(it) }
+            CTX_EDIT_TAGS -> (media as? MediaWrapper)?.let { requireActivity().editTags(it) }
             CTX_DELETE -> removeItem(media)
             CTX_APPEND -> MediaUtils.appendMedia(requireActivity(), media.tracks)
             CTX_PLAY_NEXT -> MediaUtils.insertNext(requireActivity(), media.tracks)
