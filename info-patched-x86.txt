@@ -1,0 +1,8 @@
+abi:                 x86
+built:               2026-12-13T01:56:22Z
+NDK:                 29.0.14206865
+build took:          171 s
+prebuilt contribs:   https://artifacts.videolan.org/vlc/android-x86/vlc-contrib-i686-linux-android-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+libvlc.so: as built 56456120 bytes, delivered 56456120 bytes
+libvlcjni.so: as built 96840 bytes, delivered 96840 bytes
+libc++_shared.so: as built 7463420 bytes, delivered 7463420 bytes

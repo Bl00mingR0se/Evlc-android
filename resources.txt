@@ -1,0 +1,13 @@
+01:58:27
+               total        used        free      shared  buff/cache   available
+Mem:           15983         881       13750          47        1695       15102
+Swap:           3071           0        3071
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   85G  42% /
+--- biggest processes (RSS)
+    PID   RSS     ELAPSED COMMAND
+   1968 138912      00:38 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Worker spawnclient 142 145
+   1904 115412      00:41 /tmp/provjobd3562834871
+   1941 95756       00:40 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Listener run
+   1165 69916       00:44 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+    825 49920       00:44 php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)

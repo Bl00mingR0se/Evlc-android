@@ -1,0 +1,15 @@
+published package: 108942111 bytes, SHA-256 2033a8552d7c62c2c2deb52568c91ceb97378c532cdb69e9d457755654cbc727
+rebuilt CPU types: arm64-v8a, armeabi-v7a, x86, x86_64
+build_vlc_revision: 144ddacfb5
+1f49c14e3d09f19c6c149d8a36dacf5559ec39c1f5fb5ae96b5befcf969f760f  libvlc-all-4.0.0-eap29.aar
+8fd693c01182de34911ece2626fd3420364b9d5ea2b4fdaa7551219c45a2047f  libvlc-all-4.0.0-eap29.pom
+changed files of the package: 9
+  jni/arm64-v8a/libvlc.so  (52521224 bytes, SHA-256 a769c0d95b3ba9d5661deb17d8c98156541cd3ea6b449404361e75bbe3ebc1b4)
+  jni/arm64-v8a/libvlcjni.so  (92968 bytes, SHA-256 bf0ee6b8068a0d901372fad6a2637b2d1752763b2d70c0d5f7376bcc8e01db19)
+  jni/armeabi-v7a/libvlc.so  (45295484 bytes, SHA-256 b2000cec4441c3bf289ae8acfd827f91c51b537abda40e1ee0a6f6f2195f8190)
+  jni/armeabi-v7a/libvlcjni.so  (60752 bytes, SHA-256 3014864643b1de39dadb071dab4f406a4f51792bd4fe3dafe99ad3b7f1283f6c)
+  jni/x86/libvlc.so  (56456120 bytes, SHA-256 fbe83cd9bf27ab8810d9881890e494ab3179cd7d717fc56d33f17a18642bcbd5)
+  jni/x86/libvlcjni.so  (96840 bytes, SHA-256 b15532dca3647dbbdaeb73b8701a04b071668d8fef93c620716715d0ae345161)
+  jni/x86_64/libvlc.so  (62381152 bytes, SHA-256 40e194ba7f932dec9f8ac40c15a152beeb867c58ce0d2380d73b66c693a20c06)
+  jni/x86_64/libvlcjni.so  (88872 bytes, SHA-256 55237ecc882a722fd6f14898f75999520aa9ff64cfd627772be83bffa2ebd2fb)
+  res/values/values.xml  (261 bytes, SHA-256 4224444b85c5415ce3ab11b0e1ddd77cd47763e4263d1db98736e47db7974028)

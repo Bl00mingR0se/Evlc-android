@@ -1,0 +1,2 @@
+1f49c14e3d09f19c6c149d8a36dacf5559ec39c1f5fb5ae96b5befcf969f760f  libvlc-all-4.0.0-eap29.aar
+8fd693c01182de34911ece2626fd3420364b9d5ea2b4fdaa7551219c45a2047f  libvlc-all-4.0.0-eap29.pom

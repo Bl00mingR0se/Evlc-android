@@ -1,0 +1,8 @@
+abi:                 armeabi-v7a
+built:               2026-12-13T01:56:58Z
+NDK:                 29.0.14206865
+build took:          174 s
+prebuilt contribs:   https://artifacts.videolan.org/vlc/android-arm/vlc-contrib-arm-linux-androideabi-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+libvlc.so: as built 45295484 bytes, delivered 45295484 bytes
+libvlcjni.so: as built 60752 bytes, delivered 60752 bytes
+libc++_shared.so: as built 7422084 bytes, delivered 7422084 bytes
