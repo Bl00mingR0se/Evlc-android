@@ -20,7 +20,10 @@ object UpdateInstaller {
     private const val APK_TYPE = "application/vnd.android.package-archive"
 
     /** False when the user did not yet allow this app to install apps (Android 8 and later) */
-    fun mayInstall(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+    fun mayInstall(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        return context.packageManager.canRequestPackageInstalls()
+    }
 
     /** Opens the screen of Android where the user allows this app to install apps */
     fun openPermissionScreen(context: Context) {

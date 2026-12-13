@@ -110,10 +110,10 @@ object ApkPicker {
         var best: ReleaseAsset? = null
         var bestScore = -1
         for (asset in apks) {
-            val score = score(asset.name, abis) ?: continue
-            if (score > bestScore) {
+            val fit = score(asset.name, abis) ?: continue
+            if (fit > bestScore) {
                 best = asset
-                bestScore = score
+                bestScore = fit
             }
         }
         if (best != null) return best
