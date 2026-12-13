@@ -39,6 +39,7 @@ import org.videolan.tools.POPUP_FORCE_LEGACY
 import org.videolan.tools.PREF_SHOW_VIDEO_SETTINGS_DISCLAIMER
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
+import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.helpers.restartMediaPlayer
@@ -71,6 +72,8 @@ class PreferencesVideo : BasePreferenceFragment(), SharedPreferences.OnSharedPre
 
     /** Shows what the playback profile decided for this device, so that it can be checked without a log */
     private fun updateProfileInfo() {
+        // The row is only shown in the test builds (PreferenceVisibilityManager): the stable build does not work it out
+        if (!BuildConfig.DEBUG) return
         val appContext = requireContext().applicationContext
         lifecycleScope.launch {
             val text = withContext(Dispatchers.Default) { PlaybackProfileResolver.describe(appContext) }
