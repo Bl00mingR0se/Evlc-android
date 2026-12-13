@@ -1566,17 +1566,11 @@
     <string name="evlc_music_video_youtube_name">YouTube: %1$s</string>
     <string name="evlc_music_video_needs_internet">The YouTube video needs an internet connection. The song keeps playing.</string>
     <string name="evlc_music_video_starting">Starting the video...</string>
-    <string name="evlc_music_video_sync">Sync %1$s s</string>
-    <string name="evlc_music_video_sync_back">-1 s</string>
-    <string name="evlc_music_video_sync_forward">+1 s</string>
     <string name="evlc_music_video_err_embed">YouTube does not let this video play inside other apps. Showing its YouTube page here instead.</string>
     <string name="evlc_music_video_err_gone">This video is not available on YouTube any more.</string>
     <string name="evlc_music_video_err_player">The YouTube player stopped with error %1$d.</string>
     <string name="evlc_music_video_err_load">YouTube did not load: %1$s</string>
     <string name="evlc_music_video_err_slow">YouTube is taking too long. Check the internet connection.</string>
-    <string name="evlc_music_video_play_page">Play the YouTube page here</string>
-    <string name="evlc_music_video_open_youtube">Open in YouTube</string>
-    <string name="evlc_music_video_no_youtube">No app can open the YouTube address.</string>
     <string name="guides">TV guides</string>
     <string name="guide_add">Add a TV guide</string>
     <string name="guide_edit">Edit guide</string>
