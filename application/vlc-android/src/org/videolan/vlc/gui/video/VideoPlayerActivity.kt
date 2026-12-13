@@ -843,6 +843,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     override fun onPause() {
+        // a hold on the video (fast play) cannot go on while the player is in the background: put the speed back
+        if (::touchDelegate.isInitialized) touchDelegate.endFastPlay()
         val finishing = isFinishing
         if (finishing)
             overridePendingTransition(0, 0)

@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.util.DisplayMetrics
 import android.util.Log
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -185,8 +186,8 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         touchY = initTouchY
                         player.initAudioVolume()
                         if (touchAction == TOUCH_FASTPLAY) {
-                            player.overlayDelegate.hideOverlay(false)
-                            player.service?.setRate(savedRate, false)
+                            // the end of the previous hold was lost: end it now, the pill included
+                            endFastPlay()
                             player.overlayDelegate.hideInfo()
                         }
                         touchAction = TOUCH_NONE
@@ -201,6 +202,8 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                                 showFastPlay()
                                 player.overlayDelegate.hideOverlay(fromUser = true)
                                 touchAction = TOUCH_FASTPLAY
+                                // the same short tick as a long press, so that the finger knows the hold has taken (when the phone allows touch feedback)
+                                player.window.decorView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                             }
                         }
                         if (touchControls and TOUCH_FLAG_FASTPLAY != 0 && isInAllowedBounds(touchX, touchY))
@@ -243,10 +246,7 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                     MotionEvent.ACTION_UP -> {
                         // FastPlay
                         if (touchAction == TOUCH_FASTPLAY) {
-                            player.overlayDelegate.hideOverlay(false)
-                            player.service?.setRate(savedRate, false)
-                            hideFastplay()
-                            touchAction = TOUCH_NONE
+                            endFastPlay()
                             return true
                         }
                         if ((touchControls and TOUCH_FLAG_SCREENSHOT == TOUCH_FLAG_SCREENSHOT) && touchAction == TOUCH_SCREENSHOT) {
@@ -312,6 +312,16 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         } else {
                             showHideUIRunnable.run()
                         }
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        // The system took the touch away (a system swipe, the notification shade, a call): no ACTION_UP will follow.
+                        // Without this, a hold that was on (fast play) left the video at the fast speed with the pill on the screen
+                        // until the next touch, and a hold that had not started yet (it starts 250 ms after the finger goes down)
+                        // started by itself with nobody holding.
+                        handler.removeCallbacksAndMessages(null)
+                        endFastPlay()
+                        touchX = -1f
+                        touchY = -1f
                     }
                 }
                 return touchAction != TOUCH_NONE
@@ -592,6 +602,20 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
             container.setGone()
         }
         fastPlayAnimatorSet.cancel()
+    }
+
+    /**
+     * Ends a fast play (the hold on the video that plays at the fast speed): the speed goes back to the one from before the hold, the
+     * pill goes away and the gesture is over. It is called when the finger is lifted, when the system takes the touch away
+     * (MotionEvent.ACTION_CANCEL), when a new touch starts while a hold is still on, and when the player goes to the background,
+     * so the video cannot be left at the fast speed. It does nothing when no fast play is on.
+     */
+    fun endFastPlay() {
+        if (touchAction != TOUCH_FASTPLAY) return
+        player.overlayDelegate.hideOverlay(false)
+        player.service?.setRate(savedRate, false)
+        hideFastplay()
+        touchAction = TOUCH_NONE
     }
     private fun showSeek(seekForward: Boolean): TextView {
         initSeekOverlay()
