@@ -1,0 +1,6 @@
+1:### the image
+6:### finished contribs of VideoLAN: https://artifacts.videolan.org/vlc/android-x86_64/vlc-contrib-x86_64-linux-android-c84ef1eda4f14f8b57a5b266b51c843cf51ed28b.tar.bz2
+7:### compile-libvlc.sh -a x86_64 --with-prebuilt-contribs
+5557:/sdk/android-sdk-linux/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm: error: a.out: No such file or directory
+5592:### the build took 177 s
+5605:### done: /work/out/x86_64
