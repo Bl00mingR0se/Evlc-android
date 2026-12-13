@@ -1,0 +1,9 @@
+# The rebuilt libvlc package that the test builds (debug.yml) may use. Read by libvlc-build/use-rebuilt-libvlc.py: it downloads
+# the files of the release libvlc-rebuilt-<version> and uses them only when the SHA-256 of the .aar is the one below.
+#
+# Made by the workflow run 49053234857 (libvlc rebuild (manual), commit 1ac290a, variant patched, all four CPU types) and
+# published as the release libvlc-rebuilt-4.0.0-eap29. Two runs of the rebuild do not give the same bytes: a package made by
+# a new run needs its own SHA-256 here, which the notes of the release and the branch libvlc-build tell.
+version=4.0.0-eap29
+aar-sha256=1f49c14e3d09f19c6c149d8a36dacf5559ec39c1f5fb5ae96b5befcf969f760f
+rebuilt-abis=arm64-v8a,armeabi-v7a,x86,x86_64
