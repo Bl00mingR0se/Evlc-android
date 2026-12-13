@@ -1800,4 +1800,11 @@
     <string name="visualizer_preset_skipped">Skipped the preset %1$s: %2$s</string>
     <string name="visualizer_preset_crashed">The preset %1$s stopped the visualizer last time. It is skipped from now on.</string>
     <string name="visualizer_presets_failed">None of the presets could be shown. They are skipped now; the other effects still work.</string>
+    <string name="lockscreen_keep_playing_title">Keep playing when the screen wakes</string>
+    <string name="lockscreen_keep_playing_summary">When you come back to a video after the screen was off, or while the lock screen shows, the video goes on playing instead of waiting paused. To keep the sound going while the screen is off, also choose Play as audio in Behavior when switching apps.</string>
+    <string name="block_bluetooth_autoplay_title">No autoplay when Bluetooth connects</string>
+    <string name="block_bluetooth_autoplay_summary">A request to play that arrives within 15 seconds after a Bluetooth headphone, speaker or car stereo connects is ignored: many of them send one by themselves. A real press of play in that moment has to be repeated. On Android 12 and later the Nearby devices permission lets E-VLC see a connection while it is not running.</string>
+    <string name="block_car_autoplay_title">No autoplay when Android Auto connects</string>
+    <string name="block_car_autoplay_summary">A request to play that arrives within 15 seconds after the car connects, or after E-VLC starts while the car is connected, is ignored. Choosing a track on the car screen still plays it. A real press of play in that moment has to be repeated.</string>
+    <string name="connection_autoplay_ignored">A request to play came with a Bluetooth or car connection and was ignored. Press play again to start.</string>
 </resources>

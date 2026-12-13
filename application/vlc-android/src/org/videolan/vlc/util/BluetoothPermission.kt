@@ -57,6 +57,15 @@ object BluetoothPermission {
         })
     }
 
+    /**
+     * Asks for the permission now: the person has just switched on a setting that needs it (a Bluetooth connection is only seen
+     * while E-VLC is not running with it). Nothing is asked below Android 12, when it is granted already, or when the screen closes.
+     */
+    fun askNow(activity: FragmentActivity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || activity.isFinishing || Permissions.canCheckBluetoothDevices(activity)) return
+        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_CODE)
+    }
+
     private fun isBluetooth(type: Int) = type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
             || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
             || type == AudioDeviceInfo.TYPE_BLE_HEADSET

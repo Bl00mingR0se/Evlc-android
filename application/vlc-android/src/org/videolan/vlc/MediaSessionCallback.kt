@@ -33,6 +33,7 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.view.KeyEvent
+import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
@@ -78,7 +79,22 @@ private const val ONE_SECOND = 1000L
 internal class MediaSessionCallback(private val playbackService: PlaybackService) : MediaSessionCompat.Callback() {
     private var prevActionSeek = false
 
+    /**
+     * E-VLC: with the settings "No autoplay when Bluetooth connects" and "No autoplay when Android Auto connects", a request to
+     * play that comes within seconds after such a connection is not taken (see [AutoplayGuard]). Only a request to start is
+     * held back: nothing is held back while something plays, and a track that was chosen (onPlayFromMediaId, a search) always plays.
+     * [announce] is false for the second half of a key press, so that the message shows once.
+     */
+    private fun ignoredAsConnectionAutoplay(announce: Boolean = true): Boolean {
+        if (playbackService.isPlaying) return false
+        if (!AutoplayGuard.blocks(playbackService.settings)) return false
+        Log.i(TAG, "A request to play came with a Bluetooth or car connection: ignored")
+        if (announce) playbackService.showToast(playbackService.getString(R.string.connection_autoplay_ignored), Toast.LENGTH_LONG)
+        return true
+    }
+
     override fun onPlay() {
+        if (ignoredAsConnectionAutoplay()) return
         if (playbackService.hasMedia()) playbackService.play()
         else if (!AndroidDevices.isAndroidTv) PlaybackService.loadLastAudio(playbackService)
     }
@@ -103,6 +119,10 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
                 }
             }
         }
+
+        // E-VLC: the play key that a Bluetooth device or a car sends when it connects (both halves of the press are taken)
+        if ((keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+                && ignoredAsConnectionAutoplay(keyEvent.action == KeyEvent.ACTION_DOWN)) return true
 
         if (!playbackService.hasMedia()
                 && (keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)) {

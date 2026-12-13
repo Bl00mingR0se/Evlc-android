@@ -194,6 +194,14 @@
                 android:summary="@string/lock_use_sensor_summary"
                 android:title="@string/lock_use_sensor_title"
                 app:singleLineTitle="false" />
+
+        <CheckBoxPreference
+                android:defaultValue="false"
+                android:key="lockscreen_keep_playing"
+                app:iconSpaceReserved="false"
+                android:summary="@string/lockscreen_keep_playing_summary"
+                android:title="@string/lockscreen_keep_playing_title"
+                app:singleLineTitle="false" />
     </PreferenceCategory>
 
 

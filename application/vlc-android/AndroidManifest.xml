@@ -1178,6 +1178,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- E-VLC: notes the time when Bluetooth audio connects, see LockscreenAndBluetoothReceiver.kt. It is switched off here and
+             on while "No autoplay when Bluetooth connects" is on (AutoplayGuard.syncReceiver), so that a connection does not start
+             the app for nothing. Android still delivers these two broadcasts to the manifest. -->
+        <receiver
+            android:name=".LockscreenAndBluetoothReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"/>
+                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".gui.video.benchmark.BenchActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"

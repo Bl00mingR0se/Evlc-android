@@ -291,6 +291,9 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
 
     private val mediaFactory = FactoryManager.getFactory(IMediaFactory.factoryId) as IMediaFactory
     private lateinit var carConnection: CarConnection
+    // E-VLC: the last type of the connection with the car that was seen, and the watch of the audio outputs (see AutoplayGuard)
+    private var carTypeSeen = -1
+    private var outputWatch: AutoplayGuard.OutputWatch? = null
 
     /**
      * Binds a [MediaBrowserCompat] to the service to allow receiving the
@@ -832,9 +835,15 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             carConnection = CarConnection(this)
             carConnection.type.observeForever {
-                if (it != null) executeUpdate(true)
+                if (it != null) {
+                    AutoplayGuard.carConnectionChanged(applicationContext, carTypeSeen, it)
+                    carTypeSeen = it
+                    executeUpdate(true)
+                }
             }
         }
+        AutoplayGuard.syncReceiver(applicationContext)
+        outputWatch = AutoplayGuard.watchOutputs(applicationContext)
 
         keyguardManager = getSystemService()!!
         renderer.observe(this, Observer { setRenderer(it) })
@@ -971,6 +980,8 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         stop(systemExit = true)
 
         unregisterReceiver(receiver)
+        outputWatch?.stop()
+        outputWatch = null
         playlistManager.onServiceDestroyed()
     }
 

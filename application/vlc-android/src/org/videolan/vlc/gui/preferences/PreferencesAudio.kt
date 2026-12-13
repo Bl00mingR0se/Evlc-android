@@ -45,10 +45,12 @@ import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_ENABLE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_MODE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PREAMP
+import org.videolan.tools.KEY_BLOCK_BLUETOOTH_AUTOPLAY
 import org.videolan.tools.KEY_ENABLE_HEADSET_DETECTION
 import org.videolan.tools.LocaleUtils
 import org.videolan.tools.LocaleUtils.getLocales
 import org.videolan.tools.Settings
+import org.videolan.vlc.AutoplayGuard
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.browser.EXTRA_MRL
@@ -59,6 +61,7 @@ import org.videolan.vlc.gui.helpers.restartMediaPlayer
 import org.videolan.vlc.media.AtmosCapabilityDetector
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.providers.PickerType
+import org.videolan.vlc.util.BluetoothPermission
 import org.videolan.vlc.util.LocaleUtil
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -135,6 +138,13 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
         when (preference.key) {
             KEY_ENABLE_HEADSET_DETECTION -> {
                 (requireActivity() as PreferencesActivity).detectHeadset((preference as TwoStatePreference).isChecked)
+                return true
+            }
+            KEY_BLOCK_BLUETOOTH_AUTOPLAY -> {
+                // The receiver of the connections is on only while the setting is on. A connection that happens while E-VLC is
+                // not running is only seen with the Nearby devices permission (Android 12+)
+                AutoplayGuard.syncReceiver(requireContext())
+                if ((preference as TwoStatePreference).isChecked) BluetoothPermission.askNow(requireActivity())
                 return true
             }
             "soundfont" -> {

@@ -180,6 +180,7 @@ import org.videolan.tools.setInvisible
 import org.videolan.tools.setVisible
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.PlaybackService
+import org.videolan.vlc.LockscreenRule
 import org.videolan.vlc.R
 import org.videolan.vlc.VlcMigrationHelper
 import org.videolan.vlc.getAllTracks
@@ -1142,7 +1143,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         service?.run {
             val tv = Settings.showTvUi
             val interactive = isInteractive
-            wasPaused = !isPlaying || (!tv && !interactive)
+            // E-VLC: with "Keep playing when the screen wakes" a video that was playing does not come back paused for the screen
+            wasPaused = LockscreenRule.comesBackPaused(isPlaying, !tv && !interactive, LockscreenRule.keepsPlaying(settings))
             if (wasPaused && !playQueueFinished) settings.putSingle(VIDEO_PAUSED, true)
             if (!isFinishing) {
                 currentAudioTrack = audioTrack
@@ -2273,7 +2275,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
          * To workaround this, pause playback if the lockscreen is displayed.
          */
             val km = applicationContext.getSystemService<KeyguardManager>()!!
-            if (km.inKeyguardRestrictedInputMode())
+            if (LockscreenRule.lockScreenPauses(km.inKeyguardRestrictedInputMode(), LockscreenRule.keepsPlaying(settings)))
                 wasPaused = true
             if (wasPaused && BuildConfig.DEBUG)
                 Log.d(TAG, "Video was previously paused, resuming in paused mode")

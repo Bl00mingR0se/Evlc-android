@@ -80,6 +80,12 @@
             android:summary="@string/ignore_headset_media_button_presses_summary"
             android:title="@string/ignore_headset_media_button_presses"
             app:singleLineTitle="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="block_bluetooth_autoplay"
+            android:summary="@string/block_bluetooth_autoplay_summary"
+            android:title="@string/block_bluetooth_autoplay_title"
+            app:singleLineTitle="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/replaygain_prefs_category">

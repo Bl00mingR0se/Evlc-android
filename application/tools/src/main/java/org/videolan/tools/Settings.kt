@@ -335,6 +335,11 @@ const val KEY_MEDIA_SEEN = "media_seen"
 const val KEY_IGNORE_HEADSET_MEDIA_BUTTON_PRESSES = "ignore_headset_media_button_presses"
 const val KEY_ENABLE_HEADSET_DETECTION = "enable_headset_detection"
 const val KEY_ENABLE_PLAY_ON_HEADSET_INSERTION = "enable_play_on_headset_insertion"
+// E-VLC: the video goes on playing when the screen wakes or the lock screen shows; a play request that comes with a
+// Bluetooth audio or car connection is ignored (see LockscreenAndBluetoothReceiver.kt). All three are off by default
+const val KEY_LOCKSCREEN_KEEP_PLAYING = "lockscreen_keep_playing"
+const val KEY_BLOCK_BLUETOOTH_AUTOPLAY = "block_bluetooth_autoplay"
+const val KEY_BLOCK_CAR_AUTOPLAY = "block_car_autoplay"
 const val KEY_AUDIO_TASK_REMOVED = "audio_task_removed"
 const val KEY_AUDIO_BOOST = "audio_boost"
 const val KEY_SAVE_INDIVIDUAL_AUDIO_DELAY = "save_individual_audio_delay"
