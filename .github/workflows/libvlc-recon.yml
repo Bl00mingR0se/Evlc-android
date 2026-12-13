@@ -299,6 +299,28 @@ jobs:
           cat "$out/versions.txt"
           ls -R "$out" | head -n 80
 
+      - name: Look inside the native library of version 1.0.5
+        run: |
+          set -u; set +e; set +o pipefail   # a look-around: one missing tool must not stop the rest
+          out="$RUNNER_TEMP/quickjs/v1.0.5"; mkdir -p "$out"
+          so="$RUNNER_TEMP/qj-1.0.5/x/jni/arm64-v8a/libquickjs.so"
+          if [ ! -f "$so" ]; then echo "no library to read" > "$out/native-strings.txt"; exit 0; fi
+          {
+            echo "# exported symbols of the arm64 library (nm -D, defined only)"
+            nm -D --defined-only "$so" 2>&1 | awk '{print $NF}' | sort -u | head -n 400
+          } > "$out/native-symbols.txt"
+          {
+            echo "# does the library hold the file and process helpers of the stand-alone QuickJS tool (std and os modules)?"
+            for w in popen readdir loadFile realpath execv waitpid fopen opendir js_std js_os os_ std_ "could not load module" "js_module_loader" "import.meta" "setTimeout" "JS_SetInterruptHandler" "interrupt" "Java_com_dokar"; do
+              n=$(strings -a -n 4 "$so" | grep -c -F -- "$w")
+              echo "$w: $n matching strings"
+            done
+            echo
+            echo "# the matching strings themselves (first 120)"
+            strings -a -n 4 "$so" | grep -E -i 'popen|readdir|loadfile|realpath|execv|waitpid|opendir|js_std|js_os|os_|std_|load module|module_loader|import\.meta|settimeout|interrupt|Java_com_dokar' | sort -u | head -n 120
+          } > "$out/native-strings.txt"
+          cat "$out/native-strings.txt" | head -n 60
+
       - name: Publish the answers on the branch quickjs-recon
         if: ${{ !cancelled() }}
         env:
