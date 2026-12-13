@@ -11,9 +11,23 @@ name: libvlc rebuild, look around (manual)
 #
 # STARTING IT: the push of a change to libvlc-build/recon-trigger.txt starts it (change the number in that file), or Actions >
 # "libvlc rebuild, look around (manual)" > Run workflow. It changes nothing but the branch libvlc-recon.
+#
+# A second, separate look-around lives in this file: the job "quickjs" reads the JavaScript library of the add-on engine
+# (io.github.dokar3:quickjs-kt, from Maven Central) and writes its class list, manifest and native libraries to the branch
+# quickjs-recon. It runs only from a manual start with the choice "quickjs" (the push of the trigger file runs the libvlc one).
+# It is in this file because pushes that touch only this file and libvlc-build/ do not start an APK build.
 
 on:
   workflow_dispatch:
+    inputs:
+      which:
+        description: 'Which look-around to run'
+        required: false
+        default: 'libvlc'
+        type: choice
+        options:
+          - libvlc
+          - quickjs
   push:
     branches: [master]
     paths:
@@ -41,6 +55,7 @@ env:
 jobs:
   recon:
     name: Look at what a libvlc rebuild needs
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.which != 'quickjs' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -219,4 +234,75 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
           CI_LOG_EXTRA_DIR: ${{ runner.temp }}/recon
+        run: bash .github/scripts/push-ci-log.sh finished
+
+  quickjs:
+    name: Look at the QuickJS library of the add-on engine
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.which == 'quickjs' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      CI_LOG_BRANCH: quickjs-recon
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Read the library
+        run: |
+          set -u; set +e; set +o pipefail   # a look-around: one missing file must not stop the rest
+          out="$RUNNER_TEMP/quickjs"; mkdir -p "$out"
+          java -version > "$out/java.txt" 2>&1 || true
+          base="https://repo1.maven.org/maven2/io/github/dokar3"
+          # the version list is only for orientation, a version that does not exist is skipped
+          for v in 1.0.1 1.0.2 1.0.3 1.0.4 1.0.5 1.0.6 1.0.10 1.0.16; do
+            o="$out/v$v"; mkdir -p "$o"
+            d="$RUNNER_TEMP/qj-$v"; rm -rf "$d"; mkdir -p "$d"
+            if ! curl -fsSL --retry 3 -o "$d/lib.aar" "$base/quickjs-kt-android/$v/quickjs-kt-android-$v.aar"; then
+              echo "v$v: no aar" | tee -a "$out/versions.txt"; rmdir "$o" 2>/dev/null || true; continue
+            fi
+            echo "v$v: aar $(stat -c %s "$d/lib.aar") bytes" | tee -a "$out/versions.txt"
+            curl -fsSL --retry 3 -o "$o/lib.module.json" "$base/quickjs-kt-android/$v/quickjs-kt-android-$v.module" || echo "no module file" > "$o/lib.module.json"
+            curl -fsSL --retry 3 -o "$o/lib.pom.xml" "$base/quickjs-kt-android/$v/quickjs-kt-android-$v.pom" || true
+            (cd "$d" && mkdir x && cd x && unzip -q ../lib.aar) || { echo "unzip failed" >> "$out/versions.txt"; continue; }
+            x="$d/x"
+            (cd "$x" && find . -type f -printf '%s %p\n' | sort -k2) > "$o/aar-files.txt"
+            cp "$x/AndroidManifest.xml" "$o/AndroidManifest.xml" 2>/dev/null || true
+            for f in proguard.txt consumer-rules.pro; do [ -f "$x/$f" ] && cp "$x/$f" "$o/$f"; done
+            cp "$x/R.txt" "$o/R.txt" 2>/dev/null || true
+            if [ -f "$x/classes.jar" ]; then
+              unzip -Z1 "$x/classes.jar" | grep -v '\$[0-9]' | grep '\.class$' | sort > "$o/classes.txt"
+              echo "classes: $(wc -l < "$o/classes.txt")" >> "$out/versions.txt"
+              javap -public -cp "$x/classes.jar" com.dokar.quickjs.QuickJs > "$o/api-QuickJs.txt" 2>&1 || true
+              javap -v -cp "$x/classes.jar" com.dokar.quickjs.QuickJs 2>/dev/null | grep -A14 'kotlin.Metadata' | head -n 20 > "$o/kotlin-metadata.txt" || true
+              : > "$o/api-all.txt"
+              sed 's/\.class$//; s#/#.#g' "$o/classes.txt" | grep '^com\.dokar\.quickjs' | head -n 150 | while read -r c; do
+                javap -public -cp "$x/classes.jar" "$c" >> "$o/api-all.txt" 2>&1 || true
+              done
+            fi
+            : > "$o/so.txt"
+            for so in "$x"/jni/*/*.so; do
+              [ -f "$so" ] || continue
+              {
+                echo "== ${so#$x/} ($(stat -c %s "$so") bytes)"
+                readelf -lW "$so" 2>/dev/null | grep -E 'LOAD' || true
+              } >> "$o/so.txt"
+            done
+          done
+          # the root module (what "implementation(io.github.dokar3:quickjs-kt:<v>)" resolves from)
+          curl -fsSL --retry 3 -o "$out/root-1.0.5.module.json" "$base/quickjs-kt/1.0.5/quickjs-kt-1.0.5.module" || echo "no root module file" > "$out/root-1.0.5.module.json"
+          cat "$out/versions.txt"
+          ls -R "$out" | head -n 80
+
+      - name: Publish the answers on the branch quickjs-recon
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          CI_LOG_EXTRA_DIR: ${{ runner.temp }}/quickjs
         run: bash .github/scripts/push-ci-log.sh finished
