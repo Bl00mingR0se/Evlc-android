@@ -1587,6 +1587,12 @@
     <string name="guide_search_hint">Search channels</string>
     <string name="guide_now_line">Now: %1$s (until %2$s)</string>
     <string name="guide_next_line">Next: %1$s (%2$s)</string>
+    <string name="guide_grid_no_info">No guide data</string>
+    <string name="guide_programme_watch">Watch now</string>
+    <string name="guide_programme_record">Record</string>
+    <string name="guide_programme_schedule">Schedule recording</string>
+    <string name="guide_programme_unschedule">Cancel recording</string>
+    <string name="guide_programme_no_description">No description for this programme</string>
     <string name="record_start">Record stream</string>
     <string name="record_stop">Stop recording</string>
     <string name="record_folder_title">Recordings folder</string>

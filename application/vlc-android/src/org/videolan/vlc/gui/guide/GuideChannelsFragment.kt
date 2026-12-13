@@ -10,13 +10,16 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -24,6 +27,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.MLServiceLocator
@@ -31,6 +35,7 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.vlc.R
 import org.videolan.vlc.database.MediaDatabase
 import org.videolan.vlc.gui.video.VideoPlayerActivity
+import org.videolan.vlc.guide.EpgGrid
 import org.videolan.vlc.guide.GuideChannel
 import org.videolan.vlc.guide.GuideData
 import org.videolan.vlc.guide.GuideLogos
@@ -48,6 +53,8 @@ import org.videolan.vlc.util.StreamTrust
  * The channels of a custom guide with what is on now and what comes next.
  * A tap plays the channel, a long press records it or one of its shows ([GuideRecordDialog]).
  * Pull down to download the guide again.
+ * In landscape a guide that has programmes is shown as a grid, as in a TV guide: the channels down the left and the hours
+ * across the top ([GuideGridAdapter]). In portrait, and for a guide without programmes, it is the list.
  * When the source of the guide is not encrypted or is on a private network, a banner says so (it does not block
  * anything) and the first play or recording of a channel asks to trust the source ([UntrustedSourceDialog]).
  * Hosted by [org.videolan.vlc.gui.SecondaryActivity].
@@ -66,6 +73,14 @@ class GuideChannelsFragment : Fragment() {
     private lateinit var refresh: SwipeRefreshLayout
     private lateinit var search: EditText
     private lateinit var groupSpinner: Spinner
+    private lateinit var listView: RecyclerView
+
+    // The landscape view of a guide that has programmes: a grid with the hours across the top. The portrait layout has none of these.
+    private var gridScroll: HorizontalScrollView? = null
+    private var gridRows: RecyclerView? = null
+    private var gridRuler: EpgRulerView? = null
+    private var gridNowLine: View? = null
+    private var gridAdapter: GuideGridAdapter? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
             inflater.inflate(R.layout.guide_channels_fragment, container, false)
@@ -81,10 +96,15 @@ class GuideChannelsFragment : Fragment() {
         adapter = ChannelAdapter(viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = adapter
+        listView = list
+        setUpGrid(view)
         // The marks on the channels that are being recorded or scheduled follow the recordings
-        BackgroundRecordings.running.observe(viewLifecycleOwner) { adapter.refreshMarkers() }
-        RecordingSchedule.scheduled(requireContext().applicationContext).observe(viewLifecycleOwner) { adapter.refreshMarkers() }
+        BackgroundRecordings.running.observe(viewLifecycleOwner) { refreshMarkers() }
+        RecordingSchedule.scheduled(requireContext().applicationContext).observe(viewLifecycleOwner) { refreshMarkers() }
         refresh.setOnRefreshListener { load(true) }
+        // The grid scrolls inside the pull to refresh: pulling only counts when the one that is shown is at its top
+        refresh.setOnChildScrollUpCallback { _, _ -> (if (gridShown()) gridRows else listView)?.canScrollVertically(-1) ?: false }
+        startClock()
         search.doAfterTextChanged { applyFilter() }
         groupSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -116,9 +136,13 @@ class GuideChannelsFragment : Fragment() {
                 currentGuide = guide
                 sourceRisks = withContext(Dispatchers.Default) { StreamSafety.risksOfList(guide.m3uUrl, loaded.channels.asSequence().map { it.url }) }
                 // The logos of the channels come from the playlist: those on a private network are only loaded when the guide itself is
-                adapter.allowPrivateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
+                val privateLogos = StreamSafety.isPrivateHost(StreamSafety.hostOf(guide.m3uUrl))
+                adapter.allowPrivateLogos = privateLogos
+                gridAdapter?.allowPrivateLogos = privateLogos
                 // and they are asked for with the same user agent and referrer as the playlist
-                adapter.logoHeaders = GuideRepository.headersFor(app, guide)
+                val logoHeaders = GuideRepository.headersFor(app, guide)
+                adapter.logoHeaders = logoHeaders
+                gridAdapter?.logoHeaders = logoHeaders
                 updateWarning()
                 data = loaded
                 showGroups(loaded)
@@ -158,7 +182,125 @@ class GuideChannelsFragment : Fragment() {
         val rows = current.channels.filter { channel ->
             (selected == null || channel.group == selected) && (query.isEmpty() || channel.name.contains(query, ignoreCase = true))
         }
-        adapter.submit(current, rows, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        if (gridScroll != null && current.hasProgrammes) {
+            // Landscape, and the guide has programmes: the grid
+            chooseView(true)
+            layoutGrid(gridAdapter?.submit(current, rows, now) ?: false)
+        } else {
+            chooseView(false)
+            adapter.submit(current, rows, now)
+        }
+    }
+
+    /** The grid or the list. The grid only exists in the landscape layout, and only has something to show for a guide with programmes. */
+    private fun chooseView(grid: Boolean) {
+        gridScroll?.visibility = if (grid) View.VISIBLE else View.GONE
+        listView.visibility = if (grid) View.GONE else View.VISIBLE
+    }
+
+    private fun gridShown() = gridScroll?.visibility == View.VISIBLE
+
+    /** Finds the views of the grid in the landscape layout (the portrait layout has none) and connects them */
+    private fun setUpGrid(view: View) {
+        val scroll = view.findViewById<HorizontalScrollView?>(R.id.guide_grid_scroll) ?: return
+        val rows = view.findViewById<RecyclerView>(R.id.guide_grid_rows)
+        val grid = GuideGridAdapter(requireContext(), viewLifecycleOwner.lifecycleScope, ::play, ::showRecordDialog, ::showProgramme)
+        rows.layoutManager = LinearLayoutManager(requireContext())
+        rows.adapter = grid
+        scroll.setOnScrollChangeListener { _, x, _, _, _ -> gridScrolled(x) }
+        gridScroll = scroll
+        gridRows = rows
+        gridAdapter = grid
+        gridRuler = view.findViewById<EpgRulerView>(R.id.guide_grid_ruler)
+        gridNowLine = view.findViewById<View>(R.id.guide_grid_now)
+    }
+
+    /**
+     * The rows and the ruler of the grid are as wide as the hours it covers, and the grid opens on the half hour that it
+     * is now. [newHours]: the guide was loaded again, so the grid has other hours than before.
+     */
+    private fun layoutGrid(newHours: Boolean) {
+        val scroll = gridScroll ?: return
+        val rows = gridRows ?: return
+        val ruler = gridRuler ?: return
+        val grid = gridAdapter ?: return
+        val width = grid.contentWidthPx
+        for (view in arrayOf<View>(rows, ruler)) {
+            val params = view.layoutParams
+            if (params.width != width) {
+                params.width = width
+                view.layoutParams = params
+            }
+        }
+        if (newHours) ruler.bind(grid.style, grid.window)
+        scroll.doOnLayout {
+            if (newHours) scroll.scrollTo((EpgGrid.offsetDp(grid.window, grid.window.opening) * grid.style.density).toInt(), 0)
+            gridScrolled(scroll.scrollX)
+        }
+    }
+
+    /** The grid was scrolled sideways: the rows and the ruler draw what is on screen, and the line of "now" moves with the hours */
+    private fun gridScrolled(x: Int) {
+        val scroll = gridScroll ?: return
+        val rows = gridRows ?: return
+        gridAdapter?.setShown(x, x + scroll.width, rows)
+        gridRuler?.scrolledTo(x)
+        updateNowLine(x, System.currentTimeMillis())
+    }
+
+    /** The line of the time that it is now: it is hidden when it is under the column of the channels or off the screen */
+    private fun updateNowLine(scrollX: Int, now: Long) {
+        val line = gridNowLine ?: return
+        val grid = gridAdapter ?: return
+        val x = grid.style.headerPx + EpgGrid.offsetDp(grid.window, now) * grid.style.density
+        line.translationX = x
+        val inside = x >= scrollX + grid.style.headerPx && x <= scrollX + (gridScroll?.width ?: 0)
+        val wanted = if (inside) View.VISIBLE else View.INVISIBLE
+        if (line.visibility != wanted) line.visibility = wanted
+    }
+
+    /** Every minute while the screen is shown: what is on, the bars and the line of "now" move on */
+    private fun startClock() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                onMinute(System.currentTimeMillis())
+                while (true) {
+                    delay(EpgGrid.untilNextMinute(System.currentTimeMillis()))
+                    onMinute(System.currentTimeMillis())
+                }
+            }
+        }
+    }
+
+    private fun onMinute(now: Long) {
+        val rows = gridRows
+        if (rows != null) gridAdapter?.tick(now, rows)
+        gridScroll?.let { updateNowLine(it.scrollX, now) }
+    }
+
+    /** The recordings changed: the marks of the channels follow */
+    private fun refreshMarkers() {
+        adapter.refreshMarkers()
+        gridAdapter?.refreshMarkers()
+    }
+
+    /** A tap on a show of the grid: what it is, and to watch it or record it */
+    private fun showProgramme(channel: GuideChannel, programme: Programme) {
+        val context = context ?: return
+        UntrustedSourceDialog.guard(context, sourceName(), channel.url) {
+            updateWarning()
+            GuideRecordDialog.showProgramme(context, channel, programme) { play(channel) }
+        }
+    }
+
+    override fun onDestroyView() {
+        gridScroll = null
+        gridRows = null
+        gridRuler = null
+        gridNowLine = null
+        gridAdapter = null
+        super.onDestroyView()
     }
 
     /** The source that "remember" is kept for: the host of the playlist of the guide */
@@ -290,25 +432,7 @@ private class ChannelAdapter(
         }
 
         /** "REC" when the channel is being recorded, "Scheduled" when a show of it is going to be */
-        private fun showMark(channel: GuideChannel) {
-            val context = itemView.context
-            when {
-                BackgroundRecordings.forUri(channel.url) != null -> {
-                    mark.text = context.getString(R.string.recording_indicator)
-                    val size = (14 * context.resources.displayMetrics.density).toInt()
-                    val dot = ContextCompat.getDrawable(context, R.drawable.ic_record)?.mutate()
-                    dot?.setBounds(0, 0, size, size)
-                    mark.setCompoundDrawablesRelative(dot, null, null, null)
-                    mark.visibility = View.VISIBLE
-                }
-                RecordingSchedule.isScheduled(context.applicationContext, channel.url) -> {
-                    mark.text = context.getString(R.string.guide_marker_scheduled)
-                    mark.setCompoundDrawablesRelative(null, null, null, null)
-                    mark.visibility = View.VISIBLE
-                }
-                else -> mark.visibility = View.GONE
-            }
-        }
+        private fun showMark(channel: GuideChannel) = GuideMarks.show(mark, channel)
 
         private fun time(context: android.content.Context, millis: Long) =
                 DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_TIME)

@@ -54,6 +54,41 @@ object GuideRecordDialog {
                 .show()
     }
 
+    /**
+     * What a tap on a show in the grid of the guide offers: its time and description, to watch the channel when the show
+     * is on ([watch] opens it), and to record the show, schedule it, or cancel that.
+     */
+    fun showProgramme(context: Context, channel: GuideChannel, show: Programme, watch: () -> Unit) {
+        val now = System.currentTimeMillis()
+        val airing = show.start <= now && now < show.stop
+        val range = context.getString(R.string.record_row_range, dayAndTime(context, show.start), time(context, show.stop))
+        val description = show.description?.trim()
+        val text = if (description.isNullOrEmpty()) context.getString(R.string.guide_programme_no_description) else description
+        val builder = AlertDialog.Builder(context)
+                .setTitle(show.title)
+                .setMessage(range + "\n\n" + text)
+                .setNegativeButton(R.string.close, null)
+        if (airing) builder.setPositiveButton(R.string.guide_programme_watch) { _, _ -> watch() }
+        if (show.stop > now) {
+            val recording = BackgroundRecordings.forUri(channel.url) != null
+            val scheduled = !airing && RecordingSchedule.find(context.applicationContext, channel.url, show.start) != null
+            val label = when {
+                airing && recording -> 0
+                airing -> R.string.guide_programme_record
+                scheduled -> R.string.guide_programme_unschedule
+                else -> R.string.guide_programme_schedule
+            }
+            if (label != 0) {
+                builder.setNeutralButton(label) { _, _ ->
+                    // Recording is only available once the user chose, in the settings, where the recordings go
+                    if (RecordingSetup.isDone(context)) showRow(context, channel, show, System.currentTimeMillis(), recording).onClick()
+                    else RecordingSetup.showRequired(context)
+                }
+            }
+        }
+        builder.show()
+    }
+
     /** The first row: stop the recording of the channel when there is one, otherwise record it until it is stopped. */
     private fun channelRow(context: Context, channel: GuideChannel, running: BackgroundRecordings.Recording?): Row {
         val app = context.applicationContext
