@@ -89,6 +89,14 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      * playback starts at 0:00. [PlayerEventHandler] looks at it again once the player says that it can seek.
      */
     @Volatile var resumeTarget = -1L
+
+    /**
+     * Counts what moves the playback: a seek, a media that is opened, a stop, a new player. A watch over a position that was
+     * asked for (the restart of "previous", the start time of a remote file) is only valid while the count stays the same, or it
+     * would undo what the user did in the meantime.
+     */
+    @Volatile var moveCount = 0
+        private set
     var seekable = false
     var pausable = false
     var previousMediaStats: IMedia.Stats? = null
@@ -144,6 +152,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     private var mediaplayerEventListener: MediaPlayerEventListener? = null
     internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
         mediaplayerEventListener = listener
+        moveCount++
         // A media is opened: whatever was idle is not anymore
         idleSnapshot = null
         freezeGuard.onPlaying()
@@ -172,6 +181,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     @MainThread
     fun restart() {
+        moveCount++
         val mp = mediaplayer
         val volume:Int? = if (!mp.isReleased) mp.volume else null
         mediaplayer = newMediaPlayer()
@@ -239,6 +249,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun setPosition(position: Float) {
+        moveCount++
         releaseIfLate()
         idleSnapshot?.let {
             // Without a length a position in percent means nothing
@@ -249,6 +260,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun setTime(time: Long, fast:Boolean = false) {
+        moveCount++
         releaseIfLate()
         idleSnapshot?.let {
             seekIdle(it, time)
@@ -256,6 +268,21 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         }
         if (seekable && mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.setTime(time, fast)
     }
+
+    /**
+     * Asks for the same position again, because the first seek did not take (the watch of "previous" that goes back to the
+     * start). It does not count as a move: the watch that asks for it is still the one that waits for the answer.
+     */
+    fun repeatSeek(time: Long) {
+        idleSnapshot?.let {
+            seekIdle(it, time)
+            return
+        }
+        if (seekable && mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.setTime(time, false)
+    }
+
+    /** The time at which the libvlc player really is, in milliseconds: -1 when it cannot be told (no media, a player that is released) */
+    fun getLiveTime(): Long = idleSnapshot?.timeMs ?: withPlayer(-1L) { if (it.hasMedia()) it.time else -1L }
 
     fun isPlaying() = playbackState == PlaybackStateCompat.STATE_PLAYING
 
@@ -597,6 +624,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     private fun setPlaybackStopped() {
+        moveCount++
         idleSnapshot = null
         freezeGuard.onStopped()
         playbackState = PlaybackStateCompat.STATE_STOPPED

@@ -250,10 +250,11 @@ class PlayerEventHandler(
         if (target <= 0L) return
         player.resumeTarget = -1L
         val index = playlistManager.currentIndex
+        val move = player.moveCount
         playlistManager.launch {
             delay(RESUME_CHECK_MS)
-            // The playback was stopped, or another media was opened, during the wait
-            if (playlistManager.currentIndex != index || !player.seekable) return@launch
+            // The playback was stopped, another media was opened, or the position was set (a restart, a seek) during the wait
+            if (playlistManager.currentIndex != index || !player.seekable || player.moveCount != move) return@launch
             if (player.getCurrentTime() < RESUME_NEAR_START_MS) {
                 Log.i(TAG, "The playback is at the start although it was left at $target ms: going there")
                 player.setTime(target, false)

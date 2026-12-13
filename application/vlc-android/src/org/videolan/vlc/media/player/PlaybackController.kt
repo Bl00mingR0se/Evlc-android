@@ -39,6 +39,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.FactoryManager
@@ -226,9 +227,50 @@ class PlaybackController(
     @MainThread
     private fun jumpToStart() {
         playlistManager.savedTime = 0L
-        player.setTime(0L)
+        val before = player.getCurrentTime()
+        // Through the service: it tells the media session, the notification and the widgets about the new position too
+        service.setTime(0L)
         // A player that was released only knows where the playback goes on from: that is kept on the disk as well
         if (player.idleSnapshot != null) playlistManager.savePosition()
+        confirmRestart(before)
+    }
+
+    /** The watch over the last restart to the start of the media, see [confirmRestart] */
+    private var restartWatch: Job? = null
+
+    /**
+     * The player is asked for 0 ms and does not answer. A seek that comes while the media that was just opened is not ready
+     * (the playback that goes on after an idle release opens the media again at the position where it was paused, with a start
+     * time) can be dropped: the song then plays on from where it was, and the next press already counts as a second one and goes
+     * to the previous song. So the position is looked at again after a short wait. A playback that is still past its first
+     * seconds is asked again, and when that does not take either, the media is opened again at 0 ms. Anything else that moves
+     * the playback in the meantime (another seek, another media, a stop) ends the watch: it is not its business anymore.
+     * Only for audio that plays or is paused: a video, and a playback with an A-B repeat, keep what they did.
+     *
+     * @param before the position of the playback when "previous" was pressed, in milliseconds
+     */
+    @MainThread
+    private fun confirmRestart(before: Long) {
+        restartWatch?.cancel()
+        restartWatch = null
+        if (before <= RESTART_DONE_MS || player.isVideoPlaying() || player.getVideoTracksCount() > 0 || playlistManager.abRepeat.value != null) return
+        val move = player.moveCount
+        val wasPlaying = player.isPlaying()
+        restartWatch = playlistManager.launch {
+            for (attempt in 1..RESTART_TRIES) {
+                delay(RESTART_CHECK_MS)
+                if (player.moveCount != move) return@launch
+                val now = player.getLiveTime()
+                // The time cannot be told, or the restart took
+                if (now < 0L || now <= RESTART_DONE_MS) return@launch
+                Log.w("VLC/PlaybackController", "The restart to 0 ms did not take: the playback is at $now ms (look $attempt of $RESTART_TRIES)")
+                if (attempt < RESTART_TRIES) {
+                    player.repeatSeek(0L)
+                } else if (wasPlaying && player.isPlaying()) {
+                    playIndex(playlistManager.currentIndex, forceResume = true, startTimeOverride = 0L, reopen = true)
+                }
+            }
+        }
     }
 
     @MainThread
@@ -455,3 +497,10 @@ class PlaybackController(
         player.setVideoTrackEnabled(enabled)
     }
 }
+
+/** A restart to the start of the media took when the playback is at most this far from it, in milliseconds */
+private const val RESTART_DONE_MS = 3_000L
+
+/** How long a restart is given to take before the position is looked at, in milliseconds, and how many looks there are at most */
+private const val RESTART_CHECK_MS = 600L
+private const val RESTART_TRIES = 3
