@@ -1,0 +1,14 @@
+# Order in which the patches are applied to VLC (git am), after the six patches of libvlcjni itself.
+# file <TAB> roadmap item <TAB> upstream VLC commit
+0001-preparser-hold-the-request-before-submitting-it.patch	crash	ee4c2d8e66a9
+0002-audio_output-apply-the-output-delay-first.patch	8	21bc9c4720a2
+0003-aout-account-for-drained-filter-samples.patch	8	8b56c47860cf
+0004-aout-fix-the-stream-delay-at-rate-not-1.patch	8	486fbfbe8352
+0005-audio_output-stop-resampling-on-flush.patch	8	ddfc5e96b8c8
+0006-audio_output-keep-clock_id-in-sync-on-seek.patch	7	95ca11a5bfa3
+0007-es_out-scale-preroll-clock-origin-by-the-rate.patch	8	77a5cc11b432
+0008-decoder-acknowledge-all-pause-requests.patch	7	7e78a995b1a5
+0009-decoder-do-not-drain-the-audio-output-again-before-a-flush.patch	7	94213560f8fc
+0010-android-release-the-native-window-when-closing-ASurfaceControl.patch	11	e31609fda86d
+0011-demux-ogg-report-48-kHz-as-the-Opus-sample-rate.patch	12	e94dce30f9c0
+0012-scaletempo-handle-a-NULL-block-from-the-resampler.patch	crash	881294383e44

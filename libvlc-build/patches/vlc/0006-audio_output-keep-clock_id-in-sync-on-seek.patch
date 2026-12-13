@@ -1,0 +1,41 @@
+From 95ca11a5bfa32ddadba6a1f2d9cf382bfdf69c45 Mon Sep 17 00:00:00 2001
+From: Alexandre Janniaux <ajanni@videolabs.io>
+Date: 2026-06-25T15:41:10Z
+Subject: [PATCH] audio_output: keep clock_id in sync on seek
+
+Since 1ed24f1195b490f7b9a8f3e35d9dc0ee0e72be43, stream_ClockConvert()
+only detects a changed clock_id when sync.played was already true, so
+the first frame after a flush (in particular, in the case of a seek)
+kept the stale clock_id. The second frame then detected a context change
+and triggered the discontinuity recovery, leading to silence right after
+a seek under clock-master=audio or monotonic.
+
+Record the new clock_id whenever it changes, and only trigger the
+recovery when we had already played on the previous context.
+
+It is not harmful as long as we use vlc_clock_main_SetFirstPcr and
+vlc_clock_main_Reset() since the contexts are reset then, but as soon as
+we switch to vlc_clock_Start(), we'll reproduce this problem with a seek
+that creates a new clock context.
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/95ca11a5bfa32ddadba6a1f2d9cf382bfdf69c45
+E-VLC: taken unchanged from VLC master for roadmap item 7. Silence right after a seek: the first frame kept a stale clock id and the second one triggered the discontinuity recovery.
+---
+diff --git a/src/audio_output/dec.c b/src/audio_output/dec.c
+index 2230761fa6..e50b38cacc 100644
+--- a/src/audio_output/dec.c
++++ b/src/audio_output/dec.c
+@@ -824,10 +824,11 @@ static vlc_tick_t stream_ClockConvert(vlc_aout_stream *stream,
+                                   stream->sync.rate, &clock_id);
+     vlc_clock_Unlock(stream->sync.clock);
+ 
+-    if (clock_id != stream->sync.clock_id && stream->sync.played)
++    if (clock_id != stream->sync.clock_id)
+     {
+         stream->sync.clock_id = clock_id;
+-        return VLC_TICK_INVALID;
++        if (stream->sync.played)
++            return VLC_TICK_INVALID;
+     }
+     return play_date;
+ }

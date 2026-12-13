@@ -1,0 +1,64 @@
+From 486fbfbe835217e463a2b8d94ad8fdad4f4e5b59 Mon Sep 17 00:00:00 2001
+From: Thomas Guillem <thomas@gllm.fr>
+Date: 2026-10-08T10:09:17Z
+Subject: [PATCH] aout: fix the stream delay at rate != 1
+
+At rate != 1, stream_GetDelay() mixed output samples, counted after the
+rate filter, with stream-time timestamps: at a constant rate, the delay
+was off by (1/rate - 1) times the output submitted since the last
+flush.
+
+Outputs without a drain callback (wasapi, coreaudio, avsamplebuffer,
+AudioTrack) wait for this delay at EOF: with adummy, playing 4 s of
+audio took 16.0 s at x0.5 and 1.6 s at x2, cutting the end (8.1 s and
+2.2 s now). With --clock-master=monotonic, the audio inserted silence
+every 100 ms at x2.5 and flushed its buffers every 5 s at x0.5.
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/486fbfbe835217e463a2b8d94ad8fdad4f4e5b59
+E-VLC: taken unchanged from VLC master for roadmap item 8. At a playback speed other than 1 the delay of the audio output was wrong (A/V sync and the end of the track at x0.5 or x2).
+---
+diff --git a/src/audio_output/dec.c b/src/audio_output/dec.c
+index afe107cb87..fd84ea4288 100644
+--- a/src/audio_output/dec.c
++++ b/src/audio_output/dec.c
+@@ -150,8 +150,7 @@ static int stream_GetDelay(vlc_aout_stream *stream, vlc_tick_t *delay)
+      * coefficient is 1.0 (audio at the same speed than the monotonic
+      * clock) since the calculation is done on a very small interval
+      * (generally less than 2 seconds). */
+-    vlc_tick_t play_date = (last_pts - audio_ts) / (double) stream->sync.rate
+-                         + system_ts;
++    vlc_tick_t play_date = last_pts - audio_ts + system_ts;
+     *delay = play_date - system_now;
+     return 0;
+ }
+@@ -773,6 +772,10 @@ void vlc_aout_stream_NotifyTiming(vlc_aout_stream *stream, vlc_tick_t system_ts,
+     vlc_tick_t rate_audio_ts = stream->timing.rate_audio_ts;
+     vlc_tick_t rate_system_ts = stream->timing.rate_system_ts;
+ 
++    /* audio_ts is the output position: at rate != 1, it advances with the
++     * output samples, like played_samples, not with the stream timestamps
++     * of the clock. */
++    vlc_tick_t clock_audio_ts = audio_ts;
+     if (rate_audio_ts != VLC_TICK_INVALID)
+     {
+         /* Drop timing updates that comes before the rate change */
+@@ -783,8 +786,8 @@ void vlc_aout_stream_NotifyTiming(vlc_aout_stream *stream, vlc_tick_t system_ts,
+         }
+ 
+         /* Fix the audio timestamp with the rate */
+-        audio_ts = rate_audio_ts + (system_ts - rate_system_ts)
+-                   * stream->timing.rate;
++        clock_audio_ts = rate_audio_ts + (system_ts - rate_system_ts)
++                         * stream->timing.rate;
+     }
+ 
+     stream->timing.system_ts = system_ts;
+@@ -792,7 +795,7 @@ void vlc_aout_stream_NotifyTiming(vlc_aout_stream *stream, vlc_tick_t system_ts,
+     vlc_clock_Lock(stream->sync.clock);
+     stream->timing.last_drift =
+         vlc_clock_Update(stream->sync.clock, system_ts,
+-                         audio_ts, stream->timing.rate);
++                         clock_audio_ts, stream->timing.rate);
+     vlc_clock_Unlock(stream->sync.clock);
+     vlc_mutex_unlock(&stream->timing.lock);
+ }

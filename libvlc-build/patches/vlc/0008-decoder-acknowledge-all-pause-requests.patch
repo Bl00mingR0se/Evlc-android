@@ -1,0 +1,57 @@
+From 7e78a995b1a55d240010acc0a73cc4db9c6345c3 Mon Sep 17 00:00:00 2001
+From: Thomas Guillem <thomas@gllm.fr>
+Date: 2026-07-07T04:48:26Z
+Subject: [PATCH] decoder: acknowledge all pause requests
+
+A pause and a resume requested in quick succession can cancel each other
+out before the decoder thread wakes up: the output ends up in the
+correct state but the last request is never acknowledged. Each pause
+request will now produce a pause event.
+
+Fixes #29960
+(test_src_player_pause hangs, ~2% of runs with 100 parallel instances)
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/7e78a995b1a55d240010acc0a73cc4db9c6345c3
+E-VLC: taken unchanged from VLC master for roadmap item 7. A quick pause and resume could leave the last request unacknowledged, which hangs the player (about 2 percent of runs in VideoLAN tests).
+---
+diff --git a/src/input/decoder.c b/src/input/decoder.c
+index 4792915f33..793c9edd40 100644
+--- a/src/input/decoder.c
++++ b/src/input/decoder.c
+@@ -225,7 +225,7 @@ struct vlc_input_decoder_t
+ #define PREROLL_FORCED VLC_TICK_MAX
+ 
+     /* Pause & Rate */
+-    vlc_tick_t pause_date;
++    vlc_tick_t pause_date, output_pause_date;
+     vlc_tick_t delay, output_delay;
+     float rate, output_rate;
+     int frames_countdown;
+@@ -2011,9 +2011,16 @@ static void *DecoderThread( void *p_data )
+             continue;
+         }
+ 
+-        if( p_owner->paused != p_owner->output_paused )
++        /* Also compare the request dates: a pause and a resume requested in
++         * quick succession can cancel each other out, but each request must
++         * still be acknowledged via decoder_Notify() */
++        if( p_owner->paused != p_owner->output_paused
++         || p_owner->pause_date != p_owner->output_pause_date )
+         {   /* Update playing/paused status of the output */
+-            Decoder_ChangeOutputPause( p_owner, p_owner->paused, p_owner->pause_date );
++            if( p_owner->paused != p_owner->output_paused )
++                Decoder_ChangeOutputPause( p_owner, p_owner->paused,
++                                           p_owner->pause_date );
++            p_owner->output_pause_date = p_owner->pause_date;
+             decoder_Notify(p_owner, on_output_paused, p_owner->paused,
+                            p_owner->pause_date);
+             if (unlikely(p_owner->paused && p_owner->cat == VIDEO_ES
+@@ -2182,7 +2189,7 @@ CreateDecoder( vlc_object_t *p_parent, const struct vlc_input_decoder_cfg *cfg )
+     p_owner->output_delay = p_owner->delay = 0;
+     p_owner->output_rate = p_owner->rate = 1.f;
+     p_owner->output_paused = p_owner->paused = false;
+-    p_owner->pause_date = VLC_TICK_INVALID;
++    p_owner->output_pause_date = p_owner->pause_date = VLC_TICK_INVALID;
+     p_owner->frames_countdown = 0;
+ 
+     p_owner->b_waiting = false;

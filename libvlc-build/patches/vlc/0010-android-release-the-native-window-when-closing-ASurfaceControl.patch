@@ -1,0 +1,22 @@
+From e31609fda86d2104716b03f6c43cf3c4306b8c4d Mon Sep 17 00:00:00 2001
+From: Nir Halay <nirhalay@gmail.com>
+Date: 2026-10-30T19:18:27Z
+Subject: [PATCH] android: release the native window when closing ASurfaceControl
+
+Release the window acquired by CreateSurfaceControl so the next display fetches the current Surface instead of reusing a stale one.
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/e31609fda86d2104716b03f6c43cf3c4306b8c4d
+E-VLC: taken unchanged from VLC master for roadmap item 11. The next video display reused a stale surface after the video output was closed and opened again (external display, surface changes).
+---
+diff --git a/modules/video_output/android/display.c b/modules/video_output/android/display.c
+index ca50379bd7..f8f64b6915 100644
+--- a/modules/video_output/android/display.c
++++ b/modules/video_output/android/display.c
+@@ -634,6 +634,7 @@ static void Close(vout_display_t *vd)
+         if (sys->asc.previous_picture != NULL)
+             picture_Release(sys->asc.previous_picture);
+         asc_api->ASurfaceControl.release(sys->asc.sc);
++        AWindowHandler_releaseANativeWindow(sys->awh, AWindow_Video);
+     }
+ 
+     if (sys->sub.window != NULL)

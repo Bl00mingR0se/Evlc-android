@@ -1,14 +1,13 @@
 name: libvlc rebuild, look around (manual)
 
 # The first step towards a libvlc that E-VLC builds itself (see libvlc-build/README.md). It builds nothing. It looks at what a
-# rebuild would need and writes the answers to the branch "libvlc-recon", where they can be read without the Actions web page:
+# rebuild needs and writes the answers to the branch "libvlc-recon", where they can be read without the Actions web page:
 #
-#   * which libvlcjni commit matches the libvlc 4.0.0-eap29 package of Maven Central (its Java sources are compared file by file
-#     with the sources jar of the package), and which build scripts that commit has;
-#   * the VLC commit the package was built from, the commit that last changed the contribs (the libraries VLC needs) and whether
-#     VideoLAN still publishes the finished contribs of that commit for arm64 and arm;
-#   * the size of the container image that VideoLAN builds its Android libvlc in;
-#   * what the published package holds (the libraries, the compiler that made them).
+#   * the VLC commit of the package, fetched from VideoLAN's mirror on GitHub, with the six patches of libvlcjni and then the
+#     E-VLC patch series (libvlc-build/patches/vlc/) applied one by one, to see which of them apply;
+#   * whether VideoLAN still publishes the finished contribs (the libraries VLC needs) of that commit;
+#   * the container image that VideoLAN builds its Android libvlc in: its size, the compiler (NDK) and the tools it holds;
+#   * what the published package holds (the libraries, the compiler that made them, whether it was built with assertions).
 #
 # STARTING IT: the push of a change to libvlc-build/recon-trigger.txt starts it (change the number in that file), or Actions >
 # "libvlc rebuild, look around (manual)" > Run workflow. It changes nothing but the branch libvlc-recon.
@@ -29,14 +28,13 @@ concurrency:
 
 env:
   LIBVLC_VERSION: "4.0.0-eap29"
-  # The VLC commit that libvlc.so of the package says it was built from (4.0.0-dev-37538-gc84ef1eda4)
+  # The VLC commit that libvlc.so of the package says it was built from (4.0.0-dev-37538-gc84ef1eda4), and the commit of
+  # libvlcjni whose buildsystem/get-vlc.sh pins exactly that VLC commit (found by the first look-around)
   VLC_BASE: c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+  LIBVLCJNI_COMMIT: a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
   VLC_MIRROR: https://github.com/videolan/vlc.git
   LIBVLCJNI_URL: https://code.videolan.org/videolan/libvlcjni.git
-  # The libvlcjni commit that compile.sh of the app pins for the VLC 4 line, and the one that VLC's own CI builds with at VLC_BASE
-  LIBVLCJNI_APP_HASH: a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
-  LIBVLCJNI_VLCCI_HASH: e0a8a3df7c15b0c54e7651e2ea1623ba5f64c7ea
-  # The container image that VLC's CI uses for Android at VLC_BASE (extras/ci/gitlab-ci.yml)
+  # The container image that VideoLAN's CI uses for Android (libvlcjni buildsystem/gitlab/.gitlab-ci.yml)
   ANDROID_IMAGE: registry.videolan.org/vlc-debian-android:20260611083443
   CI_LOG_BRANCH: libvlc-recon
 
@@ -44,7 +42,7 @@ jobs:
   recon:
     name: Look at what a libvlc rebuild needs
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     defaults:
       run:
@@ -65,155 +63,119 @@ jobs:
             df -h /
             docker --version || true
             git --version
-            python3 --version
-            curl --version | head -n 1
           } 2>&1 | tee "$out/machine.txt"
 
-      # libvlcjni is the glue between libvlc and Java (and the Gradle project that makes the .aar). VideoLAN's repository
-      # on GitHub does not exist, so the only place is code.videolan.org, which the runner can reach (the build of the app
-      # clones it too).
-      - name: libvlcjni, the two candidate commits
+      # The text files of libvlcjni that say how the package is built, as they are at the commit of the package. Only the ones
+      # that were not read in the first look-around: the patches that libvlcjni puts on VLC, the makefiles that link libvlc.so
+      # and libvlcjni.so, and the publication script of the AAR.
+      - name: libvlcjni, patches and makefiles
+        continue-on-error: true
         run: |
-          set -uo pipefail
+          set -u
           out="$RUNNER_TEMP/recon/libvlcjni"; mkdir -p "$out"
-          if ! git clone --quiet "$LIBVLCJNI_URL" "$RUNNER_TEMP/libvlcjni" 2> "$out/clone-error.txt"; then
-            echo "could not clone libvlcjni:"; cat "$out/clone-error.txt"; exit 0
-          fi
+          git clone --quiet "$LIBVLCJNI_URL" "$RUNNER_TEMP/libvlcjni" 2> "$out/clone-error.txt" || { cat "$out/clone-error.txt"; exit 1; }
           cd "$RUNNER_TEMP/libvlcjni"
-          git log -8 --format='%H %ad %s' --date=iso > "$out/newest-commits.txt"
-          git rev-list --count HEAD > "$out/commit-count.txt"
-          for h in "$LIBVLCJNI_APP_HASH" "$LIBVLCJNI_VLCCI_HASH"; do
-            d="$out/$h"; mkdir -p "$d"
-            if ! git cat-file -e "$h^{commit}" 2>/dev/null; then
-              echo "this commit is not in the repository" > "$d/commit.txt"; continue
-            fi
-            git log -1 --format='%H%n%ad%n%s' --date=iso "$h" > "$d/commit.txt"
-            git ls-tree -r --name-only "$h" > "$d/files.txt"
-            # The text files that say how it is built, as they are at that commit (nothing over 300 kB)
-            grep -E '^(buildsystem/|libvlc/jni/(Android|Application)\.mk$|libvlc/(build\.gradle|AndroidManifest\.xml|proguard)|build\.gradle|gradle\.properties|settings\.gradle|README|\.gitlab-ci\.yml)' "$d/files.txt" \
-              | while read -r f; do
-                  size="$(git cat-file -s "$h:$f" 2>/dev/null || echo 0)"
-                  [ "$size" -lt 300000 ] || continue
-                  mkdir -p "$d/tree/$(dirname "$f")"
-                  git show "$h:$f" > "$d/tree/$f" 2>/dev/null || true
-                done
-            grep -rn -E 'TESTED_HASH|VLC_HASH|VLC_TESTED|vlc.*\.git' "$d/tree/buildsystem" > "$d/vlc-pins.txt" 2>/dev/null || true
+          git checkout --quiet "$LIBVLCJNI_COMMIT"
+          git log -1 --format='%H %ad %s' --date=iso > "$out/commit.txt"
+          git ls-tree -r --name-only HEAD > "$out/files.txt"
+          for f in $(grep -E '^(libvlc/patches/|libvlc/jni/[A-Za-z_-]+\.mk$|libvlc/AndroidManifest\.xml$|publish\.gradle$|gradle/wrapper/gradle-wrapper\.properties$|libvlc/jni/Android|libvlc/jni/Application)' "$out/files.txt"); do
+            size="$(stat -c %s "$f")"; [ "$size" -lt 300000 ] || continue
+            mkdir -p "$out/tree/$(dirname "$f")"; cp "$f" "$out/tree/$f"
           done
-          ls -R "$out" | head -n 120
+          ls -R "$out/tree" | head -n 60
 
-      # The Java sources of the package against each candidate: the one with all files identical is the commit of the package.
-      - name: Which libvlcjni commit made the package
+      # The VLC source of the package: fetched as one commit from VideoLAN's mirror on GitHub (the same commit hashes as
+      # code.videolan.org). Then the patches of libvlcjni (what get-vlc.sh does) and the E-VLC series, one by one.
+      - name: VLC, the commit of the package and the patches
+        continue-on-error: true
         run: |
-          set -uo pipefail
-          out="$RUNNER_TEMP/recon/libvlcjni"; mkdir -p "$out"
-          mkdir -p "$RUNNER_TEMP/jar"; cd "$RUNNER_TEMP/jar"
-          url="https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$LIBVLC_VERSION/libvlc-all-$LIBVLC_VERSION-sources.jar"
-          ok=0
-          for i in 1 2 3 4 5; do
-            if curl -fsSL --retry 2 -o sources.jar "$url"; then ok=1; break; fi
-            sleep $((i * 15))
-          done
-          if [ "$ok" != 1 ]; then echo "sources jar not downloaded" | tee "$out/sources-compare.txt"; exit 0; fi
-          unzip -q -o sources.jar -d src
-          cd "$RUNNER_TEMP/libvlcjni" || { echo "no libvlcjni clone" | tee "$out/sources-compare.txt"; exit 0; }
-          python3 -I - "$RUNNER_TEMP/jar/src" "$LIBVLCJNI_APP_HASH" "$LIBVLCJNI_VLCCI_HASH" <<'EOF' | tee "$out/sources-compare.txt"
-          import subprocess, sys
-          from pathlib import Path
-          src = Path(sys.argv[1])
-          wanted = sorted(p.relative_to(src).as_posix() for p in src.rglob("*.java"))
-          print("java files in the sources jar of the package:", len(wanted))
-          for h in sys.argv[2:]:
-              names = subprocess.run(["git", "ls-tree", "-r", "--name-only", h], capture_output=True, text=True).stdout.split("\n")
-              same = diff = missing = 0
-              odd = []
-              for rel in wanted:
-                  cands = [n for n in names if n.endswith("/" + rel) or n == rel]
-                  if not cands:
-                      missing += 1; odd.append("missing: " + rel); continue
-                  blob = subprocess.run(["git", "show", h + ":" + cands[0]], capture_output=True).stdout
-                  if blob == (src / rel).read_bytes():
-                      same += 1
-                  else:
-                      diff += 1; odd.append("differs: " + rel)
-              print()
-              print("libvlcjni", h[:10], ": identical", same, "| different", diff, "| not found", missing)
-              for line in odd[:25]:
-                  print("   ", line)
-          EOF
-
-      # The VLC source: history only (no files), so the commit that last changed the contribs can be asked for.
-      - name: VLC, the commit of the package and its contribs
-        run: |
-          set -uo pipefail
+          set -u
           out="$RUNNER_TEMP/recon/vlc"; mkdir -p "$out"
-          if ! git clone --quiet --filter=blob:none --no-checkout "$VLC_MIRROR" "$RUNNER_TEMP/vlc" 2> "$out/clone-error.txt"; then
-            echo "could not clone VLC:"; cat "$out/clone-error.txt"; exit 0
-          fi
-          cd "$RUNNER_TEMP/vlc"
-          git log -1 --format='%H %ad %s' --date=iso "$VLC_BASE" > "$out/base.txt" 2>&1 || true
-          git describe --tags --long "$VLC_BASE" > "$out/base-describe.txt" 2>&1 || true
-          git rev-list --count "$VLC_BASE" > "$out/base-count.txt" 2>&1 || true
-          git log -1 --format='%H %ad %s' --date=iso 785dd557a5 > "$out/second-version-string-commit.txt" 2>&1 || true
-          # exactly what extras/ci/get-contrib-sha.sh does for the Android jobs
-          git rev-list -1 "$VLC_BASE" -- extras/tools contrib extras/ci > "$out/contrib-sha.txt" 2>&1 || true
-          sha="$(tr -d '[:space:]' < "$out/contrib-sha.txt")"
-          echo "contrib sha: $sha"
-          git log -1 --format='%H %ad %s' --date=iso "$sha" >> "$out/contrib-sha-commit.txt" 2>&1 || true
-          # the build files of the base commit that matter (text, small)
-          mkdir -p "$out/base-files"
-          for f in extras/ci/gitlab-ci.yml extras/ci/get-contrib-sha.sh extras/ci/check-url.sh; do
-            mkdir -p "$out/base-files/$(dirname "$f")"
-            git show "$VLC_BASE:$f" > "$out/base-files/$f" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/vlc" && cd "$RUNNER_TEMP/vlc"
+          git init -q .
+          git remote add origin "$VLC_MIRROR"
+          start=$(date +%s)
+          git fetch --depth 1 origin "$VLC_BASE" > "$out/fetch.txt" 2>&1 || { echo "fetch of the commit failed"; cat "$out/fetch.txt"; exit 1; }
+          echo "fetch took $(( $(date +%s) - start )) s" | tee -a "$out/fetch.txt"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %ad %s' --date=iso > "$out/base.txt"
+          du -sm . | tee "$out/size-mb.txt"
+          git config user.name "E-VLC build"; git config user.email "noreply@example.invalid"
+          : > "$out/patch-series.txt"
+          echo "== libvlcjni patches (git am --message-id, as get-vlc.sh does)" | tee -a "$out/patch-series.txt"
+          for p in "$RUNNER_TEMP"/libvlcjni/libvlc/patches/*.patch; do
+            if git am --message-id "$p" > "$out/am.log" 2>&1; then
+              echo "OK    $(basename "$p")" | tee -a "$out/patch-series.txt"
+            else
+              echo "FAIL  $(basename "$p")" | tee -a "$out/patch-series.txt"; sed 's/^/        /' "$out/am.log" | head -n 12 | tee -a "$out/patch-series.txt"
+              git am --abort > /dev/null 2>&1 || true
+            fi
           done
-          cat "$out"/*.txt
+          git log --oneline -n 8 | tee "$out/log-after-libvlcjni.txt"
+          echo "== E-VLC patch series" | tee -a "$out/patch-series.txt"
+          for p in "$GITHUB_WORKSPACE"/libvlc-build/patches/vlc/*.patch; do
+            if git am "$p" > "$out/am.log" 2>&1; then
+              echo "OK    $(basename "$p")" | tee -a "$out/patch-series.txt"
+            else
+              echo "FAIL  $(basename "$p")" | tee -a "$out/patch-series.txt"; sed 's/^/        /' "$out/am.log" | head -n 14 | tee -a "$out/patch-series.txt"
+              git am --abort > /dev/null 2>&1 || true
+            fi
+          done
+          git log --oneline -n 24 | tee "$out/log-final.txt"
+          git diff --stat "$VLC_BASE" HEAD | tail -n 20 | tee "$out/diffstat.txt"
 
       # Whether the contribs that VideoLAN builds for that commit are still on its server (HTTP status and size). Without
       # them a rebuild has to make every library again, which takes much longer.
       - name: Are the finished contribs still published
+        continue-on-error: true
         run: |
-          set -uo pipefail
+          set -u
           out="$RUNNER_TEMP/recon/contribs"; mkdir -p "$out"
-          sha="$(tr -d '[:space:]' < "$RUNNER_TEMP/recon/vlc/contrib-sha.txt" 2>/dev/null || true)"
-          echo "contrib sha: ${sha:-unknown}"
-          {
-            for pair in android-arm64:aarch64-linux-android android-arm:arm-linux-androideabi; do
-              job="${pair%%:*}"; triplet="${pair##*:}"
-              for ext in tar.bz2 tar.zst tar.xz; do
-                url="https://artifacts.videolan.org/vlc/$job/vlc-contrib-$triplet-$sha.$ext"
-                res="$(curl -s -o /dev/null -L -I -m 40 -w 'status=%{http_code} size=%header{content-length}' "$url" 2>&1 || true)"
-                echo "$res  $url"
-              done
-            done
-            echo
-            echo "--- the folders of the server (first lines of the pages, if they list files)"
-            for job in android-arm64 android-arm; do
-              echo "== https://artifacts.videolan.org/vlc/$job/"
-              curl -s -L -m 40 "https://artifacts.videolan.org/vlc/$job/" 2>&1 | sed 's/<[^>]*>/ /g' | tr -s ' \n' | head -n 25
-            done
-          } 2>&1 | tee "$out/contribs.txt"
+          for pair in android-arm64:aarch64-linux-android android-arm:arm-linux-androideabi android-x86_64:x86_64-linux-android android-x86:i686-linux-android; do
+            job="${pair%%:*}"; triplet="${pair##*:}"
+            url="https://artifacts.videolan.org/vlc/$job/vlc-contrib-$triplet-$VLC_BASE.tar.bz2"
+            echo "$(curl -s -o /dev/null -L -I -m 40 -w 'status=%{http_code} size=%header{content-length}' "$url" || true)  $url" | tee -a "$out/contribs.txt"
+          done
 
       - name: The container image of VLC's Android build
+        continue-on-error: true
         run: |
-          set -uo pipefail
+          set -u
           out="$RUNNER_TEMP/recon/image"; mkdir -p "$out"
-          docker manifest inspect "$ANDROID_IMAGE" > "$out/manifest.json" 2> "$out/manifest-error.txt" || true
-          python3 -I - "$out/manifest.json" <<'EOF' | tee "$out/image-size.txt"
-          import json, sys
-          try:
-              m = json.load(open(sys.argv[1]))
-          except Exception as e:
-              print("no manifest:", e); sys.exit(0)
-          if "manifests" in m:
-              print("manifest list:", [(x.get("platform", {}).get("architecture"), x.get("digest", "")[:19]) for x in m["manifests"]])
-          layers = m.get("layers", [])
-          total = sum(l.get("size", 0) for l in layers)
-          print("layers:", len(layers), "| compressed size: %.2f GB" % (total / 1e9))
-          EOF
+          df -h / | tee "$out/disk-before.txt"
+          start=$(date +%s)
+          docker pull --platform linux/amd64 "$ANDROID_IMAGE" > "$out/pull.txt" 2>&1 || { tail -n 20 "$out/pull.txt"; exit 1; }
+          echo "pull took $(( $(date +%s) - start )) s" | tee "$out/pull-time.txt"
+          docker image inspect "$ANDROID_IMAGE" --format 'size={{.Size}} os={{.Os}} arch={{.Architecture}} user={{.Config.User}} workdir={{.Config.WorkingDir}} entrypoint={{.Config.Entrypoint}} cmd={{.Config.Cmd}}' | tee "$out/inspect.txt"
+          docker image inspect "$ANDROID_IMAGE" --format '{{range .Config.Env}}{{println .}}{{end}}' > "$out/image-env.txt"
+          docker history --no-trunc --format '{{.Size}}  {{.CreatedBy}}' "$ANDROID_IMAGE" | cut -c1-260 > "$out/history.txt" || true
+          df -h / | tee "$out/disk-after.txt"
+          cat > "$RUNNER_TEMP/probe.sh" <<'PROBE'
+          echo "--- who and where"; id; uname -m; echo "HOME=$HOME"; pwd
+          echo "--- os"; head -n 3 /etc/os-release
+          echo "--- environment"; env | grep -iE 'ANDROID|NDK|SDK|JAVA|GRADLE|CARGO|RUST|MAKEFLAGS' | sort
+          echo "--- ndk"
+          for d in "${ANDROID_NDK:-}" "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}"; do
+            [ -n "$d" ] && [ -f "$d/source.properties" ] && { echo "$d"; cat "$d/source.properties"; break; }
+          done
+          echo "--- top folders"; ls -d /opt/* /sdk* /usr/local/* 2>/dev/null | head -n 40
+          echo "--- tools"
+          for t in clang gcc make cmake ninja meson autoconf automake libtool pkg-config autopoint gettext python3 java gradle git curl wget bzip2 zstd xz yasm nasm ragel protoc cargo rustc flex bison lua perl m4 patch unzip zip sudo; do
+            printf '%s: ' "$t"; command -v "$t" || echo MISSING
+          done
+          echo "--- versions"
+          for c in "gcc --version" "cmake --version" "meson --version" "ninja --version" "autoconf --version" "automake --version" "python3 --version" "java -version" "git --version"; do
+            echo "\$ $c"; $c 2>&1 | head -n 2
+          done
+          echo "--- disk"; df -h / /tmp 2>/dev/null
+          PROBE
+          docker run --rm --platform linux/amd64 -v "$RUNNER_TEMP/probe.sh:/probe.sh:ro" "$ANDROID_IMAGE" bash /probe.sh 2>&1 | tee "$out/probe.txt"
 
-      # The package itself: the libraries, and which compiler made them (the container image has to carry the same one).
+      # The package itself: the libraries, which compiler made them, whether assertions are compiled in.
       - name: The published package
+        continue-on-error: true
         run: |
-          set -uo pipefail
+          set -u
           out="$RUNNER_TEMP/recon/package"; mkdir -p "$out"
           mkdir -p "$RUNNER_TEMP/aar"; cd "$RUNNER_TEMP/aar"
           url="https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$LIBVLC_VERSION/libvlc-all-$LIBVLC_VERSION.aar"
@@ -222,29 +184,34 @@ jobs:
             if curl -fsSL --retry 2 -o libvlc.aar "$url"; then ok=1; break; fi
             sleep $((i * 15))
           done
-          if [ "$ok" != 1 ]; then echo "package not downloaded" | tee "$out/package.txt"; exit 0; fi
+          [ "$ok" = 1 ] || { echo "package not downloaded" | tee "$out/package.txt"; exit 1; }
           sha256sum libvlc.aar > "$out/aar-sha256.txt"
           unzip -l libvlc.aar > "$out/aar-files.txt"
-          unzip -q -o libvlc.aar 'jni/*' 'AndroidManifest.xml' 'proguard.txt' -d x 2>/dev/null || true
+          unzip -q -o libvlc.aar -d x
           for abi in arm64-v8a armeabi-v7a; do
-            so="x/jni/$abi/libvlc.so"
-            [ -f "$so" ] || continue
-            {
-              echo "== $abi libvlc.so ($(stat -c %s "$so") bytes)"
-              readelf -n "$so" 2>/dev/null | grep -i "build id" || true
-              echo "-- comment section (compilers)"
-              readelf -p .comment "$so" 2>/dev/null | head -n 12 || true
-              echo "-- dynamic section"
-              readelf -d "$so" 2>/dev/null | grep -E 'NEEDED|SONAME|RUNPATH|RPATH' || true
-              echo "-- exported symbols: $(nm -D --defined-only "$so" 2>/dev/null | wc -l)"
-              echo "-- version strings"
-              strings -a "$so" | grep -E '^4\.0\.0-dev|^VLC version' | sort -u | head -n 8 || true
-            } >> "$out/libvlc-so.txt" 2>&1
+            for lib in libvlc.so libvlcjni.so; do
+              so="x/jni/$abi/$lib"
+              [ -f "$so" ] || continue
+              {
+                echo "== $abi $lib ($(stat -c %s "$so") bytes)"
+                readelf -n "$so" 2>/dev/null | grep -i "build id" || true
+                echo "-- comment section (compilers)"
+                readelf -p .comment "$so" 2>/dev/null | head -n 12 || true
+                echo "-- load segments (alignment)"
+                readelf -lW "$so" 2>/dev/null | grep -E 'LOAD' || true
+                echo "-- needed"
+                readelf -d "$so" 2>/dev/null | grep -E 'NEEDED|SONAME' || true
+                echo "-- section names with debug or symtab"
+                readelf -SW "$so" 2>/dev/null | grep -E 'debug|symtab' | head -n 6 || true
+                echo "-- strings: assertion messages: $(strings -a "$so" | grep -ci 'assertion' || true); version strings:"
+                strings -a "$so" | grep -E '^4\.0\.0-dev|^VLC version' | sort -u | head -n 6 || true
+              } >> "$out/libs.txt" 2>&1
+            done
           done
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
             ls -l "x/jni/$abi" 2>/dev/null | sed "s/^/$abi: /" >> "$out/jni-files.txt"
           done
-          cat "$out/libvlc-so.txt" "$out/jni-files.txt" | head -n 80
+          cat "$out/libs.txt" "$out/jni-files.txt" | head -n 120
 
       - name: Publish the answers on the branch libvlc-recon
         if: ${{ !cancelled() }}

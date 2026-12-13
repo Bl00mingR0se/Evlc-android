@@ -1,0 +1,22 @@
+From 8b56c47860cf9b47895b23b3a6cc3fd44c27330c Mon Sep 17 00:00:00 2001
+From: Thomas Guillem <thomas@gllm.fr>
+Date: 2026-07-20T12:24:01Z
+Subject: [PATCH] aout: account for drained filter samples
+
+Also take into account drained samples from stream_GetDelay().
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/8b56c47860cf9b47895b23b3a6cc3fd44c27330c
+E-VLC: taken unchanged from VLC master for roadmap item 8. Counts the samples that the filters give back at the end of the stream, so the delay of the output stays right (A/V sync).
+---
+diff --git a/src/audio_output/dec.c b/src/audio_output/dec.c
+index 44f38134ab..afe107cb87 100644
+--- a/src/audio_output/dec.c
++++ b/src/audio_output/dec.c
+@@ -1049,6 +1049,7 @@ void vlc_aout_stream_Drain(vlc_aout_stream *stream)
+         if (block)
+         {
+             assert (block->i_pts != VLC_TICK_INVALID);
++            stream->timing.played_samples += block->i_nb_samples;
+             aout->play(aout, block, vlc_tick_now());
+         }
+     }

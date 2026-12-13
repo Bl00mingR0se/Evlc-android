@@ -1,0 +1,24 @@
+From 881294383e44bbd8af5c52957a44024aa17235ec Mon Sep 17 00:00:00 2001
+From: Pierre Bogdanovscky <pierrebog@gmail.com>
+Date: 2026-11-02T20:08:14Z
+Subject: [PATCH] scaletempo: handle a NULL block from the resampler
+
+Work item : #30206
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/881294383e44bbd8af5c52957a44024aa17235ec
+E-VLC: taken unchanged from VLC master for roadmap item crash. The resampler can keep all the frames of a block for now; the pitch variant of scaletempo then used a null block.
+---
+diff --git a/modules/audio_filter/scaletempo.c b/modules/audio_filter/scaletempo.c
+index dcfb137ebe..fbdcc3bbad 100644
+--- a/modules/audio_filter/scaletempo.c
++++ b/modules/audio_filter/scaletempo.c
+@@ -614,6 +614,9 @@ static block_t *DoPitchWork( filter_t * p_filter, block_t * p_in_buf )
+ 
+     /* Change rate, thus changing pitch */
+     p_in_buf = p->resampler->ops->filter_audio( p->resampler, p_in_buf );
++    /* The resampler may keep all the frames for now */
++    if( p_in_buf == NULL )
++        return NULL;
+ 
+     /* Change tempo while preserving shifted pitch */
+     return DoWork( p_filter, p_in_buf );

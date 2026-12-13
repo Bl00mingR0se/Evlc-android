@@ -1,0 +1,37 @@
+From ddfc5e96b8c866d441d6f72e9dfca5cd5962c63a Mon Sep 17 00:00:00 2001
+From: Alexandre Janniaux <ajanni@videolabs.io>
+Date: 2026-10-13T11:12:41Z
+Subject: [PATCH] audio_output: stop resampling on flush
+
+Even after stream_Reset(), the resampling state was not reset and thus
+was kept after a flush: stream_Reset() flushed the filters but didn't
+reset the resampling rate and up/down direction, so the resampling
+started before a seek kept being applied to the audio played after it,
+even though its drift no longer had anything to do with the new
+data/clock time. The drift of the new timeline was then only corrected
+once the old resampling had run its course, which is particularily
+audible when using ugly resampler(s).
+
+Reset the resampling rate and type when resetting the stream, so the
+drift after a flush is recomputed and corrected from scratch. After this
+commit, the resampling properly and audibly stops right after the seek.
+
+Upstream-commit: https://code.videolan.org/videolan/vlc/-/commit/ddfc5e96b8c866d441d6f72e9dfca5cd5962c63a
+E-VLC: taken unchanged from VLC master for roadmap item 8. After a seek the resampling of the old timeline kept being applied to the new one (A/V sync).
+---
+diff --git a/src/audio_output/dec.c b/src/audio_output/dec.c
+index fd84ea4288..31cd81110a 100644
+--- a/src/audio_output/dec.c
++++ b/src/audio_output/dec.c
+@@ -287,7 +287,11 @@ static void stream_Reset(vlc_aout_stream *stream)
+         vlc_audio_meter_Flush(&owner->meter);
+ 
+         if (stream->filters)
++        {
+             aout_FiltersFlush (stream->filters);
++            aout_FiltersAdjustResampling (stream->filters, 0);
++        }
++        stream->sync.resamp_type = AOUT_RESAMPLING_NONE;
+ 
+         vlc_clock_Lock(stream->sync.clock);
+         vlc_clock_Reset(stream->sync.clock);
