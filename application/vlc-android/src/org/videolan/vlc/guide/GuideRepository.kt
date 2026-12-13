@@ -109,6 +109,20 @@ object GuideRepository {
         return File(dir, "$guideId.$extension")
     }
 
+    /**
+     * What is on now and what comes next on the channel with this address, for the guides that were opened since the app
+     * started (they are kept in memory). The player uses it for the strip of its overlay.
+     * @return null when none of those guides has a channel with this address
+     */
+    fun nowAndNextForUrl(url: String, now: Long): Pair<Programme?, Programme?>? {
+        val guides = synchronized(memory) { memory.values.map { it.data } }
+        for (guide in guides) {
+            val channel = guide.channels.firstOrNull { it.url == url } ?: continue
+            return guide.nowAndNext(channel, now)
+        }
+        return null
+    }
+
     /** Forgets what was downloaded and read for a guide: the next [load] starts from scratch. */
     fun forget(context: Context, guideId: Long) {
         synchronized(memory) { memory.remove(guideId) }

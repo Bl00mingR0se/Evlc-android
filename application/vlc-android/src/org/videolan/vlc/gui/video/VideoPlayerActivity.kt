@@ -336,6 +336,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     val overlayDelegate: VideoPlayerOverlayDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerOverlayDelegate(this@VideoPlayerActivity) }
     /** E-VLC: the chapter ticks of the seek bar and the skip intro / skip credits button */
     val chapterSkipDelegate: ChapterSkipDelegate by lazy(LazyThreadSafetyMode.NONE) { ChapterSkipDelegate(this@VideoPlayerActivity) }
+    /** E-VLC: what is on now and what is next, in the overlay, for a channel that was started from the guide */
+    val guideInfoDelegate: GuideInfoDelegate by lazy(LazyThreadSafetyMode.NONE) { GuideInfoDelegate(this@VideoPlayerActivity) }
     val resizeDelegate: VideoPlayerResizeDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerResizeDelegate(this@VideoPlayerActivity) }
     val orientationDelegate: VideoPlayerOrientationDelegate by lazy(LazyThreadSafetyMode.NONE) { VideoPlayerOrientationDelegate(this@VideoPlayerActivity) }
     private val playerKeyListenerDelegate: PlayerKeyListenerDelegate by lazy(LazyThreadSafetyMode.NONE) { PlayerKeyListenerDelegate(this@VideoPlayerActivity) }
@@ -1083,6 +1085,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         }
         optionsDelegate = null
         chapterSkipDelegate.release()
+        guideInfoDelegate.release()
         overlayDelegate.onDestroy()
 
         // Dismiss the presentation when the activity is not visible.
@@ -1802,6 +1805,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         val mw = service?.currentMediaWrapper ?: return
         isPlaying = true
         chapterSkipDelegate.reload()
+        guideInfoDelegate.update()
         overlayDelegate.hasPlaylist = service?.hasPlaylist() == true
         setPlaybackParameters()
         stopLoading()
@@ -2683,6 +2687,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             }
             service.addCallback(this)
             chapterSkipDelegate.attach(service)
+            guideInfoDelegate.start()
             service.playlistManager.waitForConfirmation.observe(this, resumeDialogObserver)
             service.atmosRoute.observe(this, atmosRouteObserver)
             PlaylistManager.linkedMedia.observe(this, linkedMediaObserver)
@@ -2690,6 +2695,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         } else if (this.service != null) {
             this.service?.removeCallback(this)
             chapterSkipDelegate.detach()
+            guideInfoDelegate.stop()
             this.service?.playlistManager?.waitForConfirmation?.removeObserver(resumeDialogObserver)
             this.service?.atmosRoute?.removeObserver(atmosRouteObserver)
             PlaylistManager.linkedMedia.removeObserver(linkedMediaObserver)

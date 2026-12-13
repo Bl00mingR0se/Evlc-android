@@ -557,6 +557,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             vscRight?.let {
                 it.setVisible()
                 hudRightBinding = DataBindingUtil.bind(player.findViewById(R.id.hud_right_overlay)) ?: return
+                player.guideInfoDelegate.attachViews(hudRightBinding.playerOverlayGuideBox, hudRightBinding.playerOverlayGuideText, hudRightBinding.playerOverlayGuideProgress)
                 if (!player.isBenchmark && player.enableCloneMode && !player.settings.contains(KEY_ENABLE_CLONE_MODE)) {
                     UiTools.snackerConfirm(player, player.getString(R.string.video_save_clone_mode)) { player.settings.putSingle(KEY_ENABLE_CLONE_MODE, true) }
                 }
