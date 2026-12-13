@@ -349,6 +349,14 @@ jobs:
           } > "$out/inline-functions.txt" 2>&1
           echo "inline functions found: $(wc -l < "$out/inline-functions.txt")"
           head -n 60 "$out/inline-functions.txt"
+          # the names of the inlined functions inside the functions that the add-on code calls: a method that carries its own name is inline itself
+          {
+            for c in com.dokar.quickjs.binding.Bindings_dslKt com.dokar.quickjs.QuickJs com.dokar.quickjs.QuickJs\$Companion; do
+              echo "## $c"
+              javap -p -c -l -cp "$cls" "$c" 2>/dev/null | grep -E '^  [a-zA-Z].*\(.*\)|\$i\$f\$' | sed 's/^ *//' | cut -c1-200
+            done
+          } > "$out/inline-names.txt" 2>&1
+          grep -c 'i\$f\$' "$out/inline-names.txt"
 
       - name: Publish the answers on the branch quickjs-recon
         if: ${{ !cancelled() }}
