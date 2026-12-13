@@ -1,0 +1,31 @@
+### libvlcjni a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
+### VLC c84ef1eda4f14f8b57a5b266b51c843cf51ed28b (pinned by libvlcjni)
+### the six patches of libvlcjni
+  0001-compat-Workaround-sendmsg-bug-on-android.patch
+  0002-network-tls-Handle-errors-from-older-kernels.patch
+  0003-access_output-file-Add-error-dialog-for-write-open.patch
+  0004-input-es_out-set-video-exclusive.patch
+  0005-stream_ReadLine-increase-line-length-limit.patch
+  0006-input-display-discoverer-preparsers-logs.patch
+variant:            plain
+libvlcjni:          a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21  (Bump vlc 4 version)
+VLC base commit:    c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+VLC head:           f9c1f99353e82a26bea51c8c47a9516f5587411a
+VLC head (short):   f9c1f99353
+VLC describe:       4.0.0-dev-37544-gf9c1f99353
+contrib commit:     c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+commits on top:     6
+  f9c1f99353 Thomas Guillem: input: display discoverer/preparsers logs
+  83a34985e0 Pierre Ynard: stream_ReadLine: increase line length limit
+  e04c62040b Thomas Guillem: input: es_out: set video exclusive
+  3e2b8b4199 Soomin Lee: access_output: file: Add error dialog for write/open
+  97f1a47415 Hugo Beauzée-Luyssen: network: tls: Handle errors from older kernels
+  859318df73 Hugo Beauzée-Luyssen: compat: Workaround sendmsg bug on android
+files changed against the base:
+   modules/access_output/file.c |  8 ++++++++
+   src/input/es_out.c           |  2 +-
+   src/input/input.c            |  1 -
+   src/input/stream.c           |  2 +-
+   src/network/stream.c         |  5 ++++-
+   src/posix/filesystem.c       | 16 +++++++++++++++-
+   6 files changed, 29 insertions(+), 5 deletions(-)
