@@ -252,9 +252,9 @@ jobs:
           hand_over EVLC_GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" evlcGoogleClientSecret
           hand_over EVLC_MS_CLIENT_ID "$MICROSOFT_CLIENT_ID" evlcMicrosoftClientId
 
-      # E-VLC is built with its own rebuilt libvlc: the package of the release "libvlc-rebuilt-4.0.0-eap29" of this repository,
-      # made from the sources of VLC and libvlcjni (see libvlc-build/ and the repository Evlc-libvlc) with the fix of the
-      # preparser race and the fixes of the audio output, the clock and the decoder that VideoLAN's published package lacks.
+      # E-VLC is built with its own rebuilt libvlc: the package of the release "libvlc-rebuilt-4.0.0-eap29" of the repository
+      # Evlc-libvlc (public), made there from the sources of VLC and libvlcjni with the fix of the preparser race and the fixes
+      # of the audio output, the clock and the decoder that VideoLAN's published package lacks (its PATCHES.md lists them).
       # The header of .github/scripts/use-rebuilt-libvlc.py tells how it is checked: the SHA-256 of its files are written in
       # that script, and the APK is checked by build-id after the build (step "Check the APK holds the repaired libvlc").
       # Not fatal: when the release is not there or its files do not check out, nothing is written, "used" is false, and the
@@ -476,7 +476,7 @@ jobs:
               | tee -a "$RUNNER_TEMP/apk-list.txt"
             rc=${PIPESTATUS[0]}
             if [ "$rc" = 0 ]; then
-              echo "rebuilt from source (release libvlc-rebuilt-4.0.0-eap29, VLC 4.0.0-dev-37556-g144ddacfb5: the preparser fix and the audio fixes are in; the APK holds it, checked by build-id)" > "$RUNNER_TEMP/libvlc-state.txt"
+              echo "rebuilt from source (release libvlc-rebuilt-4.0.0-eap29 of Evlc-libvlc, VLC 4.0.0-dev-37538-evlc-g446fe9d: the preparser fix and the audio fixes are in; the APK holds it, checked by build-id)" > "$RUNNER_TEMP/libvlc-state.txt"
             else
               echo "NOT the rebuilt libvlc in this APK" > "$RUNNER_TEMP/libvlc-state.txt"
             fi

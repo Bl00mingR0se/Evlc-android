@@ -7,10 +7,11 @@
 #
 #   E-VLC plays media with libvlc 4.0.0-eap29. VideoLAN's published package of it (Maven Central) has bugs that are fixed
 #   in the sources of VLC but not in a published package (the preparser race that aborts the app, and a series of fixes of
-#   the audio output, the clock and the decoder). This repository rebuilds the package from the sources of VLC and libvlcjni
-#   with those fixes (libvlc-build/ and the workflows libvlc-recon.yml and libvlc-build.yml; the source of the work is the
-#   repository Evlc-libvlc). The result is published as the files of the release "libvlc-rebuilt-4.0.0-eap29" of this
-#   repository: the package is 109 MB, more than a git repository takes in one file, but a file of a release can be 2 GB.
+#   the audio output, the clock and the decoder). The repository Evlc-libvlc (public) rebuilds the package from the sources of
+#   VLC and libvlcjni with those fixes (its workflow libvlc-build.yml; the patches are listed in its PATCHES.md). The result is
+#   published as the files of the release "libvlc-rebuilt-4.0.0-eap29" of THAT repository (since 2026-12-19; before that the
+#   release of this repository, built by libvlc-recon.yml and libvlc-build.yml here, was used, and it is still there): the
+#   package is 109 MB, more than a git repository takes in one file, but a file of a release can be 2 GB.
 #
 #   Compared with the published package, only the native libraries (libvlc.so and libvlcjni.so of the four CPU types) and
 #   res/values/values.xml differ. The Java classes and libc++_shared.so are the same files (the report compare-patched.txt of
@@ -41,7 +42,7 @@
 #   python3 -I .github/scripts/use-rebuilt-libvlc.py [--report FILE]        download, check, write build/repaired-libvlc
 #   python3 -I .github/scripts/use-rebuilt-libvlc.py --check-apk APK        say whether the APK holds the rebuilt libvlc
 #   --out DIR            the local Maven repository (default build/repaired-libvlc of the repository)
-#   --release-base URL   where the files are (default: the release of this repository; a file:// folder works for a test)
+#   --release-base URL   where the files are (default: the release of the repository Evlc-libvlc; a file:// folder works for a test)
 #
 # Exit status: 0 done, 1 not done (nothing was written / the APK does not hold it).
 # =====================================================================================================================
@@ -65,12 +66,13 @@ MODULE = "libvlc-all"
 VERSION = "4.0.0-eap29"
 STEM = "%s-%s" % (MODULE, VERSION)
 RELEASE_TAG = "libvlc-rebuilt-%s" % VERSION
-DEFAULT_REPOSITORY = "Bl00mingR0se/Evlc-android"
+# The repository that builds and publishes the package: public, so a build downloads from it without a token
+DEFAULT_REPOSITORY = "Bl00mingR0se/Evlc-libvlc"
 SUMS_NAME = "SHA256SUMS"
 
 # The files of the release, with their SHA-256 (the ones that its list SHA256SUMS gives, made by libvlc-build.yml)
 PINNED = {
-    STEM + ".aar": "1f49c14e3d09f19c6c149d8a36dacf5559ec39c1f5fb5ae96b5befcf969f760f",
+    STEM + ".aar": "b9fea27993228c6817d1141d921e2011f8f113c361f7136a636ec350cf2c47fe",
     STEM + ".pom": "8fd693c01182de34911ece2626fd3420364b9d5ea2b4fdaa7551219c45a2047f",
 }
 
@@ -98,8 +100,8 @@ def sha256(data):
 
 
 def release_base():
-    repository = os.environ.get("GITHUB_REPOSITORY") or DEFAULT_REPOSITORY
-    return "https://github.com/%s/releases/download/%s" % (repository, RELEASE_TAG)
+    # NOT the repository of the running workflow (GITHUB_REPOSITORY is Evlc-android here): the package is made elsewhere
+    return "https://github.com/%s/releases/download/%s" % (DEFAULT_REPOSITORY, RELEASE_TAG)
 
 
 def download(url, what, rounds=3):
@@ -254,7 +256,7 @@ def main():
     parser = argparse.ArgumentParser(description="Puts the rebuilt libvlc package where Gradle reads it first.")
     parser.add_argument("--check-apk", metavar="APK", help="do not download anything: say whether this APK holds the rebuilt libvlc")
     parser.add_argument("--out", default=str(ROOT / "build" / "repaired-libvlc"), help="the local Maven repository")
-    parser.add_argument("--release-base", metavar="URL", help="the address of the files (default: the release of this repository)")
+    parser.add_argument("--release-base", metavar="URL", help="the address of the files (default: the release of the repository Evlc-libvlc)")
     parser.add_argument("--report", help="also write the report to this file")
     args = parser.parse_args()
     status = 1
