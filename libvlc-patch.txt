@@ -1,0 +1,12 @@
+libvlc repair (reference count race of the preparser), libvlc-all 4.0.0-eap29
+the finished package of the release: https://github.com/Bl00mingR0se/Evlc-android/releases/download/libvlc-repaired-4.0.0-eap29
+  libvlc-all-4.0.0-eap29.aar: 108942087 bytes, SHA-256 matches SHA256SUMS
+  libvlc-all-4.0.0-eap29.pom: 2180 bytes, SHA-256 matches SHA256SUMS
+  arm64-v8a: the repaired libvlc.so (SHA-256 b8a7804aacb7c5b166f1a48c4e3a54ffd808dfdaf998e7ef685239190353342d, build-id 2e6cd6b794d53c176392d824c875cec745564c43)
+  armeabi-v7a: the repaired libvlc.so (SHA-256 d54f075a447e8e26a59a17a8f081700bf67c7936be35a305929bb42eb0a70f6c, build-id 1e16829967f32fb99f259c532ed5f3c145564c43)
+  libvlc-all-4.0.0-eap29.pom and no .module file belong to the package
+
+repaired libvlc-all 4.0.0-eap29 taken from the release, written to /home/runner/work/Evlc-android/Evlc-android/build/repaired-libvlc
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk:
+  arm64-v8a: REPAIRED (build-id 2e6cd6b794d53c176392d824c875cec745564c43)
+  armeabi-v7a: REPAIRED (build-id 1e16829967f32fb99f259c532ed5f3c145564c43)

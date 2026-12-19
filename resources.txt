@@ -1,0 +1,13 @@
+11:52:57
+               total        used        free      shared  buff/cache   available
+Mem:           15701        7639        1152          51        7298        8062
+Swap:           9215           0        9215
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   54G   92G  37% /
+--- biggest processes (RSS)
+    PID   RSS     ELAPSED COMMAND
+   7074 4782312     07:20 /usr/lib/jvm/temurin-21-jdk-amd64/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-
+   7170 2006816     06:52 /usr/lib/jvm/temurin-21-jdk-amd64/bin/java -cp /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.2.10/6882d39ef03b18879c1a5d2a
+   2158 203356      12:05 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Worker spawnclient 142 145
+   1660 139264      57:02 /tmp/provjobd3123076939
+   2136 93548       12:08 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Listener run

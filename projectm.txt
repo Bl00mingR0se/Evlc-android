@@ -1,0 +1,4 @@
+Taking libevlc_projectm from https://github.com/Bl00mingR0se/Evlc-android/releases/download/projectm-android-4.1.8
+  arm64-v8a      1573128 bytes, SHA-256 c02433491996a4118b2282d702f3faf848282c69eacd1ea7fc30967542b6b03b, 64 bit, LOAD alignment 0x4000
+  armeabi-v7a     997324 bytes, SHA-256 5b2236acf28664c0bdf9e3b4a5b9ab3ab4d5ea21b5087a4b3afdf0da890eb919, 32 bit, LOAD alignment 0x4000
+Written to /home/runner/work/Evlc-android/Evlc-android/application/vlc-android/jniLibs: arm64-v8a, armeabi-v7a

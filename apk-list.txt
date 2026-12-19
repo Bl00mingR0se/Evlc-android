@@ -1,0 +1,78 @@
+total 147M
+-rw-r--r-- 1 runner runner 147M Dec 19 11:52 EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk
+native library folders in the APK: arm64-v8a armeabi-v7a
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk:
+  arm64-v8a: REPAIRED (build-id 2e6cd6b794d53c176392d824c875cec745564c43)
+  armeabi-v7a: REPAIRED (build-id 1e16829967f32fb99f259c532ed5f3c145564c43)
+media library in the APK apk-out/EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk:
+  the classes of the repository: IN THE APK (org.videolan.medialibrary.EvlcSource is in classes7.dex)
+  lib/arm64-v8a/libmla.so: 5122280 bytes, SHA-256 bd2e6d46aa07deaeb701de3fdeebcdc9390ffcef1d56c1bc163c8af50e47c1a3
+  lib/armeabi-v7a/libmla.so: 4786164 bytes, SHA-256 c7d55de64340d938513a48bf5e84f54863ce6317ce910dc630c41d962b52bd4b
+Milkdrop preset engine (libevlc_projectm.so): in this build (arm64-v8a and armeabi-v7a)
+### 16 KB page alignment: NDK 27.3.13750724, build-tools 36.0.0
+ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):
+  ok           lib/arm64-v8a/libandroidx.graphics.path.so   LOAD align 0x4000 
+  ok           lib/arm64-v8a/libc++_shared.so               LOAD align 0x4000 
+  ok           lib/arm64-v8a/libevlc_projectm.so            LOAD align 0x4000 
+  ok           lib/arm64-v8a/libmla.so                      LOAD align 0x4000 
+  ok           lib/arm64-v8a/libquickjs.so                  LOAD align 0x4000 
+  ok           lib/arm64-v8a/libvlc.so                      LOAD align 0x4000 
+  ok           lib/arm64-v8a/libvlcjni.so                   LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libandroidx.graphics.path.so LOAD align 0x4000 
+  NOT-ALIGNED  lib/armeabi-v7a/libc++_shared.so             LOAD align 0x1000 
+  ok           lib/armeabi-v7a/libevlc_projectm.so          LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libmla.so                    LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libquickjs.so                LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libvlc.so                    LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libvlcjni.so                 LOAD align 0x4000 
+Position of the libraries inside the APK (zipalign -c -P 16):
+  26361856 lib/arm64-v8a/libandroidx.graphics.path.so (OK)
+  26378240 lib/arm64-v8a/libc++_shared.so (OK)
+  27754496 lib/arm64-v8a/libevlc_projectm.so (OK)
+  29343744 lib/arm64-v8a/libmla.so (OK)
+  34471936 lib/arm64-v8a/libquickjs.so (OK)
+  35373056 lib/arm64-v8a/libvlc.so (OK)
+  87900160 lib/arm64-v8a/libvlcjni.so (OK)
+  87998464 lib/armeabi-v7a/libandroidx.graphics.path.so (OK)
+  88014848 lib/armeabi-v7a/libc++_shared.so (OK)
+  88981504 lib/armeabi-v7a/libevlc_projectm.so (OK)
+  89980928 lib/armeabi-v7a/libmla.so (OK)
+  94781440 lib/armeabi-v7a/libquickjs.so (OK)
+  95420416 lib/armeabi-v7a/libvlc.so (OK)
+  140722176 lib/armeabi-v7a/libvlcjni.so (OK)
+  141071212 assets/hrtfs/dodeca_and_7channel_3DSL_HRTF.sofa (OK - compressed)
+  Verification successful
+libraries whose ELF segments are not aligned for 16 KB pages: 1
+### apk-out/EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk
+package: name='io.github.bl00mingr0se.evlc' versionCode='13903006' versionName='4.1.3' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'23'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.READ_LOGS' maxSdkVersion='18'
+uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM' maxSdkVersion='32'
+application-label:'EVLC Media Player'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+Verifies
+Signer #1 certificate DN: O=bl00mingr0se, CN=E-VLC Media Player
+Signer #1 certificate SHA-256 digest: 2a5a52b18effc63411b53135ee97206a5217bbe73cf2529d8eb8d49f57618476
+Signer #1 public key SHA-256 digest: 783ae97f2cf873e9b2a81f4ab22dcd5069a32e1a1905871bcf7609da1ba00550
+### apk-out/EVLC-Media-Player-4.1.3-3903000-release-universal-arm.apk
+  2311 entries, 153733780 bytes, SHA-256 68d432a7e189c80479c47db5ded4fa79cfdd35e2e9e14cac0c0764070db5cb9d
+  resources.arsc: stored, data at 147095572 (offset mod 4 = 0)
+  native libraries: 14 in arm64-v8a, armeabi-v7a
+  signature: v1 files ['META-INF/EVLC-REL.RSA']; signing block pairs ['0x7109871a', '0xf05368c0', '0x42726577']
+  package name in the manifest: io.github.bl00mingr0se.evlc
+  minSdkVersion 23, targetSdkVersion 36
+  components in <application>: 79 (0 with a relative name)
+  permissions the app defines: io.github.bl00mingr0se.evlc.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.MEDIA, io.github.bl00mingr0se.evlc.permission.BIND_DATA_CONSUMER, io.github.bl00mingr0se.evlc.permission.READ_EXTENSION_DATA, io.github.bl00mingr0se.evlc.permission.REMOTE_ACCESS_CONTROL
+  provider authorities: io.github.bl00mingr0se.evlc.androidx-startup, io.github.bl00mingr0se.evlc.artwork, io.github.bl00mingr0se.evlc.provider, io.github.bl00mingr0se.evlc.thumbprovider
+  custom permissions the app uses: io.github.bl00mingr0se.evlc.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.MEDIA, io.github.bl00mingr0se.evlc.permission.BIND_DATA_CONSUMER, io.github.bl00mingr0se.evlc.permission.READ_EXTENSION_DATA, io.github.bl00mingr0se.evlc.permission.REMOTE_ACCESS_CONTROL
+  intent actions of the app's own: io.github.bl00mingr0se.evlc.widget.INIT, io.github.bl00mingr0se.evlc.widget.UPDATE, io.github.bl00mingr0se.evlc.widget.UPDATE_COVER, io.github.bl00mingr0se.evlc.widget.UPDATE_POSITION, io.github.bl00mingr0se.evlc.widget.mini.INIT, io.github.bl00mingr0se.evlc.widget.mini.UPDATE, io.github.bl00mingr0se.evlc.widget.mini.UPDATE_COVER, io.github.bl00mingr0se.evlc.widget.mini.UPDATE_POSITION
+OK: the APK has the expected package name, a sound zip structure and a manifest without clashes
+  app name: EVLC Media Player
+  apksigner: Verifies
+  apksigner: Verified using v1 scheme (JAR signing): true
+  apksigner: Verified using v2 scheme (APK Signature Scheme v2): true
+  apksigner: Verified using v3 scheme (APK Signature Scheme v3): true
+  apksigner: Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  apksigner: Verified using v4 scheme (APK Signature Scheme v4): false
+  zipalign: aligned on 4 bytes
