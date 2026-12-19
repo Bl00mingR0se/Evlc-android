@@ -42,4 +42,18 @@ interface CloudProvider {
      * A recording is only deleted from the phone when this is exactly the size of the recording.
      */
     suspend fun remoteSize(remoteId: String): Long
+
+    /**
+     * The text of the state files of all the phones in the folder: its JSON files whose name starts with [prefix] (the sync
+     * manifests, see [CloudStorageSyncManager]), the newest first. A file that can't be read is left out of the answer.
+     */
+    suspend fun readStateFiles(folderId: String, prefix: String): List<String> =
+            throw CloudException("${kind.title}: state files are not supported")
+
+    /**
+     * Writes the state file [name] of this phone so that it holds exactly [text]. The files of the other phones are left
+     * alone, and the file is meant to be written again whenever there is something new.
+     */
+    suspend fun writeStateFile(folderId: String, name: String, text: String): Unit =
+            throw CloudException("${kind.title}: state files are not supported")
 }
