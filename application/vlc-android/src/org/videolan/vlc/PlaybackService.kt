@@ -2102,8 +2102,12 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
 
     @MainThread
     @JvmOverloads
-    fun seek(time: Long, length: Double = this.length.toDouble(), fromUser: Boolean = false, fast: Boolean = false) {
-        if (length > 0.0) this.setTime(time, fast) else {
+    fun seek(time: Long, length: Double = -1.0, fromUser: Boolean = false, fast: Boolean = false) {
+        // E-VLC: a caller that gives no length (the media session, the widgets, the audio focus, the YouTube view) gives a time in
+        // milliseconds, always. A caller that gives the length of a slider (0 when there is none) gives the value of the slider, a part
+        // of NO_LENGTH_PROGRESS_MAX. A track whose length is not known (yet) is moved by time, not by a part of a length that does not
+        // exist: that read a time in milliseconds as a part and sent the track to its end.
+        if (length != 0.0) this.setTime(time, fast) else {
             setPosition((time.toFloat() / NO_LENGTH_PROGRESS_MAX.toFloat()))
             publishState(time)
         }

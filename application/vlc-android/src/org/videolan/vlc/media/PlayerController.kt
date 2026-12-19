@@ -101,8 +101,20 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      * Where the media that was just opened has to be, in milliseconds, -1 for none. A remote file (an HTTP Matroska file whose
      * index is not read yet) may not seek when it is opened: the start time that it is opened with is dropped and the
      * playback starts at 0:00. [PlayerEventHandler] looks at it again once the player says that it can seek.
+     *
+     * While [resumeWhole] is set it is the position of a track that was opened WHOLE: until the player has been moved there the
+     * position that is shown and saved is this one (see [getRealTime]), and a seek by anyone else cancels it.
      */
     @Volatile var resumeTarget = -1L
+
+    /**
+     * The media was opened from its start, without a start time, and [resumeTarget] is where it goes on. A start time that is given
+     * with the media is taken by the demuxer before it knows the media (its index, its length): a track that was opened that way,
+     * as it is after the app was idle in the background or after the system ended the app, never told its length, and a seek in
+     * milliseconds was then read as a part of the track and sent it to its end. The whole track is loaded first and the player is
+     * moved to the position when the track can seek and its length is known ([PlayerEventHandler.moveToResumeTarget]).
+     */
+    @Volatile var resumeWhole = false
 
     /**
      * Counts what moves the playback: a seek, a media that is opened, a stop, a new player. A watch over a position that was
@@ -154,6 +166,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     fun stop() {
+        cancelResume()
         if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.stop()
         setPlaybackStopped()
     }
@@ -164,13 +177,17 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     private var mediaplayerEventListener: MediaPlayerEventListener? = null
-    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+    /**
+     * @param time where the playback is shown at (the saved position when the media goes on from it)
+     * @param lengthHint the length of the media from the library, shown until libvlc tells the real one
+     */
+    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long, lengthHint: Long = 0L) {
         mediaplayerEventListener = listener
         moveCount++
         // A media is opened: whatever was idle is not anymore
         idleSnapshot = null
         freezeGuard.onPlaying()
-        resetPlaybackState(time, media.duration)
+        resetPlaybackState(time, if (media.duration > 0L) media.duration else lengthHint)
         mediaplayer.setEventListener(null)
         withContext(Dispatchers.IO) { if (!mediaplayer.isReleased) mediaplayer.media = media.apply { if (hasRenderer) parse() } }
         mediaplayer.setEventListener(this@PlayerController)
@@ -226,7 +243,10 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         } catch (e: Exception) {
             -1L
         }
-        val position = if (time > 0L) time else getCurrentTime()
+        // A track that was opened whole and was not moved to its saved position yet is still at its beginning: it goes on from the
+        // saved position, which is the one that is shown
+        val position = if (resumeWhole && resumeTarget > 0L) resumeTarget else if (time > 0L) time else getCurrentTime()
+        cancelResume()
         val snapshot = IdleSnapshot(uri, position, getLength(), getRate())
         val volume = old.volume
         val state = playbackState
@@ -256,14 +276,26 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     /** A seek while the player is released: it changes where the playback goes on, nothing else. */
     private fun seekIdle(snapshot: IdleSnapshot, time: Long) {
-        val target = if (snapshot.length > 0L) time.coerceIn(0L, snapshot.length) else time.coerceAtLeast(0L)
+        // The length that was kept only cuts a seek when it is believable: a length that ends where the track was paused (it was
+        // 0 or a part of the track) says nothing about the end, and a seek that it cut would send the track to its end
+        val trusted = snapshot.length > snapshot.timeMs + SEEK_TRUST_MS
+        val target = if (trusted) time.coerceIn(0L, snapshot.length) else time.coerceAtLeast(0L)
         snapshot.timeMs = target
         lastTime = target
         updateProgress(newTime = target)
     }
 
+    /** A position was set by someone else: the position that a track that was opened whole was waiting to be moved to is not wanted anymore */
+    private fun cancelResume() {
+        if (resumeWhole) {
+            resumeWhole = false
+            resumeTarget = -1L
+        }
+    }
+
     fun setPosition(position: Float) {
         moveCount++
+        cancelResume()
         releaseIfLate()
         idleSnapshot?.let {
             // Without a length a position in percent means nothing
@@ -275,6 +307,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun setTime(time: Long, fast:Boolean = false) {
         moveCount++
+        cancelResume()
         releaseIfLate()
         idleSnapshot?.let {
             seekIdle(it, time)
@@ -288,6 +321,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      * start). It does not count as a move: the watch that asks for it is still the one that waits for the answer.
      */
     fun repeatSeek(time: Long) {
+        cancelResume()
         idleSnapshot?.let {
             seekIdle(it, time)
             return
@@ -530,7 +564,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     fun getCurrentTime() = progress.value?.time ?: 0L
 
     /** The position of the player in milliseconds, the one where the playback goes on when the player was released while idle */
-    fun getRealTime(): Long = idleSnapshot?.timeMs ?: mediaplayer.time
+    fun getRealTime(): Long = idleSnapshot?.timeMs ?: if (resumeWhole && resumeTarget > 0L) resumeTarget else mediaplayer.time
 
     fun getLength() = progress.value?.length ?: 0L
 
@@ -677,7 +711,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
                     MediaPlayer.Event.LengthChanged -> updateProgress(newLength = event.lengthChanged)
                     MediaPlayer.Event.TimeChanged -> {
                         val time = event.timeChanged
-                        if ((time - lastTime).absoluteValue > 950L) {
+                        // A track that was opened whole waits to be moved to its saved position: that position stays on the screen
+                        // (the player is at 0:00 meanwhile)
+                        if (!(resumeWhole && resumeTarget > 0L) && (time - lastTime).absoluteValue > 950L) {
                             updateProgress(newTime = time)
                             lastTime = time
                         }
@@ -722,6 +758,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 }
 
 const val NO_LENGTH_PROGRESS_MAX = 1000
+
+/** A length that is not longer than the position by this much is not believed to be the end of a track (see [PlayerController.releaseForIdle]) */
+private const val SEEK_TRUST_MS = 1_000L
 class Progress(var time: Long = 0L, var length: Long = 0L)
 
 internal interface MediaPlayerEventListener {

@@ -82,6 +82,9 @@ class PlayerEventHandler(
     /** How long the media that plays is, 0 while it is not known: a live stream has none */
     private var knownLength = 0L
 
+    /** libvlc has told that the media that is open can seek: it tells it once the media is read, and a seek before that may be dropped */
+    private var seekableReported = false
+
     /** The address of the media that plays, to count its tries */
     private var liveKey: String? = null
 
@@ -125,13 +128,18 @@ class PlayerEventHandler(
             MediaPlayer.Event.Opening -> {
                 // a new media is opened: nothing is known about it yet
                 knownLength = 0L
+                seekableReported = false
                 liveKey = null
             }
-            MediaPlayer.Event.LengthChanged -> knownLength = event.lengthChanged
+            MediaPlayer.Event.LengthChanged -> {
+                knownLength = event.lengthChanged
+                moveToResumeTarget()
+            }
             MediaPlayer.Event.Buffering -> watchLiveStream()
             MediaPlayer.Event.Paused, MediaPlayer.Event.Stopped -> stopWatching()
             MediaPlayer.Event.Playing -> {
                 watchLiveStream()
+                moveToResumeTarget()
                 val mw: MediaWrapper? = withContext(Dispatchers.IO) {
                     playlistManager.getCurrentMedia()?.let { media ->
                         medialibrary.findMedia(media).apply {
@@ -204,6 +212,7 @@ class PlayerEventHandler(
             }
             MediaPlayer.Event.TimeChanged -> {
                 noteProgress()
+                moveToResumeTarget()
                 playlistManager.abRepeat.value?.let {
                     val fastSeek = settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)
                     if (it.stop != -1L && player.getCurrentTime() > it.stop) service.setTime(it.start, false)
@@ -218,11 +227,12 @@ class PlayerEventHandler(
                 }
             }
             MediaPlayer.Event.SeekableChanged -> {
+                seekableReported = event.seekable
                 if (event.seekable) {
                     playlistManager.getCurrentMedia()?.let { media ->
                         playlistManager.restoreSpeed(media)
                     }
-                    checkResumePosition()
+                    if (player.resumeWhole) moveToResumeTarget() else checkResumePosition()
                 }
             }
             MediaPlayer.Event.ESSelected -> {
@@ -247,7 +257,7 @@ class PlayerEventHandler(
      */
     private fun checkResumePosition() {
         val target = player.resumeTarget
-        if (target <= 0L) return
+        if (target <= 0L || player.resumeWhole) return
         player.resumeTarget = -1L
         val index = playlistManager.currentIndex
         val move = player.moveCount
@@ -259,6 +269,71 @@ class PlayerEventHandler(
                 Log.i(TAG, "The playback is at the start although it was left at $target ms: going there")
                 player.setTime(target, false)
             }
+        }
+    }
+
+    /**
+     * Called when a track is opened whole ([PlayerController.resumeWhole]). The events move it to its position when they tell that it
+     * can seek and what its length is ([moveToResumeTarget]); when no length comes (a track that has none that libvlc can tell) it is
+     * moved with what is known after [RESUME_LENGTH_WAIT_MS], and a track that cannot seek plays from where it is after [RESUME_GIVE_UP_MS].
+     */
+    fun watchResumeTarget() {
+        val index = playlistManager.currentIndex
+        val move = player.moveCount
+        playlistManager.launch {
+            delay(RESUME_LENGTH_WAIT_MS)
+            if (isWaitingToResume(index, move)) moveToResumeTarget(lengthKnown = false)
+            delay(RESUME_GIVE_UP_MS - RESUME_LENGTH_WAIT_MS)
+            if (isWaitingToResume(index, move)) {
+                Log.w(TAG, "The track did not become able to seek: it plays from where it is, not from the saved position")
+                player.resumeWhole = false
+                player.resumeTarget = -1L
+            }
+        }
+    }
+
+    private fun isWaitingToResume(index: Int, move: Int) =
+            player.resumeWhole && player.resumeTarget > 0L && playlistManager.currentIndex == index && player.moveCount == move
+
+    /**
+     * A track that was opened whole ([PlayerController.resumeWhole]) is moved to the position where it was left, as soon as it can
+     * seek and its length is known: the whole track is loaded then, its beginning, its index and its length, and only then is the
+     * position set. The events that tell it call this.
+     *
+     * @param lengthKnown false when the wait for the length is over: the track is moved with what is known
+     */
+    private fun moveToResumeTarget(lengthKnown: Boolean = true) {
+        val target = player.resumeTarget
+        if (!player.resumeWhole || target <= 0L || !seekableReported) return
+        val length = knownLength
+        if (lengthKnown && length <= 0L) return
+        player.resumeWhole = false
+        player.resumeTarget = -1L
+        // A position at the very end is not a place to go on from: the last moments of the track are what is left of it
+        val goTo = if (length > 0L) target.coerceIn(0L, maxOf(0L, length - RESUME_END_MARGIN_MS)) else target
+        val index = playlistManager.currentIndex
+        Log.i(TAG, "The whole track is loaded (length $length ms): going to the saved position $goTo ms")
+        player.setTime(goTo, false)
+        val moveAfter = player.moveCount
+        playlistManager.launch { verifyResume(index, goTo, moveAfter) }
+    }
+
+    /** The seek to the saved position is looked at again after a moment: when the player is not where it was sent, it is sent again, a few times */
+    private suspend fun verifyResume(index: Int, goTo: Long, moveAfter: Int) {
+        var expectedMove = moveAfter
+        var sentAt = SystemClock.elapsedRealtime()
+        repeat(RESUME_RETRIES) {
+            delay(RESUME_CHECK_MS)
+            // The playback was stopped, another media was opened, or the position was set by someone else during the wait
+            if (playlistManager.currentIndex != index || !player.seekable || player.moveCount != expectedMove) return
+            val live = player.getLiveTime()
+            if (live < 0L) return
+            val elapsed = if (player.isPlaying()) SystemClock.elapsedRealtime() - sentAt else 0L
+            if (live >= goTo - RESUME_TOLERANCE_MS && live <= goTo + elapsed + RESUME_TOLERANCE_MS) return
+            Log.w(TAG, "The track is at $live ms, not at the saved $goTo ms: going there again")
+            player.setTime(goTo, false)
+            expectedMove = player.moveCount
+            sentAt = SystemClock.elapsedRealtime()
         }
     }
 
@@ -555,6 +630,17 @@ class PlayerEventHandler(
         /** How long a remote file that can seek is given to go to its start time by itself, and how near the start a playback has to be to be put there */
         const val RESUME_CHECK_MS = 1_500L
         const val RESUME_NEAR_START_MS = 3_000L
+
+        /**
+         * A track that was opened whole waits this long for its length before it is moved with what is known, and this long for being
+         * able to seek before it plays from where it is. The position it is moved to is at least [RESUME_END_MARGIN_MS] from its end,
+         * the player has to be within [RESUME_TOLERANCE_MS] of it a moment later, and is sent again [RESUME_RETRIES] times at most.
+         */
+        const val RESUME_LENGTH_WAIT_MS = 4_000L
+        const val RESUME_GIVE_UP_MS = 12_000L
+        const val RESUME_END_MARGIN_MS = 500L
+        const val RESUME_TOLERANCE_MS = 2_000L
+        const val RESUME_RETRIES = 3
 
         /** How often the silence of a live stream is looked at */
         const val WATCH_INTERVAL_MS = 5_000L

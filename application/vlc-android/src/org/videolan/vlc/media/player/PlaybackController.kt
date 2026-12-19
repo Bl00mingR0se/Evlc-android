@@ -344,7 +344,11 @@ class PlaybackController(
         // The saved position comes from the library: a media that is not indexed (a link from another app) or an entry
         // that cannot be read is played from the start, it must not stop the playback
         val mediaFromMl = IntentGuard.orElse("The library lookup of the media to play", null) { medialibrary.getMedia(mw.uri) }
-        if (mediaFromMl != null) mw.time = mediaFromMl.time
+        if (mediaFromMl != null) {
+            mw.time = mediaFromMl.time
+            // The length is shown until libvlc tells it, and it is what a saved position is checked against
+            if (mw.length <= 0L) mw.length = mediaFromMl.length
+        }
 
         val isInCustomPiP: Boolean = service.isInPiPMode.value ?: false
         if (mw.type == MediaWrapper.TYPE_VIDEO && !isAppStarted() && !isInCustomPiP) playlistManager.videoBackground = true
@@ -408,7 +412,12 @@ class PlaybackController(
             if (dav1dThreadNumber >= 1) {
                 media.addOption(":dav1d-thread-frames=$dav1dThreadNumber")
             }
-            media.addOption(":start-time=${start / 1000L}")
+            // E-VLC: an audio track that goes on from a saved position is opened WHOLE, from 0:00, and the player is moved to the position
+            // when the track can seek and its length is known (PlayerEventHandler.moveToResumeTarget). A start time that is given with the
+            // media is taken by the demuxer before it knows the track: a track that was reloaded that way (after the app was idle in the
+            // background, or after the system ended the app) never told its length, and what is based on the length went wrong with it.
+            val openWhole = mw.type != MediaWrapper.TYPE_VIDEO && !player.hasRenderer && start > 0L
+            media.addOption(":start-time=${if (openWhole) 0L else start / 1000L}")
             media.addOption(":no-sout-chromecast-video")
             VLCOptions.setMediaOptions(media, ctx, flags or mw.flags, PlaybackService.hasRenderer(), mw.width, mw.height)
             if (!player.hasRenderer) RecordingManager.mediaOptions(mw).forEach { media.addOption(it) }
@@ -424,8 +433,10 @@ class PlaybackController(
             media.setEventListener(eventHandler)
             // A remote file may not be able to go to its start time before its index is read (see PlayerController.resumeTarget)
             val scheme = mw.uri.scheme?.lowercase()
-            player.resumeTarget = if (start > 0L && (scheme == "http" || scheme == "https")) start else -1L
-            player.startPlayback(media, eventHandler, start)
+            player.resumeTarget = if (openWhole || (start > 0L && (scheme == "http" || scheme == "https"))) start else -1L
+            player.resumeWhole = openWhole
+            player.startPlayback(media, eventHandler, start, if (openWhole) mw.length else 0L)
+            if (openWhole) eventHandler.watchResumeTarget()
             player.setSlaves(media, mw)
             if (browserAudioActive) player.setVolume(0)
             if (!reopen) playlistManager.newMedia = startTimeOverride < 0L
@@ -436,6 +447,9 @@ class PlaybackController(
             }
         } else {
             if (player.isPlaying()) player.stop()
+            // A video is opened by its own player: nothing waits to be moved
+            player.resumeWhole = false
+            player.resumeTarget = -1L
             VideoPlayerActivity.startOpened(ctx, mw.uri, playlistManager.currentIndex)
         }
     }
