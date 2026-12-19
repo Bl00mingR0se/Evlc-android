@@ -30,12 +30,15 @@ import org.videolan.vlc.addons.AddonManifest
 import org.videolan.vlc.addons.AddonPackage
 import org.videolan.vlc.addons.AddonPackageReader
 import org.videolan.vlc.addons.AddonPermission
+import org.videolan.vlc.addons.AddonRoute
+import org.videolan.vlc.addons.AddonRouter
 import org.videolan.vlc.addons.AddonSettings
 import org.videolan.vlc.addons.AddonThemeResolver
 import org.videolan.vlc.addons.AddonType
 import org.videolan.vlc.addons.InstallResult
 import org.videolan.vlc.addons.InstalledAddon
 import org.videolan.vlc.addons.PackageResult
+import org.videolan.vlc.addons.kodi.KodiAddons
 import org.videolan.vlc.gui.SecondaryActivity
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -46,6 +49,9 @@ private const val TAG = "VLC/Plugins"
  * More > Add-ons: the add-ons that are installed, a way to install one from a file, to turn it on or off, to open it, to use a
  * theme pack and to remove it. Installing always shows what the add-on asks for (see [AddonPermission]) and waits for a yes.
  * Hosted by [SecondaryActivity], opened from the More tab.
+ *
+ * Below the standard add-ons is the section of the Kodi add-ons ([KodiSection]). A picked file goes to one side or the other by its
+ * name alone ([AddonRouter]): a name that ends in .kodi goes to the Kodi side, every other file takes the path that it always took.
  */
 class PluginsFragment : Fragment() {
 
@@ -53,10 +59,16 @@ class PluginsFragment : Fragment() {
     private var themeLine: TextView? = null
     private var cards: LinearLayout? = null
     private var emptyLine: TextView? = null
+    private var kodi: KodiSection? = null
+
+    /** True when the picker was opened by the button of the Kodi section: a file that is not a .kodi file is then told so, not installed as a standard add-on */
+    private var pickForKodi = false
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val forKodi = pickForKodi
+        pickForKodi = false
         if (uri == null) return@registerForActivityResult
-        readPackage(uri)
+        route(uri, forKodi)
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
@@ -115,6 +127,13 @@ class PluginsFragment : Fragment() {
         list.orientation = LinearLayout.VERTICAL
         cards = list
         page.addView(list, wide())
+
+        val section = KodiSection(this, palette) {
+            pickForKodi = true
+            pickFile.launch(arrayOf("*/*"))
+        }
+        kodi = section
+        page.addView(section.view, wide(dp(32)))
         return scroll
     }
 
@@ -122,9 +141,12 @@ class PluginsFragment : Fragment() {
         super.onResume()
         activity?.title = getString(R.string.evlc_addons_title)
         refresh()
+        kodi?.refresh()
     }
 
     override fun onDestroyView() {
+        kodi?.release()
+        kodi = null
         colors = null
         themeLine = null
         cards = null
@@ -252,6 +274,18 @@ class PluginsFragment : Fragment() {
     }
 
     // ---- installing ----------------------------------------------------------------------------------------------------
+
+    /** Sends the picked file to its side by its name (see [AddonRouter]). Nothing is passed on from one side to the other. */
+    private fun route(uri: Uri, forKodi: Boolean) {
+        val app = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val picked = withContext(Dispatchers.IO) { KodiAddons.describe(app, uri) }
+            when (AddonRouter.routeForName(picked.name)) {
+                AddonRoute.KODI -> kodi?.importPicked(uri, picked.name, picked.size)
+                AddonRoute.STANDARD -> if (forKodi) kodi?.notAKodiFile() else readPackage(uri)
+            }
+        }
+    }
 
     private fun readPackage(uri: Uri) {
         val app = requireContext().applicationContext

@@ -9,6 +9,8 @@ An add-on is a small package that extends E-VLC. There are two kinds:
 Add-ons are installed from a file (More > Add-ons > Install an add-on from a file). The app shows what the add-on asks for and
 installs it only after you say yes.
 
+Add-ons made for Kodi are a separate feature with their own section in the same screen: see [KODI.md](KODI.md).
+
 ## What an add-on cannot do
 
 A script runs in its own QuickJS engine inside the app. The engine has no file functions, no program launching, no timers and no
