@@ -53,7 +53,7 @@ on:
     # The same goes for the emulator test helpers: they test an APK that was already built, they do not change it.
     # And for the sources of libprojectM's bridge (native/projectm/): the APK build never compiles them, the manual workflow
     # projectm-android.yml does, and the APK build only takes its finished libraries from a release.
-    # And for the rebuild of libvlc (libvlc-build/ and its two workflows): nothing of it is part of the APK until a rebuilt package is used.
+    # And for the rebuild of libvlc (libvlc-build/ and its two workflows): the workflows only make the packages; the build takes the rebuilt one from its release (.github/scripts/use-rebuilt-libvlc.py).
     # (The publish step below keeps the same list in its own words: change both together.)
     paths-ignore:
       - 'docs/**'
@@ -252,6 +252,27 @@ jobs:
           hand_over EVLC_GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" evlcGoogleClientSecret
           hand_over EVLC_MS_CLIENT_ID "$MICROSOFT_CLIENT_ID" evlcMicrosoftClientId
 
+      # E-VLC is built with its own rebuilt libvlc: the package of the release "libvlc-rebuilt-4.0.0-eap29" of this repository,
+      # made from the sources of VLC and libvlcjni (see libvlc-build/ and the repository Evlc-libvlc) with the fix of the
+      # preparser race and the fixes of the audio output, the clock and the decoder that VideoLAN's published package lacks.
+      # The header of .github/scripts/use-rebuilt-libvlc.py tells how it is checked: the SHA-256 of its files are written in
+      # that script, and the APK is checked by build-id after the build (step "Check the APK holds the repaired libvlc").
+      # Not fatal: when the release is not there or its files do not check out, nothing is written, "used" is false, and the
+      # step after this one repairs the published package, as before this step existed. The report goes with the log
+      # (libvlc-rebuilt.txt on the ci-logs branch).
+      - name: Use the rebuilt libvlc
+        id: rebuilt
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/ci-extra"
+          if python3 -I .github/scripts/use-rebuilt-libvlc.py --report "$RUNNER_TEMP/ci-extra/libvlc-rebuilt.txt"; then
+            echo "used=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "used=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # This step is the fallback of the one above (it runs when the rebuilt package was not used).
       # The libvlc package of VLC 4 (4.0.0-eap29) has a race in its preparser that aborts the app with a native crash
       # (vlc_atomic.h assertion "prev" failed). The header of .github/scripts/patch-libvlc.py tells the whole story and lists
       # every instruction that is changed. The repaired package is made once, by hand, by the workflow
@@ -265,6 +286,7 @@ jobs:
       # why and the build goes on with the original libvlc. The report is published with the log (libvlc-patch.txt on the
       # ci-logs branch), and a step after the build checks the APK itself.
       - name: Repair libvlc (reference count race of the preparser)
+        if: steps.rebuilt.outputs.used != 'true'
         continue-on-error: true
         run: |
           set -eu
@@ -447,6 +469,19 @@ jobs:
           set -u
           mkdir -p "$RUNNER_TEMP/ci-extra"
           apk="$(ls apk-out/*.apk | head -n 1)"
+          if [ "${{ steps.rebuilt.outputs.used }}" = "true" ]; then
+            # the rebuilt libvlc was used: its libvlc.so of both CPU types are looked for in the APK by build-id
+            set +e
+            python3 -I .github/scripts/use-rebuilt-libvlc.py --check-apk "$apk" --report "$RUNNER_TEMP/ci-extra/libvlc-rebuilt.txt" 2>&1 \
+              | tee -a "$RUNNER_TEMP/apk-list.txt"
+            rc=${PIPESTATUS[0]}
+            if [ "$rc" = 0 ]; then
+              echo "rebuilt from source (release libvlc-rebuilt-4.0.0-eap29, VLC 4.0.0-dev-37556-g144ddacfb5: the preparser fix and the audio fixes are in; the APK holds it, checked by build-id)" > "$RUNNER_TEMP/libvlc-state.txt"
+            else
+              echo "NOT the rebuilt libvlc in this APK" > "$RUNNER_TEMP/libvlc-state.txt"
+            fi
+            exit "$rc"
+          fi
           set +e
           python3 -I .github/scripts/patch-libvlc.py --check-apk "$apk" 2>&1 \
             | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
@@ -636,7 +671,7 @@ jobs:
             echo "- SHA-256 of the file: $(sha256sum "$apk" | cut -d' ' -f1)"
             echo "- Release-signed, one universal ARM APK (arm64-v8a and armeabi-v7a), VLC 4 engine. Signing certificate SHA-256: ${cert:-?}"
             echo "- A build with this signing certificate updates the installed one. The debug test builds (tag evlc-debug-latest) have another package name (${id}.debug) and another key: they install next to this one."
-            echo "- libvlc 4.0.0-eap29 crash fix (patch-libvlc.py): $(cat "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
+            echo "- libvlc 4.0.0-eap29: $(cat "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
             echo "- Media library (fix-medialibrary.py): $(cat "$RUNNER_TEMP/medialibrary-state.txt" 2>/dev/null || echo 'not checked')"
             echo "- Visualizer Milkdrop preset engine (libprojectM): $(cat "$RUNNER_TEMP/projectm-state.txt" 2>/dev/null || echo 'not checked')"
             echo
