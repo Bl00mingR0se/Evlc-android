@@ -45,6 +45,7 @@ import org.videolan.vlc.gui.browser.KEY_PICKER_TYPE
 import org.videolan.vlc.gui.dialogs.EqualizerFragmentDialog
 import org.videolan.vlc.gui.helpers.SelectorViewHolder
 import org.videolan.vlc.gui.helpers.UiTools
+import org.videolan.vlc.mediadb.models.EqBands
 import org.videolan.vlc.mediadb.models.EqualizerWithBands
 import org.videolan.vlc.providers.PickerType
 import org.videolan.vlc.repository.EqualizerRepository
@@ -283,7 +284,9 @@ enum class ClickType {
 
 fun EqualizerWithBands.getBitmap(context: Context): Bitmap {
     val imageSize = 72.dp
-    val step = 8.dp
+    val corner = 8.dp
+    // the 15 bands of the equalizer (one saved with the 10 of libvlc is converted) share the width of the image
+    val bars = normalized().bands.sortedBy { it.index }
 
     val typedValue = TypedValue()
     val theme = context.theme
@@ -296,17 +299,18 @@ fun EqualizerWithBands.getBitmap(context: Context): Bitmap {
     val paint = Paint()
 
     val path = Path()
-    path.addRoundRect(RectF(0F, 0F, imageSize.toFloat(), imageSize.toFloat()), step.toFloat(), step.toFloat(), Path.Direction.CCW)
+    path.addRoundRect(RectF(0F, 0F, imageSize.toFloat(), imageSize.toFloat()), corner.toFloat(), corner.toFloat(), Path.Direction.CCW)
 
     canvas.clipPath(path)
 
 
     paint.color = if (equalizerEntry.presetIndex == -1) ContextCompat.getColor(context, R.color.orange500focus) else color
-    var x = 0
-    bands.sortedBy { it.index }.forEach {
-        val heightPc = (it.bandValue + 20) / 40
-        canvas.drawRect(Rect(x, imageSize, x + step, imageSize - (66 * heightPc).toInt().dp), paint)
-        x += step
+    bars.forEachIndexed { index, band ->
+        val heightPc = ((band.bandValue + EqBands.MAX_DB) / (2 * EqBands.MAX_DB)).coerceIn(0f, 1f)
+        // the edges are computed one by one: the bars fill the image to its right edge, whatever the density of the screen
+        val left = index * imageSize / bars.size
+        val right = (index + 1) * imageSize / bars.size
+        canvas.drawRect(Rect(left, imageSize, right, imageSize - (66 * heightPc).toInt().dp), paint)
     }
     paint.color = color
 

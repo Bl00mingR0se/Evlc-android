@@ -58,5 +58,6 @@ class VlcTrackImpl : VlcTrack {
     override fun getFrameRateDen() = (mediaTrack as? IMedia.VideoTrack)?.frameRateDen ?: 0 //todo good default value?
     override fun getFrameRateNum() = (mediaTrack as? IMedia.VideoTrack)?.frameRateNum ?: 0 //todo good default value?
     override fun isAtmos() = isAtmosTrack(mediaTrack)
+    override fun getCodecName(): String? = mediaTrack.codec
 
 }

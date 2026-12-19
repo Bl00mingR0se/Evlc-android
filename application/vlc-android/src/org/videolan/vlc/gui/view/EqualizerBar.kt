@@ -56,16 +56,17 @@ class EqualizerBar : LinearLayout {
         updateValueText()
     }
 
-    constructor(context: Context, band: Float) : super(context) {
-        init(context, band)
+    /** @param label what is written under the bar: the frequency of the band, "1.6kHz" */
+    constructor(context: Context, label: String) : super(context) {
+        init(context, label)
     }
 
     constructor(context: Context, attrs: AttributeSet) : super(context, attrs) {
-        init(context, 0f)
+        init(context, "")
     }
 
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)
-    private fun init(context: Context, band: Float) {
+    private fun init(context: Context, label: String) {
         LayoutInflater.from(context).inflate(R.layout.equalizer_bar, this, true)
 
         verticalSlider = findViewById(R.id.equalizer_seek)
@@ -74,6 +75,8 @@ class EqualizerBar : LinearLayout {
         verticalSlider.valueTo = (2 * RANGE).toFloat()
         verticalSlider.value = RANGE.toFloat()
         verticalSlider.addOnChangeListener(seekListener)
+        // the bars are in a strip that scrolls sideways when they do not all fit
+        (verticalSlider as? VerticalSeekBar)?.yieldsToHorizontalScroll = true
         verticalSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {
                 listener?.onStartTrackingTouch()
@@ -85,20 +88,18 @@ class EqualizerBar : LinearLayout {
         })
         bandTextView = findViewById(R.id.equalizer_band)
         bandValueTextView = findViewById(R.id.band_value)
-        bandTextView.text = if (band < 999.5f)
-            (band + 0.5f).toInt().toString() + "Hz"
-        else
-            (band / 1000.0f + 0.5f).toInt().toString() + "kHz"
+        bandTextView.text = label
         updateValueText()
     }
 
     private fun updateValueText() {
-        val newValue = (verticalSlider.value / 10) - 20
+        val newValue = (verticalSlider.value - RANGE) / PRECISION
         bandValueTextView.text = if (newValue > 0) "+${newValue.toInt()}dB" else "${newValue.toInt()}dB"
     }
 
     fun setValue(value: Float) {
-        verticalSlider.value = (value * PRECISION + RANGE)
+        // a slider throws when its value is out of its range: what was saved beyond +-12 dB is shown at the end of the bar
+        verticalSlider.value = (value.coerceIn(-MAX_DB.toFloat(), MAX_DB.toFloat()) * PRECISION + RANGE)
         updateValueText()
     }
 
@@ -129,6 +130,9 @@ class EqualizerBar : LinearLayout {
     companion object {
 
         const val PRECISION = 10
-        const val RANGE = 20 * PRECISION
+
+        /** The bar goes from -12 dB to +12 dB (EqBands.MAX_DB) */
+        const val MAX_DB = 12
+        const val RANGE = MAX_DB * PRECISION
     }
 }

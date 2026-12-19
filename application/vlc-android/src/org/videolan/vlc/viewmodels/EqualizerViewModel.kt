@@ -48,6 +48,7 @@ import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.helpers.hf.StoragePermissionsDelegate.Companion.getWritePermission
+import org.videolan.vlc.mediadb.models.EqBands
 import org.videolan.vlc.mediadb.models.EqualizerBand
 import org.videolan.vlc.mediadb.models.EqualizerEntry
 import org.videolan.vlc.mediadb.models.EqualizerWithBands
@@ -64,7 +65,8 @@ import java.io.File
  */
 class EqualizerViewModel(context: Context, private val equalizerRepository: EqualizerRepository) : ViewModel() {
     val history = ArrayList<EqualizerWithBands>()
-    var bandCount = -1
+    /** The equalizer has 15 bands, see [EqBands] */
+    val bandCount = EqBands.COUNT
     var lastSaveToHistoryFrom = -2
     val settings = Settings.getInstance(context)
     var needForceRefresh = false
@@ -80,7 +82,8 @@ class EqualizerViewModel(context: Context, private val equalizerRepository: Equa
     val equalizerUnfilteredEntries = equalizerRepository.equalizerEntriesUnfiltered.asLiveData()
     val equalizerEntries = MediatorLiveData<List<EqualizerWithBands>>().apply {
         addSource(equalizerUnfilteredEntries) {
-            value = it.filter { !it.equalizerEntry.isDisabled }.sortedBy { it.equalizerEntry.presetIndex }
+            // the equalizers that were saved with the 10 bands of libvlc are shown with 15, the next save writes them like that
+            value = it.filter { !it.equalizerEntry.isDisabled }.map { eq -> eq.normalized() }.sortedBy { it.equalizerEntry.presetIndex }
         }
     }
 
@@ -108,7 +111,7 @@ class EqualizerViewModel(context: Context, private val equalizerRepository: Equa
         if (!settings.getBoolean(KEY_EQUALIZER_ENABLED, false))
             PlaybackService.equalizer.value = null
         else
-            PlaybackService.equalizer.value = getCurrentEqualizer().getEqualizer()
+            PlaybackService.equalizer.value = getCurrentEqualizer().toEqState()
     }
 
     override fun onCleared() {
@@ -190,7 +193,7 @@ class EqualizerViewModel(context: Context, private val equalizerRepository: Equa
 
     fun createCustomEqualizer(context: Context, fromScratch: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
         val currentEqualizer = if (fromScratch)
-                EqualizerWithBands(EqualizerEntry("", 0F, -1, false), buildList { for (i in 0 until bandCount) add(EqualizerBand(i, 0F)) })
+                EqualizerWithBands(EqualizerEntry("", EqBands.LIBVLC_NEUTRAL_PREAMP, -1, false), buildList { for (i in 0 until bandCount) add(EqualizerBand(i, 0F)) })
             else
                 getCurrentEqualizer()
 

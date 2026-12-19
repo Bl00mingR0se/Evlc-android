@@ -26,7 +26,6 @@ package org.videolan.vlc.mediadb.models
 
 import androidx.room.Embedded
 import androidx.room.Relation
-import org.videolan.libvlc.MediaPlayer
 
 data class EqualizerWithBands(
     @Embedded val equalizerEntry: EqualizerEntry,
@@ -36,12 +35,23 @@ data class EqualizerWithBands(
     )
     val bands: List<EqualizerBand>
 ) {
-    fun getEqualizer(): MediaPlayer.Equalizer {
-        val eq = MediaPlayer.Equalizer.create()
-        eq.preAmp = equalizerEntry.preamp
-        bands.forEach {
-            eq.setAmp(it.index, it.bandValue)
-        }
-        return eq
+    /**
+     * The 15 gains of the E-VLC bands, in dB. An equalizer that was saved with the 10 bands of libvlc is converted here (see
+     * [EqBands.fromLegacy]): the database is not migrated, it holds 15 bands from the moment that an equalizer is saved again.
+     */
+    fun gains15(): FloatArray {
+        val sorted = bands.sortedBy { it.index }
+        val values = FloatArray(sorted.size) { sorted[it].bandValue }
+        return if (values.size == EqBands.COUNT) FloatArray(EqBands.COUNT) { EqBands.clampDb(values[it]) } else EqBands.fromLegacy(values)
     }
+
+    /** The preamp in dB, 0 for "no change" (the saved preamp is the one of libvlc, see [EqBands.LIBVLC_NEUTRAL_PREAMP]) */
+    fun preampDb(): Float = EqBands.fromLegacyPreamp(equalizerEntry.preamp)
+
+    /** What the equalizer engines are given */
+    fun toEqState() = EqState(preampDb(), gains15())
+
+    /** The same equalizer with its 15 bands, what the screens work with */
+    fun normalized(): EqualizerWithBands =
+        if (bands.size == EqBands.COUNT) this else copy(bands = gains15().mapIndexed { index, gain -> EqualizerBand(index, gain) })
 }

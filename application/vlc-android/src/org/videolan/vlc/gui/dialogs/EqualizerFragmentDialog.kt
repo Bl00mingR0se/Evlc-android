@@ -68,6 +68,7 @@ import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.gui.view.EqualizerBar
 import org.videolan.vlc.interfaces.OnEqualizerBarChangeListener
+import org.videolan.vlc.mediadb.models.EqBands
 import org.videolan.vlc.mediadb.models.EqualizerBand
 import org.videolan.vlc.mediadb.models.EqualizerWithBands
 import org.videolan.vlc.repository.EqualizerRepository
@@ -165,12 +166,6 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
         Intent(requireActivity(), EqualizerSettingsActivity::class.java)
 
     override fun onResume() {
-        lifecycleScope.launch {
-            if (viewModel.bandCount == -1) viewModel.bandCount = withContext(Dispatchers.IO) {
-                VLCInstance.getInstance(requireContext())
-                MediaPlayer.Equalizer.getBandCount()
-            }
-        }
         if (binding.equalizerPresets.isNotEmpty() && oldCurrentEqualizer != null && oldCurrentEqualizer?.equalizerEntry?.id != currentEqualizerIdLive.value) {
             binding.equalizerPresets.children.forEach {
                 if (it.tag == currentEqualizerIdLive.value) it.performClick()
@@ -250,7 +245,7 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
 
     private fun fillPreamp() {
         // preamp
-        binding.equalizerPreamp.value = viewModel.getCurrentEqualizer().equalizerEntry.preamp.roundToInt().toFloat()
+        binding.equalizerPreamp.value = EqBands.fromLegacyPreamp(viewModel.getCurrentEqualizer().equalizerEntry.preamp).roundToInt().toFloat()
         binding.equalizerPreamp.addOnChangeListener(this@EqualizerFragmentDialog)
     }
 
@@ -329,13 +324,14 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
         // bands
         val currentEqualizer = viewModel.getCurrentEqualizer()
         currentEqualizer.bands.sortedBy { it.index }.forEach { band ->
-            val bandFrequency = MediaPlayer.Equalizer.getBandFrequency(band.index)
-            val bar = EqualizerBar(requireContext(), bandFrequency)
+            val bar = EqualizerBar(requireContext(), EqBands.label(band.index))
             bar.setValue(band.bandValue)
 
             binding.equalizerBands.addView(bar)
 
-            val params = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, 1f)
+            // 15 bars: each one is at least BAR_MIN_WIDTH wide. In portrait they do not all fit and the strip scrolls sideways,
+            // in landscape they share the width of the dialog
+            val params = LinearLayout.LayoutParams(BAR_MIN_WIDTH.dp, LayoutParams.MATCH_PARENT, 1f)
             bar.layoutParams = params
             eqBandsViews.add(bar)
             bar.setSliderId(View.generateViewId())
@@ -387,10 +383,6 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
      *
      */
     fun updateEqualizer(preventBarUpdate: Boolean = false) = lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
-        if (viewModel.bandCount == -1) viewModel.bandCount = withContext(Dispatchers.IO) {
-            VLCInstance.getInstance(requireContext())
-            MediaPlayer.Equalizer.getBandCount()
-        }
         if (!preventBarUpdate) updateBars()
         if (binding.equalizerButton.isChecked) viewModel.updateEqualizer()
     }
@@ -405,7 +397,7 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
         if (binding.equalizerBands.isEmpty()) return
         if (binding.equalizerBands.childCount != viewModel.bandCount) throw IllegalStateException("Invalid number of bars")
 
-        binding.equalizerPreamp.value = viewModel.getCurrentEqualizer().equalizerEntry.preamp.roundToInt().toFloat()
+        binding.equalizerPreamp.value = EqBands.fromLegacyPreamp(viewModel.getCurrentEqualizer().equalizerEntry.preamp).roundToInt().toFloat()
         for (i in 0 until viewModel.bandCount) {
             val bar = binding.equalizerBands.getChildAt(i) as EqualizerBar
             bar.setValue(viewModel.getCurrentEqualizer().bands.first { it.index == i }.bandValue)
@@ -426,7 +418,8 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
     override fun onValueChange(slider: Slider, value: Float, fromUser: Boolean) {
         if (!fromUser) return
         viewModel.saveInHistory(-1)
-        viewModel.updateCurrentPreamp(binding.equalizerPreamp.value)
+        // the preamp slider shows the distance to "no change" (0 dB), the equalizer keeps the preamp of libvlc
+        viewModel.updateCurrentPreamp(EqBands.toLegacyPreamp(binding.equalizerPreamp.value))
     }
 
 
@@ -435,6 +428,9 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
 
         private const val TYPE_PRESET = 0
         private const val TYPE_CUSTOM = 1
+
+        /** The narrowest a band bar goes, in dp: below it the strip of bands scrolls */
+        private const val BAR_MIN_WIDTH = 44
 
         fun newInstance(): EqualizerFragmentDialog {
             return EqualizerFragmentDialog()

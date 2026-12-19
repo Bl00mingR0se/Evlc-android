@@ -25,6 +25,8 @@ import org.videolan.tools.*
 import org.videolan.vlc.*
 import org.videolan.vlc.gui.dialogs.VideoTracksDialog
 import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
+import org.videolan.vlc.mediadb.models.EqBands
+import org.videolan.vlc.mediadb.models.EqState
 import org.videolan.vlc.recording.RecordingManager
 import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
@@ -75,6 +77,18 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         private set
     /** The libvlc output device [applyAudioRoute] forced on the current libvlc player, if any */
     private var forcedAudioDevice: String? = null
+
+    /** The equalizer of the audio session, see [EqualizerEngine] */
+    private val equalizerEngine = EqualizerEngine()
+
+    /** The equalizer that the user turned on, null when it is off. Kept to put it where it belongs again when the route or the audio track changes. */
+    @Volatile private var equalizerState: EqState? = null
+
+    /** Is the equalizer switched off for now, because the audio that plays leaves the device as it is? */
+    @Volatile private var equalizerBypassed = false
+
+    /** Is an equalizer of libvlc set on the current libvlc player? */
+    @Volatile private var libvlcEqualizerSet = false
 
     /** One guard per libvlc player: it tells the release of that player when the calls that change it are over, see [NativeReleaseGuard] */
     private val nativeGuards = WeakHashMap<MediaPlayer, NativeReleaseGuard>()
@@ -163,7 +177,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
         if (!mediaplayer.isReleased) {
             if (Settings.getInstance(context).getBoolean(KEY_EQUALIZER_ENABLED, false)) withContext(Dispatchers.IO) {
                 val repository = EqualizerRepository.getInstance(context)
-                setEqualizer(repository.getCurrentEqualizer(context).getEqualizer())
+                setEqualizer(repository.getCurrentEqualizer(context).toEqState())
             } else {
                 setEqualizer(null)
             }
@@ -333,6 +347,14 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
      */
     @MainThread
     fun applyAudioRoute(plan: AtmosRoutePlan): Boolean {
+        val accepted = applyAudioRouteToPlayer(plan)
+        // a route that sends compressed audio out untouched (or no longer does) changes what the equalizer may do
+        refreshEqualizerBypass()
+        return accepted
+    }
+
+    @MainThread
+    private fun applyAudioRouteToPlayer(plan: AtmosRoutePlan): Boolean {
         audioRoutePlan = plan
         val player = mediaplayer
         if (player.isReleased) return false
@@ -379,7 +401,57 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun setAudioDelay(delay: Long) = withPlayer(false) { it.setAudioDelay(delay) }
 
-    fun setEqualizer(equalizer: MediaPlayer.Equalizer?) = withPlayer(false) { it.setEqualizer(equalizer) }
+    /**
+     * Puts the equalizer where it belongs: on the audio session behind libvlc's audio output (see [EqualizerEngine]) or, only
+     * when no audio effect can be created on the device, in libvlc. The equalizer filter of libvlc makes libvlc decode to PCM:
+     * it never runs for compressed audio, which goes to the sink as it is.
+     *
+     * @param state the equalizer, null to turn it off
+     */
+    fun setEqualizer(state: EqState?) {
+        equalizerState = state
+        applyEqualizer()
+    }
+
+    private fun applyEqualizer() {
+        val state = equalizerState
+        val bypass = state != null && isCompressedAudioOutput()
+        equalizerBypassed = bypass
+        val kind = equalizerEngine.update(state, bypass)
+        val libvlcEqualizer = if (state != null && kind == EqualizerEngine.Kind.LIBVLC && !bypass) libvlcEqualizerOf(state) else null
+        // nothing to take out of libvlc when it never had one
+        if (libvlcEqualizer == null && !libvlcEqualizerSet) return
+        withPlayer(false) {
+            val accepted = it.setEqualizer(libvlcEqualizer)
+            libvlcEqualizerSet = libvlcEqualizer != null
+            accepted
+        }
+    }
+
+    /** The audio that plays changed (its route, its track): the equalizer goes off for compressed audio and on again for PCM */
+    private fun refreshEqualizerBypass() {
+        if (equalizerState != null && isCompressedAudioOutput() != equalizerBypassed) applyEqualizer()
+    }
+
+    /** Does the audio that plays leave the device as it is, see [CompressedAudioRule] */
+    private fun isCompressedAudioOutput(): Boolean {
+        val plan = audioRoutePlan
+        val digitalOutput = if (plan != null) plan.digitalOutput && !plan.unavailable else VLCOptions.isAudioDigitalOutputEnabled(settings)
+        return CompressedAudioRule.isCompressed(digitalOutput, plan?.forcedDevice, selectedAudioCodec())
+    }
+
+    /** The codec of the audio track in use, null while libvlc does not tell */
+    private fun selectedAudioCodec(): String? =
+            if (!mediaplayer.isReleased && mediaplayer.hasMedia()) mediaplayer.getSelectedAudioTrack()?.getCodecName() else null
+
+    /** The libvlc equalizer for the last resort, the one of libvlc has 10 bands */
+    private fun libvlcEqualizerOf(state: EqState): MediaPlayer.Equalizer {
+        val equalizer = MediaPlayer.Equalizer.create()
+        equalizer.preAmp = EqBands.toLegacyPreamp(state.preampDb)
+        val gains = EqBands.toLegacy(state.gainsDb)
+        for (band in gains.indices) equalizer.setAmp(band, gains[band])
+        return equalizer
+    }
 
     @MainThread
     fun setVideoScale(scale: Float) {
@@ -442,6 +514,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
             VLCOptions.getAout(settings)?.let { setAudioOutput(it) }
             // a forced device goes after the output module, the plan is applied to the new player from scratch
             forcedAudioDevice = null
+            libvlcEqualizerSet = false
             plan?.forcedDevice?.let { if (setAudioOutputDevice(it)) forcedAudioDevice = it }
             setRenderer(PlaybackService.renderer.value)
             this.vlcVout.addCallback(this@PlayerController)
@@ -582,6 +655,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     init {
         coroutineContext.job.invokeOnCompletion {
             eventChannel.close()
+            equalizerEngine.release()
         }
         launch(Dispatchers.Main.immediate) {
             for (event in eventChannel) {
@@ -595,6 +669,9 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
                         freezeGuard.onPaused()
                     }
                     MediaPlayer.Event.EncounteredError -> setPlaybackStopped()
+                    // the audio track in use tells whether the audio leaves the device compressed: the equalizer follows
+                    MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected ->
+                        if (event.esChangedType == IMedia.Track.Type.Audio) refreshEqualizerBypass()
                     MediaPlayer.Event.PausableChanged -> pausable = event.pausable
                     MediaPlayer.Event.SeekableChanged -> seekable = event.seekable
                     MediaPlayer.Event.LengthChanged -> updateProgress(newLength = event.lengthChanged)

@@ -180,6 +180,7 @@ import org.videolan.vlc.gui.preferences.PreferencesActivity
 import org.videolan.vlc.gui.video.PopupManager
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.media.AtmosAudioRouter
+import org.videolan.vlc.mediadb.models.EqState
 import org.videolan.vlc.media.AtmosRoutePlan
 import org.videolan.vlc.media.FreezeGuard
 import org.videolan.vlc.media.MediaSessionBrowser
@@ -2201,7 +2202,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     @MainThread
-    fun setEqualizer(equalizer: MediaPlayer.Equalizer?) = playlistManager.player.setEqualizer(equalizer)
+    fun setEqualizer(equalizer: EqState?) = playlistManager.player.setEqualizer(equalizer)
 
     @MainThread
     fun setVideoScale(scale: Float) = playlistManager.player.setVideoScale(scale)
@@ -2339,7 +2340,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         val renderer = RendererLiveData()
         val restartPlayer = LiveEvent<Boolean>()
         val headSetDetection = LiveEvent<Boolean>()
-        val equalizer = LiveEvent<MediaPlayer.Equalizer?>()
+        val equalizer = LiveEvent<EqState?>()
         val waitConfirmation = LiveEvent<String?>()
         val lastError = LiveEvent<String?>()
 

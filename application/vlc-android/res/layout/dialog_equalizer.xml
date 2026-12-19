@@ -282,25 +282,35 @@
                             android:maxHeight="4dip"
                             android:minHeight="4dip"
                             android:stepSize="1"
-                            android:valueFrom="-20"
-                            android:valueTo="20"
+                            android:valueFrom="-12"
+                            android:valueTo="12"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toEndOf="@+id/textView11"
                             app:layout_constraintTop_toBottomOf="@+id/linearLayout8"
                             app:tickVisible="false" />
 
-                    <LinearLayout
-                            android:id="@+id/equalizer_bands"
+                    <!-- 15 bands: the strip scrolls sideways when they do not fit (portrait) and fills the width when they do (landscape) -->
+                    <HorizontalScrollView
+                            android:id="@+id/equalizer_bands_scroll"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:nextFocusLeft="@id/equalizer_preamp"
-                            android:nextFocusRight="@id/snapBands"
-                            android:nextFocusForward="@id/snapBands"
-                            android:orientation="horizontal"
+                            android:fillViewport="true"
+                            android:overScrollMode="never"
+                            android:scrollbars="none"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/equalizer_preamp" />
+                            app:layout_constraintTop_toBottomOf="@+id/equalizer_preamp">
+
+                        <LinearLayout
+                                android:id="@+id/equalizer_bands"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:nextFocusLeft="@id/equalizer_preamp"
+                                android:nextFocusRight="@id/snapBands"
+                                android:nextFocusForward="@id/snapBands"
+                                android:orientation="horizontal" />
+                    </HorizontalScrollView>
 
                     <androidx.appcompat.widget.SwitchCompat
                             android:id="@+id/snapBands"
@@ -315,7 +325,7 @@
                             android:textAlignment="textEnd"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/equalizer_bands"
+                            app:layout_constraintTop_toBottomOf="@+id/equalizer_bands_scroll"
                             app:switchPadding="8dp" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>

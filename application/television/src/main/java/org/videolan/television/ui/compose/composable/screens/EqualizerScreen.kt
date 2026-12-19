@@ -112,6 +112,7 @@ import org.videolan.vlc.gui.browser.EXTRA_MRL
 import org.videolan.vlc.gui.browser.FilePickerActivity
 import org.videolan.vlc.gui.browser.KEY_PICKER_TYPE
 import org.videolan.vlc.gui.dialogs.EqualizerFragmentDialog
+import org.videolan.vlc.mediadb.models.EqBands
 import org.videolan.vlc.mediadb.models.EqualizerBand
 import org.videolan.vlc.mediadb.models.EqualizerEntry
 import org.videolan.vlc.mediadb.models.EqualizerWithBands
@@ -527,7 +528,8 @@ private fun EqualizerPresetItem(
 private fun EqualizerPreview(equalizer: EqualizerWithBands, onColor: Color, modifier: Modifier = Modifier) {
     val barColor = if (equalizer.isCustom) MaterialTheme.colorScheme.primary else onColor.copy(alpha = 0.8f)
     val background = onColor.copy(alpha = 0.15f)
-    val bands = remember(equalizer.bands) { equalizer.bands.sortedBy { it.index } }
+    // the 15 bands of the equalizer: one that was saved with the 10 bands of libvlc is converted
+    val bands = remember(equalizer.bands) { equalizer.normalized().bands.sortedBy { it.index } }
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
@@ -536,7 +538,7 @@ private fun EqualizerPreview(equalizer: EqualizerWithBands, onColor: Color, modi
         if (bands.isEmpty()) return@Canvas
         val barWidth = size.width / bands.size
         bands.forEachIndexed { index, band ->
-            val barHeight = size.height * ((band.bandValue + 20f) / 40f).coerceIn(0f, 1f)
+            val barHeight = size.height * ((band.bandValue + EqBands.MAX_DB) / (2 * EqBands.MAX_DB)).coerceIn(0f, 1f)
             drawRect(
                 color = barColor,
                 topLeft = Offset(index * barWidth, size.height - barHeight),

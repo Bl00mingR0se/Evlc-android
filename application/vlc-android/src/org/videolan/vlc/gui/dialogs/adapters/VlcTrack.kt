@@ -36,4 +36,7 @@ interface VlcTrack {
 
     /** Is it a Dolby Atmos audio track? Only libvlc 4 tells, see its VlcTrackImpl */
     fun isAtmos(): Boolean = false
+
+    /** The codec of the track as libvlc names it (the fourcc: "a52 ", "eac3", "trhd"), null when it is not told. Only libvlc 4 tells, see its VlcTrackImpl */
+    fun getCodecName(): String? = null
 }
