@@ -276,6 +276,35 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
         }
     }
 
+    override suspend fun readStateFiles(folderId: String, prefix: String): List<String> {
+        val access = freshToken()
+        return withContext(Dispatchers.IO) {
+            val texts = ArrayList<String>()
+            // The list is newest first, so the first file of a name is the current one; a second one of the same name is an
+            // earlier version that was not removed yet (a write that was cut off)
+            val seen = HashSet<String>()
+            for (file in indexFiles(access, folderId, prefix)) {
+                if (!seen.add(file.optString("name"))) continue
+                val reply = CloudHttp.request("GET", "$API/files/${file.getString("id")}?alt=media", bearer(access))
+                if (reply.ok) texts.add(reply.text)
+            }
+            texts
+        }
+    }
+
+    override suspend fun writeStateFile(folderId: String, name: String, text: String) {
+        val access = freshToken()
+        withContext(Dispatchers.IO) {
+            val created = createJsonFile(access, folderId, name, text)
+            // Only this phone writes this name, so any other file with it is an older version: those are removed
+            val same = filesNamed(access, folderId, name)
+            for (i in 0 until same.length()) {
+                val id = same.getJSONObject(i).getString("id")
+                if (id != created) deleteFile(access, id)
+            }
+        }
+    }
+
     override suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String {
         val total = source.size
         val access = freshToken()
@@ -388,9 +417,14 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
 
     /** The newest file of that name in the folder, as the Drive API describes it, or null */
     private fun findFile(access: String, folderId: String, name: String): JSONObject? {
-        val escaped = name.replace("\\", "\\\\").replace("'", "\\'")
-        val files = list(access, "'$folderId' in parents and name = '$escaped' and trashed = false", "createdTime desc")
+        val files = filesNamed(access, folderId, name)
         return if (files.length() > 0) files.getJSONObject(0) else null
+    }
+
+    /** The files of that name in the folder, newest first, as a Drive API list */
+    private fun filesNamed(access: String, folderId: String, name: String): JSONArray {
+        val escaped = name.replace("\\", "\\\\").replace("'", "\\'")
+        return list(access, "'$folderId' in parents and name = '$escaped' and trashed = false", "createdTime desc")
     }
 
     /** The files that match [query], as a Drive API list: id, name, creation time and size of each */
@@ -404,13 +438,13 @@ internal class GoogleDriveProvider(private val context: Context) : CloudProvider
 
     private fun firstId(files: JSONArray): String? = if (files.length() > 0) files.getJSONObject(0).getString("id") else null
 
-    /** The index files in the folder: its JSON files whose name starts with the index prefix, the newest first */
-    private fun indexFiles(access: String, folderId: String): List<JSONObject> {
+    /** The files in the folder that one phone writes each (its index file, its sync manifest): its JSON files whose name starts with [prefix], the newest first */
+    private fun indexFiles(access: String, folderId: String, prefix: String = CloudDvr.INDEX_PREFIX): List<JSONObject> {
         val files = list(access, "'$folderId' in parents and mimeType = '$JSON_MIME' and trashed = false", "createdTime desc")
         val found = ArrayList<JSONObject>()
         for (i in 0 until files.length()) {
             val file = files.getJSONObject(i)
-            if (file.optString("name").startsWith(CloudDvr.INDEX_PREFIX)) found.add(file)
+            if (file.optString("name").startsWith(prefix)) found.add(file)
         }
         return found
     }

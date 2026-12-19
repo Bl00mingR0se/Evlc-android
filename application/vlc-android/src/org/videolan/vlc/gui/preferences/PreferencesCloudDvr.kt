@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import org.videolan.vlc.R
 import org.videolan.vlc.cloud.CloudDvr
 import org.videolan.vlc.cloud.CloudSignIn
+import org.videolan.vlc.cloud.CloudStorageSyncManager
 import org.videolan.vlc.cloud.GoogleAuth
 import org.videolan.vlc.cloud.MicrosoftAuth
 import org.videolan.vlc.cloud.NeedsLinkException
@@ -177,7 +178,8 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
                 val folder = service.ensureFolder()
                 CloudDvr.cacheFolderId(app, folder)
                 val index = service.readIndex(folder)
-                app.getString(R.string.cloud_dvr_ready, index.entries.size, index.devices().size)
+                val ready = app.getString(R.string.cloud_dvr_ready, index.entries.size, index.devices().size)
+                ready + " " + syncSummary(app)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: NeedsLinkException) {
@@ -186,6 +188,23 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
                 app.getString(R.string.cloud_dvr_check_failed, e.message.orEmpty())
             }
             checkPreference.summary = result
+        }
+    }
+
+    /**
+     * Updates the sync file of this phone (its watch positions and bookmarks, see [CloudStorageSyncManager]) and tells what the
+     * phones of the account have saved together. A problem with the sync file is told here and never fails the check of the folder.
+     */
+    private suspend fun syncSummary(app: Context): String {
+        return try {
+            val sync = CloudStorageSyncManager.sync(app)
+            app.getString(R.string.evlc_sync_summary, sync.positions, sync.bookmarks, sync.phones)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: NeedsLinkException) {
+            throw e
+        } catch (e: Exception) {
+            app.getString(R.string.evlc_sync_failed, e.message.orEmpty())
         }
     }
 

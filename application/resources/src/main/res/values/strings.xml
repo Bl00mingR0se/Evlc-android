@@ -1747,7 +1747,7 @@
     <string name="cloud_dvr_wifi_title">Upload on Wi-Fi only</string>
     <string name="cloud_dvr_wifi_summary">Recordings are large: uploads wait for a Wi-Fi connection</string>
     <string name="cloud_dvr_check_title">Check the shared folder</string>
-    <string name="cloud_dvr_check_summary">Finds or creates the EVLC DVR folder and counts the recordings in it</string>
+    <string name="cloud_dvr_check_summary">Finds or creates the EVLC DVR folder, counts the recordings in it and updates the sync file of this phone</string>
     <string name="cloud_dvr_setup_title">Setup information</string>
     <string name="cloud_dvr_setup_summary">The package name and signature to register at Google and Microsoft</string>
     <string name="cloud_dvr_choose_title">Sign in to</string>
@@ -1756,6 +1756,8 @@
     <string name="cloud_dvr_checking">Checking...</string>
     <string name="cloud_dvr_ready">The folder is ready. Recordings in the library: %1$d. Phones: %2$d.</string>
     <string name="cloud_dvr_check_failed">The check failed: %1$s</string>
+    <string name="evlc_sync_summary">Saved watch positions: %1$d. Bookmarks: %2$d. Other phones with a sync file: %3$d.</string>
+    <string name="evlc_sync_failed">The sync file could not be updated: %1$s</string>
     <string name="cloud_dvr_unlink">Sign out</string>
     <string name="cloud_dvr_unlink_title">Sign out of %1$s?</string>
     <string name="cloud_dvr_unlink_message">Recordings are not saved to %1$s anymore, and recording stays off until you choose a folder or a drive. What is already in the cloud stays there, and so do the recordings that are still waiting to be uploaded: they stay on this phone.</string>
