@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -211,15 +212,25 @@ class OnlineVideoActivity : AppCompatActivity() {
         if (page) {
             web.loadUrl("https://m.youtube.com/watch?v=" + videoId + "&t=" + (startMs / 1000L) + "s")
         } else {
+            val origin = embedOrigin()
             val html = EMBED_PAGE
                     .replace("@ID@", videoId)
                     .replace("@START@", (startMs / 1000L).toString())
                     .replace("@STARTF@", number(startMs / 1000.0))
-            web.loadDataWithBaseURL(EMBED_ORIGIN, html, "text/html", "utf-8", null)
+                    .replace("@ORIGIN@", Uri.encode(origin))
+            web.loadDataWithBaseURL(origin, html, "text/html", "utf-8", null)
         }
         handler.removeCallbacks(poll)
         handler.postDelayed(poll, POLL_MS)
     }
+
+    /**
+     * The address of the page that holds the embedded player: "https://" and the id of this app (its package name). That is how YouTube
+     * asks an app to say who embeds its player: the page is loaded with it as its base address, and the player gets the Referer of the
+     * page from it. A page that claims to be youtube.com itself is refused by the player with the error 152, a page without any address
+     * with the error 153.
+     */
+    private fun embedOrigin() = "https://$packageName"
 
     // ---- What the player says ----
 
@@ -273,8 +284,9 @@ class OnlineVideoActivity : AppCompatActivity() {
     /** An error of the embedded player: when it may not play the video here, the YouTube page of the video is shown instead */
     private fun onPlayerError(code: Int) {
         when (code) {
-            // The owner of the video does not let it play outside YouTube (or YouTube does not accept this app as the page that shows it)
-            101, 150, 153 -> {
+            // The owner of the video does not let it play outside YouTube (or YouTube does not accept this app as the page that shows it:
+            // 152 is the error of a page that does not say who it is, see [embedOrigin])
+            101, 150, 152, 153 -> {
                 Toast.makeText(this, R.string.evlc_music_video_err_embed, Toast.LENGTH_LONG).show()
                 playPage()
             }
@@ -392,11 +404,9 @@ class OnlineVideoActivity : AppCompatActivity() {
         private const val ANSWER_WAIT_MS = 800L
         private const val LOAD_TIMEOUT_MS = 20_000L
 
-        /** The page that holds the embedded player is shown as if YouTube itself showed it: the player wants to know which page embeds it */
-        private const val EMBED_ORIGIN = "https://www.youtube.com"
-
         /**
-         * The page of the embedded player. `@ID@` is the video, `@START@` the whole second and `@STARTF@` the exact second where it starts.
+         * The page of the embedded player. `@ID@` is the video, `@START@` the whole second and `@STARTF@` the exact second where it starts,
+         * `@ORIGIN@` the address of the page (see [embedOrigin], it is written the way a value of a web address is).
          * The functions at the bottom are what the app asks: where the video is (`seconds|state|error|duration|up`) and to pause it.
          * The states are those of YouTube: 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued, -1 not started.
          */
@@ -404,7 +414,7 @@ class OnlineVideoActivity : AppCompatActivity() {
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%}</style></head>
 <body>
-<iframe id="evlc" src="https://www.youtube.com/embed/@ID@?enablejsapi=1&amp;playsinline=1&amp;fs=0&amp;rel=0&amp;autoplay=1&amp;start=@START@&amp;origin=https%3A%2F%2Fwww.youtube.com" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="evlc" src="https://www.youtube.com/embed/@ID@?enablejsapi=1&amp;playsinline=1&amp;fs=0&amp;rel=0&amp;autoplay=1&amp;start=@START@&amp;origin=@ORIGIN@" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <script>
 var evlcPlayer=null,evlcUp=0,evlcError=0,evlcStart=@STARTF@;
 function evlcInit(){evlcPlayer=new YT.Player('evlc',{events:{'onReady':evlcOnReady,'onError':evlcOnError}});}
