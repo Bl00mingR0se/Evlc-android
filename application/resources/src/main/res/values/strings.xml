@@ -1624,7 +1624,7 @@
     <string name="guide_summary_about_series">There is no text for this episode, this is about the series:</string>
     <string name="guide_summary_source">Source: TVmaze (tvmaze.com). Only the title and the date of the show were sent.</string>
     <string name="evlc_guide_xmltv_helper">Leave this empty to use the programme listing that the channel list names in its first line (url-tvg), as many lists do.</string>
-    <string name="evlc_guide_pick_show">Tap a show to see its details here. Press and hold a show to watch it, to record or schedule it, or to read its summary.</string>
+    <string name="evlc_guide_pick_show">Tap a show to watch its channel and see the details of the show here. Press and hold a show to record or schedule it, or to read its summary.</string>
     <string name="evlc_guide_listing_none">This guide has no programme listing, so there are no shows to draw. Edit the guide and add the address of an XMLTV listing, or use a channel list that names one.</string>
     <string name="evlc_guide_listing_failed">The programme listing could not be downloaded or read. Check its address and the connection, then pull down to try again.</string>
     <string name="evlc_guide_listing_no_match">The programme listing was read, but it has no shows for these channels in the coming days. The channel ids of the list may not be the ones of the listing.</string>

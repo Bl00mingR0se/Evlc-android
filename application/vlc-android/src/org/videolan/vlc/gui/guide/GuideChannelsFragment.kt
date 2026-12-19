@@ -57,9 +57,10 @@ import org.videolan.vlc.util.StreamTrust
  * channels is shown and opens the groups; the search of the channels is the one of the toolbar ([Filterable]). Along the
  * bottom is what the show that is selected is: its channel logo, title, time, channel and description.
  * The screen is always in landscape ([org.videolan.vlc.gui.GuideActivity]).
- * A tap on a show selects it, a long press on a show selects it and opens a drop-down at it: to watch it when it is on, to
- * record it (now when it is on, scheduled when it is later) and to get its summary from the internet ([GuideRecordDialog],
- * [GuideSummaryDialog]). A tap on a channel plays it, a long press on a channel records it or one of its shows.
+ * A tap on a show selects it and plays its channel, a long press on a show selects it and opens a drop-down at it: to watch it
+ * when it is on, to record it (now when it is on, scheduled when it is later) and to get its summary from the internet
+ * ([GuideRecordDialog], [GuideSummaryDialog]). A tap on a channel plays it, a long press on a channel records it or one of its
+ * shows.
  * Pull down to download the guide again.
  * A guide without shows has the grid all the same, with a block that says so for each channel, and the strip says why
  * ([ListingState]).

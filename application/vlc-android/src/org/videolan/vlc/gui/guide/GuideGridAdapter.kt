@@ -24,9 +24,10 @@ import java.util.TimeZone
  * The channels of the guide as the rows of a programme grid: the channel on the left and its shows along the hours, as
  * in a TV guide. The screen around the rows scrolls the hours sideways and tells the rows about it ([setShown]); the
  * column with the channel stays at the left edge. A tap on the channel plays it, a long press on the channel or on a row
- * where there is no show is [onChannelMenu], a tap on a show selects it ([onProgramme]: the screen tells about it) and a long
- * press on a show selects it and opens [onProgrammeMenu] (with the view of the row and where the press was in it, for the
- * drop-down). The block of the selected show is highlighted ([select]). A row without any show says so.
+ * where there is no show is [onChannelMenu], a tap on a show selects it ([onProgramme]: the screen tells about it) and plays
+ * its channel ([onPlay]) and a long press on a show selects it and opens [onProgrammeMenu] (with the view of the row and where
+ * the press was in it, for the drop-down) without playing. The block of the selected show is highlighted ([select]). A row
+ * without any show says so.
  */
 class GuideGridAdapter(
         context: Context,
@@ -153,7 +154,12 @@ class GuideGridAdapter(
                     .map { it.start }
                     .toSet()
             blocks.bind(style, window, shown, scheduled, now)
-            blocks.onBlockClick = { programme -> onProgramme(channel, programme) }
+            blocks.onBlockClick = { programme ->
+                // A tap on a show tells about it in the strip and starts its channel, as a tap on the channel does; the press and
+                // hold is the one that only selects it and opens the menu
+                onProgramme(channel, programme)
+                onPlay(channel)
+            }
             blocks.onBlockLongClick = { programme, x ->
                 // The show that is held is the one that the screen tells about
                 onProgramme(channel, programme)
