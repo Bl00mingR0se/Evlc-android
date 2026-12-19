@@ -117,6 +117,31 @@ internal class OneDriveProvider(private val context: Context) : CloudProvider {
         }
     }
 
+    override suspend fun readStateFiles(folderId: String, prefix: String): List<String> = withContext(Dispatchers.IO) {
+        val texts = ArrayList<String>()
+        val listing = CloudHttp.request("GET", "$GRAPH/me/drive/items/$folderId/children?\$top=200", bearer())
+        check(listing, "list the folder ${CloudDvr.FOLDER_NAME}")
+        val items = JSONObject(listing.text).optJSONArray("value")
+        if (items != null) {
+            // OneDrive never holds two items of one name in a folder, so there is one file per phone
+            for (i in 0 until items.length()) {
+                val item = items.getJSONObject(i)
+                if (!item.optString("name").startsWith(prefix)) continue
+                download(item)?.let { texts.add(it) }
+            }
+        }
+        texts
+    }
+
+    override suspend fun writeStateFile(folderId: String, name: String, text: String) {
+        withContext(Dispatchers.IO) {
+            // A PUT replaces the file of that name, or creates it; only this phone writes this name
+            val url = "$GRAPH/me/drive/items/$folderId:/${Uri.encode(name)}:/content"
+            val reply = CloudHttp.request("PUT", url, bearer() + ("Content-Type" to "application/json"), text.toByteArray(Charsets.UTF_8))
+            check(reply, "write $name")
+        }
+    }
+
     override suspend fun upload(folderId: String, name: String, source: UploadSource, onProgress: suspend (Long) -> Unit): String =
             withContext(Dispatchers.IO) {
                 val total = source.size
