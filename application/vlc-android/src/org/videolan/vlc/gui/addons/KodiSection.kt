@@ -2,13 +2,19 @@ package org.videolan.vlc.gui.addons
 
 import android.content.Context
 import android.net.Uri
+import android.graphics.Paint
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
 import android.text.format.Formatter
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -25,15 +31,28 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.vlc.R
 import org.videolan.vlc.addons.AddonColors
+import org.videolan.vlc.addons.kodi.KodiAddonHandler
 import org.videolan.vlc.addons.kodi.KodiAddons
 import org.videolan.vlc.addons.kodi.KodiCandidate
 import org.videolan.vlc.addons.kodi.KodiControl
 import org.videolan.vlc.addons.kodi.KodiDependentChange
+import org.videolan.vlc.addons.kodi.KodiGithubError
+import org.videolan.vlc.addons.kodi.KodiGithubFetcher
+import org.videolan.vlc.addons.kodi.KodiGithubImport
+import org.videolan.vlc.addons.kodi.KodiGithubMissing
+import org.videolan.vlc.addons.kodi.KodiGithubPlan
+import org.videolan.vlc.addons.kodi.KodiGithubProblem
+import org.videolan.vlc.addons.kodi.KodiGithubRef
+import org.videolan.vlc.addons.kodi.KodiGithubRefParser
+import org.videolan.vlc.addons.kodi.KodiGithubRefResult
+import org.videolan.vlc.addons.kodi.KodiGithubRelease
+import org.videolan.vlc.addons.kodi.KodiGithubSource
 import org.videolan.vlc.addons.kodi.KodiGraph
 import org.videolan.vlc.addons.kodi.KodiImportResult
 import org.videolan.vlc.addons.kodi.KodiImporter
 import org.videolan.vlc.addons.kodi.KodiInstallOrder
 import org.videolan.vlc.addons.kodi.KodiInstallResult
+import org.videolan.vlc.addons.kodi.KodiLimits
 import org.videolan.vlc.addons.kodi.KodiNeed
 import org.videolan.vlc.addons.kodi.KodiNeedAction
 import org.videolan.vlc.addons.kodi.KodiOrigin
@@ -48,9 +67,11 @@ private const val TAG = "VLC/KodiSection"
 
 /**
  * The Kodi part of More > Add-ons: the master switch (off until the user turns it on), the button that imports a .kodi file with a
- * bar of progress and a way to stop, the question "import it?" that says what is in the file and in which order it comes with what
- * it needs (dependencies first, together, or the add-on first), and the cards of the installed Kodi add-ons with what each one
- * still waits for. Everything that the Kodi area does is in [org.videolan.vlc.addons.kodi]; this only shows it.
+ * bar of progress and a way to stop, the button that imports from GitHub (the address, what GitHub has, the question before the
+ * download, the same bar and the same way to stop), the optional GitHub token, the question "import it?" that says what is in the
+ * file and in which order it comes with what it needs (dependencies first, together, or the add-on first), and the cards of the
+ * installed Kodi add-ons with what each one still waits for. Everything that the Kodi area does is in
+ * [org.videolan.vlc.addons.kodi]; this only shows it. Nothing goes to the network except by a tap of the user on the GitHub button.
  *
  * Nothing here starts an add-on: this version imports, lists and manages Kodi add-ons, it does not run them. It keeps the colours of
  * the app ([palette]), so an add-on can never make this screen unreadable.
@@ -80,7 +101,15 @@ class KodiSection(
     private var waiting: KodiPending? = null
     private var confirmDialog: AlertDialog? = null
 
-    private class Progress(val dialog: AlertDialog, val text: TextView, val bar: ProgressBar)
+    /** The question that is open (the address, the choice of a file, the download, the token): at most one */
+    private var askDialog: AlertDialog? = null
+
+    /** The fetcher of the import from GitHub that runs (the other thread of Cancel and of [release] stops it) */
+    @Volatile
+    private var fetcher: KodiGithubFetcher? = null
+
+    /** [copyLabel] is the text of the first phase: "Copying the file" or "Downloading from GitHub" */
+    private class Progress(val dialog: AlertDialog, val text: TextView, val bar: ProgressBar, val copyLabel: Int)
 
     private class Row(val record: KodiRecord, val outlook: KodiOutlook?)
 
@@ -101,6 +130,8 @@ class KodiSection(
 
         body.orientation = LinearLayout.VERTICAL
         body.addView(button(context.getString(R.string.evlc_kodi_import)) { chooseFile() }, wide(dp(12)))
+        body.addView(button(context.getString(R.string.evlc_kodi_github_button)) { importFromGithub() }, wide(dp(8)))
+        body.addView(linkLine(context.getString(R.string.evlc_kodi_token_button)) { askToken() }, wide(dp(4)))
         body.addView(label(context.getString(R.string.evlc_kodi_installed), 16f, palette.text, true), wide(dp(20)))
         emptyLine = label(context.getString(R.string.evlc_kodi_empty), 14f, palette.textSecondary, false)
         body.addView(emptyLine, wide(dp(8)))
@@ -129,6 +160,16 @@ class KodiSection(
         button.isAllCaps = false
         button.setOnClickListener { onClick() }
         return button
+    }
+
+    /** A line of text that is tapped like a link (at least 48 dp high, as a touch target should be) */
+    private fun linkLine(text: String, onClick: () -> Unit): TextView {
+        val line = label(text, 14f, palette.text, false)
+        line.paintFlags = line.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        line.gravity = Gravity.CENTER_VERTICAL
+        line.minHeight = dp(48)
+        line.setOnClickListener { onClick() }
+        return line
     }
 
     private fun wide(topMargin: Int = 0): LinearLayout.LayoutParams {
@@ -301,6 +342,9 @@ class KodiSection(
 
     // ---- importing a file ------------------------------------------------------------------------------------------------
 
+    /** True while a job runs that the user did not stop, or an import waits for the answer "install it?" */
+    private fun busy(): Boolean = (working?.isActive == true && stop?.get() != true) || waiting != null
+
     /** A file that the user picked, and that the router sent here because its name ends in .kodi */
     fun importPicked(uri: Uri, name: String?, size: Long) {
         if (released) return
@@ -309,24 +353,18 @@ class KodiSection(
             return
         }
         // one import at a time: the next one waits for the answer to this one
-        if (working?.isActive == true || waiting != null) return
+        if (busy()) return
         val flag = AtomicBoolean(false)
         stop = flag
-        val shown = showProgress(flag)
+        val shown = showProgress(
+            R.string.evlc_kodi_working_title, context.getString(R.string.evlc_kodi_phase_copy), R.string.evlc_kodi_phase_copy, true
+        ) { flag.set(true) }
         progress = shown
         working = host.viewLifecycleOwner.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { read(uri, name, size, flag, shown) }
             shown.dialog.dismiss()
-            progress = null
-            when (result) {
-                is KodiImportResult.Ready -> confirm(result.pending)
-                is KodiImportResult.Invalid -> problem(result.reason)
-                is KodiImportResult.TooBig -> problem(context.getString(R.string.evlc_kodi_too_big, sizeText(result.limitBytes)))
-                is KodiImportResult.NoSpace ->
-                    problem(context.getString(R.string.evlc_kodi_no_space, sizeText(result.neededBytes), sizeText(result.availableBytes)))
-                KodiImportResult.Cancelled -> toast(context.getString(R.string.evlc_kodi_stopped))
-                is KodiImportResult.Failed -> problem(context.getString(R.string.evlc_kodi_failed, result.reason))
-            }
+            if (progress === shown) progress = null
+            finish(result)
         }
     }
 
@@ -335,15 +373,36 @@ class KodiSection(
         if (!released) problem(context.getString(R.string.evlc_kodi_not_kodi_file))
     }
 
+    /** What the import made of a file or of a download: the question "import it?", or the reason why not */
+    private fun finish(result: KodiImportResult) {
+        if (released) {
+            // nobody is there to answer: what was unpacked is thrown away
+            if (result is KodiImportResult.Ready) discard(result.pending)
+            return
+        }
+        when (result) {
+            is KodiImportResult.Ready -> confirm(result.pending)
+            is KodiImportResult.Invalid -> problem(result.reason)
+            is KodiImportResult.TooBig -> problem(context.getString(R.string.evlc_kodi_too_big, sizeText(result.limitBytes)))
+            is KodiImportResult.NoSpace ->
+                problem(context.getString(R.string.evlc_kodi_no_space, sizeText(result.neededBytes), sizeText(result.availableBytes)))
+            KodiImportResult.Cancelled -> toast(context.getString(R.string.evlc_kodi_stopped))
+            is KodiImportResult.Failed -> problem(context.getString(R.string.evlc_kodi_failed, result.reason))
+        }
+    }
+
+    /** The stop flag as the job reads it, and the bar (if there is one) as the job feeds it */
+    private fun controlOf(flag: AtomicBoolean, shown: Progress?): KodiControl = object : KodiControl {
+        override fun isCancelled(): Boolean = flag.get()
+
+        override fun onProgress(phase: KodiPhase, done: Long, total: Long) {
+            if (shown != null) ui.post { update(shown, phase, done, total) }
+        }
+    }
+
     /** Copies, checks and unpacks the file: the long part, on a background thread */
     private fun read(uri: Uri, name: String?, size: Long, flag: AtomicBoolean, shown: Progress): KodiImportResult {
-        val control = object : KodiControl {
-            override fun isCancelled(): Boolean = flag.get()
-
-            override fun onProgress(phase: KodiPhase, done: Long, total: Long) {
-                ui.post { update(shown, phase, done, total) }
-            }
-        }
+        val control = controlOf(flag, shown)
         return try {
             val input = app.contentResolver.openInputStream(uri)
             if (input == null) {
@@ -351,13 +410,7 @@ class KodiSection(
             } else {
                 val handler = KodiAddons.handler(app)
                 val result = input.use { KodiImporter.fromStream(handler, it, size, KodiOrigin.Local(name), control) }
-                if (result is KodiImportResult.Ready && flag.get()) {
-                    // the screen went away while the last step ran
-                    handler.discard(result.pending)
-                    KodiImportResult.Cancelled
-                } else {
-                    result
-                }
+                settle(handler, result, flag)
             }
         } catch (e: IOException) {
             Log.w(TAG, "Could not read the file", e)
@@ -368,36 +421,51 @@ class KodiSection(
         }
     }
 
-    private fun showProgress(flag: AtomicBoolean): Progress {
+    /** An import that is ready when the screen has gone away (or the user stopped it) is thrown away: nobody is there to answer */
+    private fun settle(handler: KodiAddonHandler, result: KodiImportResult, flag: AtomicBoolean): KodiImportResult {
+        if (result is KodiImportResult.Ready && flag.get()) {
+            handler.discard(result.pending)
+            return KodiImportResult.Cancelled
+        }
+        return result
+    }
+
+    /**
+     * The bar of a job, with a way to stop it. [first] is the line before the first report; [copyLabel] names the first phase
+     * (copying a file, or downloading); [note] is the line that says that a big add-on takes time (not for a short question).
+     */
+    private fun showProgress(title: Int, first: String, copyLabel: Int, note: Boolean, onCancel: () -> Unit): Progress {
         val box = LinearLayout(context)
         box.orientation = LinearLayout.VERTICAL
         box.setPadding(dp(24), dp(16), dp(24), dp(8))
         val text = TextView(context)
-        text.text = context.getString(R.string.evlc_kodi_phase_copy)
+        text.text = first
         box.addView(text, wide())
         val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
         bar.isIndeterminate = true
         bar.max = 1000
         box.addView(bar, wide(dp(8)))
-        val note = TextView(context)
-        note.text = context.getString(R.string.evlc_kodi_keep_open)
-        note.textSize = 12f
-        box.addView(note, wide(dp(12)))
+        if (note) {
+            val line = TextView(context)
+            line.text = context.getString(R.string.evlc_kodi_keep_open)
+            line.textSize = 12f
+            box.addView(line, wide(dp(12)))
+        }
         val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.evlc_kodi_working_title)
+            .setTitle(title)
             .setView(box)
             .setCancelable(false)
-            .setNegativeButton(android.R.string.cancel) { _, _ -> flag.set(true) }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> onCancel() }
             .create()
         dialog.show()
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        return Progress(dialog, text, bar)
+        return Progress(dialog, text, bar, copyLabel)
     }
 
     private fun update(shown: Progress, phase: KodiPhase, done: Long, total: Long) {
         val step = context.getString(
             when (phase) {
-                KodiPhase.COPYING -> R.string.evlc_kodi_phase_copy
+                KodiPhase.COPYING -> shown.copyLabel
                 KodiPhase.CHECKING -> R.string.evlc_kodi_phase_check
                 KodiPhase.UNPACKING -> R.string.evlc_kodi_phase_unpack
                 KodiPhase.INSTALLING -> R.string.evlc_kodi_phase_install
@@ -410,6 +478,311 @@ class KodiSection(
         } else {
             shown.bar.isIndeterminate = true
             shown.text.text = context.getString(R.string.evlc_kodi_progress_unknown, step, sizeText(done))
+        }
+    }
+
+    // ---- importing from GitHub -------------------------------------------------------------------------------------------
+
+    /**
+     * The button "Import from GitHub". Four steps, each one a tap of the user: the address, what GitHub has (a short wait that can
+     * be stopped), the question "download it?" that says what comes from where and how big it is, and the download (the bar of a
+     * file, and the question "import it?" after it). Nothing goes to the network before the second step, and nothing is downloaded
+     * before the fourth.
+     */
+    private fun importFromGithub() {
+        if (released) return
+        if (!KodiAddons.isOn(app)) {
+            problem(context.getString(R.string.evlc_kodi_turn_on_first))
+            return
+        }
+        if (busy()) return
+        askAddress("")
+    }
+
+    private fun badAddress(problem: KodiGithubProblem): String = context.getString(
+        when (problem) {
+            KodiGithubProblem.EMPTY -> R.string.evlc_kodi_gh_bad_empty
+            KodiGithubProblem.NOT_GITHUB -> R.string.evlc_kodi_gh_bad_not_github
+            KodiGithubProblem.OTHER_PAGE -> R.string.evlc_kodi_gh_bad_other_page
+            KodiGithubProblem.BAD_NAME -> R.string.evlc_kodi_gh_bad_name
+        }
+    )
+
+    /** Step 1: the address. A wrong one is told in the box and the box stays open. */
+    private fun askAddress(previous: String) {
+        val field = EditText(context)
+        field.hint = context.getString(R.string.evlc_kodi_gh_ask_hint)
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        field.setSingleLine()
+        field.imeOptions = EditorInfo.IME_ACTION_GO
+        field.setText(previous)
+        val box = LinearLayout(context)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(dp(24), dp(8), dp(24), 0)
+        box.addView(field, wide())
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.evlc_kodi_gh_ask_title)
+            .setMessage(R.string.evlc_kodi_gh_ask_message)
+            .setView(box)
+            .setPositiveButton(R.string.evlc_kodi_gh_ask_go, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        fun go() {
+            when (val parsed = KodiGithubRefParser.parse(field.text.toString())) {
+                is KodiGithubRefResult.Bad -> field.error = badAddress(parsed.problem)
+                is KodiGithubRefResult.Ok -> {
+                    dialog.dismiss()
+                    lookUp(parsed.ref)
+                }
+            }
+        }
+        // the button is taken over so that a wrong address does not close the box
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { go() } }
+        field.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_GO) {
+                go()
+                true
+            } else {
+                false
+            }
+        }
+        dialog.setOnDismissListener { if (askDialog === dialog) askDialog = null }
+        askDialog = dialog
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+    }
+
+    /** Stops what runs for GitHub: the job reads the flag, and the request that waits for GitHub fails at once */
+    private fun stopGithub(flag: AtomicBoolean) {
+        flag.set(true)
+        fetcher?.abort()
+    }
+
+    /** Step 2: asks GitHub what [ref] stands for */
+    private fun lookUp(ref: KodiGithubRef) {
+        val flag = AtomicBoolean(false)
+        stop = flag
+        val shown = showProgress(
+            R.string.evlc_kodi_gh_working_title, context.getString(R.string.evlc_kodi_gh_asking, ref.slug),
+            R.string.evlc_kodi_phase_download, false
+        ) { stopGithub(flag) }
+        progress = shown
+        working = host.viewLifecycleOwner.lifecycleScope.launch {
+            val plan = withContext(Dispatchers.IO) { ask(ref, flag) }
+            shown.dialog.dismiss()
+            if (progress === shown) progress = null
+            if (released) return@launch
+            if (flag.get()) {
+                toast(context.getString(R.string.evlc_kodi_stopped))
+                return@launch
+            }
+            when (plan) {
+                is KodiGithubPlan.One -> askDownload(plan.source, plan.release)
+                is KodiGithubPlan.Choose -> choose(plan)
+                is KodiGithubPlan.TooBig -> problem(context.getString(R.string.evlc_kodi_too_big, sizeText(plan.limitBytes)))
+                is KodiGithubPlan.Problem -> githubProblem(plan.error, ref.slug)
+            }
+        }
+    }
+
+    /** The requests to GitHub: on a background thread (the key store, the network) */
+    private fun ask(ref: KodiGithubRef, flag: AtomicBoolean): KodiGithubPlan {
+        return try {
+            val mine = KodiAddons.githubFetcher(app)
+            fetcher = mine
+            // a stop that came before the fetcher was there: the first request is not made
+            if (flag.get()) mine.abort()
+            mine.plan(ref, controlOf(flag, null))
+        } catch (e: Exception) {
+            Log.w(TAG, "The GitHub lookup failed (" + e.javaClass.simpleName + ")")
+            KodiGithubPlan.Problem(KodiGithubError.Failed(e.javaClass.simpleName))
+        }
+    }
+
+    private fun choiceText(source: KodiGithubSource): String {
+        val asset = source.asset ?: return context.getString(R.string.evlc_kodi_gh_choice_source)
+        return if (source.sizeBytes >= 0) context.getString(R.string.evlc_kodi_gh_choice_file, asset, sizeText(source.sizeBytes)) else asset
+    }
+
+    /** Step 2b: several files could be it, the user picks one */
+    private fun choose(plan: KodiGithubPlan.Choose) {
+        val items = ArrayList<CharSequence>()
+        for (source in plan.sources) items.add(choiceText(source))
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.evlc_kodi_gh_choose_title)
+            .setItems(items.toTypedArray()) { _, which -> askDownload(plan.sources[which], plan.release) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnDismissListener { if (askDialog === dialog) askDialog = null }
+        askDialog = dialog
+        dialog.show()
+    }
+
+    /** Step 3: what would come from where, and how big it is, before one byte of it is downloaded */
+    private fun askDownload(source: KodiGithubSource, release: KodiGithubRelease?) {
+        if (released) return
+        val text = StringBuilder()
+        text.append(context.getString(R.string.evlc_kodi_gh_line_repo, source.slug))
+        if (release != null) {
+            var shown = release.tag
+            val name = release.name
+            if (name != null && name != release.tag) shown += " ($name)"
+            if (release.prerelease) shown += ", " + context.getString(R.string.evlc_kodi_gh_prerelease)
+            text.append('\n').append(context.getString(R.string.evlc_kodi_gh_line_release, shown))
+        }
+        val asset = source.asset
+        text.append('\n')
+        when {
+            asset != null -> text.append(context.getString(R.string.evlc_kodi_gh_line_file, asset))
+            source.ref != null -> text.append(context.getString(R.string.evlc_kodi_gh_line_source_ref, source.ref))
+            else -> text.append(context.getString(R.string.evlc_kodi_gh_line_source_default))
+        }
+        text.append('\n')
+        if (source.sizeBytes >= 0) {
+            text.append(context.getString(R.string.evlc_kodi_gh_line_size, sizeText(source.sizeBytes)))
+        } else {
+            text.append(context.getString(R.string.evlc_kodi_gh_line_size_unknown, sizeText(KodiLimits.DEFAULT.maxArchiveBytes)))
+        }
+        if (KodiAddons.isMetered(app)) text.append("\n\n").append(context.getString(R.string.evlc_kodi_gh_metered))
+        text.append("\n\n").append(context.getString(R.string.evlc_kodi_gh_after))
+        text.append("\n\n").append(context.getString(R.string.evlc_kodi_trust))
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.evlc_kodi_gh_confirm_title)
+            .setMessage(text.toString())
+            .setPositiveButton(R.string.evlc_kodi_gh_go) { _, _ -> download(source) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnDismissListener { if (askDialog === dialog) askDialog = null }
+        askDialog = dialog
+        dialog.show()
+    }
+
+    /** Step 4: the download. It ends in the same question "import it?" as a file from the phone. */
+    private fun download(source: KodiGithubSource) {
+        if (released || busy()) return
+        val flag = AtomicBoolean(false)
+        stop = flag
+        val shown = showProgress(
+            R.string.evlc_kodi_gh_working_title, context.getString(R.string.evlc_kodi_phase_download),
+            R.string.evlc_kodi_phase_download, true
+        ) { stopGithub(flag) }
+        progress = shown
+        working = host.viewLifecycleOwner.lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { fetch(source, flag, shown) }
+            shown.dialog.dismiss()
+            if (progress === shown) progress = null
+            when (result) {
+                is KodiGithubImport.Imported -> finish(result.result)
+                is KodiGithubImport.Problem -> if (!released) githubProblem(result.error, source.slug)
+            }
+        }
+    }
+
+    /** Downloads, checks and unpacks: the long part, on a background thread */
+    private fun fetch(source: KodiGithubSource, flag: AtomicBoolean, shown: Progress): KodiGithubImport {
+        return try {
+            val mine = KodiAddons.githubFetcher(app)
+            fetcher = mine
+            if (flag.get()) mine.abort()
+            val handler = KodiAddons.handler(app)
+            when (val result = mine.download(source, handler, controlOf(flag, shown))) {
+                is KodiGithubImport.Imported -> KodiGithubImport.Imported(settle(handler, result.result, flag))
+                is KodiGithubImport.Problem -> result
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "The GitHub download failed (" + e.javaClass.simpleName + ")")
+            KodiGithubImport.Problem(KodiGithubError.Failed(e.javaClass.simpleName))
+        }
+    }
+
+    /** What went wrong with GitHub, in words. None of the texts has anything of the token. */
+    private fun githubProblem(error: KodiGithubError, slug: String) {
+        when (error) {
+            KodiGithubError.Cancelled -> toast(context.getString(R.string.evlc_kodi_stopped))
+            is KodiGithubError.NotFound -> problem(
+                when (error.what) {
+                    KodiGithubMissing.REPOSITORY -> context.getString(R.string.evlc_kodi_gh_nf_repository, slug)
+                    KodiGithubMissing.REF -> context.getString(R.string.evlc_kodi_gh_nf_ref, slug)
+                    KodiGithubMissing.RELEASE -> context.getString(R.string.evlc_kodi_gh_nf_release, slug)
+                    KodiGithubMissing.FILE -> context.getString(R.string.evlc_kodi_gh_nf_file)
+                }
+            )
+            is KodiGithubError.RateLimited -> {
+                val minutes = error.minutesLeft(System.currentTimeMillis())
+                var text = if (minutes > 0) context.getString(R.string.evlc_kodi_gh_limit_minutes, minutes)
+                else context.getString(R.string.evlc_kodi_gh_limit_unknown)
+                if (!error.withToken) text += "\n\n" + context.getString(R.string.evlc_kodi_gh_limit_token_hint)
+                problem(text)
+            }
+            is KodiGithubError.Refused -> {
+                val host = error.host
+                problem(
+                    if (host != null) context.getString(R.string.evlc_kodi_gh_refused_host, host)
+                    else context.getString(R.string.evlc_kodi_gh_refused, error.reason)
+                )
+            }
+            is KodiGithubError.Failed -> problem(context.getString(R.string.evlc_kodi_gh_failed, error.reason))
+        }
+    }
+
+    // ---- the GitHub token (optional) -------------------------------------------------------------------------------------
+
+    /** Says how the token is kept, and takes a new one or removes the one that is kept. The text of the token is never shown again. */
+    private fun askToken() {
+        if (released) return
+        host.viewLifecycleOwner.lifecycleScope.launch {
+            // the key store can take a moment
+            val has = withContext(Dispatchers.IO) { KodiAddons.githubToken(app) != null }
+            if (released) return@launch
+            showTokenDialog(has)
+        }
+    }
+
+    private fun showTokenDialog(has: Boolean) {
+        val field = EditText(context)
+        field.hint = context.getString(R.string.evlc_kodi_token_hint)
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        field.setSingleLine()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) field.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        val box = LinearLayout(context)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(dp(24), dp(8), dp(24), 0)
+        box.addView(field, wide())
+        val state = context.getString(if (has) R.string.evlc_kodi_token_state_set else R.string.evlc_kodi_token_state_none)
+        val builder = AlertDialog.Builder(context)
+            .setTitle(R.string.evlc_kodi_token_title)
+            .setMessage(context.getString(R.string.evlc_kodi_token_message) + "\n\n" + state)
+            .setView(box)
+            .setPositiveButton(R.string.evlc_kodi_token_save, null)
+            .setNegativeButton(android.R.string.cancel, null)
+        if (has) builder.setNeutralButton(R.string.evlc_kodi_token_remove) { _, _ -> saveToken(null, null) }
+        val dialog = builder.create()
+        // the button is taken over so that a text that is not a token does not close the box
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveToken(field.text.toString(), dialog, field) } }
+        dialog.setOnDismissListener { if (askDialog === dialog) askDialog = null }
+        askDialog = dialog
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+    }
+
+    private fun saveToken(text: String?, dialog: AlertDialog?, field: EditText? = null) {
+        host.viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) { KodiAddons.setGithubToken(app, text) }
+            when (outcome) {
+                KodiAddons.TokenResult.SAVED -> {
+                    dialog?.dismiss()
+                    toast(context.getString(R.string.evlc_kodi_token_saved))
+                }
+                KodiAddons.TokenResult.REMOVED -> {
+                    dialog?.dismiss()
+                    toast(context.getString(R.string.evlc_kodi_token_removed))
+                }
+                KodiAddons.TokenResult.NOT_A_TOKEN -> field?.error = context.getString(R.string.evlc_kodi_token_bad)
+                KodiAddons.TokenResult.NOT_KEPT -> {
+                    dialog?.dismiss()
+                    problem(context.getString(R.string.evlc_kodi_token_not_kept))
+                }
+            }
         }
     }
 
@@ -523,9 +896,13 @@ class KodiSection(
     fun release() {
         released = true
         stop?.set(true)
+        fetcher?.abort()
+        fetcher = null
         working?.cancel()
         progress?.dialog?.dismiss()
         progress = null
+        askDialog?.dismiss()
+        askDialog = null
         // dismissing the question discards what it asks about
         confirmDialog?.dismiss()
         confirmDialog = null

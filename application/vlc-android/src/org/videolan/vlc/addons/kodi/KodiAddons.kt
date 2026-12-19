@@ -1,22 +1,25 @@
 package org.videolan.vlc.addons.kodi
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
+import org.videolan.vlc.cloud.TokenStore
 import java.io.File
 
 private const val TAG = "VLC/KodiAddons"
 
 /**
- * The Kodi add-ons of this app: the handler for the folder files/kodi/ in the private files of the app, the master switch, and the
- * name and size of a file that the user picked. This is the only part of the Kodi area that knows Android; everything else is
- * plain Kotlin.
+ * The Kodi add-ons of this app: the handler for the folder files/kodi/ in the private files of the app, the master switch, the
+ * optional GitHub token, and the name and size of a file that the user picked. This is the only part of the Kodi area that knows
+ * Android; everything else is plain Kotlin.
  */
 object KodiAddons {
     private const val DIR = "kodi"
     private const val PREFS = "evlc_kodi"
     private const val KEY_ON = "on"
+    private const val TOKEN_NAME = "kodi_github_token"
 
     /** A file that the user picked: its name as the picker shows it (null when unknown) and its size (-1 when unknown) */
     class Picked(val name: String?, val size: Long)
@@ -52,5 +55,59 @@ object KodiAddons {
             Log.w(TAG, "Could not read the name of the file", e)
         }
         return Picked(name ?: uri.lastPathSegment, size)
+    }
+
+    // ---- GitHub ----------------------------------------------------------------------------------------------------------
+
+    /** The GitHub token of the user (kept encrypted with a key of the Android keystore), or null when there is none or it cannot be read */
+    fun githubToken(context: Context): String? = KodiGithubToken.clean(TokenStore.get(context.applicationContext, TOKEN_NAME))
+
+    /** What [setGithubToken] did */
+    enum class TokenResult {
+        /** The token is kept */
+        SAVED,
+
+        /** There is no token any more */
+        REMOVED,
+
+        /** The text cannot be a token: nothing was changed */
+        NOT_A_TOKEN,
+
+        /** The phone could not keep it (the key store failed): nothing was changed */
+        NOT_KEPT
+    }
+
+    /**
+     * Keeps [token] (null or an empty text removes the one that is kept). It may take a moment (the key store): not for the main
+     * thread. Nothing of the text goes into a message, an exception text or the log.
+     */
+    fun setGithubToken(context: Context, token: String?): TokenResult {
+        val app = context.applicationContext
+        if (token == null || token.isBlank()) {
+            TokenStore.remove(app, TOKEN_NAME)
+            return TokenResult.REMOVED
+        }
+        val clean = KodiGithubToken.clean(token) ?: return TokenResult.NOT_A_TOKEN
+        return try {
+            TokenStore.put(app, TOKEN_NAME, clean)
+            TokenResult.SAVED
+        } catch (e: Exception) {
+            Log.w(TAG, "The GitHub token could not be kept (" + e.javaClass.simpleName + ")")
+            TokenResult.NOT_KEPT
+        }
+    }
+
+    /** A fetcher for one import from GitHub, with the token of the user if there is one */
+    fun githubFetcher(context: Context): KodiGithubFetcher =
+        KodiGithubFetcher(KodiUrlConnectionClient(), token = githubToken(context))
+
+    /** True when the connection that is in use is one that is paid by the amount (mobile data, a hotspot) */
+    fun isMetered(context: Context): Boolean {
+        return try {
+            val manager = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            manager?.isActiveNetworkMetered ?: false
+        } catch (e: RuntimeException) {
+            false
+        }
     }
 }
