@@ -234,5 +234,172 @@ class RunTest(unittest.TestCase):
         self.assertTrue(out["ir"]["items"][0]["label"].startswith("ERROR"), out)
 
 
+# ---- https: the same sockets, with TLS on top (what Otaku and nearly every other add-on does: urllib, http.client, create_connection + wrap_socket)
+import gzip  # noqa: E402
+import http.client  # noqa: E402
+import ssl  # noqa: E402
+import subprocess  # noqa: E402
+
+TLS_NAME = "test.evlc.example"
+
+
+class TlsServer(Server):
+    """The same, with a TLS server on the far end of the socket pair; keeps the connection open for more requests (HTTP/1.1)."""
+
+    def __init__(self, certfile, keyfile):
+        super().__init__()
+        self.ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.ctx.load_cert_chain(certfile, keyfile)
+        self.names = []
+        self.versions = []
+
+        def sni(sslsock, name, ctx):
+            self.names.append(name)
+
+        self.ctx.sni_callback = sni
+
+    def _serve(self, conn):
+        try:
+            with self.ctx.wrap_socket(conn, server_side=True) as tls:
+                self.versions.append(tls.version())
+                while True:
+                    data = b""
+                    while b"\r\n\r\n" not in data:
+                        chunk = tls.recv(65536)
+                        if not chunk:
+                            return
+                        data += chunk
+                    line = data.split(b"\r\n")[0].decode()
+                    self.requests.append(line)
+                    path = line.split(" ")[1]
+                    extra = b""
+                    if path == "/gzip":
+                        body = gzip.compress(b"zipped text " * 100)
+                        extra = b"Content-Encoding: gzip\r\n"
+                    elif path == "/big":
+                        body = os.urandom(3 * 1024 * 1024)
+                    else:
+                        body = b"secure hello"
+                    head = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(body)).encode() + b"\r\n" + extra
+                    if b"connection: close" in data.lower():
+                        tls.sendall(head + b"Connection: close\r\n\r\n" + body)
+                        # a real server ends the TLS session properly (close_notify) before it closes the connection
+                        try:
+                            tls.unwrap()
+                        except (ssl.SSLError, OSError):
+                            pass
+                        return
+                    tls.sendall(head + b"\r\n" + body)
+        except (ssl.SSLError, OSError):
+            # the client refused the certificate (a test of that), or went away
+            return
+
+
+def make_certificate(folder):
+    cert, key = os.path.join(folder, "cert.pem"), os.path.join(folder, "key.pem")
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2",
+         "-subj", "/CN=" + TLS_NAME, "-addext", "subjectAltName=DNS:" + TLS_NAME],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return cert, key
+
+
+@unittest.skipUnless(shutil.which("openssl"), "the openssl program makes the test certificate")
+class TlsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.mkdtemp(prefix="evlc-tls-")
+        cls.cert, cls.key = make_certificate(cls.folder)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
+
+    def setUp(self):
+        self.server = TlsServer(self.cert, self.key)
+        net.install(TestHost(self.server))
+        self.trusting = ssl.create_default_context(cafile=self.cert)
+
+    def tearDown(self):
+        net.uninstall()
+        self.assertIs(socket.socket, REAL_SOCKET)
+
+    @staticmethod
+    def fetch(url, context=None):
+        # no proxy from the environment (the build machine may have one; the phone has none)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
+        return opener.open(url, timeout=10)
+
+    def test_urllib_https_with_a_certificate_that_is_trusted(self):
+        with self.fetch("https://%s/page" % TLS_NAME, self.trusting) as r:
+            self.assertEqual(r.read(), b"secure hello")
+        self.assertEqual(self.server.opened, [(TLS_NAME, 443)])
+        self.assertEqual(self.server.names, [TLS_NAME])
+        self.assertTrue(self.server.versions[0].startswith("TLS"))
+
+    def test_the_certificate_is_checked_for_real(self):
+        # the default context knows no CA that signed the test certificate: the connection must fail, not go through unchecked
+        with self.assertRaises(urllib.error.URLError) as caught:
+            self.fetch("https://%s/" % TLS_NAME)
+        self.assertIsInstance(caught.exception.reason, ssl.SSLCertVerificationError)
+
+    def test_a_wrong_host_name_is_refused(self):
+        with self.assertRaises(urllib.error.URLError) as caught:
+            self.fetch("https://other.example/", self.trusting)
+        self.assertIsInstance(caught.exception.reason, ssl.SSLCertVerificationError)
+
+    def test_an_unverified_context_works_like_verify_false(self):
+        # Otaku's client does this for verify=False
+        ctx = ssl._create_unverified_context()
+        with self.fetch("https://anything.example/", ctx) as r:
+            self.assertEqual(r.read(), b"secure hello")
+        self.assertEqual(self.server.opened, [("anything.example", 443)])
+
+    def test_http_client_keeps_one_connection_for_two_requests(self):
+        conn = http.client.HTTPSConnection(TLS_NAME, context=self.trusting, timeout=10)
+        for _ in range(2):
+            conn.request("GET", "/page")
+            r = conn.getresponse()
+            self.assertEqual(r.read(), b"secure hello")
+        conn.close()
+        self.assertEqual(self.server.opened, [(TLS_NAME, 443)])
+        self.assertEqual(self.server.requests, ["GET /page HTTP/1.1", "GET /page HTTP/1.1"])
+
+    def test_gzip_and_a_big_body(self):
+        conn = http.client.HTTPSConnection(TLS_NAME, context=self.trusting, timeout=20)
+        conn.request("GET", "/gzip")
+        r = conn.getresponse()
+        self.assertEqual(gzip.decompress(r.read()), b"zipped text " * 100)
+        conn.request("GET", "/big")
+        self.assertEqual(len(conn.getresponse().read()), 3 * 1024 * 1024)
+        conn.close()
+
+    def test_create_connection_then_wrap_socket(self):
+        sock = socket.create_connection((TLS_NAME, 443), timeout=10)
+        with self.trusting.wrap_socket(sock, server_hostname=TLS_NAME) as tls:
+            self.assertTrue(tls.version().startswith("TLS"))
+            self.assertIn(("DNS", TLS_NAME), tls.getpeercert()["subjectAltName"])
+            tls.sendall(b"GET /page HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            data = b""
+            while True:
+                chunk = tls.recv(4096)
+                if not chunk:
+                    break
+                data += chunk
+        self.assertTrue(data.endswith(b"secure hello"))
+        self.assertEqual(self.server.opened, [(TLS_NAME, 443)])
+
+    def test_wrap_first_and_connect_afterwards_is_not_supported_but_never_connects_for_real(self):
+        # older code does ctx.wrap_socket(socket.socket(), server_hostname=...) and connects the wrapped socket. The ssl module then
+        # connects with the real socket class, which cannot reach the network: a plain error, and no connection of any kind. Not
+        # supported yet; urllib, http.client, requests and the like connect first and wrap afterwards.
+        tls = self.trusting.wrap_socket(socket.socket(socket.AF_INET, socket.SOCK_STREAM), server_hostname=TLS_NAME)
+        tls.settimeout(10)
+        with self.assertRaises((TypeError, OSError)):
+            tls.connect((TLS_NAME, 443))
+        tls.close()
+        self.assertEqual(self.server.opened, [])
+
+
 if __name__ == "__main__":
     unittest.main()

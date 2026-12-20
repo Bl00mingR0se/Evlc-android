@@ -3,6 +3,9 @@
 # only, nothing on the local network), resolves the name itself and hands back a connected socket, which takes the place of the
 # add-on's own socket (os.dup2). Names are never resolved here. The same trick ran on a phone in the engine test C
 # (evlc_engine_spike.net_test, https included). Runs on Python 3.11 (32-bit ARM) and 3.13 (64-bit ARM).
+# Known limit: ctx.wrap_socket(socket.socket()) followed by connect() on the wrapped socket does not work (the ssl module connects with the
+# real socket class, which cannot reach the network: a plain error, never a connection). urllib, http.client and requests connect first and
+# wrap afterwards, which works (test_net.py, TlsTest).
 import errno
 import os
 import socket
