@@ -11,6 +11,9 @@ plugins {
 // the same key may bind. Chaquopy (MIT) is only in this app, so the main app stays smaller.
 val versionCodeVal = rootProject.extra["versionCode"] as Int
 val versionNameVal = rootProject.extra["versionName"].toString()
+// EVLC: add-on engine: the application ID of the engine is the one of the main app (build.gradle.kts, extra["appId"]) plus ".engine"
+// (the debug build adds ".debug" through the convention plugin). The check in .github/scripts/check-app-id.py forbids a spelled-out ID.
+val engineIdVal = rootProject.extra["appId"].toString() + ".engine"
 
 // EVLC: the same CPU rule as application/app: -PevlcAbi=arm64-v8a or -PevlcAbi=armeabi-v7a keeps the native libraries of that CPU type only
 val knownAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
@@ -42,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.bl00mingr0se.evlc.engine"
+        applicationId = engineIdVal
         versionCode = versionCodeVal
         versionName = versionNameVal
         ndk {
