@@ -181,6 +181,50 @@ class KodiStorageTest {
         assertFalse(f.exists())
     }
 
+    @Test
+    fun clearingGoesOnAfterOneThingWillNotGoAndSaysSo() {
+        val dir = File(temp.root, "data")
+        val stubborn = file("data/stubborn.bin")
+        val other = file("data/other.bin")
+        // as the files of this test are the own files of whoever runs it, one that will not go has to be made up
+        val wrapped = object : File(dir.path) {
+            override fun listFiles(): Array<File>? = arrayOf(object : File(stubborn.path) {
+                override fun delete() = false
+            }, other)
+        }
+        assertFalse(KodiStorage.clear(wrapped))
+        assertTrue(stubborn.exists())
+        assertFalse(other.exists())
+    }
+
+    @Test
+    fun aFolderThatCannotBeReadIsNotReportedAsDeletedAndKeepsItsContent() {
+        val dir = File(temp.root, "locked")
+        val inner = file("locked/inner.bin")
+        val unreadable = object : File(dir.path) {
+            override fun listFiles(): Array<File>? = null
+        }
+        assertFalse(KodiStorage.deleteTree(unreadable))
+        assertTrue(inner.exists())
+        assertTrue(dir.exists())
+    }
+
+    @Test
+    fun aFolderThatIsGoneWhileItIsDeletedIsNoFailure() {
+        val gone = object : File(File(temp.root, "vanished").path) {
+            override fun isDirectory() = true
+            override fun listFiles(): Array<File>? = null
+        }
+        assertTrue(KodiStorage.deleteTree(gone))
+    }
+
+    @Test
+    fun aPathThatCannotBeCheckedCountsAsALinkSoItIsNotEntered() {
+        // a name with a zero character is no path that the system can look at
+        assertTrue(KodiStorage.isFolderLink(File(temp.root, "bad\u0000name")))
+        assertFalse(KodiStorage.isFolderLink(temp.root))
+    }
+
     // ---- the room -----------------------------------------------------------------------------------------------------------
 
     @Test

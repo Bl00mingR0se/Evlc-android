@@ -95,11 +95,9 @@ object KodiStorage {
         while (stack.isNotEmpty()) {
             val current = stack.removeAt(stack.size - 1)
             folders.add(current)
-            val children = current.listFiles()
-            if (children == null) {
-                ok = false
-                continue
-            }
+            // a folder that cannot be read keeps what is in it, and so it fails to go in the last step below (one that is already gone
+            // is no failure)
+            val children = current.listFiles() ?: continue
             for (child in children) {
                 if (child.isDirectory && !isFolderLink(child)) stack.add(child)
                 else if (!child.delete() && child.exists()) ok = false
