@@ -25,13 +25,20 @@ internal fun residentKb(): Long {
 
 /** EVLC: add-on engine (branch py-spike). Answers to EVLC. */
 object EngineReplies {
+    /** a Binder message carries about 1 MB for the whole process and text goes over as 2 bytes a character: a longer answer is replaced by an error (todo: shared memory) */
+    const val MAX_CHARS = 200_000
+
+    private fun tooBig(n: Int): String =
+        "{\"ir\":{\"v\":1,\"kind\":\"error\",\"message\":\"The answer of the add-on was too big for this version of the engine.\",\"detail\":\"" + n + " characters\"},\"log\":[]}"
+
     fun send(to: Messenger?, id: Int, text: String, killed: Boolean) {
         if (to == null) return
+        val body = if (text.length > MAX_CHARS) tooBig(text.length) else text
         val m = Message.obtain()
         m.what = EngineProtocol.REPLY
         m.arg1 = id
         val data = Bundle()
-        data.putString(EngineProtocol.KEY_TEXT, text)
+        data.putString(EngineProtocol.KEY_TEXT, body)
         data.putBoolean(EngineProtocol.KEY_KILLED, killed)
         m.data = data
         try {
@@ -57,11 +64,18 @@ object EngineWatchdog {
     private class Job(
         val to: Messenger?,
         val id: Int,
-        val startedAt: Long,
+        startedAt: Long,
         val limitMs: Long,
         val baselineKb: Long,
         val budgetKb: Long
-    )
+    ) {
+        @Volatile
+        var startedAt: Long = startedAt
+
+        /** while the add-on waits for EVLC (a question to the person) the time of the call stands still: 0 = not waiting */
+        @Volatile
+        var pausedAt: Long = 0L
+    }
 
     @Volatile
     private var job: Job? = null
@@ -92,6 +106,22 @@ object EngineWatchdog {
         if (j != null && j.id == id) job = null
     }
 
+    /** The add-on waits for EVLC (it asked the person something): the time of the call stands still until [resume]. The memory limit stays. */
+    fun pause(id: Int) {
+        val j = job ?: return
+        if (j.id == id && j.pausedAt == 0L) j.pausedAt = SystemClock.elapsedRealtime()
+    }
+
+    fun resume(id: Int) {
+        val j = job ?: return
+        if (j.id != id) return
+        val p = j.pausedAt
+        if (p != 0L) {
+            j.startedAt += SystemClock.elapsedRealtime() - p
+            j.pausedAt = 0L
+        }
+    }
+
     private fun loop() {
         while (true) {
             try {
@@ -101,7 +131,7 @@ object EngineWatchdog {
             val j = job ?: continue
             val used = residentKb()
             val why: String? = when {
-                SystemClock.elapsedRealtime() - j.startedAt > j.limitMs -> "the call took longer than " + j.limitMs + " ms"
+                j.pausedAt == 0L && SystemClock.elapsedRealtime() - j.startedAt > j.limitMs -> "the call took longer than " + j.limitMs + " ms"
                 j.budgetKb > 0 && used > j.baselineKb + j.budgetKb ->
                     "the call held " + (used - j.baselineKb) / 1024 + " MB more memory than at its start (limit " + j.budgetKb / 1024 + " MB)"
                 else -> null

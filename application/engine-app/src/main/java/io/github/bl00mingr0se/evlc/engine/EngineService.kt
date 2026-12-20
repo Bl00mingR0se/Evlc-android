@@ -13,6 +13,8 @@ import android.os.Process
 import android.os.SystemClock
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * EVLC: add-on engine (branch py-spike). The Python part of the add-on engine, in an app of its own: its own user id (it cannot read
@@ -28,6 +30,12 @@ class EngineService : Service() {
 
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        // EVLC went away: a question of an add-on that waits for an answer gets "nobody" instead of waiting for ever
+        EngineHostCalls.cancelAll()
+        return false
+    }
+
     private fun handle(msg: Message) {
         val reply = msg.replyTo
         val id = msg.arg1
@@ -41,6 +49,8 @@ class EngineService : Service() {
             EngineProtocol.WHAT_HELLO -> EngineReplies.send(reply, id, hello(caller), false)
             EngineProtocol.WHAT_BROKER -> EngineBridge.broker = msg.data?.getBinder(EngineProtocol.KEY_BROKER)
             EngineProtocol.WHAT_SELFTEST, EngineProtocol.WHAT_NET, EngineProtocol.WHAT_HANG, EngineProtocol.WHAT_MEMORY -> runPython(msg)
+            EngineProtocol.WHAT_RUN -> runAddon(msg)
+            EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
             else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
         }
     }
@@ -66,6 +76,36 @@ class EngineService : Service() {
         sb.append("SELinux context ").append(try { readProcText("/proc/self/attr/current").trim('\u0000', ' ', '\n') } catch (e: Exception) { "?" }).append("\n")
         sb.append("PSS ").append(Debug.getPss()).append(" kB, broker from EVLC: ").append(if (EngineBridge.broker != null) "yes" else "not yet")
         return sb.toString()
+    }
+
+    /** One call of a plugin add-on: the request comes from EVLC (JSON), the answer goes back as JSON: {"ir": ..., "log": [...]}. */
+    private fun runAddon(msg: Message) {
+        val reply = msg.replyTo
+        val id = msg.arg1
+        val callLimitMs = if (msg.arg2 > 0) msg.arg2.toLong() else 60_000L
+        val request = msg.data?.getString(EngineProtocol.KEY_REQUEST) ?: ""
+        // the start of Python gets 30 s; the call gets its own limit once Python runs, and 512 MB of memory above what the engine holds then
+        EngineWatchdog.arm(reply, id, 30_000L)
+        EngineWorker.handler.post {
+            val text = try {
+                AddonFiles.installDemo(applicationContext)
+                if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
+                EngineHostCalls.begin(reply, id)
+                EngineWatchdog.startCall(reply, id, callLimitMs, 512L * 1024L)
+                Python.getInstance().getModule("evlc_kodi.engine").callAttr("run", request, AddonFiles.root(applicationContext).path).toString()
+            } catch (e: Throwable) {
+                failure("The engine could not run the add-on.", e.toString())
+            }
+            EngineHostCalls.end(id)
+            EngineWatchdog.disarm(id)
+            EngineReplies.send(reply, id, text, false)
+        }
+    }
+
+    /** An answer in the shape of a run result, for a failure of the engine itself. */
+    private fun failure(message: String, detail: String): String {
+        val ir = JSONObject().put("v", 1).put("kind", "error").put("message", message).put("detail", detail.take(1000))
+        return JSONObject().put("ir", ir).put("log", JSONArray()).toString()
     }
 
     private fun runPython(msg: Message) {

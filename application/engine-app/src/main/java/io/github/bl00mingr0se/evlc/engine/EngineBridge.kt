@@ -18,6 +18,10 @@ object EngineBridge {
     @JvmField
     var broker: IBinder? = null
 
+    /** A question or a request of the add-on to EVLC (Python: JavaHost.call). Blocks until EVLC has answered; the answer is JSON text, "null" when nobody answers. */
+    @JvmStatic
+    fun hostCall(op: String, argsJson: String): String = EngineHostCalls.call(op, argsJson)
+
     /** A connected socket to host:port, made by EVLC under its policy. Returns the file descriptor number. */
     @JvmStatic
     fun openConnection(host: String, port: Int): Int {
