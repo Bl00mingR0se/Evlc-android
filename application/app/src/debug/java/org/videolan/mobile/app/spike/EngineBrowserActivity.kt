@@ -59,8 +59,9 @@ class EngineBrowserActivity : Activity() {
         const val EXTRA_URL = "url"
         const val EXTRA_HANDLE = "handle"
 
-        // EVLC: a real add-on may go this long without a sign of life (a question, an answer, a connection) and this long in all
-        const val IDLE_LIMIT_MS = 60_000
+        // EVLC: a real add-on may go this long without a sign of life (a question, an answer, a new connection: a big download over
+        // a slow line shows none) and this long in all
+        const val IDLE_LIMIT_MS = 180_000
         const val TOTAL_LIMIT_MS = 15L * 60L * 1000L
     }
 
