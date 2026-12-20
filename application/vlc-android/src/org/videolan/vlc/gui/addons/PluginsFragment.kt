@@ -295,7 +295,12 @@ class PluginsFragment : Fragment() {
             val picked = withContext(Dispatchers.IO) { KodiAddons.describe(app, uri) }
             when (AddonRouter.routeForName(picked.name)) {
                 AddonRoute.KODI -> kodi?.importPicked(uri, picked.name, picked.size)
-                AddonRoute.STANDARD -> if (forKodi) kodi?.notAKodiFile() else readPackage(uri)
+                AddonRoute.STANDARD -> when {
+                    // EVLC: .zip files for the Kodi button (the content decides, see AddonRouter.isKodiPickerName)
+                    forKodi && AddonRouter.isKodiPickerName(picked.name) -> kodi?.importPicked(uri, picked.name, picked.size)
+                    forKodi -> kodi?.notAKodiFile()
+                    else -> readPackage(uri)
+                }
             }
         }
     }

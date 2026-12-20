@@ -323,7 +323,7 @@ object KodiArchiveReader {
     private fun chooseRoots(zip: ZipFile, items: List<Item>, links: MutableSet<String>, limits: KodiLimits): List<Root> {
         // addon.xml at the top, or one folder down, or two folders down (a repository zip of GitHub has one folder around it)
         val candidates = items.filter { !it.isDir && it.baseName == KodiRules.ADDON_XML && it.folderDepth <= 2 }
-        if (candidates.isEmpty()) throw Rejected("there is no addon.xml in the archive (at its top, or in a folder at its top)")
+        if (candidates.isEmpty()) throw Rejected("there is no addon.xml in the archive (at its top, or in a folder at its top). The GitHub page of a library has none: use the Kodi add-on package of it, a .zip from kodi.tv or from the add-on's own repository")
         val names = candidates.map { it.path }.toSet()
         val found = ArrayList<Root>()
         for (item in candidates) {
@@ -338,7 +338,7 @@ object KodiArchiveReader {
                 is KodiManifestResult.Invalid -> throw Rejected("${KodiRules.printable(item.path)}: ${parsed.reason}")
             }
         }
-        if (found.isEmpty()) throw Rejected("there is no addon.xml in the archive (at its top, or in a folder at its top)")
+        if (found.isEmpty()) throw Rejected("there is no addon.xml in the archive (at its top, or in a folder at its top). The GitHub page of a library has none: use the Kodi add-on package of it, a .zip from kodi.tv or from the add-on's own repository")
         val proper = found.filter { it.folderName == it.manifest.id }
         proper.groupBy { it.manifest.id }.forEach { (id, same) ->
             if (same.size > 1) throw Rejected("the archive has two folders for the add-on $id")

@@ -1940,11 +1940,11 @@
     <string name="evlc_kodi_title">Kodi add-ons</string>
     <string name="evlc_kodi_intro">Kodi add-ons come in a file that ends in .kodi (a zip). EVLC keeps them apart from its own add-ons, in a folder of their own. This version imports, lists and manages them, and tells you what each one needs; it does not run them yet. Nothing is downloaded and nothing runs in the background.</string>
     <string name="evlc_kodi_switch">Use Kodi add-ons</string>
-    <string name="evlc_kodi_import">Import a Kodi add-on (.kodi file)</string>
+    <string name="evlc_kodi_import">Import a Kodi add-on (.kodi or .zip file)</string>
     <string name="evlc_kodi_installed">Installed Kodi add-ons</string>
     <string name="evlc_kodi_empty">No Kodi add-ons are installed yet. An add-on can come as one big file, or in pieces: the add-on and the modules that it needs. Import the pieces in any order.</string>
     <string name="evlc_kodi_turn_on_first">Turn on Kodi add-ons in More > Add-ons first, then pick the file again.</string>
-    <string name="evlc_kodi_not_kodi_file">Kodi add-ons are imported from a file whose name ends in .kodi. If this file is a Kodi add-on in a .zip, rename it so that it ends in .kodi and pick it again.</string>
+    <string name="evlc_kodi_not_kodi_file">Kodi add-ons are imported from a file whose name ends in .kodi or .zip. Pick the Kodi add-on package, not another kind of file.</string>
     <string name="evlc_kodi_source_local">Kodi · Local</string>
     <string name="evlc_kodi_source_github">Kodi · GitHub (%1$s)</string>
     <string name="evlc_kodi_card_size">%1$s, %2$d files</string>

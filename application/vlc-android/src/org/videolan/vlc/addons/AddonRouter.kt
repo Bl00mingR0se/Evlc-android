@@ -29,4 +29,16 @@ object AddonRouter {
     }
 
     fun routeForGitHub(): AddonRoute = AddonRoute.KODI
+
+    /**
+     * EVLC: .zip files for the Kodi button. Kodi's own downloads (the "all platforms" link of kodi.tv) are named .zip, so a file
+     * picked with the button of the Kodi section may end in .zip as well as in .kodi. This changes nothing for the general button;
+     * the content is checked by the Kodi reader either way, and a zip that is not a Kodi add-on is refused there.
+     */
+    fun isKodiPickerName(displayName: String?): Boolean {
+        val name = displayName?.trim()?.lowercase(Locale.ROOT) ?: return false
+        return (name.length > KODI_EXTENSION.length && name.endsWith(KODI_EXTENSION)) || (name.length > ZIP_EXTENSION.length && name.endsWith(ZIP_EXTENSION))
+    }
+
+    const val ZIP_EXTENSION = ".zip"
 }
