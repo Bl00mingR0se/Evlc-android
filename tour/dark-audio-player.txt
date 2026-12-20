@@ -1,0 +1,31 @@
+Audio player. Currently playing: Audio track: music-1, Duration: , Album: Royalty Free, Artist: Kevin MacLeod
+music-1
+Kevin MacLeod
+Search
+Show playlist
+advanced options
+Audio track: music-1, Duration: , Album: Royalty Free, Artist: Kevin MacLeod
+More Actions
+0:58
+2:16
+Length
+Previous
+Pause
+Next
+Repeat none
+EVLC Media Player
+Search…
+Resume playback
+More options
+Artists
+ARTISTS
+Albums
+ALBUMS
+Tracks
+TRACKS
+Genres
+GENRES
+Playlists
+PLAYLISTS
+No media files found, please transfer some files to your device or adjust your preferences.
+GO TO MEDIA LIBRARY SETTINGS

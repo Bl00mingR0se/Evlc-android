@@ -1,0 +1,57 @@
+[   0s] tour of io.github.bl00mingr0se.evlc.debug in the looks: light, dark
+[   2s] screen 1080x2400, 9 media files on the phone
+[  13s] shot first-run-1 (4 texts)
+[  18s] shot first-run-2 (13 texts)
+[  24s] shot first-run-3 (7 texts)
+[  33s] main screen after 3 steps
+[ 108s] ---- the light look
+[ 143s] shot light-tab-Video (17 texts)
+[ 156s] shot light-tab-Audio (27 texts)
+[ 170s] shot light-tab-Browse (28 texts)
+[ 183s] shot light-tab-Playlists (10 texts)
+[ 196s] shot light-tab-More (14 texts)
+[ 221s] shot light-audio-albums (29 texts)
+[ 233s] shot light-audio-tracks (35 texts)
+[ 245s] shot light-audio-genres (24 texts)
+[ 257s] shot light-audio-playlists (20 texts)
+[ 282s] shot light-more-add-ons (12 texts)
+[ 301s] shot light-more-streams (6 texts)
+[ 313s] not found on the screen: History
+[ 324s] shot light-more-about (11 texts)
+[ 344s] shot light-settings (20 texts)
+[ 346s] not found on the screen: Interface
+[ 353s] shot light-settings-video (20 texts)
+[ 370s] shot light-settings-audio (20 texts)
+[ 375s] not found on the screen: Advanced
+[ 377s] not found on the screen: Subtitles
+[ 379s] not found on the screen: Extensions
+[ 446s] shot light-audio-miniplayer (0 texts)
+[ 490s] shot light-audio-player (0 texts)
+[ 510s] shot light-video-player (0 texts)
+[ 513s] shot light-video-player-controls (0 texts)
+[ 526s] ---- the dark look
+[ 557s] shot dark-tab-Video (17 texts)
+[ 570s] shot dark-tab-Audio (20 texts)
+[ 583s] shot dark-tab-Browse (28 texts)
+[ 596s] shot dark-tab-Playlists (10 texts)
+[ 609s] shot dark-tab-More (23 texts)
+[ 634s] shot dark-audio-albums (29 texts)
+[ 646s] shot dark-audio-tracks (35 texts)
+[ 659s] shot dark-audio-genres (24 texts)
+[ 671s] shot dark-audio-playlists (20 texts)
+[ 691s] shot dark-more-add-ons (12 texts)
+[ 710s] shot dark-more-streams (6 texts)
+[ 730s] shot dark-more-history (11 texts)
+[ 745s] shot dark-more-about (11 texts)
+[ 765s] shot dark-settings (20 texts)
+[ 767s] not found on the screen: Interface
+[ 774s] shot dark-settings-video (20 texts)
+[ 791s] shot dark-settings-audio (20 texts)
+[ 796s] not found on the screen: Advanced
+[ 798s] not found on the screen: Subtitles
+[ 800s] not found on the screen: Extensions
+[ 867s] shot dark-audio-miniplayer (0 texts)
+[ 874s] shot dark-audio-player (31 texts)
+[ 895s] shot dark-video-player (0 texts)
+[ 897s] shot dark-video-player-controls (0 texts)
+[ 911s] done

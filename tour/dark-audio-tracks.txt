@@ -1,0 +1,35 @@
+EVLC Media Player
+Search…
+Resume playback
+More options
+Artists
+ARTISTS
+Albums
+ALBUMS
+Tracks
+TRACKS
+Genres
+GENRES
+Playlists
+PLAYLISTS
+Audio track: Fluffing a Duck, Duration: 1 minutes 7 seconds, Album: Royalty Free, Artist: Kevin MacLeod
+Fluffing a Duck
+More Actions
+Kevin MacLeod · Royalty Free
+Audio track: Long tone, Duration: 10 minutes , Album: , Artist: E-VLC stress test
+Long tone
+E-VLC stress test
+Audio track: Monkeys Spinning Monkeys, Duration: 2 minutes 5 seconds, Album: Royalty Free, Artist: Kevin MacLeod
+Monkeys Spinning Monkeys
+Audio track: music-gen-mono.mp3, Duration: 30 seconds, Album: , Artist:
+music-gen-mono.mp3
+Audio track: Sneaky Snitch, Duration: 2 minutes 16 seconds, Album: Royalty Free, Artist: Kevin MacLeod
+Sneaky Snitch
+Audio track: Tags and cover, Duration: 45 seconds, Album: Stress, Artist: E-VLC stress test
+Tags and cover
+E-VLC stress test · Stress
+Shuffle
+Video
+Audio
+Browse
+More

@@ -1,0 +1,23 @@
+EVLC Media Player
+More options
+SETTINGS
+ABOUT
+ADD-ONS
+Streams
+Header: Streams
+Navigate to Streams
+New stream
+History
+Header: History
+Navigate to History
+Video: video gen subs, Duration: 14 seconds
+video gen subs
+0:14
+Audio track: Sneaky Snitch, Duration: 2 minutes 16 seconds, Album: Royalty Free, Artist: Kevin MacLeod
+Sneaky Snitch
+Kevin MacLeod · Royalty Free
+Video
+Audio
+Browse
+Playlists
+More

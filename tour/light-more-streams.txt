@@ -1,0 +1,6 @@
+Navigate up
+Streams
+More options
+Enter a network address, such as http://, mms://, or rtsp://
+Play Button
+Add a TV guide

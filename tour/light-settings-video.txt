@@ -1,0 +1,22 @@
+Navigate up
+Settings
+Search…
+Media library
+Media library folders
+Select directories to include in the media library
+Auto rescan
+Automatically scan device for new or deleted media at application startup
+Video
+Behavior when switching apps
+Choose how E-VLC behaves when you switch to another app during video playback.
+Hardware Acceleration
+Disabled: better stability
+Decoding: may improve performance
+Full: may improve performance further
+Video screen orientation
+Automatic (sensor)
+Network
+Action for streams when the connection is metered
+Do nothing
+Permissions
+List of all the permissions

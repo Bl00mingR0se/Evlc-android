@@ -1,0 +1,8 @@
+apk:      EVLC-Media-Player-4.1.17-dev1-3917001-debug-universal-arm.apk (165328668 bytes)
+package:  io.github.bl00mingr0se.evlc.debug
+install:  OK
+started:  yes (process 2935 is running)
+crash:    none seen
+screen:   4 text lines (screen-text.txt), screenshot.png
+tour:     starting
+tour:     done, 42 screenshots (tour/TOUR.txt)

@@ -1,0 +1,29 @@
+EVLC Media Player
+Search…
+Resume playback
+More options
+Artists
+ARTISTS
+Albums
+ALBUMS
+Tracks
+TRACKS
+Genres
+GENRES
+Playlists
+PLAYLISTS
+Album: Unknown Album, Artist: Unknown Artist, 1 track
+Play all
+Unknown Album
+Unknown Artist
+More Actions
+Album: Unknown Album, Artist: E-VLC stress test, 1 track
+E-VLC stress test
+Album: Royalty Free, Artist: Kevin MacLeod, 3 tracks
+Royalty Free
+Kevin MacLeod
+Album: Stress, Artist: E-VLC stress test, 1 track
+Video
+Audio
+Browse
+More

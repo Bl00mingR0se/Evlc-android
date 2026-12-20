@@ -1,0 +1,12 @@
+Navigate up
+Add-ons
+More options
+Add-ons extend E-VLC. A script add-on draws a screen of its own and runs in a sandbox: it can only do what it asked for and what you accepted when you installed it. A theme pack paints the add-on screens in other colors.
+How to make an add-on: https://github.com/Bl00mingR0se/Evlc-android/blob/master/docs/addons/README.md
+Install an add-on from a file
+The add-on screens use the colors of the app.
+Installed add-ons
+No add-ons are installed yet. An add-on is a .zip file with a manifest.json inside, or one theme .json file.
+Kodi add-ons
+Kodi add-ons come in a file that ends in .kodi (a zip). E-VLC keeps them apart from its own add-ons, in a folder of their own. This version imports, lists and manages them, and tells you what each one needs; it does not run them yet. Nothing is downloaded and nothing runs in the background.
+Use Kodi add-ons

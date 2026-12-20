@@ -1,0 +1,28 @@
+EVLC Media Player
+More options
+Favorites
+Header: Favorites
+Favorite folder: Download, Empty
+Download
+Empty
+More Actions
+Favorite folder: Movies, 2 subfolders
+Movies
+2 §*§
+Favorite folder: Music, 2 subfolders
+Music
+Favorite folder: Podcasts, Empty
+Podcasts
+Storages
+Header: Storages
+Folder: Internal memory, 13 subfolders, 2 media files
+Internal memory
+13 §*§ · 2 *§*
+Local Network
+Header: Local Network
+Looking for network shares
+Video
+Audio
+Browse
+Playlists
+More

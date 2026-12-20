@@ -1,0 +1,20 @@
+EVLC Media Player
+Search…
+Display settings
+More options
+Artists
+ARTISTS
+Albums
+ALBUMS
+Tracks
+TRACKS
+Genres
+GENRES
+Playlists
+PLAYLISTS
+No media files found, please transfer some files to your device or adjust your preferences.
+GO TO MEDIA LIBRARY SETTINGS
+Video
+Audio
+Browse
+More
