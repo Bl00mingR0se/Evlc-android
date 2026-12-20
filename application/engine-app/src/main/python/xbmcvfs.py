@@ -87,7 +87,10 @@ def listdir(path):
     dirs, files = [], []
     try:
         if p:
-            for name in sorted(os.listdir(p)):
+            names = sorted(os.listdir(p))
+            if core.is_addons_root(core.current(), p):
+                names = [n for n in names if n in core.current().addons]    # EVLC: only the add-ons of this run show in the folder of the add-ons
+            for name in names:
                 (dirs if os.path.isdir(os.path.join(p, name)) else files).append(name)
     except OSError:
         pass

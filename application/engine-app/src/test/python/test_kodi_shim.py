@@ -365,6 +365,32 @@ W("a.xml", "/x").doModal()
         text.encode("utf-8")
         self.assertEqual(json.loads(text)["ir"]["kind"], "error")
 
+    def test_the_folder_of_all_add_ons_can_be_asked_for(self):
+        # EVLC: Otaku asks for special://home/addons/ before it does anything else (dev7 stopped there with "unknown add-on")
+        os.makedirs(os.path.join(self.tmp, "addons", "script.module.not.in.this.run"))
+        helper = self.make_addon("script.module.helper", {"lib.py": "X = 1\n"})
+        out = self.one('''
+import os, sys, xbmcgui, xbmcplugin, xbmcvfs
+facts = []
+root = xbmcvfs.translatePath("special://home/addons/")
+facts.append("slash" if root.endswith(os.sep) else "no slash")
+facts.append("exists" if xbmcvfs.exists(root) else "missing")
+facts.append(",".join(xbmcvfs.listdir(root)[0]))
+facts.append("other visible" if xbmcvfs.exists(root + "script.module.not.in.this.run") else "other hidden")
+facts.append("own visible" if xbmcvfs.exists(root + "plugin.video.test/default.py") else "own hidden")
+facts.append("helper path ok" if xbmcvfs.translatePath("special://home/addons/script.module.helper/lib.py") == os.path.join(root, "script.module.helper", "lib.py") else "helper path wrong")
+facts.append("made a folder" if xbmcvfs.mkdirs(root + "new.folder") else "may not write")
+facts.append("wrote a file" if xbmcvfs.File(root + "x.txt", "w").write("x") else "may not write a file")
+handle = int(sys.argv[1])
+for f in facts:
+    xbmcplugin.addDirectoryItem(handle, "plugin://plugin.video.test/?f=1", xbmcgui.ListItem(f), False)
+xbmcplugin.endOfDirectory(handle)
+''', others={"script.module.helper": helper})
+        self.assertEqual([i["label"] for i in out["ir"]["items"]],
+                         ["slash", "exists", "plugin.video.test,script.module.helper", "other hidden", "own visible", "helper path ok",
+                          "may not write", "may not write a file"])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "addons", "new.folder")))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

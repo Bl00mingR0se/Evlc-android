@@ -199,6 +199,21 @@ def _addon_dir(ctx, sub, key):
     return _join(a[key], rel)
 
 
+def addons_root(ctx):
+    """EVLC: the folder that holds the add-ons (special://home/addons/): the parent of the folder of the add-on that runs."""
+    path = (ctx.addons.get(ctx.main_id) or {}).get("path")
+    if not path:
+        raise PermissionError("this folder is not available to the add-on")
+    return os.path.dirname(path.rstrip(os.sep))
+
+
+def is_addons_root(ctx, real):
+    try:
+        return real == os.path.realpath(addons_root(ctx))
+    except PermissionError:
+        return False
+
+
 def translate(ctx, path):
     """A Kodi path (special://...) or a plain path as a real path, before the permission check. Raises PermissionError."""
     p = text_of(path)
@@ -208,6 +223,8 @@ def translate(ctx, path):
     head = head.lower()
     if head == "home":
         if tail == "addons" or tail.startswith("addons/"):
+            if not tail[len("addons"):].strip("/"):
+                return addons_root(ctx)    # EVLC: the folder of all add-ons itself (Otaku asks for it as the first thing it does)
             return _addon_dir(ctx, tail[len("addons"):], "path")
         return _join(ctx.roots.get("home"), tail)
     if head in ("profile", "masterprofile", "userdata"):
@@ -236,6 +253,8 @@ def allowed_path(ctx, path, write=False):
             for root in (a.get("path"), a.get("profile")):
                 if root and _inside(real, os.path.realpath(root)):
                     return real
+        if is_addons_root(ctx, real):
+            return real    # EVLC: the folder of the add-ons itself may be looked at (xbmcvfs.listdir shows only the add-ons of this run), never changed
     raise PermissionError(("writing" if write else "reading") + " is not allowed: " + text_of(path)[:120])
 
 
