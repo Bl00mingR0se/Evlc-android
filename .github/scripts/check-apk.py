@@ -161,8 +161,13 @@ def check_manifest(elements, package):
     for (tag, name), count in components.items():
         if count > 1:
             problem(f"<{tag}> {name} is declared {count} times")
+    # EVLC: add-on engine (branch py-spike): the main debug app and the engine (a second app of ours, application/engine-app) share ONE
+    # signature permission that protects the engine's service. Both manifests declare it, so it does not matter which app is installed
+    # first. It is named after the engine's package (ours as well), so these two names, and only these, are allowed here.
+    base = package[:-len(".debug")] if package.endswith(".debug") else package
+    engine_permissions = {base + ".engine.permission.BIND", base + ".engine.debug.permission.BIND"}
     for name in defined:
-        if not name.startswith(package + "."):
+        if not name.startswith(package + ".") and name not in engine_permissions:
             problem(f"the permission {name} does not start with the package name {package}: it could clash with another app")
     if len(set(defined)) != len(defined):
         problem("a permission is defined twice")
