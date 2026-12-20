@@ -78,7 +78,7 @@ def stable_builds(release, series):
     """The build numbers in the APK file names of the stable release: EVLC-Media-Player-4.0.7-3807000-release-universal-arm.apk gives 7,
     ...-4.1.0-3900000-release-... gives 100, and the older name with the word preview in it (...-4.0.7-preview-3807000-...)
     gives 7 too."""
-    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)\.([0-9]+)(?:-preview)?-[0-9]+-release-universal-arm\.apk$")
+    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)\.([0-9]+)(?:-preview)?-[0-9]+-release-(?:universal-arm|arm64-v8a|armeabi-v7a)\.apk$")
     found = []
     for asset in (release or {}).get("assets") or []:
         match = pattern.match(str(asset.get("name", "")))
@@ -90,7 +90,7 @@ def stable_builds(release, series):
 def debug_versions(release, series):
     """(build number, n) of the APK file names of the debug release: ...-4.0.7-dev3-3807003-debug-... gives (7, 3) and
     ...-4.1.0-dev2-3900002-debug-... gives (100, 2). The names from before the counting (4.0.1-preview-3800071-debug) give (1, 0)."""
-    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)\.([0-9]+)(?:-dev([0-9]+)|-preview)?-[0-9]+-debug-universal-arm\.apk$")
+    pattern = re.compile(r"^EVLC-Media-Player-" + re.escape(series) + r"\.([0-9]+)\.([0-9]+)(?:-dev([0-9]+)|-preview)?-[0-9]+-debug-(?:universal-arm|arm64-v8a|armeabi-v7a)\.apk$")
     found = []
     for asset in (release or {}).get("assets") or []:
         match = pattern.match(str(asset.get("name", "")))

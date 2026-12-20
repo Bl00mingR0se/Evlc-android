@@ -321,93 +321,130 @@ jobs:
             pkill -f GradleDaemon || true
             sleep 3
 
-            echo "### $(date -u +%T) gradlew assembleDebug"
-            retry_on_429 ./gradlew assembleDebug -PforceVlc4=true --console=plain --stacktrace \
-              -Pkotlin.daemon.jvmargs=-Xmx2g
+            # EVLC: split APKs. One build for each CPU type (arm64-v8a, then armeabi-v7a): the app module keeps only the native
+            # libraries of the CPU type given in -Pandroid.injected.build.abi (application/app/build.gradle.kts). The second run
+            # reuses what the first compiled. Gradle empties the output folder at each run, so each APK is copied away at once.
+            mkdir -p apk-built
+            for cpu in arm64-v8a armeabi-v7a; do
+              echo "### $(date -u +%T) gradlew assembleDebug ($cpu)"
+              retry_on_429 ./gradlew assembleDebug -PforceVlc4=true -Pandroid.injected.build.abi="$cpu" --console=plain --stacktrace \
+                -Pkotlin.daemon.jvmargs=-Xmx2g
+              find application -path '*/build/outputs/apk/debug/*' -name "*-$cpu*.apk" -exec cp -v {} apk-built/ \;
+            done
 
             echo "### $(date -u +%T) build finished"
           } 2>&1 | tee -a "$log"
 
-      - name: Collect the universal ARM APK
+      - name: Collect the two APKs (arm64-v8a and armeabi-v7a)
         run: |
           set -eu
           mkdir -p apk-out
           echo "APK files the build produced:"
-          find application -path '*/build/outputs/apk/*' -name '*.apk' -print
-          find application -path '*/build/outputs/apk/*' -name '*universal-arm*.apk' -exec cp -v {} apk-out/ \;
+          ls -l apk-built
+          cp -v apk-built/*-arm64-v8a.apk apk-built/*-armeabi-v7a.apk apk-out/
           ls -lh apk-out | tee "$RUNNER_TEMP/apk-list.txt"
-          [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 1 ] \
-            || { echo "ERROR: expected exactly one universal ARM APK, see the list above"; exit 1; }
-
+          [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 2 ] \
+            || { echo "ERROR: expected two APKs (arm64-v8a and armeabi-v7a), see the list above"; exit 1; }
       # The point of the ABI filter: the APK holds the native libraries of arm64-v8a and armeabi-v7a, and of no other CPU type.
       # Reported, not fatal: an APK with other ABIs still installs, but the log will say so.
-      - name: Check the APK holds the arm64-v8a and armeabi-v7a native libraries only
+      - name: Check each APK holds the native libraries of its own CPU type only
         continue-on-error: true
         run: |
-          set -eu
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          abis="$(unzip -Z1 "$apk" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
-          abis="${abis% }"
-          echo "native library folders in the APK: ${abis:-<none>}" | tee -a "$RUNNER_TEMP/apk-list.txt"
-          if [ "$abis" != "arm64-v8a armeabi-v7a" ]; then
-            echo "::warning::the APK holds native libraries for: ${abis:-nothing}; expected arm64-v8a and armeabi-v7a only"
-            echo "WARNING: not arm64-v8a and armeabi-v7a only" >> "$RUNNER_TEMP/apk-list.txt"
-            exit 1
-          fi
+          rm -f "$RUNNER_TEMP"/libvlc-state.txt "$RUNNER_TEMP"/projectm-state.txt
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -eu
+            abis="$(unzip -Z1 "$apk" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
+            abis="${abis% }"
+            echo "native library folders in the APK: ${abis:-<none>}" | tee -a "$RUNNER_TEMP/apk-list.txt"
+            if [ "$abis" != "$cpu" ]; then
+              echo "::warning::the APK holds native libraries for: ${abis:-nothing}; expected $cpu only"
+              echo "WARNING: not $cpu only" >> "$RUNNER_TEMP/apk-list.txt"
+              exit 1
+            fi
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       # The proof that the fix is in: the instructions that the libvlc repair changes are read out of the APK itself. A build
       # whose repair step failed says "NOT REPAIRED" here (the reason is in the step "Repair libvlc" above). The result also
       # goes into the notes of the release.
       - name: Check the APK holds the rebuilt (or the repaired) libvlc
         continue-on-error: true
         run: |
-          set -u
-          mkdir -p "$RUNNER_TEMP/ci-extra"
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          source="$(cat "$RUNNER_TEMP/libvlc-source.txt" 2>/dev/null || echo none)"
-          set +e
-          if [ "$source" = rebuilt ]; then
-            python3 -I libvlc-build/use-rebuilt-libvlc.py --check-apk "$apk" 2>&1 \
-              | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-rebuilt.txt"
-            rc=${PIPESTATUS[0]}
-            if [ "$rc" = 0 ]; then
-              echo "rebuilt from source with the VLC fixes of libvlc-build/patches/vlc (release libvlc-rebuilt-4.0.0-eap29); the libvlc.so and libvlcjni.so of the APK are the ones of that package" > "$RUNNER_TEMP/libvlc-state.txt"
-            else
-              echo "the rebuilt libvlc was taken but the APK does not hold it (see the log)" > "$RUNNER_TEMP/libvlc-state.txt"
-            fi
-          else
-            python3 -I .github/scripts/patch-libvlc.py --check-apk "$apk" 2>&1 \
-              | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
-            rc=${PIPESTATUS[0]}
-            if [ "$rc" = 0 ]; then
-              if grep -q "taken from the release" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt" 2>/dev/null; then
-                how="package from the release libvlc-repaired-4.0.0-eap29"
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -u
+            mkdir -p "$RUNNER_TEMP/ci-extra"
+            source="$(cat "$RUNNER_TEMP/libvlc-source.txt" 2>/dev/null || echo none)"
+            set +e
+            if [ "$source" = rebuilt ]; then
+              python3 -I libvlc-build/use-rebuilt-libvlc.py --check-apk "$apk" 2>&1 \
+                | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-rebuilt.txt"
+              rc=${PIPESTATUS[0]}
+              if [ "$rc" = 0 ]; then
+                echo "[$cpu] rebuilt from source with the VLC fixes of libvlc-build/patches/vlc (release libvlc-rebuilt-4.0.0-eap29); the libvlc.so and libvlcjni.so of the APK are the ones of that package" >> "$RUNNER_TEMP/libvlc-state.txt"
               else
-                how="package repaired during this build"
+                echo "[$cpu] the rebuilt libvlc was taken but the APK does not hold it (see the log)" >> "$RUNNER_TEMP/libvlc-state.txt"
               fi
-              echo "repaired ($how; the reference count race of the preparser cannot abort the app); the rebuilt libvlc was not used" > "$RUNNER_TEMP/libvlc-state.txt"
             else
-              echo "NOT repaired in this build" > "$RUNNER_TEMP/libvlc-state.txt"
+              python3 -I .github/scripts/patch-libvlc.py --check-apk "$apk" 2>&1 \
+                | tee -a "$RUNNER_TEMP/apk-list.txt" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt"
+              rc=${PIPESTATUS[0]}
+              if [ "$rc" = 0 ]; then
+                if grep -q "taken from the release" "$RUNNER_TEMP/ci-extra/libvlc-patch.txt" 2>/dev/null; then
+                  how="package from the release libvlc-repaired-4.0.0-eap29"
+                else
+                  how="package repaired during this build"
+                fi
+                echo "[$cpu] repaired ($how; the reference count race of the preparser cannot abort the app); the rebuilt libvlc was not used" >> "$RUNNER_TEMP/libvlc-state.txt"
+              else
+                echo "[$cpu] NOT repaired in this build" >> "$RUNNER_TEMP/libvlc-state.txt"
+              fi
             fi
-          fi
-          exit "$rc"
+            exit "$rc"
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       # Whether the APK carries the engine of the visualizer's preset import (libevlc_projectm.so of both CPU types, taken
       # by the step "Fetch libprojectM"). Without it the app works as before and the visualizer has its built-in effects only.
       # The result goes into the notes of the release.
       - name: Check whether the APK holds the Milkdrop preset engine
         continue-on-error: true
         run: |
-          set -u
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          libs="$(unzip -Z1 "$apk" | grep -E '^lib/(arm64-v8a|armeabi-v7a)/libevlc_projectm\.so$' | sort | tr '\n' ' ' || true)"
-          if [ "$(printf '%s' "$libs" | wc -w)" = 2 ]; then
-            echo "in this build (arm64-v8a and armeabi-v7a)" > "$RUNNER_TEMP/projectm-state.txt"
-          else
-            echo "NOT in this build (the release of the engine was not taken, see projectm.txt of the log)" > "$RUNNER_TEMP/projectm-state.txt"
-          fi
-          echo "Milkdrop preset engine (libevlc_projectm.so): $(cat "$RUNNER_TEMP/projectm-state.txt")" | tee -a "$RUNNER_TEMP/apk-list.txt"
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -u
+            libs="$(unzip -Z1 "$apk" | grep -E "^lib/$cpu/libevlc_projectm\\.so\$" | sort | tr '\n' ' ' || true)"
+            if [ "$(printf '%s' "$libs" | wc -w)" = 1 ]; then
+              echo "[$cpu] in this build" >> "$RUNNER_TEMP/projectm-state.txt"
+            else
+              echo "[$cpu] NOT in this build (the release of the engine was not taken, see projectm.txt of the log)" >> "$RUNNER_TEMP/projectm-state.txt"
+            fi
+            echo "Milkdrop preset engine (libevlc_projectm.so): $(cat "$RUNNER_TEMP/projectm-state.txt")" | tee -a "$RUNNER_TEMP/apk-list.txt"
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       # Android 15 and later can run with 16 KB memory pages. A native library is ready for them when the segments of its
       # ELF file are aligned to 16 KB (0x4000) and, as the APK stores it uncompressed (useLegacyPackaging = false), it starts
       # on a 16 KB boundary inside the APK. This reports both for every native library of the APK (the libvlc and libvlcjni
@@ -416,31 +453,41 @@ jobs:
       - name: Check the 16 KB page alignment of the native libraries
         continue-on-error: true
         run: |
-          set -u
-          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
-          readelf="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-          [ -x "$readelf" ] || readelf="$(command -v llvm-readelf || command -v readelf)"
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          work="$(mktemp -d)"
-          unzip -q -o "$apk" 'lib/*' -d "$work" || true
-          bad=0
-          {
-            echo "### 16 KB page alignment: NDK $(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK/source.properties"), build-tools ${bt##*/}"
-            echo "ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):"
-            for so in "$work"/lib/*/*.so; do
-              [ -f "$so" ] || continue
-              aligns="$("$readelf" -lW "$so" 2>/dev/null | awk '$1 == "LOAD" { print $NF }' | sort -u | tr '\n' ' ')"
-              ok=1
-              [ -n "$aligns" ] || ok=0
-              for a in $aligns; do [ $((a)) -ge 16384 ] || ok=0; done
-              if [ "$ok" = 1 ]; then state="ok"; else state="NOT-ALIGNED"; bad=$((bad + 1)); fi
-              printf '  %-12s %-44s LOAD align %s\n' "$state" "${so#"$work"/}" "${aligns:-?}"
-            done
-            echo "Position of the libraries inside the APK (zipalign -c -P 16):"
-            "$bt/zipalign" -c -P 16 -v 4 "$apk" 2>&1 | grep -E '\.so|Verification' | sed 's/^ */  /' | head -n 80
-            echo "libraries whose ELF segments are not aligned for 16 KB pages: $bad"
-          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -u
+            bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+            readelf="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+            [ -x "$readelf" ] || readelf="$(command -v llvm-readelf || command -v readelf)"
+            work="$(mktemp -d)"
+            unzip -q -o "$apk" 'lib/*' -d "$work" || true
+            bad=0
+            {
+              echo "### 16 KB page alignment: NDK $(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK/source.properties"), build-tools ${bt##*/}"
+              echo "ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):"
+              for so in "$work"/lib/*/*.so; do
+                [ -f "$so" ] || continue
+                aligns="$("$readelf" -lW "$so" 2>/dev/null | awk '$1 == "LOAD" { print $NF }' | sort -u | tr '\n' ' ')"
+                ok=1
+                [ -n "$aligns" ] || ok=0
+                for a in $aligns; do [ $((a)) -ge 16384 ] || ok=0; done
+                if [ "$ok" = 1 ]; then state="ok"; else state="NOT-ALIGNED"; bad=$((bad + 1)); fi
+                printf '  %-12s %-44s LOAD align %s\n' "$state" "${so#"$work"/}" "${aligns:-?}"
+              done
+              echo "Position of the libraries inside the APK (zipalign -c -P 16):"
+              "$bt/zipalign" -c -P 16 -v 4 "$apk" 2>&1 | grep -E '\.so|Verification' | sed 's/^ */  /' | head -n 80
+              echo "libraries whose ELF segments are not aligned for 16 KB pages: $bad"
+            } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       # Informational: package name, Android versions, CPU types and signature of what was built.
       - name: Describe the APK
         continue-on-error: true
@@ -461,70 +508,90 @@ jobs:
       - name: Check the APK is signed with the fixed debug key
         continue-on-error: true
         run: |
-          set -u
-          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          want="$(keytool -list -keystore "$GITHUB_WORKSPACE/.github/signing/debug.keystore" -storepass android 2>/dev/null | sed -n 's/.*(SHA-256): //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f' || true)"
-          got="$("$bt/apksigner" verify --print-certs "$apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
-          {
-            if [ -n "$want" ] && [ "$got" = "$want" ]; then
-              echo "signing key: the fixed E-VLC debug key ($got); a new build updates the installed one"
-            else
-              echo "signing key: NOT the fixed debug key (expected ${want:-?}, the APK has ${got:-?})"
-              echo "::warning::the APK is not signed with the fixed debug key, so it cannot update an installed E-VLC debug app"
-              echo "debug.keystore files on this runner:"
-              for f in $(find "$HOME" /home /root -name debug.keystore 2>/dev/null | sort -u); do
-                echo "  $f"
-                keytool -list -keystore "$f" -storepass android 2>/dev/null | grep -E 'fingerprint' | head -n 1 || true
-              done
-            fi
-          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
-          [ -n "$want" ] && [ "$got" = "$want" ]
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -u
+            bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+            want="$(keytool -list -keystore "$GITHUB_WORKSPACE/.github/signing/debug.keystore" -storepass android 2>/dev/null | sed -n 's/.*(SHA-256): //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f' || true)"
+            got="$("$bt/apksigner" verify --print-certs "$apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
+            {
+              if [ -n "$want" ] && [ "$got" = "$want" ]; then
+                echo "signing key: the fixed E-VLC debug key ($got); a new build updates the installed one"
+              else
+                echo "signing key: NOT the fixed debug key (expected ${want:-?}, the APK has ${got:-?})"
+                echo "::warning::the APK is not signed with the fixed debug key, so it cannot update an installed E-VLC debug app"
+                echo "debug.keystore files on this runner:"
+                for f in $(find "$HOME" /home /root -name debug.keystore 2>/dev/null | sort -u); do
+                  echo "  $f"
+                  keytool -list -keystore "$f" -storepass android 2>/dev/null | grep -E 'fingerprint' | head -n 1 || true
+                done
+              fi
+            } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+            [ -n "$want" ] && [ "$got" = "$want" ]
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       # Unlike the informational steps above, this one stops the run: an APK that fails here would be refused by the phone
       # ("App not installed as package appears to be invalid") or would clash with an installed VLC, so it is not published.
       - name: Verify the APK (package, signature, alignment, names that clash with VLC)
         run: |
-          set -u
-          set +e
-          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
-          apk="$(ls apk-out/*.apk | head -n 1)"
-          id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
-          bad=0
-          problem() { echo "::error::$1"; bad=1; }
-          {
-            # package name, zip structure, resources.arsc, native libraries, names in the manifest
-            python3 -I .github/scripts/check-apk.py "$apk" "$id.debug" || bad=1
+          check_one() {
+            apk="$1"
+            cpu="$(basename "$apk" .apk | sed -E 's/.*-(arm64-v8a|armeabi-v7a)$/\1/')"
+            set -u
+            set +e
+            bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+            id="$(sed -n 's/^extra\["appId"\] = "\(.*\)"$/\1/p' build.gradle.kts)"
+            bad=0
+            problem() { echo "::error::$1"; bad=1; }
+            {
+              # package name, zip structure, resources.arsc, native libraries, names in the manifest
+              python3 -I .github/scripts/check-apk.py "$apk" "$id.debug" || bad=1
 
-            # the name the app has on the home screen
-            label="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'\$/\1/p")"
-            echo "  app name: ${label:-<none>}"
-            [ "$label" = "EVLC Media Player" ] || problem "the app name is '${label:-}', expected 'EVLC Media Player'"
+              # the name the app has on the home screen
+              label="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'\$/\1/p")"
+              echo "  app name: ${label:-<none>}"
+              [ "$label" = "EVLC Media Player" ] || problem "the app name is '${label:-}', expected 'EVLC Media Player'"
 
-            # the signature, as Android checks it
-            if "$bt/apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
-              grep -E '^(Verifies|Verified using)' "$RUNNER_TEMP/apksigner.txt" | sed 's/^/  apksigner: /'
-              grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/apksigner.txt" \
-                || problem "the APK has no valid v2 signature"
-            else
-              cat "$RUNNER_TEMP/apksigner.txt"
-              problem "apksigner does not accept the APK, so a phone would not install it"
-            fi
+              # the signature, as Android checks it
+              if "$bt/apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
+                grep -E '^(Verifies|Verified using)' "$RUNNER_TEMP/apksigner.txt" | sed 's/^/  apksigner: /'
+                grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/apksigner.txt" \
+                  || problem "the APK has no valid v2 signature"
+              else
+                cat "$RUNNER_TEMP/apksigner.txt"
+                problem "apksigner does not accept the APK, so a phone would not install it"
+              fi
 
-            # still aligned after signing (aligning after signing would have broken the signature)
-            if "$bt/zipalign" -c 4 "$apk"; then
-              echo "  zipalign: aligned on 4 bytes"
-            else
-              problem "zipalign: the APK is not aligned"
-            fi
-            [ "$bad" = 0 ]
-          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
-          exit "${PIPESTATUS[0]}"
+              # still aligned after signing (aligning after signing would have broken the signature)
+              if "$bt/zipalign" -c 4 "$apk"; then
+                echo "  zipalign: aligned on 4 bytes"
+              else
+                problem "zipalign: the APK is not aligned"
+              fi
+              [ "$bad" = 0 ]
+            } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
+            exit "${PIPESTATUS[0]}"
 
+          }
+          export -f check_one
+          rc_all=0
+          for one in apk-out/*.apk; do
+            echo "### $(basename "$one")"
+            bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
+          done
+          exit "$rc_all"
       - name: Upload the APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: evlc-universal-arm-debug-apk
+          name: evlc-arm-debug-apks
           path: apk-out/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -565,11 +632,13 @@ jobs:
             echo
             echo "- Version: ${vers:-?}"
             echo "- Package: ${id}.debug (it installs next to VLC)"
-            echo "- File: $(basename "$apk"), $(stat -c %s "$apk") bytes"
-            echo "- SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"
-            echo "- Debug-signed, one universal ARM APK (arm64-v8a and armeabi-v7a), VLC 4 engine: for testing only."
-            echo "- libvlc 4.0.0-eap29: $(cat "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
-            echo "- Visualizer Milkdrop preset engine (libprojectM): $(cat "$RUNNER_TEMP/projectm-state.txt" 2>/dev/null || echo 'not checked')"
+            for f in apk-out/*.apk; do
+              echo "- File: $(basename "$f"), $(stat -c %s "$f") bytes, SHA-256 $(sha256sum "$f" | cut -d' ' -f1)"
+            done
+            echo "- Two APKs, one for each CPU type: the arm64-v8a file fits every current phone, the armeabi-v7a file the older 32-bit ones (Android 7 and later)."
+            echo "- Debug-signed, VLC 4 engine: for testing only."
+            echo "- libvlc 4.0.0-eap29: $(tr '\n' ' ' < "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
+            echo "- Visualizer Milkdrop preset engine (libprojectM): $(tr '\n' ' ' < "$RUNNER_TEMP/projectm-state.txt" 2>/dev/null || echo 'not checked')"
             echo
             echo "If the phone says \"App not installed as package appears to be invalid\", the download is most likely cut off or damaged: compare the size above with the file on the phone and download it again."
           } > "$RUNNER_TEMP/release-notes.md"
@@ -588,7 +657,7 @@ jobs:
                 --repo "$GITHUB_REPOSITORY" \
                 --target "$target" \
                 --prerelease \
-                --title "EVLC Media Player ${short:-?} debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, universal ARM)" \
+                --title "EVLC Media Player ${short:-?} debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64 and arm32)" \
                 --notes-file "$RUNNER_TEMP/release-notes.md"; then
               published=1
               break

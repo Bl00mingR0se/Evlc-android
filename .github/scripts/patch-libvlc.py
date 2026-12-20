@@ -707,7 +707,14 @@ def check_apk(apk_path):
     everything = True
     with zipfile.ZipFile(apk_path) as archive:
         names = set(archive.namelist())
+        # EVLC: split APKs. An APK holds the libraries of one CPU type (or of both, the universal one): only those count.
+        present = [abi for abi in LIBRARIES if any(name.startswith("lib/%s/" % abi) for name in names)]
+        if not present:
+            say("  the APK has no libvlc of the CPU types in the table (%s)" % ", ".join(LIBRARIES))
+            everything = False
         for abi, table in LIBRARIES.items():
+            if abi not in present:
+                continue
             entry = "lib/%s/libvlc.so" % abi
             if entry not in names:
                 say("  %s: NOT IN THE APK" % abi)
