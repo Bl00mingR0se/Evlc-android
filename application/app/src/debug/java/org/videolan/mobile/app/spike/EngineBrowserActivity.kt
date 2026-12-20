@@ -2,6 +2,8 @@ package org.videolan.mobile.app.spike
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -31,9 +33,16 @@ import org.videolan.vlc.addons.engine.IrItem
 import org.videolan.vlc.addons.engine.IrListing
 import org.videolan.vlc.addons.engine.IrResolve
 import org.videolan.vlc.addons.engine.IrResult
+import org.videolan.vlc.addons.kodi.KodiAddons
+import org.videolan.vlc.addons.kodi.KodiEngineRequest
+import org.videolan.vlc.addons.kodi.KodiStrings
+import java.io.File
+import java.util.Locale
+import kotlin.concurrent.thread
 
 /**
- * EVLC: add-on engine test (branch py-spike). A small browser for the demo add-on that runs in the engine app: EVLC sends the address,
+ * EVLC: add-on engine test (branch py-spike). A small browser for an add-on that runs in the engine app (the demo add-on, or an imported
+ * Kodi add-on: see EXTRA_ADDON): EVLC sends the address,
  * the engine runs the add-on (Python) and answers with plain data, EVLC checks it (AddonIr) and shows it. A tap on a folder runs the next
  * address; the add-on's questions (yes/no, choice, text, progress bar) come to this screen as real dialogs. Nothing from the engine is
  * used before AddonIr has checked it, and a question is only answered when it comes from the add-on that was asked to run.
@@ -43,6 +52,22 @@ class EngineBrowserActivity : Activity() {
         const val DEMO_ID = "plugin.video.evlc.demo"
         const val CALL_LIMIT_MS = 20000
         const val MAX_LOG_CHARS = 20000
+
+        // EVLC: an imported Kodi add-on: its id (default: the demo add-on), the address to open first (default: its start) and the
+        // handle of the first call (-1: a RunPlugin, which is no window of the add-on)
+        const val EXTRA_ADDON = "addon"
+        const val EXTRA_URL = "url"
+        const val EXTRA_HANDLE = "handle"
+
+        // EVLC: a real add-on may go this long without a sign of life (a question, an answer, a connection) and this long in all
+        const val IDLE_LIMIT_MS = 60_000
+        const val TOTAL_LIMIT_MS = 15L * 60L * 1000L
+    }
+
+    // EVLC: what went to the engine: the add-on and the add-ons it needs, with the stamp and the folder of each
+    private sealed class Prepared {
+        class Failed(val reason: String) : Prepared()
+        class Ready(val request: String, val stamps: Map<String, String>, val dirs: Map<String, File>) : Prepared()
     }
 
     private val ui = Handler(Looper.getMainLooper())
@@ -59,10 +84,20 @@ class EngineBrowserActivity : Activity() {
     private var busy = false
     private var busySince = 0L
     private var progress = ""
+    private var addonId = DEMO_ID
+
+    // EVLC: the add-ons that went to the engine for this run: a question is answered only when it comes from one of them
+    private var allowedIds: Set<String> = setOf(DEMO_ID)
+    private var nextHandle = 1
+    private var settingsOf: String? = null
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        addonId = intent.getStringExtra(EXTRA_ADDON) ?: DEMO_ID
+        allowedIds = setOf(addonId)
+        nextHandle = intent.getIntExtra(EXTRA_HANDLE, 1)
+        val startUrl = intent.getStringExtra(EXTRA_URL) ?: "plugin://$addonId/"
         client = EngineClient(this) { line -> addLog(line) }
         client.onHostCall = { runId, callId, op, args -> onHostCall(runId, callId, op, args) }
 
@@ -85,7 +120,7 @@ class EngineBrowserActivity : Activity() {
         start.setOnClickListener {
             history.clear()
             currentUrl = ""
-            open("plugin://$DEMO_ID/", false)
+            open("plugin://$addonId/", false)
         }
         bar.addView(back)
         bar.addView(start)
@@ -109,7 +144,7 @@ class EngineBrowserActivity : Activity() {
         page.addView(logScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(page)
 
-        open("plugin://$DEMO_ID/", false)
+        open(startUrl, false)
     }
 
     override fun onDestroy() {
@@ -120,7 +155,8 @@ class EngineBrowserActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (history.isEmpty()) super.onBackPressed() else goBack()
+        // EVLC: while a run is going the screen can still be left (a real add-on may take minutes)
+        if (busy || history.isEmpty()) super.onBackPressed() else goBack()
     }
 
     private fun goBack() {
@@ -160,13 +196,136 @@ class EngineBrowserActivity : Activity() {
         val previous = currentUrl
         addLog("")
         addLog("== run $url")
+        client.netStats.reset()
         tick()
+        if (addonId == DEMO_ID) sendRun(url, previous, push, requestFor(url), CALL_LIMIT_MS, CALL_LIMIT_MS.toLong()) else prepare(url, previous, push)
+    }
+
+    private fun sendRun(url: String, previous: String, push: Boolean, request: String, idleMs: Int, totalMs: Long) {
         val extras = Bundle()
-        extras.putString(EngineClient.KEY_REQUEST, requestFor(url))
-        client.request(EngineClient.WHAT_RUN, CALL_LIMIT_MS, extras) { answer -> onAnswer(url, previous, push, answer) }
+        extras.putString(EngineClient.KEY_REQUEST, request)
+        extras.putLong(EngineClient.KEY_TOTAL_MS, totalMs)
+        client.request(EngineClient.WHAT_RUN, idleMs, extras) { answer -> onAnswer(url, previous, push, answer) }
+    }
+
+    /** A real add-on: its files and settings are read off the main thread; the engine gets the files it does not hold yet; then it runs. */
+    private fun prepare(url: String, previous: String, push: Boolean) {
+        val app = applicationContext
+        val id = addonId
+        val callHandle = nextHandle
+        nextHandle = 1
+        thread(name = "evlc-engine-prepare", isDaemon = true) {
+            val outcome = try {
+                build(app, id, url, callHandle)
+            } catch (e: Exception) {
+                Prepared.Failed("The files of the add-on could not be read: $e")
+            }
+            ui.post { if (!isFinishing) afterPrepare(outcome, url, previous, push) }
+        }
+    }
+
+    private fun afterPrepare(outcome: Prepared, url: String, previous: String, push: Boolean) {
+        when (outcome) {
+            is Prepared.Failed -> {
+                finishRun()
+                addLog(outcome.reason)
+                showText("The add-on cannot run", outcome.reason)
+            }
+            is Prepared.Ready -> {
+                allowedIds = outcome.stamps.keys.toSet()
+                syncFiles(outcome) { ok, why ->
+                    if (!ok) {
+                        finishRun()
+                        addLog(why)
+                        showText("The engine did not get the add-on", why)
+                    } else {
+                        sendRun(url, previous, push, outcome.request, IDLE_LIMIT_MS, TOTAL_LIMIT_MS)
+                    }
+                }
+            }
+        }
+    }
+
+    /** The engine keeps a copy of the files of each add-on, with the stamp of the install: only what it does not hold (or holds in another version) is sent. */
+    private fun syncFiles(ready: Prepared.Ready, done: (Boolean, String) -> Unit) {
+        client.listAddons { have ->
+            if (have == null) {
+                done(false, "The engine did not say which add-ons it holds. Is the engine app installed, in the same version as this app?")
+                return@listAddons
+            }
+            val todo = ready.stamps.keys.filter { have[it] != ready.stamps[it] }
+            if (todo.isNotEmpty()) addLog("the engine needs " + todo.size + " add-on(s): " + todo.joinToString())
+            installNext(ready, todo, 0, done)
+        }
+    }
+
+    private fun installNext(ready: Prepared.Ready, todo: List<String>, index: Int, done: (Boolean, String) -> Unit) {
+        if (isFinishing) return
+        if (index >= todo.size) {
+            progress = ""
+            done(true, "")
+            return
+        }
+        val id = todo[index]
+        progress = "sending " + (index + 1) + "/" + todo.size + ": " + id
+        val t0 = SystemClock.elapsedRealtime()
+        client.installAddon(id, ready.stamps.getValue(id), ready.dirs.getValue(id)) { text ->
+            addLog("sent $id: $text (" + (SystemClock.elapsedRealtime() - t0) + " ms)")
+            if (text == "OK") installNext(ready, todo, index + 1, done) else done(false, "$id: $text")
+        }
+    }
+
+    private fun finishRun() {
+        busy = false
+        progress = ""
+        status.text = "Ready."
+    }
+
+    /**
+     * The request for one run of a real add-on, from the files that EVLC keeps. Reads files: not for the main thread. The add-on and what
+     * it needs must be imported and turned on (see KodiEngineRequest.plan); the add-ons it needs go to the engine with it.
+     */
+    private fun build(app: Context, id: String, url: String, callHandle: Int): Prepared {
+        if (!KodiAddons.isOn(app)) return Prepared.Failed("Kodi add-ons are switched off in EVLC (\"Use Kodi add-ons\" in the add-ons screen).")
+        val handler = KodiAddons.handler(app)
+        val records = handler.list()
+        val plan = KodiEngineRequest.plan(records, id)
+        if (!plan.ready) return Prepared.Failed("This add-on cannot run yet: " + plan.problems().ifEmpty { "it is not imported" })
+        val byId = records.associateBy { it.id }
+        val language = KodiStrings.codeOf(Locale.getDefault())
+        val parts = ArrayList<KodiEngineRequest.Part>()
+        val stamps = LinkedHashMap<String, String>()
+        val dirs = LinkedHashMap<String, File>()
+        for (partId in plan.ids) {
+            val record = byId[partId] ?: return Prepared.Failed("$partId is not imported")
+            val addonDir = handler.addonDir(partId) ?: return Prepared.Failed("$partId has no folder")
+            val dataDir = handler.dataDirOf(partId) ?: return Prepared.Failed("$partId has no data folder")
+            parts.add(KodiEngineRequest.part(addonDir, dataDir, record, language))
+            stamps[partId] = KodiEngineRequest.stampOf(record)
+            dirs[partId] = addonDir
+        }
+        val json = KodiEngineRequest.json(url, callHandle, false, id, parts)
+            ?: return Prepared.Failed("The request for the engine would be too big for one message.")
+        return Prepared.Ready(json, stamps, dirs)
     }
 
     private fun onAnswer(url: String, previous: String, push: Boolean, answer: String) {
+        handleAnswer(url, previous, push, answer)
+        afterRun()
+    }
+
+    /** After every run: the places the add-on asked the network for, and its settings screen when it asked for it */
+    private fun afterRun() {
+        val net = client.netStats.summary()
+        if (net.isNotEmpty()) addLog(net)
+        val wanted = settingsOf
+        settingsOf = null
+        if (wanted != null && !isFinishing) {
+            startActivity(Intent(this, EngineSettingsActivity::class.java).putExtra(EngineSettingsActivity.EXTRA_ADDON, wanted))
+        }
+    }
+
+    private fun handleAnswer(url: String, previous: String, push: Boolean, answer: String) {
         busy = false
         status.text = "Ready."
         val ms = SystemClock.elapsedRealtime() - busySince
@@ -275,8 +434,8 @@ class EngineBrowserActivity : Activity() {
             is IrHostResult.Ok -> {
                 for (n in r.notes) addLog("checker note: $n")
                 val call = r.call
-                if (call.addon != DEMO_ID) {
-                    addLog("question refused: it is from " + call.addon + ", but " + DEMO_ID + " was asked to run")
+                if (call.addon !in allowedIds) {
+                    addLog("question refused: it is from " + call.addon + ", which did not go to the engine for this run")
                     answer("null")
                     return
                 }
@@ -288,11 +447,16 @@ class EngineBrowserActivity : Activity() {
                         answer("{\"canceled\":false}")
                     }
                     is IrHostSetting -> {
-                        addLog("the add-on keeps the setting " + call.key + " = " + call.value)
+                        // EVLC: the add-on keeps a setting: it goes into the settings file where the settings screen and the next run find
+                        // it. The value is never written to the log (it may be a token).
+                        val dir = if (call.addon == DEMO_ID) null else KodiAddons.handler(applicationContext).dataDirOf(call.addon)
+                        val saved = dir != null && KodiEngineRequest.saveSetting(dir, call.key, call.value)
+                        addLog("the add-on keeps the setting " + call.key + " (" + call.value.length + " characters), " + (if (saved) "saved" else "not saved"))
                         answer("null")
                     }
                     is IrHostOpenSettings -> {
-                        addLog("the add-on wants its settings screen")
+                        addLog("the add-on wants its settings screen: it opens when the run is over")
+                        if (call.addon != DEMO_ID) settingsOf = call.addon
                         answer("null")
                     }
                     is IrHostBuiltin -> {
@@ -361,7 +525,9 @@ class EngineBrowserActivity : Activity() {
 
     private fun tick() {
         if (!busy) return
-        status.text = "Working... " + (SystemClock.elapsedRealtime() - busySince) / 1000 + " s" + (if (progress.isNotEmpty()) "   " + progress else "")
+        val connections = client.netStats.connections()
+        status.text = "Working... " + (SystemClock.elapsedRealtime() - busySince) / 1000 + " s" + (if (connections > 0) ", $connections connections" else "") +
+            (if (progress.isNotEmpty()) "   " + progress else "")
         ui.postDelayed({ tick() }, 500)
     }
 

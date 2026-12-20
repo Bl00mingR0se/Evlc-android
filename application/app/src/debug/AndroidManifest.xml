@@ -44,10 +44,25 @@
             android:label="Backend tests"
             android:theme="@android:style/Theme.Material.Light" />
         <!-- EVLC: add-on engine test (branch py-spike): a small browser for the demo add-on that runs in the engine app -->
+        <!-- the configChanges keep a run that is going from starting again when the phone is turned -->
         <activity
             android:name="org.videolan.mobile.app.spike.EngineBrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale|layoutDirection|locale"
             android:exported="false"
             android:label="EVLC add-on browser (test)"
+            android:theme="@android:style/Theme.Material.Light" />
+        <!-- EVLC: add-on engine test (branch py-spike): the imported Kodi add-ons, and their settings. Opened from the test screen. -->
+        <activity
+            android:name="org.videolan.mobile.app.spike.EngineAddonsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale|layoutDirection|locale"
+            android:exported="false"
+            android:label="Real add-ons (test)"
+            android:theme="@android:style/Theme.Material.Light" />
+        <activity
+            android:name="org.videolan.mobile.app.spike.EngineSettingsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale|layoutDirection|locale"
+            android:exported="false"
+            android:label="Add-on settings (test)"
             android:theme="@android:style/Theme.Material.Light" />
         <service
             android:name="org.videolan.mobile.app.spike.IsolatedHelloService"

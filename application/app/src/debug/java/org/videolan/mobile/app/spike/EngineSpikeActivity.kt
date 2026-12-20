@@ -80,6 +80,10 @@ class EngineSpikeActivity : Activity() {
         button("F. Demo add-on browser (a real add-on runs in the engine)") {
             startActivity(Intent(this, EngineBrowserActivity::class.java))
         }
+        // EVLC: the add-ons that were imported into EVLC run in the engine (their files go there when they run)
+        button("G. Real add-ons (imported Kodi add-ons run in the engine)") {
+            startActivity(Intent(this, EngineAddonsActivity::class.java))
+        }
         // EVLC: the Python test no longer has an icon of its own (a debug install showed three icons); it opens from here
         button("Python test (older: Python inside EVLC itself)") {
             startActivity(Intent(this, PythonSpikeActivity::class.java))
