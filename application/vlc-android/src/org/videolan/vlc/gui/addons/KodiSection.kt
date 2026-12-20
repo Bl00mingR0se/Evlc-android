@@ -104,6 +104,9 @@ class KodiSection(
     /** The window "Details" of an add-on, when it is open */
     private var detailsDialog: KodiDetailsDialog? = null
 
+    /** The window "Settings" of an add-on, when it is open */
+    private var settingsDialog: KodiSettingsDialog? = null
+
     /** The question that is open (the address, the choice of a file, the download, the token): at most one */
     private var askDialog: AlertDialog? = null
 
@@ -286,10 +289,13 @@ class KodiSection(
         val actions = LinearLayout(context)
         actions.orientation = LinearLayout.HORIZONTAL
         actions.addView(button(context.getString(R.string.evlc_kodi_details_button)) { showDetails(record) })
-        val remove = button(context.getString(R.string.evlc_addon_remove)) { askRemove(record) }
         val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         gap.leftMargin = dp(8)
-        actions.addView(remove, gap)
+        actions.addView(button(context.getString(R.string.evlc_kodi_settings_button)) { showSettings(record) }, gap)
+        val remove = button(context.getString(R.string.evlc_addon_remove)) { askRemove(record) }
+        val gapRemove = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        gapRemove.leftMargin = dp(8)
+        actions.addView(remove, gapRemove)
         val row = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         row.topMargin = dp(8)
         card.addView(actions, row)
@@ -358,6 +364,18 @@ class KodiSection(
         lateinit var shown: KodiDetailsDialog
         shown = KodiDetailsDialog(host, record) { if (detailsDialog === shown) detailsDialog = null }
         detailsDialog = shown
+        shown.show()
+    }
+
+    // ---- settings --------------------------------------------------------------------------------------------------------
+
+    /** Opens the window with the options of one add-on (one window at a time), painted with the skin of the add-on if it has one */
+    private fun showSettings(record: KodiRecord) {
+        if (released) return
+        settingsDialog?.dismiss()
+        lateinit var shown: KodiSettingsDialog
+        shown = KodiSettingsDialog(host, record) { if (settingsDialog === shown) settingsDialog = null }
+        settingsDialog = shown
         shown.show()
     }
 
@@ -926,6 +944,8 @@ class KodiSection(
         askDialog = null
         detailsDialog?.dismiss()
         detailsDialog = null
+        settingsDialog?.dismiss()
+        settingsDialog = null
         // dismissing the question discards what it asks about
         confirmDialog?.dismiss()
         confirmDialog = null

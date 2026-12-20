@@ -2084,6 +2084,37 @@
     <string name="evlc_kodi_details_cleared">The saved data was cleared.</string>
     <string name="evlc_kodi_details_was_reset">The settings were reset.</string>
     <string name="evlc_kodi_details_not_all">Some files could not be deleted.</string>
+    <!-- E-VLC: the settings window of a Kodi add-on (More > Add-ons > Settings) -->
+    <string name="evlc_kodi_settings_button">Settings</string>
+    <string name="evlc_kodi_settings_title">%1$s: settings</string>
+    <string name="evlc_kodi_settings_reading">Reading the settings...</string>
+    <string name="evlc_kodi_settings_failed">The settings could not be read.</string>
+    <string name="evlc_kodi_settings_none">This add-on has no settings.</string>
+    <string name="evlc_kodi_settings_legacy">This add-on uses the old settings format of Kodi 17 and before. E-VLC cannot show it yet.</string>
+    <string name="evlc_kodi_settings_invalid">The settings file of this add-on cannot be used: %1$s</string>
+    <string name="evlc_kodi_settings_nothing">There is nothing to set in this add-on right now.</string>
+    <string name="evlc_kodi_settings_damaged">The saved settings of this add-on were damaged. A copy was kept (settings.xml.bad) and the settings start again from their defaults.</string>
+    <string name="evlc_kodi_settings_not_set">Not set</string>
+    <string name="evlc_kodi_settings_action">This button runs code of the add-on, which E-VLC cannot do yet.</string>
+    <string name="evlc_kodi_settings_reset">Reset to default</string>
+    <string name="evlc_kodi_settings_reset_all">Reset all</string>
+    <string name="evlc_kodi_settings_reset_all_title">Reset all settings?</string>
+    <string name="evlc_kodi_settings_reset_all_message">All the settings of %1$s go back to their defaults.</string>
+    <string name="evlc_kodi_settings_nothing_to_reset">All the settings are already at their defaults.</string>
+    <string name="evlc_kodi_settings_not_saved">The settings could not be saved.</string>
+    <string name="evlc_kodi_settings_range">From %1$s to %2$s</string>
+    <string name="evlc_kodi_settings_at_least">At least %1$s</string>
+    <string name="evlc_kodi_settings_at_most">At most %1$s</string>
+    <string name="evlc_kodi_settings_problem_unknown">This setting is not known.</string>
+    <string name="evlc_kodi_settings_problem_action">This is a button, not a value.</string>
+    <string name="evlc_kodi_settings_problem_boolean">Use true or false.</string>
+    <string name="evlc_kodi_settings_problem_number">That is not a number.</string>
+    <string name="evlc_kodi_settings_problem_small">The smallest value allowed is %1$s.</string>
+    <string name="evlc_kodi_settings_problem_big">The largest value allowed is %1$s.</string>
+    <string name="evlc_kodi_settings_problem_choice">That is not one of the choices.</string>
+    <string name="evlc_kodi_settings_problem_empty">This cannot be empty.</string>
+    <string name="evlc_kodi_settings_problem_long">That is too long.</string>
+    <string name="evlc_kodi_settings_problem_characters">That has characters that cannot be saved.</string>
     <!-- E-VLC: edit the tags of a music file (title, artist, album, genre, year) -->
     <string name="evlc_tags_menu">Edit tags</string>
     <string name="evlc_tags_title">Edit tags</string>
