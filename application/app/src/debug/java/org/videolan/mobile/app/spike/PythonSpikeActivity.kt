@@ -131,16 +131,20 @@ class PythonSpikeActivity : Activity() {
             events.add(s + "@" + (SystemClock.elapsedRealtime() - boundAt) + "ms")
         }
 
-        private fun send(m: Messenger, what: Int, withBroker: Boolean) {
-            val msg = Message.obtain(null, what)
-            msg.replyTo = reply
-            if (withBroker) msg.data = Bundle().apply { putBinder("broker", broker) }
-            try {
-                m.send(msg)
-            } catch (e: RemoteException) {
-                done("The worker process is gone: $e")
-            }
-        }
+        private fun send(m: Messenger, what: Int, withBroker: Boolean, extras: Bundle? = null) {
+    val msg = Message.obtain(null, what)
+    msg.replyTo = reply
+    val bundle = Bundle().apply {
+        if (withBroker) putBinder("broker", broker)
+        if (extras != null) putAll(extras)
+    }
+    if (!bundle.isEmpty) msg.data = bundle
+    try {
+        m.send(msg)
+    } catch (e: RemoteException) {
+        done("The worker process is gone: $e")
+    }
+}
 
         fun unbind() {
             if (messenger != null) {
@@ -256,6 +260,32 @@ class PythonSpikeActivity : Activity() {
         button("6. Why did the processes end?") {
             title = "SYSTEM RECORD OF ENDED PROCESSES"
             output.text = title + "\n" + exitInfo() + "\n\n" + processes()
+        }
+                button("7. Probe Kodi add-on") {
+            val kodiRoot = java.io.File(filesDir, "kodi")
+            val addonsRoot = java.io.File(kodiRoot, "addons")
+            val firstAddon = addonsRoot.listFiles { f -> f.isDirectory }
+                ?.sortedBy { it.name }
+                ?.firstOrNull()
+            if (firstAddon == null) {
+                title = "KODI ADD-ON PROBE"
+                output.text = "No add-ons found under ${addonsRoot.absolutePath}"
+                return@button
+            }
+            val id = firstAddon.name
+            val dataDir = java.io.File(kodiRoot, "data/$id")
+            val settingsFile = java.io.File(dataDir, "settings.json")
+            val extras = Bundle().apply {
+                putString("mode", "probe")
+                putString("addonId", id)
+                putString("addonDir", firstAddon.absolutePath)
+                putString("dataDir", dataDir.absolutePath)
+                putString("settingsJson", if (settingsFile.isFile) settingsFile.absolutePath else "")
+                putString("addonsRoot", addonsRoot.absolutePath)
+                putInt("handle", -1)
+                putString("query", "")
+            }
+            request(python, PythonSpikeService.WHAT_RUN, false, "KODI ADD-ON PROBE ($id)", extras = extras)
         }
         output = TextView(this)
         output.textSize = 13f
