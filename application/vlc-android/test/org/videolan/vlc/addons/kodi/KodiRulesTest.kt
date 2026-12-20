@@ -127,4 +127,14 @@ class KodiRulesTest {
         assertTrue(KodiRules.MAX_UNPACKED_BYTES >= 2 * KodiRules.MAX_ARCHIVE_BYTES)
         assertTrue(KodiRules.MAX_ADDONS_PER_ARCHIVE >= 32)
     }
+
+    @Test
+    fun theLimitsFitAWholeKodiSetUp() {
+        // a Kodi that was measured on a phone: 1.21 GB, made by an installer that unpacks a skin and dozens of add-ons
+        assertTrue(KodiRules.MAX_UNPACKED_BYTES >= 1_300_000_000L)
+        assertTrue(KodiRules.MAX_ENTRIES >= 100_000)
+        assertTrue(KodiRules.MAX_ADDONS_PER_ARCHIVE >= 256)
+        assertNull(KodiRules.checkEntryName((1..KodiRules.MAX_DEPTH).joinToString("/") { "d" } + "/f.txt"))
+        assertNotNull(KodiRules.checkEntryName((1..KodiRules.MAX_DEPTH + 1).joinToString("/") { "d" } + "/f.txt"))
+    }
 }

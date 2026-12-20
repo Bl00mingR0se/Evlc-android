@@ -423,6 +423,25 @@ class KodiAddonHandlerTest {
     }
 
     @Test
+    fun removingAnAddOnNeverReachesOutOfItsDataFolderThroughALink() {
+        val h = handler()
+        install(h, addon("plugin.video.a"))
+        val outside = temp.newFolder("outside")
+        File(outside, "precious.txt").writeText("keep me")
+        val data = h.dataDirOf("plugin.video.a")!!
+        data.mkdirs()
+        File(data, "own.txt").writeText("x")
+        try {
+            java.nio.file.Files.createSymbolicLink(File(data, "link").toPath(), outside.toPath())
+        } catch (e: Exception) {
+            org.junit.Assume.assumeNoException("this system makes no links", e)
+        }
+        assertTrue(h.remove("plugin.video.a").ok)
+        assertFalse(data.exists())
+        assertEquals("keep me", File(outside, "precious.txt").readText())
+    }
+
+    @Test
     fun removingWhatIsNotThereOrIsNotAnIdChangesNothing() {
         val h = handler()
         install(h, addon("plugin.video.a"))

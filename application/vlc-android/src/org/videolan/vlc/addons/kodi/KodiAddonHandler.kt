@@ -439,7 +439,8 @@ class KodiAddonHandler(
             if (!dir.deleteRecursively()) return@synchronized KodiChangeResult(false, emptyList())
         }
         gone.deleteRecursively()
-        File(dataDir, id).deleteRecursively()
+        // what an add-on keeps for itself can hold links once add-ons may write there: a link is removed, never followed
+        KodiStorage.deleteTree(File(dataDir, id))
         index.save(records.filter { it.id != id })
         KodiChangeResult(true, affected)
     }

@@ -9,8 +9,10 @@ import java.util.Locale
  * nothing in it is trusted. The limits are sized for the biggest add-ons that are expected, not for the usual ones: the reference
  * add-on (Otaku) has 658 files and 11 MB, but an add-on that comes as one piece with everything it needs (its modules, its
  * images, its data) can be up to 1 GB, and a big one can also be split into several add-ons that name each other as dependencies
- * (see [KodiDependencies]). Nothing above these limits is accepted, and they are checked while the files are written, because
- * what an archive says about its own sizes is not believed.
+ * (see [KodiDependencies]). An installer such as Diggz Xenon even unpacks a whole Kodi set-up (a skin, dozens of add-ons and all their
+ * images: 1.2 GB on a phone that was measured), so the number of files and of add-ons in one archive is sized for that too. Nothing
+ * above these limits is accepted, and they are checked while the files are written, because what an archive says about its own sizes
+ * is not believed.
  *
  * Nothing here uses Android classes, so the same code runs in the unit tests on a plain JVM.
  */
@@ -19,16 +21,16 @@ object KodiRules {
 
     /** The archive that the user picks or that is downloaded: at most this many bytes (1 GiB) */
     const val MAX_ARCHIVE_BYTES = 1024L * 1024 * 1024
-    /** Entries (files and folders) in one archive */
-    const val MAX_ENTRIES = 20_000
+    /** Entries (files and folders) in one archive: a whole Kodi set-up has tens of thousands */
+    const val MAX_ENTRIES = 100_000
     /** Folders on the way to a file (a file at the top of the archive is at depth 0) */
-    const val MAX_DEPTH = 10
+    const val MAX_DEPTH = 16
     const val MAX_FILE_BYTES = 1024L * 1024 * 1024
     /** Everything of one archive, once unpacked (2 GiB) */
     const val MAX_UNPACKED_BYTES = 2L * 1024 * 1024 * 1024
     const val MAX_ADDON_XML_BYTES = 256 * 1024
-    /** An archive that holds a whole set (an add-on and the modules it needs) */
-    const val MAX_ADDONS_PER_ARCHIVE = 64
+    /** An archive that holds a whole set (an add-on and the modules it needs, or all the add-ons of a Kodi set-up) */
+    const val MAX_ADDONS_PER_ARCHIVE = 256
 
     /** An import is refused when it would leave less than this free on the phone (checked before the copy and before the unpacking) */
     const val FREE_SPACE_RESERVE_BYTES = 256L * 1024 * 1024
