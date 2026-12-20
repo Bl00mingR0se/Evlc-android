@@ -26,6 +26,15 @@ object KodiEngineRequest {
      */
     class Plan(val ids: List<String>, val missing: List<String>, val turnedOff: List<String>, val tooMany: Boolean) {
         val ready: Boolean get() = ids.isNotEmpty() && missing.isEmpty() && turnedOff.isEmpty() && !tooMany
+
+        /** What is wrong, in plain words ("not imported: script.module.b; turned off: script.module.c"); empty when the add-on is ready */
+        fun problems(): String {
+            val parts = ArrayList<String>()
+            if (missing.isNotEmpty()) parts.add("not imported: " + missing.joinToString())
+            if (turnedOff.isNotEmpty()) parts.add("turned off: " + turnedOff.joinToString())
+            if (tooMany) parts.add("needs more than $MAX_ADDONS add-ons")
+            return parts.joinToString("; ")
+        }
     }
 
     fun plan(records: List<KodiRecord>, mainId: String): Plan {

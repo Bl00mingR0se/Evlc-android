@@ -53,6 +53,8 @@ class KodiEngineRequestTest {
         assertEquals(listOf("script.module.b"), plan.missing)
         assertEquals(listOf("script.module.c"), plan.turnedOff)
         assertFalse(plan.ready)
+        assertEquals("not imported: script.module.b; turned off: script.module.c", plan.problems())
+        assertEquals("", KodiEngineRequest.plan(listOf(rec("plugin.video.a")), "plugin.video.a").problems())
     }
 
     @Test
