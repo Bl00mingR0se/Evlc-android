@@ -45,4 +45,7 @@ object EngineProtocol {
     const val KEY_ID = "id"
     const val KEY_STAMP = "stamp"
     const val KEY_ZIP = "zip"
+
+    /** WHAT_RUN: the longest the whole call may take in ms (arg2 is the longest it may go without a sign of life, see EngineBudget); default: arg2 */
+    const val KEY_TOTAL_MS = "totalMs"
 }

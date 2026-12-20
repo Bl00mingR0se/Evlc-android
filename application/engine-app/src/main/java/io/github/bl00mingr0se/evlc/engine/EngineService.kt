@@ -94,6 +94,8 @@ class EngineService : Service() {
         val id = msg.arg1
         val callLimitMs = if (msg.arg2 > 0) msg.arg2.toLong() else 60_000L
         val request = msg.data?.getString(EngineProtocol.KEY_REQUEST) ?: ""
+        // EVLC: arg2 is the longest the add-on may go without a sign of life; the whole call may take KEY_TOTAL_MS (a sign-in waits minutes for the person)
+        val totalLimitMs = msg.data?.getLong(EngineProtocol.KEY_TOTAL_MS, callLimitMs) ?: callLimitMs
         // the start of Python gets 30 s; the call gets its own limit once Python runs, and 512 MB of memory above what the engine holds then
         EngineWatchdog.arm(reply, id, 30_000L)
         EngineWorker.handler.post {
@@ -101,7 +103,7 @@ class EngineService : Service() {
                 AddonFiles.installDemo(applicationContext)
                 if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
                 EngineHostCalls.begin(reply, id)
-                EngineWatchdog.startCall(reply, id, callLimitMs, 512L * 1024L)
+                EngineWatchdog.startCall(reply, id, callLimitMs, 512L * 1024L, totalLimitMs)
                 Python.getInstance().getModule("evlc_kodi.engine").callAttr("run", request, AddonFiles.root(applicationContext).path).toString()
             } catch (e: Throwable) {
                 failure("The engine could not run the add-on.", e.toString())

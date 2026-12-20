@@ -26,6 +26,8 @@ object EngineBridge {
     @JvmStatic
     fun openConnection(host: String, port: Int): Int {
         val b = broker ?: throw IllegalStateException("no broker: EVLC has not handed one over")
+        // EVLC: opening a connection is a sign of life of the add-on (a search that asks many sites is not a call that hangs)
+        EngineWatchdog.touch()
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
@@ -38,6 +40,7 @@ object EngineBridge {
         } finally {
             data.recycle()
             reply.recycle()
+            EngineWatchdog.touch()
         }
     }
 }

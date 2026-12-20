@@ -64,18 +64,10 @@ object EngineWatchdog {
     private class Job(
         val to: Messenger?,
         val id: Int,
-        startedAt: Long,
-        val limitMs: Long,
+        val budget: EngineBudget,
         val baselineKb: Long,
         val budgetKb: Long
-    ) {
-        @Volatile
-        var startedAt: Long = startedAt
-
-        /** while the add-on waits for EVLC (a question to the person) the time of the call stands still: 0 = not waiting */
-        @Volatile
-        var pausedAt: Long = 0L
-    }
+    )
 
     @Volatile
     private var job: Job? = null
@@ -92,13 +84,16 @@ object EngineWatchdog {
 
     /** A call has arrived: Python's own start gets [startLimitMs]. */
     fun arm(to: Messenger?, id: Int, startLimitMs: Long) {
-        job = Job(to, id, SystemClock.elapsedRealtime(), startLimitMs, 0L, 0L)
+        job = Job(to, id, EngineBudget(SystemClock.elapsedRealtime(), startLimitMs, startLimitMs), 0L, 0L)
         ensureStarted()
     }
 
-    /** Python runs: the call itself gets [callLimitMs] and, when [memoryBudgetKb] is above 0, that much memory above what is held now. */
-    fun startCall(to: Messenger?, id: Int, callLimitMs: Long, memoryBudgetKb: Long) {
-        job = Job(to, id, SystemClock.elapsedRealtime(), callLimitMs, residentKb(), memoryBudgetKb)
+    /**
+     * Python runs: the call may go [callLimitMs] without a sign of life and [totalLimitMs] in all (see EngineBudget; the default is
+     * the same time for both) and, when [memoryBudgetKb] is above 0, it gets that much memory above what is held now.
+     */
+    fun startCall(to: Messenger?, id: Int, callLimitMs: Long, memoryBudgetKb: Long, totalLimitMs: Long = callLimitMs) {
+        job = Job(to, id, EngineBudget(SystemClock.elapsedRealtime(), callLimitMs, Math.max(callLimitMs, totalLimitMs)), residentKb(), memoryBudgetKb)
     }
 
     fun disarm(id: Int) {
@@ -109,17 +104,17 @@ object EngineWatchdog {
     /** The add-on waits for EVLC (it asked the person something): the time of the call stands still until [resume]. The memory limit stays. */
     fun pause(id: Int) {
         val j = job ?: return
-        if (j.id == id && j.pausedAt == 0L) j.pausedAt = SystemClock.elapsedRealtime()
+        if (j.id == id) j.budget.pause(SystemClock.elapsedRealtime())
     }
 
     fun resume(id: Int) {
         val j = job ?: return
-        if (j.id != id) return
-        val p = j.pausedAt
-        if (p != 0L) {
-            j.startedAt += SystemClock.elapsedRealtime() - p
-            j.pausedAt = 0L
-        }
+        if (j.id == id) j.budget.resume(SystemClock.elapsedRealtime())
+    }
+
+    /** A sign of life of the add-on: it opened a connection or got an answer (it may do that from any of its threads). */
+    fun touch() {
+        job?.budget?.touch(SystemClock.elapsedRealtime())
     }
 
     private fun loop() {
@@ -130,8 +125,9 @@ object EngineWatchdog {
             }
             val j = job ?: continue
             val used = residentKb()
+            val timeWhy = j.budget.verdict(SystemClock.elapsedRealtime())
             val why: String? = when {
-                j.pausedAt == 0L && SystemClock.elapsedRealtime() - j.startedAt > j.limitMs -> "the call took longer than " + j.limitMs + " ms"
+                timeWhy != null -> timeWhy
                 j.budgetKb > 0 && used > j.baselineKb + j.budgetKb ->
                     "the call held " + (used - j.baselineKb) / 1024 + " MB more memory than at its start (limit " + j.budgetKb / 1024 + " MB)"
                 else -> null
