@@ -82,6 +82,36 @@ data class IrDialog(
     val inputType: String
 ) : IrMessage()
 
+/** EVLC: add-on engine, one line the add-on wrote with xbmc.log (for the activity log of the add-on). */
+data class IrLogLine(val level: Int, val text: String)
+
+/** EVLC: add-on engine, the answer of the engine to one run: the checked message and the lines of the add-on's log. */
+data class IrRun(val result: IrResult, val log: List<IrLogLine>)
+
+/**
+ * EVLC: add-on engine, something the running add-on asks EVLC to do (a "host call"): show a dialog, a progress bar, keep a setting...
+ * Everything in it has been checked; the engine can be made to send anything, so nothing from it is used without these checks.
+ */
+sealed class IrHostCall {
+    abstract val addon: String
+}
+
+data class IrHostDialog(override val addon: String, val dialog: IrDialog) : IrHostCall()
+
+data class IrHostProgress(override val addon: String, val action: String, val heading: String, val percent: Int, val text: String) : IrHostCall()
+
+data class IrHostSetting(override val addon: String, val key: String, val value: String) : IrHostCall()
+
+data class IrHostOpenSettings(override val addon: String) : IrHostCall()
+
+data class IrHostBuiltin(override val addon: String, val name: String, val arg: String) : IrHostCall()
+
+sealed class IrHostResult {
+    data class Ok(val call: IrHostCall, val notes: List<String>) : IrHostResult()
+
+    data class Rejected(val reason: String) : IrHostResult()
+}
+
 sealed class IrResult {
     /** a valid message and what was dropped or cut on the way (for the activity log) */
     data class Ok(val message: IrMessage, val notes: List<String>) : IrResult()
@@ -137,6 +167,11 @@ object AddonIr {
     private val HEADER_NAME = Regex("[A-Za-z0-9-]{1,64}")
     private val PROP_NAME = Regex("[A-Za-z0-9_.:-]{1,64}")
     private val DATE = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    private val ADDON_ID = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+    private val SETTING_KEY = Regex("[A-Za-z0-9_.:-]{1,128}")
+    private val BUILTIN_NAME = Regex("[a-z][a-z0-9.]{0,63}")
+    internal val PROGRESS_ACTIONS = setOf("create", "update", "close")
+    const val MAX_LOG_LINES = 200
 
     /** The one entry point: bytes from the worker in, a checked message (or a rejection) out. Never throws. */
     fun parse(bytes: ByteArray): IrResult {
@@ -165,6 +200,40 @@ object AddonIr {
             IrResult.Ok(message, v.notes)
         } catch (e: IrProblem) {
             IrResult.Rejected(e.message ?: "invalid message")
+        }
+    }
+
+    /** The answer of the engine to one run: {"ir": <message>, "log": [[level, text], ...]}. Never throws. */
+    fun parseRun(bytes: ByteArray): IrRun {
+        val tree = try {
+            StrictJson.parse(bytes)
+        } catch (e: StrictJsonException) {
+            return IrRun(IrResult.Rejected("not valid JSON: ${e.message}"), emptyList())
+        }
+        val m = tree as? Map<*, *> ?: return IrRun(IrResult.Rejected("the answer of the engine is not an object"), emptyList())
+        val log = ArrayList<IrLogLine>()
+        for (e in (m["log"] as? List<*> ?: emptyList<Any?>()).take(MAX_LOG_LINES)) {
+            val pair = e as? List<*> ?: continue
+            if (pair.size != 2) continue
+            val level = (pair[0] as? Number)?.toInt() ?: continue
+            val text = pair[1] as? String ?: continue
+            log.add(IrLogLine(level.coerceIn(0, 6), IrText.clean(text, 500)))
+        }
+        return IrRun(validate(m["ir"]), log)
+    }
+
+    /** One question of the running add-on to EVLC. [op] and [args] come from the engine and are untrusted. Never throws. */
+    fun parseHostCall(op: String, args: ByteArray): IrHostResult {
+        val tree = try {
+            StrictJson.parse(args)
+        } catch (e: StrictJsonException) {
+            return IrHostResult.Rejected("not valid JSON: ${e.message}")
+        }
+        val v = Validator()
+        return try {
+            IrHostResult.Ok(v.hostCall(op, v.obj(tree, "arguments")), v.notes)
+        } catch (e: IrProblem) {
+            IrHostResult.Rejected(e.message ?: "invalid call")
         }
     }
 
@@ -425,6 +494,49 @@ object AddonIr {
                 hidden = bool(m, "hidden", false),
                 inputType = inputType
             )
+        }
+
+        fun hostCall(op: String, m: Map<String, Any?>): IrHostCall {
+            // names are read as they are, never cleaned or cut first: a cleaned name could turn into another valid name
+            val addon = m["addon"] as? String ?: throw IrProblem("'addon' is missing")
+            if (!ADDON_ID.matches(addon)) throw IrProblem("not an add-on id")
+            return when (op) {
+                "dialog" -> {
+                    unknownFields(m, setOf("addon", "message"), "dialog call")
+                    val message = obj(m["message"], "message")
+                    if (message["v"] != VERSION || message["kind"] != "dialog") throw IrProblem("the message is not a dialog")
+                    IrHostDialog(addon, dialog(message))
+                }
+                "progress" -> {
+                    unknownFields(m, setOf("addon", "action", "heading", "percent", "text"), "progress call")
+                    val action = text(m, "action", 16, required = true)!!
+                    if (action !in PROGRESS_ACTIONS) throw IrProblem("unknown progress action")
+                    val percent = (lenient("percent") { whole(m, "percent", -1_000_000L, 1_000_000L) } ?: 0).coerceIn(0, 100)
+                    IrHostProgress(
+                        addon, action,
+                        lenient("heading") { text(m, "heading", 256) } ?: "",
+                        percent,
+                        lenient("text") { text(m, "text", 1024, multiline = true) } ?: ""
+                    )
+                }
+                "setting_set" -> {
+                    unknownFields(m, setOf("addon", "key", "value"), "setting call")
+                    val key = m["key"] as? String ?: throw IrProblem("'key' is missing")
+                    if (!SETTING_KEY.matches(key)) throw IrProblem("not a setting name")
+                    IrHostSetting(addon, key, lenient("value") { text(m, "value", 8192, multiline = true) } ?: "")
+                }
+                "open_settings" -> {
+                    unknownFields(m, setOf("addon"), "settings call")
+                    IrHostOpenSettings(addon)
+                }
+                "builtin" -> {
+                    unknownFields(m, setOf("addon", "name", "arg"), "built-in call")
+                    val name = (m["name"] as? String ?: throw IrProblem("'name' is missing")).lowercase(Locale.ROOT)
+                    if (!BUILTIN_NAME.matches(name)) throw IrProblem("not a built-in name")
+                    IrHostBuiltin(addon, name, lenient("arg") { text(m, "arg", 4096) } ?: "")
+                }
+                else -> throw IrProblem("unknown call '${IrText.clean(op, 32)}'")
+            }
         }
     }
 }
