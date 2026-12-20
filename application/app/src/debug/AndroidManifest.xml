@@ -28,22 +28,17 @@
             </intent-filter>
         </activity>
 
-        <!-- EVLC: Python engine test (branch py-spike): its own icon, debug builds only -->
+        <!-- EVLC: Python engine test (branch py-spike), debug builds only. No icon of its own any more: it opens from the "EVLC tests" screen below. -->
         <activity
             android:name="org.videolan.mobile.app.spike.PythonSpikeActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="EVLC Python test"
-            android:theme="@android:style/Theme.Material.Light">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- EVLC: add-on engine test (branch py-spike): tests of the second app, "EVLC Add-on Engine" -->
+            android:theme="@android:style/Theme.Material.Light" />
+        <!-- EVLC: add-on engine test (branch py-spike): tests of the second app, "EVLC Add-on Engine". This is the ONE extra icon of a debug install ("EVLC tests"); the other test screens open from it. -->
         <activity
             android:name="org.videolan.mobile.app.spike.EngineSpikeActivity"
             android:exported="true"
-            android:label="EVLC engine test"
+            android:label="EVLC tests"
             android:theme="@android:style/Theme.Material.Light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
