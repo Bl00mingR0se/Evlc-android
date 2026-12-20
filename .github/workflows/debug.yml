@@ -592,10 +592,11 @@ jobs:
               # package name, zip structure, resources.arsc, native libraries, names in the manifest
               python3 -I .github/scripts/check-apk.py "$apk" "$id.debug" || bad=1
 
-              # the name the app has on the home screen
+              # the name the app has on the home screen. EVLC: the debug build has a name of its own, "EVLC debug"
+              # (application/app/src/debug/res/values/strings.xml), so it cannot be taken for the stable app next to it
               label="$("$bt/aapt2" dump badging "$apk" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'\$/\1/p")"
               echo "  app name: ${label:-<none>}"
-              [ "$label" = "EVLC Media Player" ] || problem "the app name is '${label:-}', expected 'EVLC Media Player'"
+              [ "$label" = "EVLC debug" ] || problem "the app name is '${label:-}', expected 'EVLC debug'"
 
               # the signature, as Android checks it
               if "$bt/apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
