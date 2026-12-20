@@ -607,6 +607,8 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
         val screenOrientationSetting = Integer.valueOf(settings.getString(SCREEN_ORIENTATION, "99" /*SCREEN ORIENTATION SENSOR*/)!!)
         val sensor = settings.getBoolean(LOCK_USE_SENSOR, true)
+        // EVLC: a stream that an add-on asked for plays in landscape (PLAY_EXTRA_FORCE_LANDSCAPE); the orientation setting of the person is left as it is
+        val forceLandscape = intent?.getBooleanExtra(PLAY_EXTRA_FORCE_LANDSCAPE, false) == true
         orientationMode = when (screenOrientationSetting) {
             99 -> PlayerOrientationMode(false)
             101 -> PlayerOrientationMode(true, if (sensor) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -615,6 +617,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             98 -> PlayerOrientationMode(true, settings.getInt(LAST_LOCK_ORIENTATION, ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE))
             else -> PlayerOrientationMode(true, getOrientationForLock())
         }
+        if (forceLandscape) orientationMode = PlayerOrientationMode(true, if (sensor) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
 
         videoLayout = findViewById(R.id.video_layout)
 
@@ -647,7 +650,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 requestedOrientation = getScreenOrientation(orientationMode)
             }
 
-            if (orientationMode.locked) settings.putSingle(LAST_LOCK_ORIENTATION, requestedOrientation)
+            if (orientationMode.locked && !forceLandscape) settings.putSingle(LAST_LOCK_ORIENTATION, requestedOrientation)
         } catch (ignored: IllegalStateException) {
             Log.w(TAG, "onCreate: failed to set orientation")
         }
@@ -2766,6 +2769,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         internal var sDisplayRemainingTime: Boolean = false
 
         private var clone: Boolean? = null
+
+        /** EVLC: extra of the intent: this one playback is in landscape (a stream that an add-on asked for), whatever the orientation setting says */
+        const val PLAY_EXTRA_FORCE_LANDSCAPE = "evlc_force_landscape"
 
         fun start(context: Context, uri: Uri) {
             start(context, uri, null, false, -1)
