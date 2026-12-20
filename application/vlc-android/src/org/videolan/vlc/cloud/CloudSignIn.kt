@@ -140,7 +140,7 @@ class CloudSignIn(private val activity: FragmentActivity) {
 
     private fun copyText(text: String) {
         val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("E-VLC", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("EVLC", text))
         Toast.makeText(activity, R.string.cloud_dvr_code_copied, Toast.LENGTH_SHORT).show()
     }
 

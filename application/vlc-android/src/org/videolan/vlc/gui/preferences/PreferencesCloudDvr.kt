@@ -243,7 +243,7 @@ class PreferencesCloudDvr : BasePreferenceFragment(), SharedPreferences.OnShared
     private fun copyText(text: String, confirmation: Int) {
         val context = requireContext()
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("E-VLC", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("EVLC", text))
         Toast.makeText(context, confirmation, Toast.LENGTH_SHORT).show()
     }
 

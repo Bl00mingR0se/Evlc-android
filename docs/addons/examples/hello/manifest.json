@@ -2,7 +2,7 @@
   "id": "example.hello",
   "name": "Hello add-on",
   "version": "1.0.0",
-  "author": "E-VLC",
+  "author": "EVLC",
   "description": "Remembers a name and counts taps. Needs no permissions.",
   "type": "script",
   "api": 1,

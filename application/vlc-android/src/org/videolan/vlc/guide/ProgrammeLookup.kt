@@ -30,7 +30,7 @@ object ProgrammeLookup {
 
     private const val TAG = "VLC/ProgrammeLookup"
     private const val API = "https://api.tvmaze.com"
-    private const val USER_AGENT = "E-VLC (unofficial VLC for Android fork)"
+    private const val USER_AGENT = "EVLC (unofficial VLC for Android fork)"
     private const val DAY_MS = 24 * 60 * 60_000L
 
     /** How many answers are kept: asking again for the same show of the same day does not ask TVmaze again */

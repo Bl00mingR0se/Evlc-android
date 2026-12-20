@@ -1,6 +1,6 @@
-# Kodi add-ons in E-VLC
+# Kodi add-ons in EVLC
 
-E-VLC can import, list and manage add-ons made for Kodi. They live apart from the add-ons of E-VLC itself (a folder of their own, a
+EVLC can import, list and manage add-ons made for Kodi. They live apart from the add-ons of EVLC itself (a folder of their own, a
 list of their own, rules of their own), so one kind can never overwrite or confuse the other.
 
 **This version does not run Kodi add-ons.** It imports them, keeps them, and tells you what each one needs. Running an add-on
@@ -19,9 +19,9 @@ that are installed stay where they are.
    rename it to `something.kodi`. (A file with any other name goes to the standard add-on installer, which will refuse a Kodi
    add-on. Nothing is ever passed from one side to the other.)
 2. More > Add-ons > Kodi add-ons > **Import a Kodi add-on (.kodi file)** and pick the file.
-3. A bar shows the copying, the check and the unpacking. **Cancel** stops it and keeps nothing. Keep E-VLC open and the screen on
+3. A bar shows the copying, the check and the unpacking. **Cancel** stops it and keeps nothing. Keep EVLC open and the screen on
    while a big add-on is imported (it takes a few minutes).
-4. E-VLC then asks whether to import it, and says what is in the file: each add-on with its version and size, whether it is new, an
+4. EVLC then asks whether to import it, and says what is in the file: each add-on with its version and size, whether it is new, an
    update (what it stored is kept), the same version, or an older one, and how it stands with what it needs (see below).
 
 ## Importing from GitHub
@@ -32,7 +32,7 @@ one a tap of yours:
 1. **The address.** Type `owner/repo`, or paste a link to a repository, to a branch or tag (`.../tree/main`), to the releases, to
    one release (`.../releases/tag/v1.2.0`) or to one file of a release (`.../releases/download/v1.2.0/name.kodi`). A wrong
    address is told in the box, and nothing has gone to the network yet.
-2. **What GitHub has.** E-VLC asks GitHub (a few small requests, with **Cancel**). A repository's newest release with one `.kodi`
+2. **What GitHub has.** EVLC asks GitHub (a few small requests, with **Cancel**). A repository's newest release with one `.kodi`
    file is that file; with several `.kodi` files you pick one; with only `.zip` files you pick one, or the source code of the
    release; with no files the source code of the release (or of the main branch, when there is no release) is used.
 3. **The question.** Before one byte is downloaded you are shown the repository, the release, the file and its **size** (or that it
@@ -56,7 +56,7 @@ What the importer does and does not do:
 **The limit of GitHub.** Without a token GitHub answers about 60 requests an hour from one connection (every import uses a few);
 with a token about 5,000. If you reach the limit the message says in how many minutes GitHub answers again. A token is optional:
 **GitHub token (optional)** under the button takes one. Make it in GitHub (Settings > Developer settings > Personal access tokens)
-and give it no permissions at all; it only has to say who is asking. E-VLC keeps it encrypted with a key of the Android key store,
+and give it no permissions at all; it only has to say who is asking. EVLC keeps it encrypted with a key of the Android key store,
 sends it to `api.github.com` only (never to a redirect target, never to another host), never shows it again, and never writes it in
 a message or a log. **Remove** deletes it.
 
@@ -136,10 +136,10 @@ of it is run, and nothing is changed by looking):
   many texts that gives.
 * **Settings**: how many settings and categories its settings page has (`resources/settings.xml`), how many were left out because
   they could not be used, and how many values you have saved. A settings page in the old form of Kodi 17 and before is said to be
-  so; E-VLC does not read that form yet.
+  so; EVLC does not read that form yet.
 * **Skin colours**: the colours that follow from the add-on's skin, as little squares with their names (background, panels,
   highlight, text, dimmer text, lines) and whether the skin is dark or light. They come from the skin files as text only. Only the
-  colours that the skin really shows are listed. They are meant for the screens of that add-on alone, never for the rest of E-VLC.
+  colours that the skin really shows are listed. They are meant for the screens of that add-on alone, never for the rest of EVLC.
 * **Storage**: how much room the add-on takes, and how much it saved for itself, out of the 2 GB that each add-on may keep. A count
   that had to stop early (very many files) says so.
 

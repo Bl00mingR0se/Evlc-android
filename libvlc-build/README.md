@@ -1,6 +1,6 @@
 # libvlc rebuild
 
-E-VLC plays media with libvlc, the engine of VLC. Until now it has used the finished package that VideoLAN publishes on Maven
+EVLC plays media with libvlc, the engine of VLC. Until now it has used the finished package that VideoLAN publishes on Maven
 Central, `org.videolan.android:libvlc-all:4.0.0-eap29`, with one repair made to the compiled library after the fact
 (`.github/scripts/patch-libvlc.py`). That works for a change of a few machine instructions and for nothing bigger. This folder
 is the start of something better: building libvlc ourselves from VLC's source, with a few reviewed source fixes on top.
@@ -37,7 +37,7 @@ workflow ignores every change in this folder and in the workflows of the rebuild
 * `build-trigger.txt`: the settings of the rebuild (CPU types, variants, publish yes or no). Push a change to it and the
   workflow `libvlc-build.yml` starts with them.
 * `patches/vlc/`: the fixes for VLC, one file per VLC commit, in the order of `series.txt` (which also names the roadmap item of
-  each). Each file is the commit as VideoLAN wrote it (author, date, message, a link to the commit) plus a note of E-VLC.
+  each). Each file is the commit as VideoLAN wrote it (author, date, message, a link to the commit) plus a note of EVLC.
   Number 7 of them is adapted: the package's VLC has `b_paused` where today's VLC has `EsOutIsPaused()`.
 * `prepare-sources.sh`: fetches libvlcjni at the commit of the package, VLC at the commit that libvlcjni pins, and puts on the
   six patches of libvlcjni itself and (for the variant `patched`) the patches of `patches/vlc`.
@@ -94,5 +94,5 @@ string of VLC `4.0.0-dev-37556-g144ddacfb5` (12 commits more than `plain`).
 ## Licence
 
 libvlc is free software under the GNU Lesser General Public License, version 2.1 or later. Every change that a rebuilt libvlc
-carries is a patch file in this repository, so the source of what E-VLC ships is public. A rebuilt library is a modified copy
+carries is a patch file in this repository, so the source of what EVLC ships is public. A rebuilt library is a modified copy
 and not VideoLAN's own file: VideoLAN did not make it and does not support it.

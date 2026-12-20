@@ -43,7 +43,7 @@ fun interface KodiHttpClient {
  * [java.net.SocketTimeoutException] after [readTimeoutMs].
  */
 class KodiUrlConnectionClient(
-    private val userAgent: String = "E-VLC-Kodi",
+    private val userAgent: String = "EVLC-Kodi",
     private val connectTimeoutMs: Int = 15_000,
     private val readTimeoutMs: Int = 30_000
 ) : KodiHttpClient {

@@ -1,14 +1,14 @@
 ---
 name: Feature request
-about: An idea for E-VLC
+about: An idea for EVLC
 title: ''
 labels: enhancement
 assignees: ''
 ---
 
-E-VLC is an unofficial fork of VLC for Android. Please send ideas for E-VLC here, not to VideoLAN.
+EVLC is an unofficial fork of VLC for Android. Please send ideas for EVLC here, not to VideoLAN.
 
-## What would you like E-VLC to do
+## What would you like EVLC to do
 
 ## Why it would help
 

@@ -134,7 +134,7 @@ object AddonRules {
         if (obj.has("api") && !obj.isNull("api")) {
             val api = obj.optInt("api", -1)
             if (api < 1) return ManifestResult.Invalid("the api must be a whole number from 1")
-            if (api > API_LEVEL) return ManifestResult.Invalid("this add-on needs a newer version of E-VLC (add-on interface $api)")
+            if (api > API_LEVEL) return ManifestResult.Invalid("this add-on needs a newer version of EVLC (add-on interface $api)")
         }
 
         val main = obj.text("main")?.trim() ?: if (type == AddonType.SCRIPT) "main.js" else "theme.json"

@@ -158,7 +158,7 @@ internal object Flac {
                 val value = edit[field] ?: continue
                 if (value.isNotEmpty()) list.add(comment(KEYS.getValue(field)[0], value))
             }
-            kept.add(1, FlacBlock(TYPE_COMMENT, buildComments("E-VLC".toByteArray(Charsets.UTF_8), list)))
+            kept.add(1, FlacBlock(TYPE_COMMENT, buildComments("EVLC".toByteArray(Charsets.UTF_8), list)))
         }
         var core = 0L
         for (block in kept) core += 4L + block.body.size

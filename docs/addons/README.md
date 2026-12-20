@@ -1,6 +1,6 @@
-# E-VLC add-ons
+# EVLC add-ons
 
-An add-on is a small package that extends E-VLC. There are two kinds:
+An add-on is a small package that extends EVLC. There are two kinds:
 
 * **Script add-ons** are written in JavaScript. A script draws a screen of its own (More > Add-ons > Open) and can keep small
   settings, fetch data from servers it listed, and start playback of an address.
@@ -180,7 +180,7 @@ in More > Add-ons (Use this theme).
 ## Examples
 
 * [`examples/hello`](examples/hello): no permissions; an input, buttons, a counter and `evlc.storage`.
-* [`examples/latest-release`](examples/latest-release): needs `network` for `api.github.com`; shows the latest E-VLC release.
+* [`examples/latest-release`](examples/latest-release): needs `network` for `api.github.com`; shows the latest EVLC release.
 * [`examples/dark-blue.json`](examples/dark-blue.json): a theme pack.
 
 ## Where things are in the code

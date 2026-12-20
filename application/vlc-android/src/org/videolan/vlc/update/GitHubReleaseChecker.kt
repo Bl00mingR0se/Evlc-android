@@ -78,7 +78,7 @@ object GitHubReleaseChecker {
                 .url(UpdateSource.RELEASE_API + channel.tag)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", "E-VLC-Updater")
+                .header("User-Agent", "EVLC-Updater")
                 .build()
         return client.newCall(request).execute().use { response ->
             when {

@@ -1,9 +1,9 @@
 {
   "id": "example.latest-release",
-  "name": "Latest E-VLC release",
+  "name": "Latest EVLC release",
   "version": "1.0.0",
-  "author": "E-VLC",
-  "description": "Asks GitHub for the newest E-VLC release and lists its files.",
+  "author": "EVLC",
+  "description": "Asks GitHub for the newest EVLC release and lists its files.",
   "type": "script",
   "api": 1,
   "main": "main.js",
