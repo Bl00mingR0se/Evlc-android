@@ -1,6 +1,7 @@
 package org.videolan.mobile.app.spike
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -75,6 +76,9 @@ class EngineSpikeActivity : Activity() {
         }
         button("E. Memory test: the engine stops itself at +256 MB") {
             runTest("E. MEMORY TEST (256 MB budget)", EngineClient.WHAT_MEMORY, 60000, null, null)
+        }
+        button("F. Demo add-on browser (a real add-on runs in the engine)") {
+            startActivity(Intent(this, EngineBrowserActivity::class.java))
         }
 
         status = TextView(this)

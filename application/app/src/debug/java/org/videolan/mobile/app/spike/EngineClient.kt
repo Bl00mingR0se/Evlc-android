@@ -29,9 +29,15 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         const val WHAT_NET = 4
         const val WHAT_HANG = 5
         const val WHAT_MEMORY = 6
+        const val WHAT_RUN = 7
+        const val WHAT_HOST_ANSWER = 8
+        const val WHAT_HOST_CALL = 101
         const val KEY_TEXT = "text"
         const val KEY_BROKER = "broker"
         const val KEY_MAIN_PACKAGES = "mainPackages"
+        const val KEY_REQUEST = "request"
+        const val KEY_OP = "op"
+        const val KEY_ARGS = "args"
     }
 
     private val ui = Handler(Looper.getMainLooper())
@@ -41,6 +47,9 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
     private val pending = HashMap<Int, (String) -> Unit>()
     private val queue = ArrayList<Message>()
     private var broker: SpikeBroker? = null
+
+    /** The add-on that runs in the engine asks EVLC for something. The text is untrusted: check it with AddonIr.parseHostCall before use. */
+    var onHostCall: ((runId: Int, callId: Int, op: String, args: String) -> Unit)? = null
     private val replies = Messenger(Handler(Looper.getMainLooper()) { m ->
         onReply(m)
         true
@@ -81,6 +90,23 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         m.replyTo = replies
         if (extras != null) m.data = extras
         deliver(m)
+    }
+
+    /** The answer (JSON text) to a question of the add-on that runs in the engine. */
+    fun answerHostCall(runId: Int, callId: Int, json: String) {
+        val s = service ?: return
+        val m = Message.obtain()
+        m.what = WHAT_HOST_ANSWER
+        m.arg1 = runId
+        m.arg2 = callId
+        val data = Bundle()
+        data.putString(KEY_TEXT, json)
+        m.data = data
+        try {
+            s.send(m)
+        } catch (e: Exception) {
+            log("could not answer the engine: $e")
+        }
     }
 
     fun close() {
@@ -159,6 +185,10 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
     }
 
     private fun onReply(m: Message) {
+        if (m.what == WHAT_HOST_CALL) {
+            onHostCall?.invoke(m.arg1, m.arg2, m.data?.getString(KEY_OP) ?: "", m.data?.getString(KEY_ARGS) ?: "")
+            return
+        }
         val cb = pending.remove(m.arg1) ?: return
         val text = m.data?.getString(KEY_TEXT) ?: "(no text)"
         cb(text)

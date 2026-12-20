@@ -37,6 +37,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- EVLC: add-on engine test (branch py-spike): a small browser for the demo add-on that runs in the engine app -->
+        <activity
+            android:name="org.videolan.mobile.app.spike.EngineBrowserActivity"
+            android:exported="false"
+            android:label="EVLC add-on browser (test)"
+            android:theme="@android:style/Theme.Material.Light" />
         <service
             android:name="org.videolan.mobile.app.spike.IsolatedHelloService"
             android:exported="false"
