@@ -45,11 +45,9 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
 
     @TargetApi(Build.VERSION_CODES.O)
     override fun onCreate() {
-        // EVLC: the add-on worker processes only host their own code: no app setup, no libvlc, no notification channels
-        if (isWorkerProcess()) {
-            super.onCreate()
-            return
-        }
+        // EVLC: the add-on worker processes only host their own code: no app setup, no libvlc, no notification channels,
+        // and no Hilt component either (super.onCreate() builds it; nothing in a worker uses injection)
+        if (isWorkerProcess()) return
         setupApplication()
         super.onCreate()
         // E-VLC: the music files that E-VLC renders itself (MIDI) are listed and opened as audio files by the file browser
@@ -62,7 +60,7 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
         }
     }
 
-    /** True in the processes of the add-on engine (the Python test, the isolated worker): ":python" and ":evlciso" */
+    /** True in the processes of the add-on engine (the Python test, the isolated test services): ":python" and every ":evlc*" process */
     private fun isWorkerProcess(): Boolean {
         val name = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Application.getProcessName()
@@ -70,7 +68,8 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
         } catch (e: Exception) {
             return false
         }
-        return name.endsWith(":python") || name.endsWith(":evlciso")
+        val suffix = name.substringAfter(':', "")
+        return suffix == "python" || suffix.startsWith("evlc")
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
