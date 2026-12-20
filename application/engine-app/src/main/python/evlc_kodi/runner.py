@@ -17,7 +17,12 @@ def split_plugin_url(url):
     return base, ("?" + query if q else "")
 
 
+# EVLC: the folder of the engine's own Python files (the shim); its path is nothing the person or the add-on author needs to see
+_ENGINE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def _short(text, ctx):
+    text = text.replace(_ENGINE_DIR, "<evlc>")
     for aid, a in ctx.addons.items():
         for key in ("path", "profile"):
             p = a.get(key)
@@ -74,7 +79,9 @@ def run_plugin(request, host=None):
     except core.UnsupportedFeature as e:
         ctx.error = ("This add-on needs something that EVLC does not have yet: " + str(e) + ".", "")
     except BaseException as e:
-        trace = "".join(traceback.format_exception(type(e), e, e.__traceback__, limit=-12))
+        # EVLC: the first frame is this runner's own exec() call: left out, the trace starts with the add-on
+        first = e.__traceback__.tb_next if e.__traceback__ is not None else None
+        trace = "".join(traceback.format_exception(type(e), e, first, limit=-12))
         ctx.error = ("The add-on stopped because of an error (" + type(e).__name__ + ").", _short(trace, ctx))
         ctx.log(3, "add-on error: " + type(e).__name__ + ": " + str(e)[:300])
     finally:
@@ -96,4 +103,11 @@ def run_plugin_json(request_json, host=None):
         request = json.loads(request_json)
     except ValueError as e:
         return json.dumps({"ir": core.error_message("The request to the engine was not valid.", str(e)), "log": []})
-    return json.dumps(run_plugin(request, host), ensure_ascii=False, separators=(",", ":"))
+    result = run_plugin(request, host)
+    text = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        # EVLC: something with a broken character got through: plain ASCII with escapes always goes over (the app's reader decides what to do with it)
+        text = json.dumps(result, ensure_ascii=True, separators=(",", ":"))
+    return text

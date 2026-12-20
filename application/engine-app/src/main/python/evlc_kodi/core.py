@@ -35,12 +35,19 @@ class UnsupportedFeature(Exception):
     """The add-on uses a part of Kodi that the engine does not have (custom windows, DRM, ...)."""
 
 
+# EVLC: a lone surrogate (half of an emoji, which only a broken add-on can make) cannot be written as UTF-8 and would break the whole result
+_LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
 def text_of(v):
     if v is None:
         return ""
     if isinstance(v, (bytes, bytearray)):
         return bytes(v).decode("utf-8", "replace")
-    return str(v)
+    s = str(v)
+    if _LONE_SURROGATE.search(s):
+        s = s.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return s
 
 
 def to_int(v, default=0):

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "main", "python"))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "main", "python")))
 
 from evlc_kodi import core, runner  # noqa: E402
 
@@ -337,6 +337,33 @@ W("a.xml", "/x").doModal()
     def test_listing_items_are_capped(self):
         out = self.one('import xbmcgui, xbmcplugin\nfor i in range(%d):\n    xbmcplugin.addDirectoryItem(1, "plugin://a/?i=%%d" %% i, xbmcgui.ListItem("x"), True)\nxbmcplugin.endOfDirectory(1)\n' % (core.MAX_ITEMS + 50))
         self.assertEqual(len(out["ir"]["items"]), core.MAX_ITEMS)
+
+    # ------------------------------------------------------------------ what leaves the engine
+    def test_error_detail_shows_neither_engine_nor_phone_paths(self):
+        out = self.one("def f():\n    raise ValueError('boom')\nf()\n")
+        detail = out["ir"]["detail"]
+        self.assertIn("ValueError: boom", detail)
+        self.assertIn("<plugin.video.test>/default.py", detail)
+        self.assertNotIn("runner.py", detail)
+        self.assertNotIn(self.tmp, detail)
+        out = self.one("import xbmcaddon\nxbmcaddon.Addon('not.installed')\n")
+        detail = out["ir"]["detail"]
+        self.assertIn("<evlc>", detail)
+        self.assertNotIn(os.path.dirname(os.path.abspath(core.__file__)), detail)
+
+    def test_a_lone_surrogate_cannot_break_the_result(self):
+        code = 'import xbmcgui, xbmcplugin\nxbmcplugin.addDirectoryItem(1, "plugin://a/?x=1", xbmcgui.ListItem("Lone \\ud800 and pair \\ud83d\\ude00"), True)\nxbmcplugin.endOfDirectory(1)\n'
+        label = self.one(code)["ir"]["items"][0]["label"]
+        label.encode("utf-8")
+        self.assertEqual(label, "Lone \ufffd and pair \U0001F600")
+        real = runner.run_plugin
+        runner.run_plugin = lambda request, host=None: {"ir": {"v": 1, "kind": "error", "message": "x\ud800", "detail": ""}, "log": []}
+        try:
+            text = runner.run_plugin_json("{}")
+        finally:
+            runner.run_plugin = real
+        text.encode("utf-8")
+        self.assertEqual(json.loads(text)["ir"]["kind"], "error")
 
 
 if __name__ == "__main__":
