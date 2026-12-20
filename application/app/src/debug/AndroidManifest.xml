@@ -12,6 +12,11 @@
             </intent-filter>
         </activity>
         <service
+            android:name="org.videolan.mobile.app.spike.IsolatedHelloService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":evlcisoh" />
+        <service
             android:name="org.videolan.mobile.app.spike.IsolatedProbeService"
             android:exported="false"
             android:isolatedProcess="true"

@@ -24,7 +24,8 @@ import java.net.Socket
 
 /**
  * EVLC: Python engine test (branch py-spike). Runs in an ISOLATED process (no permissions, own temporary user id) and reports
- * what that process can and cannot do. It decides how the add-on sandbox can be built.
+ * what that process can and cannot do. It decides how the add-on sandbox can be built. Every step that could block runs on its
+ * own thread with a time limit, and the text so far is sent back after every line, so a hang shows where it happened.
  */
 class IsolatedProbeService : Service() {
     companion object {
@@ -33,11 +34,13 @@ class IsolatedProbeService : Service() {
     }
 
     private val born = SystemClock.elapsedRealtime()
+    private var replyTo: Messenger? = null
     private val handler = Handler(Looper.getMainLooper()) { msg ->
+        replyTo = msg.replyTo
         when (msg.what) {
-            WHAT_PROBE -> answer(msg, try { probe() } catch (t: Throwable) { "probe failed: $t" })
+            WHAT_PROBE -> send(try { probe() } catch (t: Throwable) { "probe failed: $t" }, true)
             WHAT_HANG -> {
-                answer(msg, "hanging now: the main thread of this process loops forever")
+                send("hanging now: the main thread of this process loops forever", true)
                 while (true) { }
             }
         }
@@ -47,18 +50,34 @@ class IsolatedProbeService : Service() {
 
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
-    private fun answer(msg: Message, text: String) {
-        msg.replyTo?.send(Message.obtain().apply { data = Bundle().apply { putString("text", text) } })
+    private fun send(text: String, last: Boolean) {
+        try {
+            replyTo?.send(Message.obtain().apply {
+                what = if (last) 0 else 1
+                data = Bundle().apply { putString("text", text) }
+            })
+        } catch (e: Exception) {
+        }
     }
 
     private fun probe(): String {
         val sb = StringBuilder()
-        fun line(s: String) { sb.append(s).append('\n') }
-        fun attempt(name: String, block: () -> String) {
-            try {
-                line("ok      $name: ${block()}")
-            } catch (t: Throwable) {
-                line("DENIED  $name: ${t.javaClass.simpleName}: ${t.message?.take(80)}")
+        fun line(s: String) {
+            sb.append(s).append('\n')
+            send(sb.toString(), false)
+        }
+        fun attempt(name: String, timeoutMs: Long = 5000, block: () -> String) {
+            var result: String? = null
+            var error: Throwable? = null
+            val t = Thread { try { result = block() } catch (e: Throwable) { error = e } }
+            t.isDaemon = true
+            t.start()
+            t.join(timeoutMs)
+            val e = error
+            when {
+                t.isAlive -> line("TIMEOUT $name: no answer after $timeoutMs ms")
+                e != null -> line("DENIED  $name: ${e.javaClass.simpleName}: ${e.message?.take(80)}")
+                else -> line("ok      $name: $result")
             }
         }
         line("ISOLATED PROCESS PROBE")
@@ -80,19 +99,24 @@ class IsolatedProbeService : Service() {
             "yes"
         }
         attempt("read the APK") { File(applicationInfo.sourceDir).inputStream().use { it.read(ByteArray(4)) }.toString() + " bytes of " + applicationInfo.sourceDir }
-        attempt("list native library dir") { (File(applicationInfo.nativeLibraryDir).list()?.size ?: -1).toString() + " entries" }
+        attempt("list native library dir") {
+            val names = File(applicationInfo.nativeLibraryDir).list()?.sorted() ?: emptyList()
+            names.size.toString() + " entries: " + names.take(14).joinToString()
+        }
+        attempt("load native library chaquopy_java") { System.loadLibrary("chaquopy_java"); "loaded" }
         attempt("list the app's data dir") { File(applicationInfo.dataDir).list()?.joinToString() ?: "not listable" }
         attempt("list /system/etc/security/cacerts") { (File("/system/etc/security/cacerts").list()?.size ?: -1).toString() + " entries" }
         attempt("list /sdcard") { File("/sdcard").list()?.size?.toString() ?: "not listable" }
+        attempt("shared memory") {
+            if (Build.VERSION.SDK_INT < 27) "needs Android 8.1" else SharedMemory.create("evlc", 4096).let { it.close(); "created" }
+        }
         attempt("TCP connect 1.1.1.1:443") {
             Socket().use { it.connect(InetSocketAddress("1.1.1.1", 443), 3000) }
             "CONNECTED"
         }
-        attempt("DNS example.com") { InetAddress.getByName("example.com").hostAddress ?: "?" }
-        attempt("shared memory") {
-            if (Build.VERSION.SDK_INT < 27) "needs Android 8.1" else SharedMemory.create("evlc", 4096).let { it.close(); "created" }
-        }
-        attempt("Chaquopy start") {
+        attempt("DNS example.com", 8000) { InetAddress.getByName("example.com").hostAddress ?: "?" }
+        line("starting Chaquopy (about 2 s if it can start at all)...")
+        attempt("Chaquopy start", 60000) {
             val dir = listOfNotNull(filesDir, cacheDir, codeCacheDir, File("/data/local/tmp")).firstOrNull { d ->
                 try {
                     d.mkdirs()
