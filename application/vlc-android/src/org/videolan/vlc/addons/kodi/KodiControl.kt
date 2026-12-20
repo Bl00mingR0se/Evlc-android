@@ -11,6 +11,9 @@ enum class KodiPhase {
     /** The files of the archive are written */
     UNPACKING,
 
+    /** The unpacked files are looked at for danger ([KodiSanitizer]) */
+    SCANNING,
+
     /** The unpacked add-ons are moved into place */
     INSTALLING
 }

@@ -49,6 +49,8 @@ import org.videolan.vlc.addons.kodi.KodiGithubRelease
 import org.videolan.vlc.addons.kodi.KodiGithubSource
 import org.videolan.vlc.addons.kodi.KodiGraph
 import org.videolan.vlc.addons.kodi.KodiImportResult
+import org.videolan.vlc.addons.kodi.KodiScanReport
+import org.videolan.vlc.addons.kodi.KodiSeverity
 import org.videolan.vlc.addons.kodi.KodiImporter
 import org.videolan.vlc.addons.kodi.KodiInstallOrder
 import org.videolan.vlc.addons.kodi.KodiInstallResult
@@ -425,6 +427,7 @@ class KodiSection(
             is KodiImportResult.TooBig -> problem(context.getString(R.string.evlc_kodi_too_big, sizeText(result.limitBytes)))
             is KodiImportResult.NoSpace ->
                 problem(context.getString(R.string.evlc_kodi_no_space, sizeText(result.neededBytes), sizeText(result.availableBytes)))
+            is KodiImportResult.Blocked -> showBlocked(result.reports)
             KodiImportResult.Cancelled -> toast(context.getString(R.string.evlc_kodi_stopped))
             is KodiImportResult.Failed -> problem(context.getString(R.string.evlc_kodi_failed, result.reason))
         }
@@ -507,6 +510,7 @@ class KodiSection(
                 KodiPhase.COPYING -> shown.copyLabel
                 KodiPhase.CHECKING -> R.string.evlc_kodi_phase_check
                 KodiPhase.UNPACKING -> R.string.evlc_kodi_phase_unpack
+                KodiPhase.SCANNING -> R.string.evlc_kodi_phase_scan
                 KodiPhase.INSTALLING -> R.string.evlc_kodi_phase_install
             }
         )
@@ -860,6 +864,12 @@ class KodiSection(
             val order = orderLine(candidate)
             if (order != null) text.append('\n').append(order)
         }
+        val warnings = candidates.flatMap { c -> c.scan.of(KodiSeverity.WARN).map { c.manifest.name + ": " + it.text() } }
+        if (warnings.isNotEmpty()) {
+            text.append("\n\n").append(context.getString(R.string.evlc_kodi_warn_heading))
+            for (line in warnings.take(MAX_SHOWN_FINDINGS)) text.append("\n\u2022 ").append(line)
+            if (warnings.size > MAX_SHOWN_FINDINGS) text.append('\n').append(context.getString(R.string.evlc_kodi_scan_more, warnings.size - MAX_SHOWN_FINDINGS))
+        }
         text.append("\n\n").append(context.getString(R.string.evlc_kodi_trust))
         val title = if (candidates.size == 1) context.getString(R.string.evlc_kodi_confirm_one, candidates[0].manifest.name)
         else context.getString(R.string.evlc_kodi_confirm_many, candidates.size)
@@ -867,7 +877,7 @@ class KodiSection(
         confirmDialog = AlertDialog.Builder(context)
             .setTitle(title)
             .setMessage(text.toString())
-            .setPositiveButton(R.string.evlc_addon_install_button) { _, _ ->
+            .setPositiveButton(if (warnings.isEmpty()) R.string.evlc_addon_install_button else R.string.evlc_kodi_install_anyway) { _, _ ->
                 decided = true
                 install(pending)
             }
@@ -879,6 +889,23 @@ class KodiSection(
                 confirmDialog = null
                 if (!decided) discard(pending)
             }
+            .show()
+    }
+
+    /** What the safety check refused: which add-on, and what was found in it (the first few findings of each) */
+    private fun showBlocked(reports: List<KodiScanReport>) {
+        val text = StringBuilder()
+        for ((index, report) in reports.withIndex()) {
+            if (index > 0) text.append("\n\n")
+            val found = report.of(KodiSeverity.BLOCK)
+            text.append(report.addonId)
+            for (item in found.take(MAX_SHOWN_FINDINGS)) text.append("\n\u2022 ").append(item.text())
+            if (found.size > MAX_SHOWN_FINDINGS) text.append('\n').append(context.getString(R.string.evlc_kodi_scan_more, found.size - MAX_SHOWN_FINDINGS))
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.evlc_kodi_blocked_title)
+            .setMessage(context.getString(R.string.evlc_kodi_blocked_message, text.toString()))
+            .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 
@@ -953,3 +980,6 @@ class KodiSection(
         waiting = null
     }
 }
+
+/** How many findings of the safety check a dialog lists (the rest is counted) */
+private const val MAX_SHOWN_FINDINGS = 5

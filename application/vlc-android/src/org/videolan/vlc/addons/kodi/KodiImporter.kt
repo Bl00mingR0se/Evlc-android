@@ -16,6 +16,9 @@ sealed class KodiImportResult {
     /** The phone has not the room: [neededBytes] were asked for, [availableBytes] are free. Nothing was left behind. */
     class NoSpace(val neededBytes: Long, val availableBytes: Long) : KodiImportResult()
 
+    /** The safety check found something dangerous in [reports]; nothing was installed or left behind */
+    class Blocked(val reports: List<KodiScanReport>) : KodiImportResult()
+
     /** The user stopped it. Nothing was left behind. */
     object Cancelled : KodiImportResult()
 
@@ -52,6 +55,7 @@ object KodiImporter {
             is KodiPrepareResult.Ok -> KodiImportResult.Ready(prepared.pending)
             is KodiPrepareResult.Invalid -> KodiImportResult.Invalid(prepared.reason)
             is KodiPrepareResult.NoSpace -> KodiImportResult.NoSpace(prepared.needed, prepared.available)
+            is KodiPrepareResult.Blocked -> KodiImportResult.Blocked(prepared.reports)
             KodiPrepareResult.Cancelled -> KodiImportResult.Cancelled
         }
     }

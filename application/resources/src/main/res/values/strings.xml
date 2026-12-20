@@ -339,7 +339,7 @@
     <string name="app_name_full">EVLC Media Player</string>
     <string name="revision">Revision</string>
     <string name="about">About</string>
-    <string name="about_evlc_text">EVLC Media Player (EVLC stands for Extended Legacy Video Client &amp; Media Player) is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. EVLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below. The Milkdrop presets of the visualizer are drawn by libprojectM (the projectM project, LGPL 2.1 or later, https://github.com/projectM-visualizer/projectm).</string>
+    <string name="about_evlc_text">EVLC Media Player (EVLC stands for Extended Legacy Video Client &amp; Media Player) is an unofficial, independent media player for Android and Android TV. It is a modified version of VLC for Android and is not made, endorsed or supported by VideoLAN. VLC and the VLC cone are trademarks of VideoLAN. EVLC is free software under the GPL (version 2 or later) and its source code is available through the Source code entry below. The Milkdrop presets of the visualizer are drawn by libprojectM (the projectM project, LGPL 2.1 or later, https://github.com/projectM-visualizer/projectm).\n\nAdd-ons and EPG (TV guide) sources are made by other people. EVLC checks add-ons for danger before it installs them, but no check catches everything, so you use add-ons and EPG sources at your own risk. Never use them for pirated content: they are not made for that.</string>
     <string name="authors">Authors</string>
     <string name="about_copyright" translatable="false">Copyright &#169; 1996&#8211;2026 VLC authors and VideoLAN. Modifications &#169; 2026 the EVLC authors.</string>
     <string name="about_license" translatable="false">GNU General Public License v2.0 or later</string>
@@ -2085,6 +2085,17 @@
     <string name="evlc_kodi_details_was_reset">The settings were reset.</string>
     <string name="evlc_kodi_details_not_all">Some files could not be deleted.</string>
     <!-- E-VLC: the settings window of a Kodi add-on (More > Add-ons > Settings) -->
+    <string name="evlc_risk_title">Use at your own risk</string>
+    <string name="evlc_risk_message">Add-ons and EPG (TV guide) sources are made by other people, not by EVLC. EVLC checks add-ons for danger before it installs them, but no check catches everything, so you use add-ons and EPG sources at your own risk.\n\nNever use these features for pirated content. They are not made for that, and you must not use EVLC to get, watch or share anything you have no right to.</string>
+    <string name="evlc_risk_accept">I understand</string>
+    <string name="evlc_risk_back">Go back</string>
+    <string name="evlc_risk_line">Add-ons and EPG sources are used at your own risk. Never use them for pirated content.</string>
+    <string name="evlc_kodi_phase_scan">Checking for danger</string>
+    <string name="evlc_kodi_blocked_title">Blocked for your safety</string>
+    <string name="evlc_kodi_blocked_message">EVLC found something dangerous and did not install it. Nothing was kept.\n\n%1$s</string>
+    <string name="evlc_kodi_warn_heading">The safety check found things to be careful with:</string>
+    <string name="evlc_kodi_scan_more">…and %1$d more</string>
+    <string name="evlc_kodi_install_anyway">Install anyway</string>
     <string name="evlc_kodi_settings_button">Settings</string>
     <string name="evlc_kodi_settings_title">%1$s: settings</string>
     <string name="evlc_kodi_settings_reading">Reading the settings...</string>

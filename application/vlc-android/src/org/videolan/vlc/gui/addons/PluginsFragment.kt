@@ -61,6 +61,9 @@ class PluginsFragment : Fragment() {
     private var emptyLine: TextView? = null
     private var kodi: KodiSection? = null
 
+    /** The notice about the use of add-ons while it is shown (see [RiskNotice]) */
+    private var notice: AlertDialog? = null
+
     /** True when the picker was opened by the button of the Kodi section: a file that is not a .kodi file is then told so, not installed as a standard add-on */
     private var pickForKodi = false
 
@@ -113,6 +116,7 @@ class PluginsFragment : Fragment() {
         val docs = label(context, getString(R.string.evlc_addons_docs), 12f, palette.textSecondary, false)
         Linkify.addLinks(docs, Linkify.WEB_URLS)
         page.addView(docs, wide(dp(8)))
+        page.addView(label(context, getString(R.string.evlc_risk_line), 12f, palette.textSecondary, false), wide(dp(8)))
         page.addView(button(context, getString(R.string.evlc_addons_install)) { pickFile.launch(arrayOf("*/*")) }, wide(dp(16)))
 
         val theme = label(context, "", 14f, palette.text, false)
@@ -140,11 +144,20 @@ class PluginsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         activity?.title = getString(R.string.evlc_addons_title)
+        if (notice == null && !RiskNotice.accepted(requireContext())) {
+            // Nothing of the screen is usable before the notice is accepted; "Go back" leaves the screen
+            notice = RiskNotice.require(requireContext(), onDeclined = {
+                notice = null
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }) { notice = null }
+        }
         refresh()
         kodi?.refresh()
     }
 
     override fun onDestroyView() {
+        notice?.dismiss()
+        notice = null
         kodi?.release()
         kodi = null
         colors = null

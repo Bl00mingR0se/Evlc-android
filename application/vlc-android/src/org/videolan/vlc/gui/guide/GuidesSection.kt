@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
+import org.videolan.vlc.gui.addons.RiskNotice
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -59,13 +60,18 @@ class GuidesSection(private val fragment: Fragment, private val binding: MrlPane
     }
 
     private fun showEditor(guide: CustomGuide?) {
-        GuideEditDialog.newInstance(guide).show(fragment.parentFragmentManager, GuideEditDialog.TAG)
+        // A guide comes from somebody else: the notice about the use at one's own risk comes first (once)
+        RiskNotice.require(fragment.requireContext()) {
+            GuideEditDialog.newInstance(guide).show(fragment.parentFragmentManager, GuideEditDialog.TAG)
+        }
     }
 
     private fun openGuide(guide: CustomGuide) {
-        context.startActivity(Intent(context, GuideActivity::class.java)
-                .putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.GUIDE_CHANNELS)
-                .putExtra(GuideChannelsFragment.KEY_GUIDE_ID, guide.id))
+        RiskNotice.require(fragment.requireContext()) {
+            context.startActivity(Intent(context, GuideActivity::class.java)
+                    .putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.GUIDE_CHANNELS)
+                    .putExtra(GuideChannelsFragment.KEY_GUIDE_ID, guide.id))
+        }
     }
 
     private fun showMenu(anchor: View, guide: CustomGuide) {

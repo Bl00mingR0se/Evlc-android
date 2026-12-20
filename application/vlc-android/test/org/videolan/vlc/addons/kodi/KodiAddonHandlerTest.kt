@@ -60,6 +60,7 @@ class KodiAddonHandlerTest {
         is KodiPrepareResult.Ok -> "Ok"
         is KodiPrepareResult.Invalid -> "Invalid(${result.reason})"
         is KodiPrepareResult.NoSpace -> "NoSpace(${result.needed}, ${result.available})"
+        is KodiPrepareResult.Blocked -> "Blocked(${result.reports.joinToString { r -> r.addonId }})"
         KodiPrepareResult.Cancelled -> "Cancelled"
     }
 

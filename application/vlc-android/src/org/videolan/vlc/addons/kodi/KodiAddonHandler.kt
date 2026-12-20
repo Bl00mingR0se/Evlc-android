@@ -21,7 +21,9 @@ class KodiCandidate internal constructor(
      * state of the phone can change while the user thinks about it, so [KodiAddonHandler.commit] works it out again.
      */
     val planned: KodiPlanned,
-    internal val dir: File
+    internal val dir: File,
+    /** What the safety check found in it ([KodiSanitizer]); an add-on that is to be blocked never gets this far */
+    val scan: KodiScanReport = KodiScanReport.clean(manifest.id)
 ) {
     /** 1 when the archive has a newer version than the installed one, 0 the same, -1 an older one (a downgrade), null when it is new */
     val change: Int? get() = installed?.let { KodiRules.compareVersions(manifest.version, it.version).coerceIn(-1, 1) }
@@ -49,6 +51,9 @@ sealed class KodiPrepareResult {
 
     /** The phone has not the room: [needed] bytes were asked for and [available] are free. Nothing was left behind. */
     class NoSpace(val needed: Long, val available: Long) : KodiPrepareResult()
+
+    /** The safety check found something dangerous in [reports] (the add-ons that it was found in). Nothing was installed or left behind. */
+    class Blocked(val reports: List<KodiScanReport>) : KodiPrepareResult()
 
     /** The user stopped it. Nothing was left behind. */
     object Cancelled : KodiPrepareResult()
@@ -306,11 +311,22 @@ class KodiAddonHandler(
                     if (clash != null) {
                         KodiPrepareResult.Invalid("an add-on called ${clash.id} is installed already; the one in the archive has the same name with other capitals")
                     } else {
+                        // Before the user is asked anything: look at every file for danger (nothing is run)
+                        val reports = try {
+                            result.addons.map { KodiSanitizer.scan(it.manifest.id, it.dir, control) }
+                        } catch (e: KodiCancelled) {
+                            return KodiPrepareResult.Cancelled
+                        } catch (e: Exception) {
+                            log("The safety check broke down", e)
+                            result.addons.map { KodiScanReport.unfinished(it.manifest.id) }
+                        }
+                        val blocked = reports.filter { it.verdict == KodiVerdict.BLOCK }
+                        if (blocked.isNotEmpty()) return KodiPrepareResult.Blocked(blocked)
                         val now = System.currentTimeMillis()
                         val incoming = result.addons.map { recordOf(it.manifest, origin, sha, now, true, it.files, it.bytes) }
                         val planned = KodiDependencies.plan(records, incoming)
                         val candidates = result.addons.mapIndexed { i, x ->
-                            KodiCandidate(x.manifest, x.files, x.bytes, records.firstOrNull { it.id == x.manifest.id }, planned[i], x.dir)
+                            KodiCandidate(x.manifest, x.files, x.bytes, records.firstOrNull { it.id == x.manifest.id }, planned[i], x.dir, reports[i])
                         }
                         kept = true
                         KodiPrepareResult.Ok(KodiPending(origin, sha, candidates, work))
@@ -354,6 +370,7 @@ class KodiAddonHandler(
     private fun doCommit(pending: KodiPending): KodiInstallResult {
         if (pending.candidates.isEmpty()) return KodiInstallResult.Failed("there is nothing to install")
         for (c in pending.candidates) {
+            if (c.scan.verdict == KodiVerdict.BLOCK) return KodiInstallResult.Failed("the safety check blocked ${c.manifest.id}")
             if (!c.dir.isDirectory || !File(c.dir, KodiRules.ADDON_XML).isFile) {
                 return KodiInstallResult.Failed("the unpacked files are gone (the import took too long); import the file again")
             }
