@@ -17,9 +17,9 @@
 
     <application>
         <!--
-            EVLC: the test screens below are launchers too, and Android's Open button (installer, App info) starts the first launcher it finds,
-            so a fresh debug install opened a test screen. The real start screen of the app is declared here first, and it also answers to the
-            "info" category, which Android looks for before any launcher (PackageManager.getLaunchIntentForPackage).
+            EVLC: the real start screen also answers to the "info" category, which Android looks for before any launcher
+            (PackageManager.getLaunchIntentForPackage), so Android's Open button (installer, App info) always starts the real app.
+            (The test screens used to have launcher icons of their own, and Open started one of them. They have none any more.)
         -->
         <activity android:name="org.videolan.vlc.StartActivity" tools:node="merge">
             <intent-filter>
@@ -28,23 +28,21 @@
             </intent-filter>
         </activity>
 
-        <!-- EVLC: Python engine test (branch py-spike), debug builds only. No icon of its own any more: it opens from the "EVLC tests" screen below. -->
+        <!-- EVLC: Python engine test (branch py-spike), debug builds only. No icon: it opens from the test screen below. -->
         <activity
             android:name="org.videolan.mobile.app.spike.PythonSpikeActivity"
             android:exported="false"
             android:label="EVLC Python test"
             android:theme="@android:style/Theme.Material.Light" />
-        <!-- EVLC: add-on engine test (branch py-spike): tests of the second app, "EVLC Add-on Engine". This is the ONE extra icon of a debug install ("EVLC tests"); the other test screens open from it. -->
+        <!--
+            EVLC: add-on engine test (branch py-spike): tests of the second app, "EVLC Add-on Engine". It has no icon: it opens from
+            Settings > Advanced > "Backend tests" (BackendTests finds it by this class name), and the other test screens open from it.
+        -->
         <activity
             android:name="org.videolan.mobile.app.spike.EngineSpikeActivity"
-            android:exported="true"
-            android:label="EVLC tests"
-            android:theme="@android:style/Theme.Material.Light">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false"
+            android:label="Backend tests"
+            android:theme="@android:style/Theme.Material.Light" />
         <!-- EVLC: add-on engine test (branch py-spike): a small browser for the demo add-on that runs in the engine app -->
         <activity
             android:name="org.videolan.mobile.app.spike.EngineBrowserActivity"
