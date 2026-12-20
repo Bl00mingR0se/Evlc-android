@@ -406,7 +406,10 @@ jobs:
               echo "### $(date -u +%T) gradlew assembleRelease ($cpu)"
               retry_on_429 ./gradlew assembleRelease -PforceVlc4=true -Pandroid.injected.build.abi="$cpu" --console=plain --stacktrace \
                 -Pkotlin.daemon.jvmargs=-Xmx2g
-              find application -path '*/build/outputs/apk/release/*' -name "*-$cpu*.apk" -exec cp -v {} apk-built/ \;
+              mkdir -p "apk-built/$cpu"
+              echo "APK files after the $cpu run:"
+              find application -path '*/build/outputs/apk/*' -name '*.apk' -exec ls -l {} \;
+              find application -path '*/build/outputs/apk/release/*' -name '*.apk' -exec cp -v {} "apk-built/$cpu/" \;
             done
 
             echo "### $(date -u +%T) build finished"
@@ -417,24 +420,32 @@ jobs:
           set -eu
           mkdir -p apk-out
           echo "APK files the build produced:"
-          ls -l apk-built
-          # EVLC: split APKs. The name Gradle gave each file (application/app/build.gradle.kts) holds the version and the CPU
-          # type, e.g. EVLC-Media-Player-4.1.20-3920000-arm64-v8a.apk: the word "release" goes in before the CPU part, like
-          # "debug" does in a debug build (the updater of the app reads the CPU type after "-release-" or "-debug-").
-          count=0
-          for apk in apk-built/*.apk; do
-            [ -f "$apk" ] || continue
-            base="$(basename "$apk" .apk | sed 's/-unsigned//')"
+          find apk-built -name '*.apk' -exec ls -l {} \;
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          # EVLC: split APKs. Each CPU type has its own folder in apk-built. The name Gradle gave the file holds the version and
+          # the code, e.g. EVLC-Media-Player-4.1.20-3920000-arm64-v8a.apk; the name made here is
+          # EVLC-Media-Player-4.1.20-3920000-release-arm64-v8a.apk (the updater of the app reads the CPU type after "-release-"
+          # or "-debug-"). A file that has another name is named from what it holds (version name and version code).
+          for cpu in arm64-v8a armeabi-v7a; do
+            apk="$(ls apk-built/"$cpu"/*.apk 2>/dev/null | head -n 1 || true)"
+            [ -n "$apk" ] || { echo "ERROR: no $cpu APK in apk-built"; exit 1; }
+            base="$(basename "$apk" .apk | sed -E 's/-unsigned//; s/-(arm64-v8a|armeabi-v7a|universal-arm)$//; s/-(release|debug)$//')"
             case "$base" in
-              *-release-*) name="$base.apk" ;;
-              *-arm64-v8a|*-armeabi-v7a) name="$(printf '%s' "$base" | sed -E 's/-(arm64-v8a|armeabi-v7a)$/-release-\1/').apk" ;;
-              *) echo "ERROR: unexpected APK name $base"; exit 1 ;;
+              EVLC-Media-Player-*) ;;
+              *)
+                badging="$("$bt/aapt2" dump badging "$apk" 2>/dev/null)"
+                vn="$(printf '%s' "$badging" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" | head -n 1 | sed -E 's/[[:space:]-]+/-/g; s/^-//; s/-$//')"
+                vc="$(printf '%s' "$badging" | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" | head -n 1)"
+                [ -n "$vn" ] && [ -n "$vc" ] || { echo "ERROR: cannot read the version of $apk"; exit 1; }
+                if [ "$cpu" = arm64-v8a ]; then code=$((vc - 10000000 - 6)); else code=$((vc - 10000000 - 5)); fi
+                base="EVLC-Media-Player-$vn-$code"
+                ;;
             esac
-            cp -v "$apk" "apk-out/$name"
-            count=$((count + 1))
+            cp -v "$apk" "apk-out/$base-release-$cpu.apk"
           done
-          [ "$count" = 2 ] || { echo "ERROR: expected two release APKs (arm64-v8a and armeabi-v7a), found $count"; exit 1; }
           ls -lh apk-out | tee "$RUNNER_TEMP/apk-list.txt"
+          [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 2 ] \
+            || { echo "ERROR: expected two APKs (arm64-v8a and armeabi-v7a), see the list above"; exit 1; }
       - name: Sign release APK (PKCS12)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
