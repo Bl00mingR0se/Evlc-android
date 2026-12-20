@@ -85,7 +85,7 @@ class PythonSpikeActivity : Activity() {
         afterAnswer = null
     }
 
-        private fun request(link: Link, what: Int, withBroker: Boolean, heading: String, extras: Bundle? = null, then: (() -> Unit)? = null) {
+    private fun request(link: Link, what: Int, withBroker: Boolean, heading: String, extras: Bundle? = null, then: (() -> Unit)? = null) {
         asked = SystemClock.elapsedRealtime()
         title = heading
         partial = ""
@@ -107,21 +107,21 @@ class PythonSpikeActivity : Activity() {
         private var boundAt = 0L
 
         fun ask(what: Int, withBroker: Boolean, extras: Bundle? = null) {
-    val m = messenger
-    if (m != null) {
-        send(m, what, withBroker, extras)
-        return
-    }
-    pendingWhat = what
-    pendingBroker = withBroker
-    pendingExtras = extras
-    events.clear()
-    boundAt = SystemClock.elapsedRealtime()
-    bindResult = try {
-        bindService(Intent(this@PythonSpikeActivity, cls), this, Context.BIND_AUTO_CREATE).toString()
-    } catch (e: Exception) {
-        "exception $e"
-    }
+            val m = messenger
+            if (m != null) {
+                send(m, what, withBroker, extras)
+                return
+            }
+            pendingWhat = what
+            pendingBroker = withBroker
+            pendingExtras = extras
+            events.clear()
+            boundAt = SystemClock.elapsedRealtime()
+            bindResult = try {
+                bindService(Intent(this@PythonSpikeActivity, cls), this, Context.BIND_AUTO_CREATE).toString()
+            } catch (e: Exception) {
+                "exception $e"
+            }
         }
 
         fun status(): String {
@@ -134,19 +134,19 @@ class PythonSpikeActivity : Activity() {
         }
 
         private fun send(m: Messenger, what: Int, withBroker: Boolean, extras: Bundle? = null) {
-    val msg = Message.obtain(null, what)
-    msg.replyTo = reply
-    val bundle = Bundle().apply {
-        if (withBroker) putBinder("broker", broker)
-        if (extras != null) putAll(extras)
-    }
-    if (!bundle.isEmpty) msg.data = bundle
-    try {
-        m.send(msg)
-    } catch (e: RemoteException) {
-        done("The worker process is gone: $e")
-    }
-}
+            val msg = Message.obtain(null, what)
+            msg.replyTo = reply
+            val bundle = Bundle().apply {
+                if (withBroker) putBinder("broker", broker)
+                if (extras != null) putAll(extras)
+            }
+            if (!bundle.isEmpty) msg.data = bundle
+            try {
+                m.send(msg)
+            } catch (e: RemoteException) {
+                done("The worker process is gone: $e")
+            }
+        }
 
         fun unbind() {
             if (messenger != null) {
@@ -160,7 +160,7 @@ class PythonSpikeActivity : Activity() {
             val m = Messenger(binder)
             messenger = m
             send(m, pendingWhat, pendingBroker, pendingExtras)
-pendingExtras = null
+            pendingExtras = null
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -216,7 +216,7 @@ pendingExtras = null
         else -> "reason $r"
     }
 
-        private fun ensureSettingsJson(addonDir: java.io.File, dataDir: java.io.File): java.io.File {
+    private fun ensureSettingsJson(addonDir: java.io.File, dataDir: java.io.File): java.io.File {
         val outFile = java.io.File(dataDir, "settings.json")
         if (outFile.isFile) return outFile
 
@@ -248,7 +248,7 @@ pendingExtras = null
         outFile.writeText(json, Charsets.UTF_8)
         return outFile
     }
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // EVLC: the window is drawn edge to edge (Android 15+): leave room for the status bar and the navigation bar
@@ -297,7 +297,7 @@ pendingExtras = null
             title = "SYSTEM RECORD OF ENDED PROCESSES"
             output.text = title + "\n" + exitInfo() + "\n\n" + processes()
         }
-                button("7. Probe Kodi add-on") {
+        button("7. Probe Kodi add-on") {
             val kodiRoot = java.io.File(filesDir, "kodi")
             val addonsRoot = java.io.File(kodiRoot, "addons")
             val firstAddon = addonsRoot.listFiles { f -> f.isDirectory }
