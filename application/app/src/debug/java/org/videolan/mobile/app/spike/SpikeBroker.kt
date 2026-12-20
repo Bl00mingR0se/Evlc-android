@@ -9,6 +9,10 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -25,13 +29,25 @@ class SpikeBroker : Binder() {
         private val ALLOWED_PORTS = setOf(80, 443)
     }
 
+    private val pool = Executors.newCachedThreadPool { r -> Thread(r, "evlc-broker").apply { isDaemon = true } }
+
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code != TX_OPEN || reply == null) return super.onTransact(code, data, reply, flags)
         try {
             data.enforceInterface(DESCRIPTOR)
             val host = data.readString() ?: throw IllegalArgumentException("no host")
             val port = data.readInt()
-            val theirs = open(host, port)
+            // EVLC: a Binder call carries the caller's StrictMode policy into this thread, and the Python worker's main thread
+            // forbids network use: name lookups here failed with NetworkOnMainThreadException. The work runs on a pool thread instead.
+            val job = pool.submit<ParcelFileDescriptor> { open(host, port) }
+            val theirs = try {
+                job.get(25, TimeUnit.SECONDS)
+            } catch (e: ExecutionException) {
+                throw e.cause as? Exception ?: e
+            } catch (e: TimeoutException) {
+                job.cancel(true)
+                throw IllegalStateException("the broker needed more than 25 s")
+            }
             reply.writeNoException()
             theirs.writeToParcel(reply, Parcelable.PARCELABLE_WRITE_RETURN_VALUE)
         } catch (e: Exception) {
