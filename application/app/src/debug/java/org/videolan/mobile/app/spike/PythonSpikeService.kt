@@ -84,4 +84,9 @@ class PythonSpikeService : Service() {
         worker.shutdownNow()
         super.onDestroy()
     }
+
+    companion object {
+        const val WHAT_RUN = 1
+        const val WHAT_NET = 2
+    }
 }
