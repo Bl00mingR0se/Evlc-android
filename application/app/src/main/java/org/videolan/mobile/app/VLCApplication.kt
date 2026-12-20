@@ -20,6 +20,7 @@
 package org.videolan.mobile.app
 
 import android.annotation.TargetApi
+import android.app.Application
 import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
@@ -44,6 +45,11 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
 
     @TargetApi(Build.VERSION_CODES.O)
     override fun onCreate() {
+        // EVLC: the add-on worker processes only host their own code: no app setup, no libvlc, no notification channels
+        if (isWorkerProcess()) {
+            super.onCreate()
+            return
+        }
         setupApplication()
         super.onCreate()
         // E-VLC: the music files that E-VLC renders itself (MIDI) are listed and opened as audio files by the file browser
@@ -54,6 +60,17 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
             priority = Thread.MIN_PRIORITY
             start()
         }
+    }
+
+    /** True in the processes of the add-on engine (the Python test, the isolated worker): ":python" and ":evlciso" */
+    private fun isWorkerProcess(): Boolean {
+        val name = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Application.getProcessName()
+            else java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000')
+        } catch (e: Exception) {
+            return false
+        }
+        return name.endsWith(":python") || name.endsWith(":evlciso")
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

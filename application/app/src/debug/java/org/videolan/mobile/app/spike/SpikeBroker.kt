@@ -1,0 +1,137 @@
+package org.videolan.mobile.app.spike
+
+import android.os.Binder
+import android.os.IBinder
+import android.os.Parcel
+import android.os.ParcelFileDescriptor
+import android.os.Parcelable
+import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+
+/**
+ * EVLC: Python engine test (branch py-spike). The main-process side of the brokered network: the worker asks for a connection
+ * to host:port, this side applies the policy, resolves the name itself (no DNS rebinding), connects, and hands the worker one
+ * end of a socket pair. The worker never needs a network permission of its own.
+ */
+class SpikeBroker : Binder() {
+    companion object {
+        const val DESCRIPTOR = "org.videolan.mobile.app.spike.SpikeBroker"
+        const val TX_OPEN = IBinder.FIRST_CALL_TRANSACTION
+        private const val MAX_BYTES = 20L * 1024 * 1024
+        private val ALLOWED_PORTS = setOf(80, 443)
+    }
+
+    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+        if (code != TX_OPEN || reply == null) return super.onTransact(code, data, reply, flags)
+        try {
+            data.enforceInterface(DESCRIPTOR)
+            val host = data.readString() ?: throw IllegalArgumentException("no host")
+            val port = data.readInt()
+            val theirs = open(host, port)
+            reply.writeNoException()
+            theirs.writeToParcel(reply, Parcelable.PARCELABLE_WRITE_RETURN_VALUE)
+        } catch (e: Exception) {
+            reply.writeException(if (e is SecurityException || e is IllegalArgumentException) e else IllegalStateException(e.message ?: e.toString()))
+        }
+        return true
+    }
+
+    private fun open(host: String, port: Int): ParcelFileDescriptor {
+        if (port !in ALLOWED_PORTS) throw SecurityException("port $port is not allowed (only 80 and 443)")
+        if (host.isEmpty() || host.length > 253 || host.any { it.code < 33 || it.code > 126 }) throw IllegalArgumentException("bad host name")
+        val addresses = InetAddress.getAllByName(host)
+        for (a in addresses) {
+            val why = blocked(a)
+            if (why != null) throw SecurityException("$host is ${a.hostAddress}: $why")
+        }
+        var socket: Socket? = null
+        var last: IOException? = null
+        for (a in addresses) {
+            val s = Socket()
+            try {
+                s.connect(InetSocketAddress(a, port), 10_000)
+                s.soTimeout = 30_000
+                socket = s
+                break
+            } catch (e: IOException) {
+                last = e
+                try { s.close() } catch (_: IOException) {}
+            }
+        }
+        if (socket == null) throw IllegalStateException("connect failed: ${last?.message}")
+        val pair = ParcelFileDescriptor.createSocketPair()
+        relay(socket, pair[0])
+        return pair[1]
+    }
+
+    private fun blocked(a: InetAddress): String? {
+        if (a.isAnyLocalAddress) return "unspecified address"
+        if (a.isLoopbackAddress) return "loopback (this phone)"
+        if (a.isLinkLocalAddress) return "link-local address"
+        if (a.isSiteLocalAddress) return "private network address"
+        if (a.isMulticastAddress) return "multicast address"
+        val b = a.address
+        if (b.size == 4) {
+            val x = b[0].toInt() and 255
+            val y = b[1].toInt() and 255
+            if (x == 0) return "this-network address"
+            if (x == 100 && y in 64..127) return "carrier-grade NAT address"
+            if (x >= 224) return "reserved address"
+        } else if (b.size == 16 && (b[0].toInt() and 0xfe) == 0xfc) {
+            return "unique local IPv6 address"
+        }
+        return null
+    }
+
+    private fun relay(socket: Socket, mine: ParcelFileDescriptor) {
+        val fromWorker = ParcelFileDescriptor.AutoCloseInputStream(mine)
+        val toWorker = ParcelFileDescriptor.AutoCloseOutputStream(mine)
+        val done = AtomicBoolean(false)
+        fun closeAll() {
+            if (!done.compareAndSet(false, true)) return
+            try { socket.close() } catch (_: IOException) {}
+            try { fromWorker.close() } catch (_: IOException) {}
+            try { toWorker.close() } catch (_: IOException) {}
+        }
+        thread(name = "evlc-broker-up", isDaemon = true) {
+            try {
+                val out = socket.getOutputStream()
+                val buf = ByteArray(16384)
+                var total = 0L
+                while (true) {
+                    val n = fromWorker.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    out.flush()
+                    total += n
+                    if (total > MAX_BYTES) break
+                }
+            } catch (_: IOException) {
+            } finally {
+                closeAll()
+            }
+        }
+        thread(name = "evlc-broker-down", isDaemon = true) {
+            try {
+                val input = socket.getInputStream()
+                val buf = ByteArray(16384)
+                var total = 0L
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    toWorker.write(buf, 0, n)
+                    toWorker.flush()
+                    total += n
+                    if (total > MAX_BYTES) break
+                }
+            } catch (_: IOException) {
+            } finally {
+                closeAll()
+            }
+        }
+    }
+}
