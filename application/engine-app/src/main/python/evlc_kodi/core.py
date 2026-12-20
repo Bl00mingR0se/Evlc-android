@@ -2,6 +2,7 @@
 # Runs on Python 3.11 (32-bit ARM) and 3.13 (64-bit ARM): no newer syntax.
 import os
 import re
+import threading
 import urllib.parse
 
 IR_VERSION = 1
@@ -102,6 +103,11 @@ class Context:
         self.error = None          # (message, detail)
         self.logs = []
         self.aborted = False
+        # EVLC: the windows of the add-on (see evlc_kodi.windows) and the notifications that xbmc.Monitor classes get while the add-on waits
+        self.main_thread = threading.get_ident()
+        self.windows = []
+        self.pump_depth = 0
+        self.notifications = []
 
     # ---- what the add-on says to the log
     def log(self, level, message):
@@ -400,8 +406,23 @@ def resolve_message(ctx, url, li, succeeded=True):
     return m
 
 
+def notify(ctx, method, data="{}"):
+    """A notification for the xbmc.Monitor classes of the add-on: they get it while the add-on waits (xbmc.sleep, waitForAbort)."""
+    if len(ctx.notifications) < 50:
+        ctx.notifications.append(("xbmc", text_of(method), text_of(data)))
+
+
+def playback_started(ctx):
+    """The stream goes to EVLC's player when the run is over. The add-on is told what Kodi tells it when its player has started, so that it
+    does not wait for a player that is not in this process."""
+    data = '{"item":{"type":"video"},"player":{"playerid":1,"speed":1}}'
+    notify(ctx, "Player.OnPlay", data)
+    notify(ctx, "Player.OnAVStart", data)
+
+
 def play(ctx, url, li):
     """xbmc.Player().play(...) and setResolvedUrl both end here: the first stream the add-on names is the one that is played."""
     if ctx.resolved is None:
         ctx.resolved = resolve_message(ctx, url, li, True)
         ctx.finished = True
+        playback_started(ctx)

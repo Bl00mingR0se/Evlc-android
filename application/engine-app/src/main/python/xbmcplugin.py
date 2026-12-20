@@ -51,6 +51,8 @@ def setResolvedUrl(handle, succeeded, listitem):
     if ctx.resolved is None:
         ctx.resolved = core.resolve_message(ctx, "", listitem, bool(succeeded))
         ctx.finished = True
+        if succeeded:
+            core.playback_started(ctx)
 
 
 def setContent(handle, content):

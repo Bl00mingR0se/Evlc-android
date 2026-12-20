@@ -1,9 +1,11 @@
 # EVLC: add-on engine, Kodi shim: the xbmc module. What an add-on can reach here is what the engine decides to give it.
 import json
 import re
+import threading
 import time
+import weakref
 
-from evlc_kodi import core
+from evlc_kodi import core, windows
 
 LOGDEBUG = 0
 LOGINFO = 1
@@ -42,8 +44,46 @@ def log(msg, level=LOGDEBUG):
     core.current().log(level, msg)
 
 
+_MONITORS = weakref.WeakSet()
+
+
+def _deliver(ctx):
+    """The notifications that the add-on has not seen yet go to its xbmc.Monitor classes, in the thread of the add-on (as in Kodi)."""
+    if not ctx.notifications or threading.get_ident() != ctx.main_thread:
+        return
+    while ctx.notifications:
+        sender, method, data = ctx.notifications.pop(0)
+        for m in list(_MONITORS):
+            try:
+                m.onNotification(sender, method, data)
+            except core.UnsupportedFeature:
+                raise
+            except Exception as e:  # the add-on's own error
+                ctx.log(3, "error in onNotification: " + type(e).__name__ + ": " + core.text_of(e)[:300])
+
+
+def _wait(ctx, seconds, step_max, stop_on_abort):
+    """Waits. While a window is open the wait is a call to the app, which holds it until the person does something or the time is up:
+    what the person did runs the callbacks of the add-on (onAction, onClick). Notifications for xbmc.Monitor are delivered here too."""
+    end = time.monotonic() + seconds
+    while True:
+        _deliver(ctx)
+        left = end - time.monotonic()
+        if left <= 0 or (stop_on_abort and ctx.aborted):
+            return
+        if not ctx.windows and not ctx.notifications and not stop_on_abort:
+            time.sleep(left)
+            return
+        step = min(left, step_max)
+        started = time.monotonic()
+        if not windows.pump(ctx, int(step * 1000)):
+            spent = time.monotonic() - started
+            if spent < step:
+                time.sleep(step - spent)
+
+
 def sleep(timemillis):
-    time.sleep(max(0, core.to_int(timemillis)) / 1000.0)
+    _wait(core.current(), max(0, core.to_int(timemillis)) / 1000.0, windows.SYNC_WAIT_MS / 1000.0, False)
 
 
 _BUILTIN = re.compile(r"^\s*([A-Za-z.]+)\s*(?:\((.*)\))?\s*$", re.S)
@@ -99,7 +139,10 @@ _INFO_LABELS = {
 
 
 def getInfoLabel(cLine):
-    return _INFO_LABELS.get(core.text_of(cLine).strip().lower(), "")
+    key = core.text_of(cLine).strip().lower()
+    if key == "container.pluginname":
+        return core.current().main_id   # EVLC: an add-on that runs here runs as a plugin, not from a widget
+    return _INFO_LABELS.get(key, "")
 
 
 _COND_ADDON = re.compile(r"^system\.(hasaddon|addonisenabled|hasaddonsetting)\(\s*[\"']?([^\"')]+)[\"']?\s*\)$", re.I)
@@ -191,6 +234,11 @@ def getUserAgent():
 
 
 class Monitor:
+    def __new__(cls, *args, **kwargs):
+        obj = object.__new__(cls)
+        _MONITORS.add(obj)   # EVLC: even a class that does not call Monitor.__init__ gets the notifications
+        return obj
+
     def __init__(self, *args, **kwargs):
         pass
 
@@ -202,12 +250,7 @@ class Monitor:
         that never ends is stopped by the engine's watchdog anyway."""
         ctx = core.current()
         t = float(timeout or 0)
-        end = time.monotonic() + (30.0 if t < 0 else t)
-        while not ctx.aborted:
-            left = end - time.monotonic()
-            if left <= 0:
-                break
-            time.sleep(min(0.25, left))
+        _wait(ctx, 30.0 if t < 0 else t, 0.25, True)
         return ctx.aborted
 
     def onSettingsChanged(self):

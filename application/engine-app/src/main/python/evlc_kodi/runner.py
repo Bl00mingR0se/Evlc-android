@@ -8,7 +8,7 @@ import sys
 import traceback
 import types
 
-from evlc_kodi import core, net
+from evlc_kodi import core, net, windows
 
 
 def split_plugin_url(url):
@@ -87,6 +87,7 @@ def run_plugin(request, host=None):
         ctx.error = ("The add-on stopped because of an error (" + type(e).__name__ + ").", _short(trace, ctx))
         ctx.log(3, "add-on error: " + type(e).__name__ + ": " + str(e)[:300])
     finally:
+        windows.close_all(ctx)   # EVLC: the app shows the windows of the add-on; the ones it left open are closed
         ctx.aborted = True
         net.uninstall()
         sys.path[:] = saved[0]
