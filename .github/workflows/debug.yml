@@ -329,10 +329,12 @@ jobs:
               echo "### $(date -u +%T) gradlew assembleDebug ($cpu)"
               retry_on_429 ./gradlew assembleDebug -PforceVlc4=true -PevlcAbi="$cpu" --console=plain --stacktrace \
                 -Pkotlin.daemon.jvmargs=-Xmx2g
-              mkdir -p "apk-built/$cpu"
+              mkdir -p "apk-built/$cpu" "engine-built/$cpu"
               echo "APK files after the $cpu run:"
               find application -path '*/build/outputs/apk/*' -name '*.apk' -exec ls -l {} \;
-              find application -path '*/build/outputs/apk/debug/*' -name '*.apk' -exec cp -v {} "apk-built/$cpu/" \;
+              # EVLC: the add-on engine (application/engine-app, a second app) is built by the same run; its APK goes to its own folder
+              find application/app -path '*/build/outputs/apk/debug/*' -name '*.apk' -exec cp -v {} "apk-built/$cpu/" \;
+              find application/engine-app -path '*/build/outputs/apk/debug/*' -name '*.apk' -exec cp -v {} "engine-built/$cpu/" \; || true
             done
 
             echo "### $(date -u +%T) build finished"
@@ -369,6 +371,17 @@ jobs:
           ls -lh apk-out | tee "$RUNNER_TEMP/apk-list.txt"
           [ "$(ls apk-out/*.apk 2>/dev/null | wc -l)" = 2 ] \
             || { echo "ERROR: expected two APKs (arm64-v8a and armeabi-v7a), see the list above"; exit 1; }
+          # EVLC: the add-on engine (a second app): one APK for each CPU type. They stay in engine-out, apart from the main APKs, so that the
+          # checks below that belong to the main app (libvlc, projectM, the app name) do not run on them.
+          mkdir -p engine-out
+          for cpu in arm64-v8a armeabi-v7a; do
+            eapk="$(ls engine-built/"$cpu"/*.apk 2>/dev/null | head -n 1 || true)"
+            [ -n "$eapk" ] || { echo "ERROR: no $cpu add-on engine APK in engine-built"; exit 1; }
+            cp -v "$eapk" "engine-out/$(basename "$eapk")"
+          done
+          ls -lh engine-out | tee -a "$RUNNER_TEMP/apk-list.txt"
+          [ "$(ls engine-out/*.apk 2>/dev/null | wc -l)" = 2 ] \
+            || { echo "ERROR: expected two add-on engine APKs, see the list above"; exit 1; }
       # The point of the ABI filter: the APK holds the native libraries of arm64-v8a and armeabi-v7a, and of no other CPU type.
       # Reported, not fatal: an APK with other ABIs still installs, but the log will say so.
       - name: Check each APK holds the native libraries of its own CPU type only
@@ -612,11 +625,52 @@ jobs:
             bash -e -c 'check_one "$1"' _ "$one" || rc_all=1
           done
           exit "$rc_all"
+      # EVLC: the add-on engine (a second app, application/engine-app). Its APKs are in engine-out, apart from the main APKs, so that the
+      # checks of the main app (libvlc, projectM, the app name) do not run on them. This step says loudly when the one property of the
+      # engine is not true (it asks for no permission) and when the signing key is not the fixed debug key: the main app and the engine
+      # only talk to each other (signature permission) when the same key signed both. Not fatal.
+      - name: Check the add-on engine APKs (no permissions, same signing key)
+        continue-on-error: true
+        run: |
+          set -u
+          bt="$(ls -d "$ANDROID_SDK"/build-tools/36.0.0 2>/dev/null || ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+          want="$(keytool -list -keystore "$GITHUB_WORKSPACE/.github/signing/debug.keystore" -storepass android 2>/dev/null | sed -n 's/.*(SHA-256): //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f' || true)"
+          {
+            for apk in engine-out/*.apk; do
+              echo "### $(basename "$apk")"
+              "$bt/aapt2" dump badging "$apk" 2>&1 | grep -E "^package:|[Ss]dkVersion|^native-code|^application-label:" | cut -c 1-300
+              perms="$("$bt/aapt2" dump permissions "$apk" 2>&1 || true)"
+              printf '%s\n' "$perms" | sed 's/^/  aapt2: /'
+              if printf '%s\n' "$perms" | grep -q 'uses-permission'; then
+                echo "::warning::the add-on engine APK $(basename "$apk") asks for permissions (it should ask for none)"
+              else
+                echo "  permissions asked for: none"
+              fi
+              got="$("$bt/apksigner" verify --print-certs "$apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
+              if [ -n "$want" ] && [ "$got" = "$want" ]; then
+                echo "  signing key: the fixed E-VLC debug key ($got)"
+              else
+                echo "::warning::the add-on engine APK is not signed with the fixed debug key (expected ${want:-?}, got ${got:-?}): EVLC could not talk to it"
+              fi
+              if "$bt/apksigner" verify "$apk" > /dev/null 2>&1; then
+                echo "  apksigner: Verifies"
+              else
+                echo "::warning::apksigner does not accept $(basename "$apk")"
+              fi
+              if "$bt/zipalign" -c -P 16 4 "$apk" > /dev/null 2>&1; then
+                echo "  zipalign: aligned (4 bytes, native libraries on 16 KB)"
+              else
+                echo "::warning::zipalign: $(basename "$apk") is not aligned"
+              fi
+            done
+          } 2>&1 | tee -a "$RUNNER_TEMP/apk-list.txt"
       - name: Upload the APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
           name: evlc-arm-debug-apks
-          path: apk-out/*.apk
+          path: |
+            apk-out/*.apk
+            engine-out/*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -659,6 +713,10 @@ jobs:
             for f in apk-out/*.apk; do
               echo "- File: $(basename "$f"), $(stat -c %s "$f") bytes, SHA-256 $(sha256sum "$f" | cut -d' ' -f1)"
             done
+            echo "- Add-on engine (a second, small app that runs the Python part of the add-on engine; it asks for no permission; install it as well for the add-on tests):"
+            for f in engine-out/*.apk; do
+              echo "  - $(basename "$f"), $(stat -c %s "$f") bytes, SHA-256 $(sha256sum "$f" | cut -d' ' -f1)"
+            done
             echo "- Two APKs, one for each CPU type: the arm64-v8a file fits every current phone, the armeabi-v7a file the older 32-bit ones (Android 7 and later)."
             echo "- Debug-signed, VLC 4 engine: for testing only."
             echo "- libvlc 4.0.0-eap29: $(tr '\n' ' ' < "$RUNNER_TEMP/libvlc-state.txt" 2>/dev/null || echo 'not checked')"
@@ -682,7 +740,8 @@ jobs:
                 --target "$target" \
                 --prerelease \
                 --title "EVLC Media Player ${short:-?} debug build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}, arm64 and arm32)" \
-                --notes-file "$RUNNER_TEMP/release-notes.md"; then
+                --notes-file "$RUNNER_TEMP/release-notes.md" \
+                && gh release upload "$tag" engine-out/*.apk --repo "$GITHUB_REPOSITORY"; then
               published=1
               break
             fi
