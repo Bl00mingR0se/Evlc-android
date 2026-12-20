@@ -1,18 +1,6 @@
 package org.videolan.vlc.addons.kodi
 
 import org.w3c.dom.Element
-import org.xml.sax.EntityResolver
-import org.xml.sax.ErrorHandler
-import org.xml.sax.InputSource
-import org.xml.sax.SAXException
-import org.xml.sax.SAXParseException
-import java.io.ByteArrayInputStream
-import java.io.IOException
-import java.io.StringReader
-import java.util.Locale
-import javax.xml.XMLConstants
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.parsers.ParserConfigurationException
 
 /**
  * What a Kodi add-on needs: another add-on (a module, or Kodi's Python itself). [version] is the oldest version that works
@@ -59,59 +47,23 @@ object KodiManifestParser {
     private const val MAX_EXTENSIONS = 32
     private const val MAX_TEXT = 200
 
-    private val STRICT = object : ErrorHandler {
-        override fun warning(e: SAXParseException) {}
-        override fun error(e: SAXParseException) {
-            throw e
-        }
-
-        override fun fatalError(e: SAXParseException) {
-            throw e
-        }
-    }
-
     fun parse(bytes: ByteArray): KodiManifestResult {
-        if (bytes.isEmpty()) return KodiManifestResult.Invalid("addon.xml is empty")
-        if (bytes.size > KodiRules.MAX_ADDON_XML_BYTES) {
-            return KodiManifestResult.Invalid("addon.xml is bigger than ${KodiRules.MAX_ADDON_XML_BYTES / 1024} KB")
+        val root = when (val read = KodiXml.parse(bytes, KodiRules.MAX_ADDON_XML_BYTES)) {
+            is KodiXmlResult.Ok -> read.root
+            is KodiXmlResult.Bad -> return KodiManifestResult.Invalid(
+                when (read.problem) {
+                    KodiXmlProblem.EMPTY -> "addon.xml is empty"
+                    KodiXmlProblem.TOO_BIG -> "addon.xml is bigger than ${KodiRules.MAX_ADDON_XML_BYTES / 1024} KB"
+                    KodiXmlProblem.NOT_UTF8 -> "addon.xml is not in UTF-8"
+                    KodiXmlProblem.DOCTYPE -> "addon.xml has a DOCTYPE or ENTITY declaration, which is not allowed"
+                    KodiXmlProblem.TOO_DEEP -> "addon.xml has elements nested too deeply"
+                    KodiXmlProblem.NOT_WELL_FORMED -> "addon.xml is not well-formed XML"
+                    KodiXmlProblem.UNREADABLE -> "addon.xml could not be read"
+                    KodiXmlProblem.NO_PARSER -> "the XML parser of the phone could not be set up"
+                }
+            )
         }
-        // The text of the file is looked at before any parser sees it: a declaration of a document type or of an entity is the
-        // start of every attack on an XML parser, and addon.xml never needs one. A file in UTF-16 has zero bytes in it.
-        if (bytes.any { it == 0.toByte() }) return KodiManifestResult.Invalid("addon.xml is not in UTF-8")
-        val lower = String(bytes, Charsets.ISO_8859_1).lowercase(Locale.ROOT)
-        if (lower.contains("<!doctype") || lower.contains("<!entity")) {
-            return KodiManifestResult.Invalid("addon.xml has a DOCTYPE or ENTITY declaration, which is not allowed")
-        }
-        val root = try {
-            val factory = DocumentBuilderFactory.newInstance()
-            factory.isNamespaceAware = false
-            factory.isValidating = false
-            factory.isIgnoringComments = true
-            factory.isCoalescing = true
-            factory.isExpandEntityReferences = false
-            // Not every parser knows every setting (the one of Android knows few): what it does not know is not needed,
-            // because of the check of the text above
-            setFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true)
-            setFeature(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true)
-            setFeature(factory, "http://xml.org/sax/features/external-general-entities", false)
-            setFeature(factory, "http://xml.org/sax/features/external-parameter-entities", false)
-            try {
-                factory.isXIncludeAware = false
-            } catch (e: Exception) {
-                // not supported: nothing to switch off
-            }
-            val builder = factory.newDocumentBuilder()
-            builder.setEntityResolver(EntityResolver { _, _ -> InputSource(StringReader("")) })
-            builder.setErrorHandler(STRICT)
-            builder.parse(ByteArrayInputStream(bytes)).documentElement
-        } catch (e: SAXException) {
-            return KodiManifestResult.Invalid("addon.xml is not well-formed XML")
-        } catch (e: IOException) {
-            return KodiManifestResult.Invalid("addon.xml could not be read")
-        } catch (e: ParserConfigurationException) {
-            return KodiManifestResult.Invalid("the XML parser of the phone could not be set up")
-        }
-        if (root == null || root.tagName != "addon") return KodiManifestResult.Invalid("the top element of addon.xml is not <addon>")
+        if (root.tagName != "addon") return KodiManifestResult.Invalid("the top element of addon.xml is not <addon>")
 
         val id = root.getAttribute("id").trim()
         if (!KodiRules.isValidId(id)) return KodiManifestResult.Invalid("the id \"${KodiRules.printable(id, 40)}\" is not valid")
@@ -169,23 +121,7 @@ object KodiManifestParser {
         )
     }
 
-    private fun setFeature(factory: DocumentBuilderFactory, feature: String, value: Boolean) {
-        try {
-            factory.setFeature(feature, value)
-        } catch (e: Exception) {
-            // this parser does not have the setting
-        }
-    }
-
-    private fun children(parent: Element, tag: String): List<Element> {
-        val result = ArrayList<Element>()
-        val nodes = parent.childNodes
-        for (i in 0 until nodes.length) {
-            val node = nodes.item(i)
-            if (node is Element && node.tagName == tag) result.add(node)
-        }
-        return result
-    }
+    private fun children(parent: Element, tag: String): List<Element> = KodiXml.children(parent, tag)
 
     /** The English summary when there is one (en_GB, en_US, en), else the first */
     private fun pickSummary(metadata: Element): String {
