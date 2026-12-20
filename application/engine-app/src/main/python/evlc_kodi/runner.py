@@ -97,17 +97,21 @@ def run_plugin(request, host=None):
     return {"ir": ctx.message(), "log": ctx.logs}
 
 
-def run_plugin_json(request_json, host=None):
-    """The same with JSON text in and out (what the engine's Java side passes)."""
-    try:
-        request = json.loads(request_json)
-    except ValueError as e:
-        return json.dumps({"ir": core.error_message("The request to the engine was not valid.", str(e)), "log": []})
-    result = run_plugin(request, host)
+def dump_result(result):
+    """The text the Java side hands to the app: UTF-8 JSON. Should something with a broken character have got through, plain ASCII with
+    escapes always goes over (the app's reader decides what to do with it)."""
     text = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
-        # EVLC: something with a broken character got through: plain ASCII with escapes always goes over (the app's reader decides what to do with it)
         text = json.dumps(result, ensure_ascii=True, separators=(",", ":"))
     return text
+
+
+def run_plugin_json(request_json, host=None):
+    """The same with JSON text in and out."""
+    try:
+        request = json.loads(request_json)
+    except ValueError as e:
+        return json.dumps({"ir": core.error_message("The request to the engine was not valid.", str(e)), "log": []})
+    return dump_result(run_plugin(request, host))
