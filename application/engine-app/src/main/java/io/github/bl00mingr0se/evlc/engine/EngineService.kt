@@ -9,6 +9,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
 import com.chaquo.python.Python
@@ -27,6 +28,9 @@ class EngineService : Service() {
         handle(msg)
         true
     })
+
+    // EVLC: the files of the add-ons that EVLC sent (the demo add-on belongs to the engine itself)
+    private val installer by lazy { AddonInstaller(AddonFiles.root(applicationContext), setOf(AddonFiles.DEMO_ID)) }
 
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
@@ -50,6 +54,12 @@ class EngineService : Service() {
             EngineProtocol.WHAT_BROKER -> EngineBridge.broker = msg.data?.getBinder(EngineProtocol.KEY_BROKER)
             EngineProtocol.WHAT_SELFTEST, EngineProtocol.WHAT_NET, EngineProtocol.WHAT_HANG, EngineProtocol.WHAT_MEMORY -> runPython(msg)
             EngineProtocol.WHAT_RUN -> runAddon(msg)
+            EngineProtocol.WHAT_LIST -> onWorker(msg, 30_000L) { JSONObject(installer.stamps()).toString() }
+            EngineProtocol.WHAT_INSTALL -> installAddon(msg)
+            EngineProtocol.WHAT_REMOVE -> {
+                val addonId = msg.data?.getString(EngineProtocol.KEY_ID) ?: ""
+                onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it" } ?: "OK" }
+            }
             EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
             else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
         }
@@ -99,6 +109,39 @@ class EngineService : Service() {
             EngineHostCalls.end(id)
             EngineWatchdog.disarm(id)
             EngineReplies.send(reply, id, text, false)
+        }
+    }
+
+    /** Work on the one worker thread (the same one that runs Python, so files are never changed while an add-on reads them), with a time limit. */
+    private fun onWorker(msg: Message, limitMs: Long, work: () -> String) {
+        val reply = msg.replyTo
+        val id = msg.arg1
+        EngineWatchdog.arm(reply, id, limitMs)
+        EngineWorker.handler.post {
+            val text = try {
+                work()
+            } catch (e: Throwable) {
+                "FAILED: $e"
+            }
+            EngineWatchdog.disarm(id)
+            EngineReplies.send(reply, id, text, false)
+        }
+    }
+
+    /** EVLC sends the files of one add-on: the pipe is read on the worker thread, and closed there whatever happens. */
+    @Suppress("DEPRECATION")
+    private fun installAddon(msg: Message) {
+        val data = msg.data
+        val addonId = data?.getString(EngineProtocol.KEY_ID) ?: ""
+        val stamp = data?.getString(EngineProtocol.KEY_STAMP) ?: ""
+        val pipe = data?.getParcelable<ParcelFileDescriptor>(EngineProtocol.KEY_ZIP)
+        if (pipe == null) {
+            EngineReplies.send(msg.replyTo, msg.arg1, "FAILED: no archive came with the request", false)
+            return
+        }
+        onWorker(msg, if (msg.arg2 > 0) msg.arg2.toLong() else 120_000L) {
+            val problem = ParcelFileDescriptor.AutoCloseInputStream(pipe).use { installer.install(addonId, stamp, it) }
+            if (problem == null) "OK" else "FAILED: $problem"
         }
     }
 
