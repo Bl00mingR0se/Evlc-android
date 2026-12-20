@@ -8,7 +8,7 @@ import sys
 import traceback
 import types
 
-from evlc_kodi import core
+from evlc_kodi import core, net
 
 
 def split_plugin_url(url):
@@ -66,6 +66,8 @@ def run_plugin(request, host=None):
             if aid != ctx.main_id and lib is not None and a.get("path"):
                 paths.append(os.path.join(a["path"], lib) if lib else a["path"])
         sys.path[:0] = paths
+        # EVLC: the sockets of the add-on are opened by EVLC for as long as it runs (see evlc_kodi.net)
+        net.install(ctx.host)
         entry = os.path.join(main["path"], main.get("entry") or "default.py")
         with open(entry, "rb") as f:
             code = compile(f.read(), entry, "exec")
@@ -86,6 +88,7 @@ def run_plugin(request, host=None):
         ctx.log(3, "add-on error: " + type(e).__name__ + ": " + str(e)[:300])
     finally:
         ctx.aborted = True
+        net.uninstall()
         sys.path[:] = saved[0]
         sys.argv = saved[1]
         if saved[2] is not None:

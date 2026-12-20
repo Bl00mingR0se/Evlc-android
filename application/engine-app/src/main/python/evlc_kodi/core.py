@@ -16,10 +16,14 @@ CONTENT_TYPES = ("files", "songs", "artists", "albums", "movies", "tvshows", "se
 class Host:
     """The doorway to EVLC. Everything an add-on does that reaches outside the engine goes through call(op, args): plain data in,
     plain data out. Ops: dialog (an IR dialog message, answer {"result": ...}), progress, setting_set, open_settings, builtin.
-    The network is not here: it goes through the brokered socket (see evlc_engine_spike.net_test)."""
+    The network is not an op: a connection comes from open_connection (see evlc_kodi.net)."""
 
     def call(self, op, args):
         raise NotImplementedError
+
+    def open_connection(self, host, port):
+        """A TCP connection for the add-on, opened by EVLC: the number of the descriptor of a connected socket. Raises OSError when there is none."""
+        raise OSError("this host has no network")
 
 
 class NullHost(Host):

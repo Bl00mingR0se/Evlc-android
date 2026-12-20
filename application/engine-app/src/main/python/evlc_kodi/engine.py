@@ -26,6 +26,16 @@ class JavaHost(core.Host):
         except ValueError:
             return None
 
+    def open_connection(self, host, port):
+        """EVLC (EngineBridge.openConnection) opens the connection under its policy and gives the descriptor of the connected socket. A Java
+        exception (the address is not allowed, no answer from the name server...) becomes the error that Python code expects."""
+        try:
+            return int(self._bridge.openConnection(host, port))
+        except OSError:
+            raise
+        except Exception as e:
+            raise ConnectionRefusedError("EVLC did not open the connection to " + host + ":" + str(port) + " (" + str(e)[:150] + ")")
+
 
 def complete(request, files_root):
     """Adds what only the engine knows: the folders of the add-ons. An id that is not a plain add-on id is refused (no '/', no '..')."""
