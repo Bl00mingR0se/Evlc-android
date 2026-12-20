@@ -13,10 +13,12 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
+DEMO = os.path.abspath(os.path.join(HERE, "..", "..", "main", "assets", "demo-addon", "plugin.video.evlc.demo"))
+DEMO_ID = "plugin.video.evlc.demo"
 OUT = os.path.join(REPO, "application", "vlc-android", "test", "org", "videolan", "vlc", "addons", "engine", "ShimSamples.kt")
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "main", "python")))
 
-from evlc_kodi import core, runner  # noqa: E402
+from evlc_kodi import core, engine, runner  # noqa: E402
 import xbmcplugin  # noqa: E402
 
 ADDON = "plugin.video.test"
@@ -28,8 +30,10 @@ class Recorder(core.Host):
 
     def __init__(self):
         self.dialogs = []
+        self.calls = []
 
     def call(self, op, args):
+        self.calls.append((op, args))
         if op == "dialog":
             self.dialogs.append(args["message"])
             return {"result": None}
@@ -52,9 +56,43 @@ def run(code, url="plugin://%s/" % ADDON):
         request = {"url": url, "handle": 1, "addon": ADDON, "addons": {ADDON: a},
                    "roots": {"home": os.path.join(tmp, "home"), "temp": os.path.join(tmp, "temp")}}
         host = Recorder()
-        return runner.run_plugin(request, host)["ir"], host
+        return runner.run_plugin(request, host), host
     finally:
         shutil.rmtree(tmp, True)
+
+
+class DemoBridge:
+    """The Java side of the engine for the demo add-on: records the questions and answers them."""
+
+    def __init__(self, answers=None):
+        self.calls = []
+        self.answers = answers or {}
+
+    def hostCall(self, op, args_json):
+        args = json.loads(args_json)
+        self.calls.append((op, args))
+        if op == "dialog":
+            return json.dumps({"result": self.answers.get(args["message"]["type"])})
+        if op == "progress":
+            return json.dumps({"canceled": False})
+        return "null"
+
+
+def run_demo(query, bridge):
+    """The real demo add-on of the engine app, through the same entry as the engine (evlc_kodi.engine.run). Returns the result as a dict."""
+    tmp = tempfile.mkdtemp(prefix="evlc-samples-")
+    try:
+        shutil.copytree(DEMO, os.path.join(tmp, "addons", DEMO_ID))
+        a = {"name": "EVLC demo add-on", "version": "1.0.0", "entry": "default.py", "settings": {}, "strings": {}, "info": {"author": "EVLC"}}
+        request = {"url": "plugin://" + DEMO_ID + "/" + query, "handle": 1, "addon": DEMO_ID, "addons": {DEMO_ID: a}}
+        return json.loads(engine.run(json.dumps(request), tmp, bridge))
+    finally:
+        shutil.rmtree(tmp, True)
+
+
+def clean_trace(detail):
+    # the lines that only point at the place in a line (~~~^^^) are drawn differently by Python 3.11 and 3.13: left out
+    return "\n".join(l for l in detail.split("\n") if l.strip(" ~^") or not l.strip())
 
 
 def dump(obj):
@@ -63,18 +101,20 @@ def dump(obj):
 
 
 def samples():
+    """Returns the messages (name, JSON) and the questions of the add-ons to EVLC (name, op, JSON of the arguments)."""
     out = []
+    questions = []
 
-    def add(name, code, url=None):
-        ir, host = run(code, url) if url else run(code)
+    def add(name, code, url=None, wrapper=False):
+        result, host = run(code, url) if url else run(code)
+        ir = result["ir"]
         if ir.get("detail"):
-            # the lines that only point at the place in a line (~~~^^^) are drawn differently by Python 3.11 and 3.13: left out
-            ir["detail"] = "\n".join(l for l in ir["detail"].split("\n") if l.strip(" ~^") or not l.strip())
-        out.append((name, dump(ir)))
+            ir["detail"] = clean_trace(ir["detail"])
+        out.append((name, dump(result if wrapper else ir)))
         return host
 
     # ---- listings
-    add("listing_full", '''
+    listing_full = '''
 xbmcplugin.setContent(handle, "tvshows")
 xbmcplugin.addSortMethod(handle, xbmcplugin.SORT_METHOD_LABEL)
 xbmcplugin.addSortMethod(handle, xbmcplugin.SORT_METHOD_DATE)
@@ -92,7 +132,8 @@ n = xbmcgui.ListItem("Information only")
 n.setProperty("IsPlayable", "false")
 xbmcplugin.addDirectoryItem(handle, "plugin://%s/?action=none", n)
 xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
-''' % (ADDON, ADDON, ADDON, ADDON))
+''' % (ADDON, ADDON, ADDON, ADDON)
+    add("listing_full", listing_full)
 
     keys = list(core.ART_KEYS)
     add("listing_art_keys", '''
@@ -180,7 +221,47 @@ xbmcplugin.endOfDirectory(handle)
     assert len(host.dialogs) == len(names), (len(host.dialogs), names)
     for n, msg in zip(names, host.dialogs):
         out.append(("dialog_" + n, dump(msg)))
-    return out
+    # the same questions as the engine sends them to EVLC: {"addon": ..., "message": <dialog>}
+    assert len(host.calls) == len(names)
+    for n, (op, args) in zip(names, host.calls):
+        questions.append(("host_dialog_" + n, op, dump(args)))
+
+    # ---- the other questions an add-on can ask EVLC
+    host = add("listing_after_host_calls", '''
+bar = xbmcgui.DialogProgress()
+bar.create("Head", "Text")
+bar.update(50, "Half")
+bar.close()
+bg = xbmcgui.DialogProgressBG()
+bg.create("Background", "Text")
+bg.update(10, "Background", "Message")
+bg.close()
+addon.setSetting("quality.max", "1080p")
+addon.openSettings()
+xbmc.executebuiltin("Container.Refresh")
+xbmc.executebuiltin("RunPlugin(plugin://%s/?a=1)")
+xbmcplugin.endOfDirectory(handle)
+''' % ADDON)
+    for i, (op, args) in enumerate(host.calls):
+        questions.append(("host_misc_%02d_%s" % (i, op), op, dump(args)))
+
+    # ---- what the engine sends back after a run: the message and the log
+    add("run_listing_full", listing_full + 'xbmc.log("first", xbmc.LOGINFO)\nxbmc.log("second", xbmc.LOGERROR)\n', wrapper=True)
+    add("run_error_exception", "def inner():\n    raise ValueError('boom')\ninner()\n", wrapper=True)
+    add("run_log_levels", 'for n, l in enumerate([xbmc.LOGDEBUG, xbmc.LOGINFO, xbmc.LOGWARNING, xbmc.LOGERROR, xbmc.LOGFATAL]):\n    xbmc.log("level %d" % n, l)\n'
+        'xbmcplugin.endOfDirectory(handle)\n', wrapper=True)
+
+    # ---- the demo add-on of the engine app, run the way the engine runs it (the routes that do not depend on the machine they run on)
+    for route, query in (("root", ""), ("list", "?action=list"), ("ask", "?action=ask"), ("play", "?action=play&n=2"), ("progress", "?action=progress"),
+                         ("error", "?action=error"), ("window", "?action=window"), ("unknown", "?action=nonsense")):
+        bridge = DemoBridge({"yesno": True, "select": 1, "input": "word"})
+        result = run_demo(query, bridge)
+        if result["ir"].get("detail"):
+            result["ir"]["detail"] = clean_trace(result["ir"]["detail"])
+        out.append(("run_demo_" + route, dump(result)))
+        for i, (op, args) in enumerate(bridge.calls):
+            questions.append(("host_demo_%s_%02d_%s" % (route, i, op), op, dump(args)))
+    return out, questions
 
 
 def kt(s):
@@ -210,8 +291,11 @@ def kotlin():
         "// change the shim or the generator, run `python3 -I application/engine-app/src/test/python/make_ir_samples.py`, commit both.",
         "package org.videolan.vlc.addons.engine",
         "",
-        "/** EVLC: add-on engine, one message that the Python side really produced (see ShimContractTest). */",
+        "/** EVLC: add-on engine, one message that the Python side really produced (see ShimContractTest). A name that starts with run_ is a whole run result. */",
         "internal class ShimSample(val name: String, val json: String)",
+        "",
+        "/** EVLC: add-on engine, one question of a running add-on to EVLC, as the engine sends it: the name of the call and its arguments (JSON). */",
+        "internal class ShimHostCall(val name: String, val op: String, val args: String)",
         "",
         "internal object ShimSamples {",
         "    /** the names the Python side can send, taken from the shim itself */",
@@ -219,10 +303,14 @@ def kotlin():
     for ident, values in (("contentTypes", core.CONTENT_TYPES), ("sortNames", sort_names), ("mediaTypes", core.MEDIA_TYPES), ("artKeys", core.ART_KEYS)):
         lines.append("    val %s: List<String> = listOf(%s)" % (ident, ", ".join('"%s"' % kt(v) for v in values)))
     lines += ["", "    val all: List<ShimSample> = listOf("]
-    items = samples()
+    items, questions = samples()
     for i, (name, text) in enumerate(items):
         assert len(text) < 30000, name
         lines.append('        ShimSample("%s", "%s")%s' % (name, kt(text), "," if i + 1 < len(items) else ""))
+    lines += ["    )", "", "    val hostCalls: List<ShimHostCall> = listOf("]
+    for i, (name, op, text) in enumerate(questions):
+        assert len(text) < 30000, name
+        lines.append('        ShimHostCall("%s", "%s", "%s")%s' % (name, op, kt(text), "," if i + 1 < len(questions) else ""))
     lines += ["    )", "}", ""]
     return "\n".join(lines)
 
@@ -235,8 +323,8 @@ if __name__ == "__main__":
         if have != text:
             print("ShimSamples.kt is out of date: run make_ir_samples.py and commit the result")
             sys.exit(1)
-        print("ShimSamples.kt is up to date (%d samples)" % text.count("ShimSample(\""))
+        print("ShimSamples.kt is up to date (%d samples, %d questions)" % (text.count("ShimSample(\""), text.count("ShimHostCall(\"")))
     else:
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-        print("wrote %s (%d samples)" % (OUT, text.count("ShimSample(\"")))
+        print("wrote %s (%d samples, %d questions)" % (OUT, text.count("ShimSample(\""), text.count("ShimHostCall(\"")))

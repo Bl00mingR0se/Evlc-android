@@ -15,8 +15,16 @@ class ShimContractTest {
     private fun sample(name: String): ShimSample =
         ShimSamples.all.firstOrNull { it.name == name } ?: throw AssertionError("no sample '$name': run make_ir_samples.py")
 
+    /** a sample whose name starts with run_ is a whole run result (message and log), any other is one message */
+    private fun result(name: String): IrResult {
+        val bytes = sample(name).json.toByteArray(Charsets.UTF_8)
+        return if (name.startsWith("run_")) AddonIr.parseRun(bytes).result else AddonIr.parse(bytes)
+    }
+
+    private fun run(name: String): IrRun = AddonIr.parseRun(sample(name).json.toByteArray(Charsets.UTF_8))
+
     private fun ok(name: String): IrResult.Ok {
-        val r = AddonIr.parse(sample(name).json.toByteArray(Charsets.UTF_8))
+        val r = result(name)
         return r as? IrResult.Ok ?: throw AssertionError("'$name' was rejected: " + (r as IrResult.Rejected).reason)
     }
 
@@ -27,7 +35,7 @@ class ShimContractTest {
 
     @Test
     fun everySampleIsAcceptedWithoutCuttingAnything() {
-        assertTrue(ShimSamples.all.size > 40)
+        assertTrue(ShimSamples.all.size > 50)
         for (s in ShimSamples.all) {
             val r = ok(s.name)
             assertEquals("'${s.name}' was cut: ${r.notes}", emptyList<String>(), r.notes)
@@ -38,6 +46,9 @@ class ShimContractTest {
     fun theKindOfEachSampleIsTheOneItsNameSays() {
         for (s in ShimSamples.all) {
             val expected = when {
+                s.name == "run_demo_play" -> IrResolve::class
+                s.name in setOf("run_error_exception", "run_demo_error", "run_demo_window") -> IrError::class
+                s.name.startsWith("run_") -> IrListing::class
                 s.name.startsWith("listing_") -> IrListing::class
                 s.name.startsWith("resolve_") -> IrResolve::class
                 s.name.startsWith("dialog_") -> IrDialog::class
@@ -238,5 +249,81 @@ class ShimContractTest {
         val tv = dialog("dialog_textviewer")
         assertEquals("ok", tv.type)
         assertEquals("Some long text", tv.text)
+    }
+
+    @Test
+    fun theLogOfARunComesThrough() {
+        val levels = listOf(IrLogLine(0, "level 0"), IrLogLine(1, "level 1"), IrLogLine(2, "level 2"), IrLogLine(3, "level 3"), IrLogLine(4, "level 4"))
+        assertEquals(levels, run("run_log_levels").log)
+        assertEquals(listOf(IrLogLine(1, "first"), IrLogLine(3, "second")), run("run_listing_full").log)
+        assertEquals(IrLogLine(1, "EVLC demo add-on: action root"), run("run_demo_root").log.first())
+        assertTrue(run("run_error_exception").log.any { it.level == 3 && it.text.contains("ValueError") })
+    }
+
+    @Test
+    fun theDemoAddonRunsThroughTheValidator() {
+        val root = ok("run_demo_root").message as IrListing
+        assertEquals(8, root.items.size)
+        assertEquals(listOf(true, true, false, true, true, true, true, true), root.items.map { it.isFolder })
+        assertTrue(root.items[2].isPlayable)
+        assertTrue(root.items.all { it.path.startsWith("plugin://plugin.video.evlc.demo/?action=") })
+
+        val list = ok("run_demo_list").message as IrListing
+        assertEquals("movies", list.content)
+        assertEquals(listOf("title", "video_year"), list.sortMethods)
+        assertEquals((2001..2008).toList(), list.items.map { it.info.year })
+        assertEquals("addon://plugin.video.evlc.demo/fanart.jpg", list.items[0].art["fanart"])
+        assertTrue(list.items.all { it.isPlayable })
+
+        val ask = ok("run_demo_ask").message as IrListing
+        assertEquals(listOf("You answered: yes", "You picked: Green", "You typed: word"), ask.items.map { it.label })
+
+        val play = ok("run_demo_play").message as IrResolve
+        assertEquals("https://example.com/media/test-2.mp4", play.url)
+        assertEquals(mapOf("Referer" to "https://example.com/", "User-Agent" to "EVLC-demo"), play.headers)
+        assertEquals(listOf("https://example.com/media/test-2.srt"), play.subtitles)
+
+        assertEquals("The progress bar counted to 5", (ok("run_demo_progress").message as IrListing).items.single().label)
+        assertTrue((ok("run_demo_error").message as IrError).message.contains("ZeroDivisionError"))
+        assertTrue((ok("run_demo_window").message as IrError).message.contains("does not have yet"))
+        assertFalse((ok("run_demo_unknown").message as IrListing).succeeded)
+    }
+
+    @Test
+    fun everyQuestionOfAnAddonIsAcceptedWithoutCuttingAnything() {
+        assertTrue(ShimSamples.hostCalls.size > 30)
+        for (c in ShimSamples.hostCalls) {
+            val r = AddonIr.parseHostCall(c.op, c.args.toByteArray(Charsets.UTF_8))
+            val ok = r as? IrHostResult.Ok ?: throw AssertionError("'${c.name}' was rejected: " + (r as IrHostResult.Rejected).reason)
+            assertEquals("'${c.name}' was cut: ${ok.notes}", emptyList<String>(), ok.notes)
+            val expected = when (c.op) {
+                "dialog" -> IrHostDialog::class
+                "progress" -> IrHostProgress::class
+                "setting_set" -> IrHostSetting::class
+                "open_settings" -> IrHostOpenSettings::class
+                "builtin" -> IrHostBuiltin::class
+                else -> throw AssertionError("'${c.name}': the shim sends a call (${c.op}) that the app does not know")
+            }
+            assertEquals(c.name, expected, ok.call::class)
+        }
+        assertEquals(setOf("dialog", "progress", "setting_set", "open_settings", "builtin"), ShimSamples.hostCalls.map { it.op }.toSet())
+    }
+
+    @Test
+    fun theQuestionsMeanWhatTheyShould() {
+        fun call(name: String): IrHostCall {
+            val c = ShimSamples.hostCalls.first { it.name == name }
+            return (AddonIr.parseHostCall(c.op, c.args.toByteArray(Charsets.UTF_8)) as IrHostResult.Ok).call
+        }
+        assertEquals("yesno", (call("host_dialog_yesno") as IrHostDialog).dialog.type)
+        assertEquals(listOf("Red", "Green", "Blue"), (call("host_demo_ask_01_dialog") as IrHostDialog).dialog.options)
+        assertEquals(IrHostProgress("plugin.video.test", "update", "", 50, "Half"), call("host_misc_01_progress"))
+        assertEquals(IrHostSetting("plugin.video.test", "quality.max", "1080p"), call("host_misc_06_setting_set"))
+        assertEquals(IrHostOpenSettings("plugin.video.test"), call("host_misc_07_open_settings"))
+        assertEquals(IrHostBuiltin("plugin.video.test", "container.refresh", ""), call("host_misc_08_builtin"))
+        assertEquals(IrHostBuiltin("plugin.video.test", "runplugin", "plugin://plugin.video.test/?a=1"), call("host_misc_09_builtin"))
+        val steps = ShimSamples.hostCalls.filter { it.name.startsWith("host_demo_progress_") }.map { call(it.name) as IrHostProgress }
+        assertEquals(listOf("create", "update", "update", "update", "update", "update", "close"), steps.map { it.action })
+        assertEquals(listOf(20, 40, 60, 80, 100), steps.filter { it.action == "update" }.map { it.percent })
     }
 }
