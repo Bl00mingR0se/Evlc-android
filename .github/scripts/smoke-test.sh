@@ -92,4 +92,13 @@ if [ -f "$out/ui.xml" ]; then
   rm -f "$out/ui.xml"
 fi
 say "screen:   $(wc -l < "$out/screen-text.txt" 2>/dev/null || echo 0) text lines (screen-text.txt), screenshot.png"
+
+# ---- tour (only when the workflow was started with "tour") ---------------------------------------------------------------
+# A walk through the screens in the light and in the dark look with a screenshot of each (.github/scripts/stress_tour.py)
+if [ "${TOUR:-false}" = "true" ]; then
+  here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  say "tour:     starting"
+  APP_PACKAGE="$pkg" OUT_DIR="$out" python3 -I "$here/stress_tour.py" || true
+  say "tour:     done, $(ls "$out/tour" 2>/dev/null | grep -c -E '\.(jpg|png)$') screenshots (tour/TOUR.txt)"
+fi
 exit 0

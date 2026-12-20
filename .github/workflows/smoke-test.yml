@@ -9,6 +9,10 @@ name: Smoke test the E-VLC APK (emulator)
 # The emulator is an x86_64 image and the APK holds ARM code only (arm64-v8a and armeabi-v7a, no x86). Android 11 and later
 # images run ARM code through a translation layer, which is slow and is not a phone: the install is a faithful test (the same package parser, signature
 # check and permission rules as a phone), the start is a hint (a crash on launch, a missing class), not a performance test.
+#
+# With "tour" it also walks through the main screens in the light look and in the dark look (the tabs, More, the add-ons, the
+# settings, the audio and video players) and saves a screenshot of each in the folder tour/ of the branch "smoke-test"
+# (.github/scripts/stress_tour.py): a way to look at the app without a phone.
 
 on:
   workflow_dispatch:
@@ -17,6 +21,11 @@ on:
         description: Release tag that holds the APK
         required: false
         default: evlc-debug-latest
+      tour:
+        description: Also walk through the screens in the light and the dark look and take a screenshot of each (about 15 minutes more)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write # push the smoke-test branch
@@ -29,7 +38,7 @@ jobs:
   smoke:
     name: Install and start the APK on an Android 15 emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 70
 
     env:
       GH_TOKEN: ${{ github.token }}
@@ -49,6 +58,17 @@ jobs:
           ls -l "$APK_DIR"
           sha256sum "$APK_DIR"/*.apk | tee "$OUT_DIR/apk-sha256.txt"
 
+      # The tour needs a few music and video files on the phone, so the lists of the app are not empty (ffmpeg makes them)
+      - name: Prepare the media for the tour
+        if: ${{ inputs.tour }}
+        run: |
+          set -eu
+          mkdir -p tour-media
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -I .github/scripts/stress_media.py prepare tour-media
+          ls -l tour-media
+
       # The emulator needs hardware virtualization; the runner has it, but the user of the job may not use it by default.
       - name: Allow the job to use KVM
         run: |
@@ -58,6 +78,9 @@ jobs:
 
       - name: Install and start the APK on the emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TOUR: ${{ inputs.tour && 'true' || 'false' }}
+          MEDIA_DIR: ${{ github.workspace }}/tour-media
         with:
           api-level: 35
           target: google_apis
