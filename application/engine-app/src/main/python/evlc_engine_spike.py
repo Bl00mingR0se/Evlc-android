@@ -59,6 +59,30 @@ def selftest(main_packages=""):
 
     _try(lines, "write in /sdcard", lambda: _write_and_remove("/sdcard/evlc-probe.tmp"))
     _try(lines, "list /sdcard", lambda: str(len(os.listdir("/sdcard"))) + " entries")
+
+    # EVLC: the names at the top of the phone storage can be listed (found on the phone: 16 entries). What is inside the folders, and
+    # whether a file can be read, is what counts: these probes look one level deeper and try to read a file.
+    def inside(path):
+        names = sorted(os.listdir(path))
+        return str(len(names)) + " entries" + (": " + ", ".join(names[:4]) if names else "")
+
+    for path in ("/sdcard/Download", "/sdcard/DCIM", "/sdcard/Documents", "/sdcard/Android/data", "/sdcard/Android/media", "/storage/emulated/0", "/storage/emulated/0/Download"):
+        _try(lines, "list " + path, lambda path=path: inside(path))
+
+    def read_a_file():
+        for base in ("/sdcard/Download", "/sdcard/DCIM", "/sdcard/Documents", "/sdcard"):
+            try:
+                names = sorted(os.listdir(base))
+            except Exception:
+                continue
+            for name in names:
+                path = os.path.join(base, name)
+                if os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        return "read %d bytes of %s" % (len(f.read(16)), path)
+        return "no file to try (nothing listed, or only folders)"
+
+    _try(lines, "read a file of the phone storage", read_a_file)
     _try(lines, "process ids visible in /proc", lambda: "%d (this one is %d)" % (len([p for p in os.listdir("/proc") if p.isdigit()]), os.getpid()))
 
     # no permission, so no network of its own: both of these have to fail (the way to the network goes through EVLC)
