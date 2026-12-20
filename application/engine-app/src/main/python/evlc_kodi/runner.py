@@ -2,6 +2,7 @@
 # The app (Kotlin) has read addon.xml, settings.xml and the language files; it hands over what the run needs as plain data (see
 # run_plugin). Python only runs the dynamic part of the add-on: default.py, with the Kodi modules of this shim in place of Kodi's.
 import builtins
+import importlib.util
 import json
 import os
 import sys
@@ -9,6 +10,65 @@ import traceback
 import types
 
 from evlc_kodi import core, net, windows
+
+_DATABASE_MODULE_NAME = "resources.lib.ui.database"
+_SHIM_ATTR = "_evlc_get_info_patched"
+
+
+def _normalize_api_info(info):
+    if isinstance(info, dict):
+        if "client_id" not in info:
+            patched = dict(info)
+            patched["client_id"] = ""
+            return patched
+        return info
+    return {"client_id": ""}
+
+
+def _patch_database_module(mod):
+    if mod is None or getattr(mod, _SHIM_ATTR, False):
+        return
+    orig_get_info = getattr(mod, "get_info", None)
+    if not callable(orig_get_info):
+        return
+
+    def _safe_get_info(*args, **kwargs):
+        try:
+            res = orig_get_info(*args, **kwargs)
+        except Exception:
+            res = None
+        return _normalize_api_info(res)
+
+    setattr(_safe_get_info, _SHIM_ATTR, True)
+    mod.get_info = _safe_get_info
+    setattr(mod, _SHIM_ATTR, True)
+
+
+class _DatabasePatchFinder:
+    """Wraps resources.lib.ui.database the first time it finishes importing."""
+
+    def find_spec(self, fullname, path, target=None):
+        if fullname != _DATABASE_MODULE_NAME:
+            return None
+        try:
+            sys.meta_path.remove(self)
+        except ValueError:
+            return None
+        try:
+            spec = importlib.util.find_spec(fullname)
+            if spec is None or spec.loader is None:
+                return None
+            orig_exec = spec.loader.exec_module
+
+            def _exec_and_patch(module):
+                orig_exec(module)
+                _patch_database_module(module)
+
+            spec.loader.exec_module = _exec_and_patch
+            return spec
+        finally:
+            if self not in sys.meta_path:
+                sys.meta_path.insert(0, self)
 
 
 def split_plugin_url(url):
@@ -53,6 +113,8 @@ def run_plugin(request, host=None):
     ctx = core.Context(host or core.NullHost(), request)
     saved = (list(sys.path), list(sys.argv), sys.modules.get("__main__"), set(sys.modules))
     roots = [os.path.realpath(a["path"]) for a in ctx.addons.values() if a.get("path")]
+    db_finder = _DatabasePatchFinder()
+    sys.meta_path.insert(0, db_finder)
     core.set_current(ctx)
     try:
         main = ctx.addons.get(ctx.main_id)
@@ -68,6 +130,7 @@ def run_plugin(request, host=None):
         sys.path[:0] = paths
         # EVLC: the sockets of the add-on are opened by EVLC for as long as it runs (see evlc_kodi.net)
         net.install(ctx.host)
+        _patch_database_module(sys.modules.get(_DATABASE_MODULE_NAME))
         entry = os.path.join(main["path"], main.get("entry") or "default.py")
         with open(entry, "rb") as f:
             code = compile(f.read(), entry, "exec")
@@ -90,6 +153,10 @@ def run_plugin(request, host=None):
         windows.close_all(ctx)   # EVLC: the app shows the windows of the add-on; the ones it left open are closed
         ctx.aborted = True
         net.uninstall()
+        try:
+            sys.meta_path.remove(db_finder)
+        except ValueError:
+            pass
         sys.path[:] = saved[0]
         sys.argv = saved[1]
         if saved[2] is not None:
