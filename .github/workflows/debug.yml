@@ -322,12 +322,12 @@ jobs:
             sleep 3
 
             # EVLC: split APKs. One build for each CPU type (arm64-v8a, then armeabi-v7a): the app module keeps only the native
-            # libraries of the CPU type given in -Pandroid.injected.build.abi (application/app/build.gradle.kts). The second run
+            # libraries of the CPU type given in -PevlcAbi (application/app/build.gradle.kts). The second run
             # reuses what the first compiled. Gradle empties the output folder at each run, so each APK is copied away at once.
             mkdir -p apk-built
             for cpu in arm64-v8a armeabi-v7a; do
               echo "### $(date -u +%T) gradlew assembleDebug ($cpu)"
-              retry_on_429 ./gradlew assembleDebug -PforceVlc4=true -Pandroid.injected.build.abi="$cpu" --console=plain --stacktrace \
+              retry_on_429 ./gradlew assembleDebug -PforceVlc4=true -PevlcAbi="$cpu" --console=plain --stacktrace \
                 -Pkotlin.daemon.jvmargs=-Xmx2g
               mkdir -p "apk-built/$cpu"
               echo "APK files after the $cpu run:"

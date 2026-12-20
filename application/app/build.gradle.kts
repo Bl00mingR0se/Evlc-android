@@ -20,12 +20,15 @@ val versionNameVal = rootProject.extra["versionName"].toString()
 // Android Gradle Plugin does) is packaged instead of the ARM pair, for that build only; the default below, the one CI
 // publishes, is not changed and no file has to be edited for it.
 // EVLC: split APKs. Without a requested CPU type the build is the universal ARM APK (both types in one file). The workflows
-// build each release and debug APK twice instead, with -Pandroid.injected.build.abi=arm64-v8a and then =armeabi-v7a: two
+// build each release and debug APK twice instead, with -PevlcAbi=arm64-v8a and then -PevlcAbi=armeabi-v7a: two
 // smaller files, named ...-release-arm64-v8a.apk and ...-release-armeabi-v7a.apk (the updater of the app picks the one that
 // fits the phone). The version codes keep their order (arm32 = 5, arm64 = 6 on top of the build number).
 val universalArmAbis = listOf("arm64-v8a", "armeabi-v7a")
 val knownAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-val requestedAbi: String? = providers.gradleProperty("android.injected.build.abi").orNull
+// EVLC: split APKs. "evlcAbi" is the property of the build workflows (-PevlcAbi=arm64-v8a). The Android Gradle Plugin's own
+// "android.injected.build.abi" is still read (an emulator one-off build), but it makes the plugin build for deployment from an
+// IDE: it then puts no APK into build/outputs/apk, which is where the workflows look.
+val requestedAbi: String? = (providers.gradleProperty("evlcAbi").orNull ?: providers.gradleProperty("android.injected.build.abi").orNull)
     ?.split(',')
     ?.map { it.trim() }
     ?.firstOrNull { it in knownAbis }
