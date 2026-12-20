@@ -56,7 +56,7 @@ def setResolvedUrl(handle, succeeded, listitem):
 def setContent(handle, content):
     ctx = core.current()
     c = core.text_of(content).lower()
-    ctx.content = c if c in ("files", "songs", "artists", "albums", "movies", "tvshows", "seasons", "episodes", "musicvideos", "videos", "images", "games") else "files"
+    ctx.content = c if c in core.CONTENT_TYPES else "files"
 
 
 def addSortMethod(handle, sortMethod, label2Mask=""):

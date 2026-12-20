@@ -9,6 +9,8 @@ MAX_ITEMS = 5000    # the app keeps 2000; this only stops a runaway add-on from 
 MAX_LOG = 300       # log lines kept for the activity log of the add-on
 ART_KEYS = ("thumb", "poster", "fanart", "banner", "clearlogo", "clearart", "icon", "landscape", "discart", "keyart")
 MEDIA_TYPES = ("video", "movie", "tvshow", "season", "episode", "musicvideo", "music", "song", "album", "artist", "set")
+# EVLC: the content types of a listing; the app (AddonIr.CONTENT_TYPES) has to know every one of them (checked by ShimContractTest)
+CONTENT_TYPES = ("files", "songs", "artists", "albums", "movies", "tvshows", "seasons", "episodes", "musicvideos", "videos", "images", "games")
 
 
 class Host:
