@@ -13,7 +13,7 @@ extensions.configure<ApplicationExtension> {
     compileSdk = 36
 
     defaultConfig {
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true

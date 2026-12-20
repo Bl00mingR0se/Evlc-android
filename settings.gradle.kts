@@ -13,7 +13,7 @@ plugins {
 val vlcMajorVersion = if (providers.gradleProperty("forceVlc4").orNull?.toBoolean() == true) 4 else 3
 
 extensions.configure<com.android.build.api.dsl.SettingsExtension> {
-    minSdk = 23
+    minSdk = 24
     targetSdk = 36
     compileSdk = 36
     buildToolsVersion = "36.0.0"
