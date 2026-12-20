@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,7 +20,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONObject
+import org.videolan.vlc.addons.AddonPlayback
 import org.videolan.vlc.addons.engine.AddonIr
+import org.videolan.vlc.addons.engine.AddonPlaybackPlan
 import org.videolan.vlc.addons.engine.IrDialog
 import org.videolan.vlc.addons.engine.IrError
 import org.videolan.vlc.addons.engine.IrFlag
@@ -395,17 +398,30 @@ class EngineBrowserActivity : Activity() {
         }
     }
 
+    /** EVLC: a stream that the add-on found plays in EVLC's own player, in landscape (add-on streams are made for a wide screen) */
     private fun showResolve(m: IrResolve) {
-        val sb = StringBuilder()
-        if (!m.succeeded) {
-            sb.append("The add-on found nothing to play.\n").append(m.message)
-        } else {
-            sb.append("EVLC would play this address (nothing is played in this test):\n").append(m.url)
-            if (m.headers.isNotEmpty()) sb.append("\n\nrequest headers: ").append(m.headers.entries.joinToString { it.key + "=" + it.value })
-            if (m.subtitles.isNotEmpty()) sb.append("\n\nsubtitles: ").append(m.subtitles.joinToString())
-            if (m.flags.contains(IrFlag.LAN_PLAYBACK)) sb.append("\n\nThis address is on a local network: the app would ask you first.")
+        val plan = AddonPlaybackPlan.of(m)
+        if (plan == null) {
+            showText(m.title ?: "A stream", "The add-on found nothing to play." + (if (m.message.isNotEmpty()) "\n" + m.message else ""))
+            return
         }
-        showText(m.title ?: "A stream", sb.toString())
+        val host = try { Uri.parse(plan.url).host } catch (e: Exception) { null } ?: "?"
+        for (name in plan.ignoredHeaders) addLog("the player cannot send the request header $name: it is left out")
+        if (plan.onLocalNetwork) {
+            AlertDialog.Builder(this)
+                .setTitle("An address on a local network")
+                .setMessage("The add-on wants to play a stream from $host, which is on this phone or on your own network. Play it?")
+                .setPositiveButton("Play") { _, _ -> playInEvlc(plan, host) }
+                .setNegativeButton("Cancel", null)
+                .show()
+        } else {
+            playInEvlc(plan, host)
+        }
+    }
+
+    private fun playInEvlc(plan: AddonPlaybackPlan.Plan, host: String) {
+        addLog("playing \"" + plan.title + "\" from " + host + " in EVLC's player, in landscape" + (if (plan.subtitle != null) ", with a subtitle" else ""))
+        AddonPlayback.play(this, plan)
     }
 
     private fun showText(heading: String, text: String) {
