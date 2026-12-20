@@ -206,6 +206,9 @@ class KodiStringTable internal constructor(
     /** The text without Kodi's markup, ready for a screen of E-VLC */
     fun plain(id: Int): String? = strings[id]?.let { KodiMarkup.plain(it) }
 
+    /** EVLC: add-on engine. Every string by its id, as the add-on wrote it: the engine answers getLocalizedString from this table */
+    fun all(): Map<Int, String> = strings
+
     /** The add-on's own text of that kind: "Addon Summary", "Addon Description" or "Addon Disclaimer" */
     fun meta(name: String): String? = meta[name]
 

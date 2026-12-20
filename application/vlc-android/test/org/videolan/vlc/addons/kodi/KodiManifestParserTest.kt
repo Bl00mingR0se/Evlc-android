@@ -124,4 +124,21 @@ class KodiManifestParserTest {
         val big = ByteArray(KodiRules.MAX_ADDON_XML_BYTES + 1) { ' '.code.toByte() }
         assertTrue(invalid(big).contains("bigger"))
     }
+
+    // EVLC: add-on engine: a module add-on names the folder that other add-ons import from
+    @Test
+    fun aModuleNamesItsLibraryFolder() {
+        fun library(attribute: String): String? =
+            ok("<addon id=\"script.module.x\" version=\"1.0.0\"><extension point=\"xbmc.python.module\"$attribute/></addon>").moduleLibrary
+        assertEquals("lib", library(" library=\"lib\""))
+        assertEquals("lib", library(" library=\"lib/\""))
+        assertEquals("resources/lib", library(" library=\"resources/lib\""))
+        assertEquals("", library(" library=\".\""))
+        assertEquals("", library(""))
+        assertNull(library(" library=\"../x\""))
+        assertNull(library(" library=\"/abs\""))
+        // an add-on that is no module has none, and a module is no plugin
+        assertNull(ok(otaku).moduleLibrary)
+        assertFalse(ok("<addon id=\"script.module.x\" version=\"1.0.0\"><extension point=\"xbmc.python.module\" library=\"lib\"/></addon>").isPlugin)
+    }
 }

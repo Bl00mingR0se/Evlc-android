@@ -445,4 +445,13 @@ class KodiStringsTest {
         assertNull(KodiStrings.read(addon, "de_de"))
         assertFalse(KodiStrings.codes(File(addon, "missing")).isNotEmpty())
     }
+
+    // EVLC: add-on engine: the engine gets the whole table
+    @Test
+    fun theWholeTableCanBeRead() {
+        val addon = temp.newFolder("plugin.video.all")
+        language(addon, "en_gb", english)
+        assertEquals(mapOf(30000 to "Search", 30001 to "[B]Settings[/B]", 30002 to "Only in English"), KodiStrings.load(addon, "en_gb").all())
+        assertTrue(KodiStringTable.EMPTY.all().isEmpty())
+    }
 }

@@ -27,7 +27,12 @@ class KodiManifest(
     val provides: List<String>,
     val hasService: Boolean,
     val icon: String?,
-    val fanart: String?
+    val fanart: String?,
+    /**
+     * EVLC: add-on engine. A module add-on (extension point xbmc.python.module) names the folder whose Python files other add-ons import:
+     * "" is the add-on's own folder, "lib" a folder in it; null when the add-on is no module (or names a folder that is not allowed).
+     */
+    val moduleLibrary: String? = null
 ) {
     val isPlugin: Boolean get() = pluginLibrary != null
 }
@@ -92,6 +97,7 @@ object KodiManifestParser {
         var summary = ""
         var icon: String? = null
         var fanart: String? = null
+        var moduleLibrary: String? = null
         for (extension in children(root, "extension")) {
             val point = extension.getAttribute("point").trim()
             if (point.isEmpty() || point.length > 100) continue
@@ -107,6 +113,15 @@ object KodiManifestParser {
                         .filter { it.matches(Regex("[a-z]{1,20}")) }.distinct().take(8)
                 }
                 "xbmc.service" -> hasService = true
+                // EVLC: add-on engine: the folder of a module add-on that Python gets on its path ("lib", "lib/", "." or nothing = its own folder)
+                "xbmc.python.module", "kodi.python.module" -> {
+                    val folder = extension.getAttribute("library").trim().trimEnd('/')
+                    moduleLibrary = when {
+                        folder.isEmpty() || folder == "." -> ""
+                        KodiRules.checkEntryName(folder) == null -> folder
+                        else -> null
+                    }
+                }
                 "xbmc.addon.metadata", "kodi.addon.metadata" -> {
                     summary = pickSummary(extension)
                     for (assets in children(extension, "assets")) {
@@ -117,7 +132,7 @@ object KodiManifestParser {
             }
         }
         return KodiManifestResult.Ok(
-            KodiManifest(id, name, version, provider, summary, requires, points, pluginLibrary, provides, hasService, icon, fanart)
+            KodiManifest(id, name, version, provider, summary, requires, points, pluginLibrary, provides, hasService, icon, fanart, moduleLibrary)
         )
     }
 
