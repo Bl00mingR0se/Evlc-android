@@ -9,9 +9,16 @@
 import errno
 import os
 import socket
+import threading
 
 _PORT_NAMES = {"http": 80, "https": 443}
 _saved = {}
+
+# At most this many connections are being opened at the same moment. EVLC holds one of its few Binder threads for each connection that is
+# being opened (name lookup and connect take from a few ms to 10 s for a dead site); a scraper that asks 40 sites at once would hold them all
+# and EVLC could not answer the system for as long as the slowest connect takes. The others wait here, on their own thread.
+_OPENING = threading.BoundedSemaphore(6)
+_OPEN_WAIT_SECONDS = 40
 
 
 def _make_class(host, real_socket):
@@ -35,7 +42,12 @@ def _make_class(host, real_socket):
             if not isinstance(address, tuple) or len(address) < 2:
                 raise OSError(errno.EINVAL, "EVLC lets an add-on connect to a host and a port only")
             name, port = address[0], address[1]
-            fd = host.open_connection(str(name), int(port))
+            if not _OPENING.acquire(timeout=_OPEN_WAIT_SECONDS):
+                raise socket.timeout("EVLC could not start the connection: too many are being opened at the same time")
+            try:
+                fd = host.open_connection(str(name), int(port))
+            finally:
+                _OPENING.release()
             timeout = self.gettimeout()
             os.dup2(fd, self.fileno())
             os.close(fd)

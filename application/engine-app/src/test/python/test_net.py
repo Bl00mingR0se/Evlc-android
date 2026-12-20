@@ -103,6 +103,44 @@ class NetTest(unittest.TestCase):
             r.read()
         self.assertEqual(server.opened, [("addon.test", 8080)])
 
+    def test_only_a_few_connections_are_opened_at_the_same_time(self):
+        # 20 threads (a scraper that asks 20 sites at once): the host never sees more than 6 requests to open a connection at once
+        state = {"now": 0, "most": 0}
+        lock = threading.Lock()
+
+        class SlowServer(Server):
+            def open(self, host, port):
+                with lock:
+                    state["now"] += 1
+                    state["most"] = max(state["most"], state["now"])
+                try:
+                    threading.Event().wait(0.05)
+                    return super().open(host, port)
+                finally:
+                    with lock:
+                        state["now"] -= 1
+
+        server = SlowServer()
+        net.install(TestHost(server))
+        results = []
+
+        def fetch(i):
+            try:
+                with urllib.request.urlopen("http://site%d.test/" % i, timeout=10) as r:
+                    results.append(r.read())
+            except Exception as e:  # noqa: BLE001
+                results.append(e)
+
+        threads = [threading.Thread(target=fetch, args=(i,)) for i in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(results, [b"hello from EVLC"] * 20)
+        self.assertEqual(len(server.opened), 20)
+        self.assertLessEqual(state["most"], 6)
+        self.assertGreater(state["most"], 1)
+
     def test_uninstall_restores_everything_and_install_twice_is_one_install(self):
         net.install(TestHost(Server()))
         net.install(TestHost(Server()))
