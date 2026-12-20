@@ -391,6 +391,28 @@ xbmcplugin.endOfDirectory(handle)
                           "may not write", "may not write a file"])
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "addons", "new.folder")))
 
+    def test_the_add_ons_that_kodi_has_built_in(self):
+        # EVLC: Otaku reads the version of Kodi with Addon("xbmc.addon") while it starts (the next stop after the folder of the add-ons)
+        out = self.one('''
+import sys, xbmcaddon, xbmcgui, xbmcplugin
+facts = []
+core_addon = xbmcaddon.Addon("xbmc.addon")
+facts.append(str(float(core_addon.getAddonInfo("version")[:4])))
+facts.append(xbmcaddon.Addon("xbmc.python").getAddonInfo("version"))
+facts.append(core_addon.getAddonInfo("id"))
+facts.append("[" + core_addon.getAddonInfo("path") + core_addon.getSetting("anything") + "]")
+try:
+    xbmcaddon.Addon("script.not.installed")
+    facts.append("no error")
+except RuntimeError:
+    facts.append("unknown add-on refused")
+handle = int(sys.argv[1])
+for f in facts:
+    xbmcplugin.addDirectoryItem(handle, "plugin://plugin.video.test/?f=1", xbmcgui.ListItem(f), False)
+xbmcplugin.endOfDirectory(handle)
+''')
+        self.assertEqual([i["label"] for i in out["ir"]["items"]], ["20.5", "3.0.1", "xbmc.addon", "[]", "unknown add-on refused"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

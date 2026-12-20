@@ -2,16 +2,31 @@
 # settings.xml and the language files); Python only asks.
 from evlc_kodi import core
 
+# EVLC: the add-ons that Kodi has built in (name, version). An add-on asks for them to learn which Kodi it runs in:
+# Addon("xbmc.addon").getAddonInfo("version") (Otaku does it as it starts). The version is the one that System.BuildVersion tells.
+CORE_ADDONS = {
+    "xbmc.addon": ("Kodi add-on API", "20.5.0"),
+    "xbmc.python": ("Kodi Python API", "3.0.1"),
+    "xbmc.gui": ("Kodi GUI API", "5.17.0"),
+    "xbmc.json": ("Kodi JSON-RPC API", "13.5.0"),
+    "xbmc.metadata": ("Kodi metadata API", "2.1.0"),
+    "xbmc.core": ("Kodi core API", "0.1.0"),
+}
+
 
 class Addon:
     def __init__(self, id=None):
         ctx = core.current()
         self._id = core.text_of(id) if id else ctx.main_id
-        if ctx.main_id and self._id not in ctx.addons:
+        if ctx.main_id and self._id not in ctx.addons and self._id not in CORE_ADDONS:
             raise RuntimeError("Unknown addon id '%s'." % self._id)
 
     def _a(self):
-        return core.current().addons.get(self._id) or {}
+        a = core.current().addons.get(self._id)
+        if a is None and self._id in CORE_ADDONS:
+            name, version = CORE_ADDONS[self._id]
+            return {"name": name, "version": version, "path": "", "profile": "", "info": {"summary": name}}
+        return a or {}
 
     def getAddonInfo(self, id):
         a = self._a()
