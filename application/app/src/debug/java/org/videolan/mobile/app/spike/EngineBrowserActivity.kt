@@ -188,7 +188,8 @@ class EngineBrowserActivity : Activity() {
                 when (val m = r.message) {
                     is IrListing -> showListing(url, previous, push, m)
                     is IrResolve -> showResolve(m)
-                    is IrError -> showText(m.message, m.detail.ifEmpty { "(no more detail)" })
+                    // EVLC: the message is the body of the dialog (as the title it was cut short: "...drawn by th..."), the detail follows it
+                    is IrError -> showText("The add-on reported a problem", m.message + (if (m.detail.isNotEmpty()) "\n\n" + m.detail else ""))
                     is IrDialog -> showText("A dialog came as the result", m.text)
                 }
             }
@@ -248,7 +249,9 @@ class EngineBrowserActivity : Activity() {
 
     private fun showText(heading: String, text: String) {
         if (isFinishing) return
-        AlertDialog.Builder(this).setTitle(heading).setMessage(text).setPositiveButton("OK", null).show()
+        val dialog = AlertDialog.Builder(this).setTitle(heading).setMessage(text).setPositiveButton("OK", null).show()
+        // EVLC: the text can be selected, to copy it into a message
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextIsSelectable(true)
     }
 
     // ---- the questions of the add-on
