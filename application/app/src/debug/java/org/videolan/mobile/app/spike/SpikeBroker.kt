@@ -5,10 +5,13 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.Parcelable
+import android.system.Os
+import android.system.OsConstants
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -28,6 +31,9 @@ class SpikeBroker(private val allowedUid: Int = -1, val stats: BrokerStats = Bro
         const val DESCRIPTOR = "org.videolan.mobile.app.spike.SpikeBroker"
         const val TX_OPEN = IBinder.FIRST_CALL_TRANSACTION
         private const val MAX_BYTES = 20L * 1024 * 1024
+
+        // EVLC: how long the worker may take to answer (a TLS alert, a last write) after the remote has said its last word
+        private const val GRACE_MS = 2000L
 
         /**
          * EVLC: the web ports, and the high ports of public servers (a few APIs use 9001, 8080 and the like). Not the low ports of mail,
@@ -137,6 +143,7 @@ class SpikeBroker(private val allowedUid: Int = -1, val stats: BrokerStats = Bro
         val fromWorker = ParcelFileDescriptor.AutoCloseInputStream(mine)
         val toWorker = ParcelFileDescriptor.AutoCloseOutputStream(mine)
         val done = AtomicBoolean(false)
+        val closed = CountDownLatch(1)
         val up = AtomicLong()
         val down = AtomicLong()
         fun closeAll() {
@@ -145,6 +152,7 @@ class SpikeBroker(private val allowedUid: Int = -1, val stats: BrokerStats = Bro
             try { socket.close() } catch (_: IOException) {}
             try { fromWorker.close() } catch (_: IOException) {}
             try { toWorker.close() } catch (_: IOException) {}
+            closed.countDown()
         }
         thread(name = "evlc-broker-up", isDaemon = true) {
             try {
@@ -175,6 +183,13 @@ class SpikeBroker(private val allowedUid: Int = -1, val stats: BrokerStats = Bro
                 }
             } catch (_: IOException) {
             } finally {
+                // EVLC: the remote has nothing more to say. The worker gets the end of the data (the write side is shut down) and a moment
+                // to answer before everything is closed: closing at once made the next write of a TLS library fail with "broken pipe",
+                // in place of the end of the data being read (seen with OpenSSL 3.5 on a socket pair).
+                if (!done.get()) {
+                    try { Os.shutdown(mine.fileDescriptor, OsConstants.SHUT_WR) } catch (_: Exception) {}
+                    try { closed.await(GRACE_MS, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) {}
+                }
                 closeAll()
             }
         }
