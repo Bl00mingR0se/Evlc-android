@@ -31,5 +31,7 @@ include(
     ":application:remote-access-server",
     ":application:vlc-android",
     ":application:moviepedia",
-    ":application:remote-access-client"
+    ":application:remote-access-client",
+    // EVLC: add-on engine, a second app (branch py-spike)
+    ":application:engine-app"
 )

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        EVLC: add-on engine (branch py-spike). This app asks for NO permission: no INTERNET, no storage, nothing. Its own user id keeps it
+        away from the files of EVLC; what it needs from the network it asks EVLC for. The one permission below is only declared: it
+        protects the service, and only an app signed with the same key (EVLC) is granted it.
+    -->
+    <permission
+        android:name="${applicationId}.permission.BIND"
+        android:protectionLevel="signature" />
+
+    <application
+        android:allowBackup="false"
+        android:label="EVLC Add-on Engine"
+        android:supportsRtl="true">
+
+        <service
+            android:name=".EngineService"
+            android:exported="true"
+            android:permission="${applicationId}.permission.BIND" />
+    </application>
+</manifest>
