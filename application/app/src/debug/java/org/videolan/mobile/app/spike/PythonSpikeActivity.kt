@@ -85,14 +85,14 @@ class PythonSpikeActivity : Activity() {
         afterAnswer = null
     }
 
-    private fun request(link: Link, what: Int, withBroker: Boolean, heading: String, then: (() -> Unit)? = null) {
+        private fun request(link: Link, what: Int, withBroker: Boolean, heading: String, extras: Bundle? = null, then: (() -> Unit)? = null) {
         asked = SystemClock.elapsedRealtime()
         title = heading
         partial = ""
         afterAnswer = then
         waiting = link
         output.text = heading + "\nWorking..."
-        link.ask(what, withBroker)
+        link.ask(what, withBroker, extras)
         ui.removeCallbacks(ticker)
         ui.postDelayed(ticker, 1000)
     }
@@ -100,26 +100,28 @@ class PythonSpikeActivity : Activity() {
     private inner class Link(private val cls: Class<out Service>) : ServiceConnection {
         var messenger: Messenger? = null
         private var pendingWhat = 0
+        private var pendingExtras: Bundle? = null
         private var pendingBroker = false
         private var bindResult = "not called"
         private val events = ArrayList<String>()
         private var boundAt = 0L
 
-        fun ask(what: Int, withBroker: Boolean) {
-            val m = messenger
-            if (m != null) {
-                send(m, what, withBroker)
-                return
-            }
-            pendingWhat = what
-            pendingBroker = withBroker
-            events.clear()
-            boundAt = SystemClock.elapsedRealtime()
-            bindResult = try {
-                bindService(Intent(this@PythonSpikeActivity, cls), this, Context.BIND_AUTO_CREATE).toString()
-            } catch (e: Exception) {
-                "exception $e"
-            }
+        fun ask(what: Int, withBroker: Boolean, extras: Bundle? = null) {
+    val m = messenger
+    if (m != null) {
+        send(m, what, withBroker, extras)
+        return
+    }
+    pendingWhat = what
+    pendingBroker = withBroker
+    pendingExtras = extras
+    events.clear()
+    boundAt = SystemClock.elapsedRealtime()
+    bindResult = try {
+        bindService(Intent(this@PythonSpikeActivity, cls), this, Context.BIND_AUTO_CREATE).toString()
+    } catch (e: Exception) {
+        "exception $e"
+    }
         }
 
         fun status(): String {
@@ -157,7 +159,8 @@ class PythonSpikeActivity : Activity() {
             event("connected")
             val m = Messenger(binder)
             messenger = m
-            send(m, pendingWhat, pendingBroker)
+            send(m, pendingWhat, pendingBroker, pendingExtras)
+pendingExtras = null
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -213,6 +216,39 @@ class PythonSpikeActivity : Activity() {
         else -> "reason $r"
     }
 
+        private fun ensureSettingsJson(addonDir: java.io.File, dataDir: java.io.File): java.io.File {
+        val outFile = java.io.File(dataDir, "settings.json")
+        if (outFile.isFile) return outFile
+
+        dataDir.mkdirs()
+        val settingsXml = java.io.File(addonDir, "resources/settings.xml")
+        val entries = linkedMapOf<String, String>()
+
+        if (settingsXml.isFile) {
+            val parser = android.util.Xml.newPullParser()
+            settingsXml.inputStream().use { input ->
+                parser.setInput(input, "UTF-8")
+                var event = parser.eventType
+                while (event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                    if (event == org.xmlpull.v1.XmlPullParser.START_TAG && parser.name == "setting") {
+                        val id = parser.getAttributeValue(null, "id")
+                        if (!id.isNullOrBlank()) {
+                            val defVal = parser.getAttributeValue(null, "default")
+                                ?: parser.getAttributeValue(null, "value")
+                                ?: ""
+                            entries[id] = defVal
+                        }
+                    }
+                    event = parser.next()
+                }
+            }
+        }
+
+        val json = org.json.JSONObject(entries as Map<*, *>).toString(2)
+        outFile.writeText(json, Charsets.UTF_8)
+        return outFile
+    }
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // EVLC: the window is drawn edge to edge (Android 15+): leave room for the status bar and the navigation bar
@@ -274,13 +310,13 @@ class PythonSpikeActivity : Activity() {
             }
             val id = firstAddon.name
             val dataDir = java.io.File(kodiRoot, "data/$id")
-            val settingsFile = java.io.File(dataDir, "settings.json")
+            val settingsFile = ensureSettingsJson(firstAddon, dataDir)
             val extras = Bundle().apply {
                 putString("mode", "probe")
                 putString("addonId", id)
                 putString("addonDir", firstAddon.absolutePath)
                 putString("dataDir", dataDir.absolutePath)
-                putString("settingsJson", if (settingsFile.isFile) settingsFile.absolutePath else "")
+                putString("settingsJson", settingsFile.absolutePath)
                 putString("addonsRoot", addonsRoot.absolutePath)
                 putInt("handle", -1)
                 putString("query", "")
