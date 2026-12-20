@@ -77,6 +77,7 @@ class EngineBrowserActivity : Activity() {
 
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var client: EngineClient
+    private lateinit var windows: EngineWindows
     private lateinit var titleView: TextView
     private lateinit var status: TextView
     private lateinit var list: ListView
@@ -105,6 +106,7 @@ class EngineBrowserActivity : Activity() {
         val startUrl = intent.getStringExtra(EXTRA_URL) ?: "plugin://$addonId/"
         client = EngineClient(this) { line -> addLog(line) }
         client.onHostCall = { runId, callId, op, args -> onHostCall(runId, callId, op, args) }
+        windows = EngineWindows(this, ui) { line -> addLog(line) }
 
         val page = LinearLayout(this)
         page.orientation = LinearLayout.VERTICAL
@@ -153,6 +155,7 @@ class EngineBrowserActivity : Activity() {
     }
 
     override fun onDestroy() {
+        windows.closeAll()
         ui.removeCallbacksAndMessages(null)
         client.close()
         super.onDestroy()
@@ -281,6 +284,7 @@ class EngineBrowserActivity : Activity() {
     }
 
     private fun finishRun() {
+        windows.closeAll()
         busy = false
         progress = ""
         status.text = "Ready."
@@ -315,6 +319,7 @@ class EngineBrowserActivity : Activity() {
     }
 
     private fun onAnswer(url: String, previous: String, push: Boolean, answer: String) {
+        windows.closeAll()
         handleAnswer(url, previous, push, answer)
         afterRun()
     }
@@ -481,11 +486,7 @@ class EngineBrowserActivity : Activity() {
                         addLog("the add-on asks for the built-in command " + call.name + "(" + call.arg + ")")
                         answer("null")
                     }
-                    is IrHostWindow -> {
-                        // EVLC: the screen that shows the windows of an add-on is not here yet (dev8): the add-on is told that this phone cannot show one
-                        addLog("the add-on wants to show a window (" + call.action + "): the app cannot show windows yet")
-                        answer("null")
-                    }
+                    is IrHostWindow -> windows.call(call, answer)    // EVLC: the windows of an add-on are shown here (EngineWindows)
                 }
             }
         }
