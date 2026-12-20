@@ -156,6 +156,13 @@
                 android:key="debug_logs"
                 android:title="@string/debug_logs"/>
 
+        <!-- EVLC: the test screens of the add-on engine. Shown in test (debug) builds only (PreferenceVisibilityManager), see BackendTests -->
+        <Preference
+                android:key="evlc_backend_tests"
+                android:persistent="false"
+                android:summary="@string/evlc_backend_tests_summary"
+                android:title="@string/evlc_backend_tests"/>
+
         <PreferenceScreen
                 android:key="nightly_install"
                 app:isPreferenceVisible="false"

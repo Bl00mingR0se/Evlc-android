@@ -1724,6 +1724,9 @@
     <string name="scan_quarantine_clear">Clear the list</string>
     <string name="scan_quarantine_cleared">Quarantine list cleared. The folders are scanned again</string>
     <string name="scan_quarantine_toast">The library scan crashed twice on %1$s. The file is quarantined, see Advanced settings</string>
+    <string name="evlc_backend_tests">Backend tests</string>
+    <string name="evlc_backend_tests_summary">Tests of the add-on engine and of the Python add-on parts. Only in the test builds</string>
+    <string name="evlc_backend_tests_missing">The backend tests are not part of this build</string>
     <string name="evlc_playback_profile_title">Playback profile</string>
     <string name="evlc_playback_profile_auto">Automatic (follows this device)</string>
     <string name="evlc_playback_profile_standard">Standard (plain libvlc, no device tweaks)</string>

@@ -264,6 +264,13 @@ class PreferencesAdvanced : BasePreferenceFragment(), SharedPreferences.OnShared
                 showQuarantine()
                 return true
             }
+            // EVLC: "Backend tests" opens the test screens of the add-on engine (test builds only, see PreferenceVisibilityManager)
+            BackendTests.KEY -> {
+                val intent = BackendTests.intent(requireContext())
+                if (intent != null) startActivity(intent)
+                else Toast.makeText(requireContext(), R.string.evlc_backend_tests_missing, Toast.LENGTH_LONG).show()
+                return true
+            }
             "debug_logs" -> {
                 val intent = Intent(requireContext(), DebugLogActivity::class.java)
                 startActivity(intent)

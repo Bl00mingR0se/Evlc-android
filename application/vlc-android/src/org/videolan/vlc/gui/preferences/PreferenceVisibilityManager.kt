@@ -97,6 +97,8 @@ object PreferenceVisibilityManager {
         // signing fingerprints to register the sign-in with. Only the test (debug) builds show them, the stable build does not.
         // (The debug logs and the logging switches under Advanced are not touched.)
         KEY_PLAYBACK_PROFILE_INFO, "cloud_dvr_setup" -> BuildConfig.DEBUG
+        // EVLC: "Backend tests" (Settings > Advanced), the test screens of the add-on engine: test (debug) builds only, also in the settings search
+        BackendTests.KEY -> BuildConfig.DEBUG
         KEY_VIDEO_APP_SWITCH -> !forTv || AndroidDevices.hasPiP
         AUDIO_DUCKING -> !AndroidUtil.isOOrLater
         POPUP_FORCE_LEGACY -> AndroidDevices.pipAllowed
