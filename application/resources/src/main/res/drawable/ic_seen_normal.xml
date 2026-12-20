@@ -5,7 +5,7 @@
         xmlns:android="http://schemas.android.com/apk/res/android">
     <path
             android:fillAlpha="1"
-            android:fillColor="#ff8800"
+            android:fillColor="?attr/colorPrimary"
             android:fillType="evenOdd"
             android:pathData="m8,8 l-8,-8h8z"
             android:strokeAlpha="1"
@@ -15,7 +15,7 @@
             android:strokeWidth="1" />
     <path
             android:fillAlpha="1"
-            android:fillColor="#fafafa"
+            android:fillColor="?attr/colorOnPrimary"
             android:fillType="nonZero"
             android:pathData="m6.76325,1.23682 l0.5304,0.5304 -2,2 -1.27902,-1.279 0.53632,-0.5246 0.74277,0.7427z"
             android:strokeColor="#00000000"

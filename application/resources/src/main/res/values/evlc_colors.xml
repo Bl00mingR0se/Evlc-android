@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The E-VLC look.
+
+  These are the colours of the E-VLC website (E-VLC-Website, site.css) WITHOUT its accessibility switches
+  (high contrast, text size, reduced motion). The two app themes (Theme.VLC = light, Theme.VLC.Black = dark)
+  point their attributes at these tokens, so the whole default look is defined in this one file.
+
+  The light and the dark side are separate sets on purpose (not a night folder): screens that force the dark theme
+  (the first-run screens, Android TV) must get the dark colours even when the phone is in the light mode.
+
+  A skin (a theme-pack add-on chosen in Settings > Skin) replaces these values at run time.
+-->
+<resources>
+
+    <!-- Light -->
+    <color name="evlc_light_bg">#f6f8fa</color>            <!-- page -->
+    <color name="evlc_light_surface">#ffffff</color>       <!-- cards, bars, sheets -->
+    <color name="evlc_light_surface2">#edf1f5</color>      <!-- quiet fills -->
+    <color name="evlc_light_text">#1b1f27</color>
+    <color name="evlc_light_muted">#4d5766</color>         <!-- second text -->
+    <color name="evlc_light_line">#d5dbe3</color>          <!-- dividers -->
+    <color name="evlc_light_line_strong">#7a8596</color>   <!-- outlines -->
+    <color name="evlc_light_accent">#0b6a88</color>
+    <color name="evlc_light_accent_hover">#09566e</color>  <!-- pressed -->
+    <color name="evlc_light_accent_ink">#ffffff</color>    <!-- text on the accent -->
+    <color name="evlc_light_note">#e8f3f7</color>          <!-- accent tint -->
+
+    <!-- Dark -->
+    <color name="evlc_dark_bg">#12151a</color>
+    <color name="evlc_dark_surface">#1a1e25</color>
+    <color name="evlc_dark_surface2">#252b34</color>
+    <color name="evlc_dark_text">#e8ebf0</color>
+    <color name="evlc_dark_muted">#a3adba</color>
+    <color name="evlc_dark_line">#2f3641</color>
+    <color name="evlc_dark_line_strong">#6b7685</color>
+    <color name="evlc_dark_accent">#62c4e3</color>
+    <color name="evlc_dark_accent_hover">#86d3ec</color>
+    <color name="evlc_dark_accent_ink">#08222c</color>
+    <color name="evlc_dark_note">#15262d</color>
+
+    <!--
+      VLC's own orange, kept as it is for the things that must not change: the donation items and the warning
+      colours. (The "orange" swatches of colors.xml now hold the E-VLC accent.)
+    -->
+    <color name="vlc_orange300">#ffb54c</color>
+    <color name="vlc_orange400">#ffa11a</color>
+    <color name="vlc_orange500">#ff8800</color>
+    <color name="vlc_orange700">#ff7200</color>
+    <color name="vlc_orange800">#ff610a</color>
+    <color name="vlc_orange200">#ffca7d</color>
+    <color name="vlc_orange500transparent">#b4ff8800</color>
+    <color name="vlc_orange800_transparent_20">#33ff610a</color>
+
+</resources>

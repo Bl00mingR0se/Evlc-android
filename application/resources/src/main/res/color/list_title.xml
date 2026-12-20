@@ -24,6 +24,6 @@
   -->
 
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_enabled="false" android:color="@color/grey600" />
-    <item android:color="@color/black" />
+    <item android:state_enabled="false" android:color="@color/evlc_light_muted" />
+    <item android:color="@color/evlc_light_text" />
 </selector>

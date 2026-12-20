@@ -35,6 +35,7 @@ import android.text.SpannableStringBuilder
 import android.text.style.ReplacementSpan
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.MaterialColors
 import org.videolan.vlc.R
 
 /**
@@ -48,7 +49,7 @@ class RowBadges(val lastPlayed: Boolean, val labels: List<String>) {
         val out = SpannableStringBuilder()
         if (!base.isNullOrEmpty()) out.append(base)
         val density = context.resources.displayMetrics.density
-        if (lastPlayed) addPill(out, context.getString(R.string.last_played_badge), ContextCompat.getColor(context, R.color.orange500), density)
+        if (lastPlayed) addPill(out, context.getString(R.string.last_played_badge), MaterialColors.getColor(context, R.attr.colorPrimary, ContextCompat.getColor(context, R.color.orange500)), density)
         for (label in labels) addPill(out, label, 0, density)
         return out
     }
