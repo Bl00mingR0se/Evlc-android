@@ -413,6 +413,33 @@ xbmcplugin.endOfDirectory(handle)
 ''')
         self.assertEqual([i["label"] for i in out["ir"]["items"]], ["20.5", "3.0.1", "xbmc.addon", "[]", "unknown add-on refused"])
 
+    def test_list_settings(self):
+        # EVLC: Settings.getStringList and the other list methods (Otaku reads its filters and its fanart choices with them)
+        host = FakeHost()
+        out = self.one('''
+import sys, xbmcaddon, xbmcgui, xbmcplugin
+s = xbmcaddon.Addon().getSettings()
+facts = [repr(s.getStringList("filters"))]
+s.setStringList("filters", ["a", "b c", "d"])
+facts.append(repr(s.getStringList("filters")))
+s.setIntList("numbers", [3, 4])
+facts.append(repr(s.getIntList("numbers")))
+s.setBoolList("flags", [True, False])
+facts.append(repr(s.getBoolList("flags")))
+s.setNumberList("floats", [1.5, 2])
+facts.append(repr(s.getNumberList("floats")))
+s.setStringList("filters", [])
+facts.append(repr(s.getStringList("filters")) + repr(s.getStringList("never.set")))
+handle = int(sys.argv[1])
+for f in facts:
+    xbmcplugin.addDirectoryItem(handle, "plugin://plugin.video.test/?f=1", xbmcgui.ListItem(f), False)
+xbmcplugin.endOfDirectory(handle)
+''', settings={"filters": "x|y"}, host=host)
+        self.assertEqual([i["label"] for i in out["ir"]["items"]],
+                         ["['x', 'y']", "['a', 'b c', 'd']", "[3, 4]", "[True, False]", "[1.5, 2.0]", "[][]"])
+        sent = [a for (op, a) in host.calls if op == "setting_set" and a["key"] == "filters"]
+        self.assertEqual([a["value"] for a in sent], ["a|b c|d", ""])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

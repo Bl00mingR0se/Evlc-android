@@ -108,3 +108,41 @@ class Settings:
 
     def setString(self, id, value):
         return self._addon.setSettingString(id, value)
+
+    # EVLC: the list methods of Settings (Kodi 20). A list is kept as one text with "|" between the items, as Kodi writes it in settings.xml.
+    def _items(self, id):
+        text = self._addon.getSetting(id)
+        return text.split("|") if text else []
+
+    def _put(self, id, items):
+        return core.current().set_setting(self._addon._id, id, "|".join(items))
+
+    def getStringList(self, id):
+        return self._items(id)
+
+    def getIntList(self, id):
+        return [core.to_int(p) for p in self._items(id)]
+
+    def getNumberList(self, id):
+        out = []
+        for p in self._items(id):
+            try:
+                out.append(float(p))
+            except ValueError:
+                out.append(0.0)
+        return out
+
+    def getBoolList(self, id):
+        return [p.strip().lower() in ("true", "1") for p in self._items(id)]
+
+    def setStringList(self, id, values):
+        return self._put(id, [core.text_of(v) for v in values])
+
+    def setIntList(self, id, values):
+        return self._put(id, [str(core.to_int(v)) for v in values])
+
+    def setNumberList(self, id, values):
+        return self._put(id, [repr(float(v)) for v in values])
+
+    def setBoolList(self, id, values):
+        return self._put(id, ["true" if v else "false" for v in values])
