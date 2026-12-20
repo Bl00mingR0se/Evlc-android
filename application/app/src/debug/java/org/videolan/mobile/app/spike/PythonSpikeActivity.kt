@@ -44,9 +44,17 @@ class PythonSpikeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // EVLC: the window is drawn edge to edge (Android 15+): leave room for the status bar and the navigation bar
+        actionBar?.hide()
         val page = LinearLayout(this)
         page.orientation = LinearLayout.VERTICAL
         page.setPadding(32, 48, 32, 32)
+        @Suppress("DEPRECATION")
+        page.setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(32 + insets.systemWindowInsetLeft, 48 + insets.systemWindowInsetTop,
+                32 + insets.systemWindowInsetRight, 32 + insets.systemWindowInsetBottom)
+            insets
+        }
         val run = Button(this)
         run.text = "Run the Python test"
         run.setOnClickListener {

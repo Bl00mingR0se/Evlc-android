@@ -34,7 +34,7 @@ val packagedAbis: List<String> = requestedAbi?.let { listOf(it) } ?: universalAr
 // EVLC: Python engine test (branch py-spike): CPython for Android by Chaquopy (MIT), no pip packages
 chaquopy {
     defaultConfig {
-        version = "3.11"
+        version = if (requestedAbi == "arm64-v8a") "3.13" else "3.11" // EVLC: arm64 3.13, arm32 (and the universal file) 3.11: 32-bit ARM has no Python newer than 3.11
     }
 }
 
