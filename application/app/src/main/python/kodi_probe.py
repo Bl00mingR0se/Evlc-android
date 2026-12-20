@@ -24,7 +24,13 @@ def _find_entrypoint(addon_dir):
     return fallback if os.path.isfile(fallback) else None
 
 
-def probe_addon(addon_id, addon_dir, data_dir, settings_json=None, handle=-1, query="", addons_root=None):
+def probe_addon_bundle(addon_id, addon_dir, data_dir, opts=None):
+    opts = dict(opts) if opts is not None else {}
+    settings_json = opts.get("settings_json")
+    handle = opts.get("handle", -1)
+    query = opts.get("query", "")
+    addons_root = opts.get("addons_root")
+
     state = kodi_shim.install_shim(
         addon_id, addon_dir, data_dir, settings_json, addons_root=addons_root
     )
