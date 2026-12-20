@@ -440,6 +440,52 @@ xbmcplugin.endOfDirectory(handle)
         sent = [a for (op, a) in host.calls if op == "setting_set" and a["key"] == "filters"]
         self.assertEqual([a["value"] for a in sent], ["a|b c|d", ""])
 
+    def test_install_shim_seeds_db_and_patches_database_get_info(self):
+        import kodi_shim
+
+        addon_dir = os.path.join(self.tmp, "addons", "plugin.video.otaku")
+        data_dir = os.path.join(self.tmp, "data", "plugin.video.otaku")
+        os.makedirs(addon_dir, exist_ok=True)
+        settings_path = os.path.join(self.tmp, "settings.json")
+        with open(settings_path, "w", encoding="utf-8") as f:
+            json.dump({"simkl.enabled": "true"}, f)
+
+        fake_db = type(sys)("resources.lib.ui.database")
+        fake_db.get_info = lambda name: None
+        sys.modules["resources.lib.ui.database"] = fake_db
+        self.addCleanup(lambda: sys.modules.pop("resources.lib.ui.database", None))
+
+        state = kodi_shim.install_shim(
+            "plugin.video.otaku",
+            addon_dir,
+            data_dir,
+            settings_json=settings_path,
+        )
+
+        info = sys.modules["resources.lib.ui.database"].get_info("Simkl")
+        self.assertIsInstance(info, dict)
+        self.assertEqual(info["client_id"], "")
+        self.assertIn("Simkl", state["get_info_fallbacks"])
+        self.assertTrue(os.path.isfile(state["db_path"]))
+
+    def test_simkl_api_info_fallback_is_subscriptable(self):
+        out = self.one('''
+import sys, xbmcgui, xbmcplugin
+import kodi_shim
+try:
+    import types
+    db = types.ModuleType("resources.lib.ui.database")
+    db.get_info = lambda name: None
+    sys.modules["resources.lib.ui.database"] = db
+    kodi_shim.patch_database_module(db)
+    info = db.get_info("Simkl")
+    label = info["client_id"] if isinstance(info, dict) else "MISSING"
+except Exception as exc:
+    label = f"ERR:{type(exc).__name__}:{exc}"
+xbmcplugin.addDirectoryItem(int(sys.argv[1]), "plugin://a/", xbmcgui.ListItem(label), True)
+xbmcplugin.endOfDirectory(int(sys.argv[1]))
+''')
+        self.assertEqual(out["ir"]["items"][0]["label"], "")
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
