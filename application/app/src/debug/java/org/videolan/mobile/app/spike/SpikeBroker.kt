@@ -14,6 +14,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
 /**
@@ -21,13 +22,18 @@ import kotlin.concurrent.thread
  * to host:port, this side applies the policy, resolves the name itself (no DNS rebinding), connects, and hands the worker one
  * end of a socket pair. The worker never needs a network permission of its own.
  */
-class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
+class SpikeBroker(private val allowedUid: Int = -1, val stats: BrokerStats = BrokerStats()) : Binder() {
     // EVLC: add-on engine (a second app): allowedUid is the one user id that may use this broker (-1: any caller, as in the same-app tests)
     companion object {
         const val DESCRIPTOR = "org.videolan.mobile.app.spike.SpikeBroker"
         const val TX_OPEN = IBinder.FIRST_CALL_TRANSACTION
         private const val MAX_BYTES = 20L * 1024 * 1024
-        private val ALLOWED_PORTS = setOf(80, 443)
+
+        /**
+         * EVLC: the web ports, and the high ports of public servers (a few APIs use 9001, 8080 and the like). Not the low ports of mail,
+         * ssh and the rest: an add-on has no use for them. Addresses on this phone or in a private network stay blocked whatever the port.
+         */
+        fun portAllowed(port: Int): Boolean = port == 80 || port == 443 || port in 1024..65535
     }
 
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "evlc-broker").apply { isDaemon = true } }
@@ -62,8 +68,26 @@ class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
         return true
     }
 
+    // EVLC: every request is counted by host and port, with what came of it (the test screens show the list)
     private fun open(host: String, port: Int): ParcelFileDescriptor {
-        if (port !in ALLOWED_PORTS) throw SecurityException("port $port is not allowed (only 80 and 443)")
+        try {
+            val theirs = openChecked(host, port)
+            stats.record(host, port, BrokerStats.OK)
+            return theirs
+        } catch (e: SecurityException) {
+            stats.record(host, port, BrokerStats.BLOCKED, e.message ?: "refused")
+            throw e
+        } catch (e: IllegalArgumentException) {
+            stats.record(host, port, BrokerStats.BLOCKED, e.message ?: "bad request")
+            throw e
+        } catch (e: Exception) {
+            stats.record(host, port, BrokerStats.FAILED, e.message ?: e.toString())
+            throw e
+        }
+    }
+
+    private fun openChecked(host: String, port: Int): ParcelFileDescriptor {
+        if (!portAllowed(port)) throw SecurityException("port $port is not allowed (80, 443 and 1024 and above)")
         if (host.isEmpty() || host.length > 253 || host.any { it.code < 33 || it.code > 126 }) throw IllegalArgumentException("bad host name")
         val addresses = InetAddress.getAllByName(host)
         for (a in addresses) {
@@ -86,7 +110,7 @@ class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
         }
         if (socket == null) throw IllegalStateException("connect failed: ${last?.message}")
         val pair = ParcelFileDescriptor.createSocketPair()
-        relay(socket, pair[0])
+        relay(socket, pair[0], host, port)
         return pair[1]
     }
 
@@ -109,12 +133,15 @@ class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
         return null
     }
 
-    private fun relay(socket: Socket, mine: ParcelFileDescriptor) {
+    private fun relay(socket: Socket, mine: ParcelFileDescriptor, host: String, port: Int) {
         val fromWorker = ParcelFileDescriptor.AutoCloseInputStream(mine)
         val toWorker = ParcelFileDescriptor.AutoCloseOutputStream(mine)
         val done = AtomicBoolean(false)
+        val up = AtomicLong()
+        val down = AtomicLong()
         fun closeAll() {
             if (!done.compareAndSet(false, true)) return
+            stats.bytes(host, port, up.get(), down.get())
             try { socket.close() } catch (_: IOException) {}
             try { fromWorker.close() } catch (_: IOException) {}
             try { toWorker.close() } catch (_: IOException) {}
@@ -123,14 +150,12 @@ class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
             try {
                 val out = socket.getOutputStream()
                 val buf = ByteArray(16384)
-                var total = 0L
                 while (true) {
                     val n = fromWorker.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
                     out.flush()
-                    total += n
-                    if (total > MAX_BYTES) break
+                    if (up.addAndGet(n.toLong()) > MAX_BYTES) break
                 }
             } catch (_: IOException) {
             } finally {
@@ -141,14 +166,12 @@ class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
             try {
                 val input = socket.getInputStream()
                 val buf = ByteArray(16384)
-                var total = 0L
                 while (true) {
                     val n = input.read(buf)
                     if (n < 0) break
                     toWorker.write(buf, 0, n)
                     toWorker.flush()
-                    total += n
-                    if (total > MAX_BYTES) break
+                    if (down.addAndGet(n.toLong()) > MAX_BYTES) break
                 }
             } catch (_: IOException) {
             } finally {
