@@ -10,6 +10,12 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.os.ParcelFileDescriptor
+import org.json.JSONObject
+import org.videolan.vlc.addons.kodi.KodiEngineZip
+import java.io.File
+import java.io.IOException
+import kotlin.concurrent.thread
 
 /**
  * EVLC: add-on engine test (branch py-spike). The main app's side of the connection to the engine: a second app, "EVLC Add-on Engine"
@@ -31,6 +37,9 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         const val WHAT_MEMORY = 6
         const val WHAT_RUN = 7
         const val WHAT_HOST_ANSWER = 8
+        const val WHAT_LIST = 9
+        const val WHAT_INSTALL = 10
+        const val WHAT_REMOVE = 11
         const val WHAT_HOST_CALL = 101
         const val KEY_TEXT = "text"
         const val KEY_BROKER = "broker"
@@ -38,6 +47,10 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         const val KEY_REQUEST = "request"
         const val KEY_OP = "op"
         const val KEY_ARGS = "args"
+        const val KEY_ID = "id"
+        const val KEY_STAMP = "stamp"
+        const val KEY_ZIP = "zip"
+        const val KEY_TOTAL_MS = "totalMs"
     }
 
     private val ui = Handler(Looper.getMainLooper())
@@ -47,6 +60,9 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
     private val pending = HashMap<Int, (String) -> Unit>()
     private val queue = ArrayList<Message>()
     private var broker: SpikeBroker? = null
+
+    /** What the add-ons asked the network for (kept when the engine process starts again) */
+    val netStats = BrokerStats()
 
     /** The add-on that runs in the engine asks EVLC for something. The text is untrusted: check it with AddonIr.parseHostCall before use. */
     var onHostCall: ((runId: Int, callId: Int, op: String, args: String) -> Unit)? = null
@@ -109,8 +125,70 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         }
     }
 
-    fun close() {
+    /** The add-ons that the engine holds, with the stamp of each ([KodiEngineRequest.stampOf] of the copy it got); null when it did not answer. */
+    fun listAddons(done: (Map<String, String>?) -> Unit) {
+        request(WHAT_LIST, 30_000, null) { text ->
+            done(try {
+                val o = JSONObject(text)
+                val map = LinkedHashMap<String, String>()
+                for (key in o.keys()) map[key] = o.optString(key, "")
+                map
+            } catch (e: Exception) {
+                null
+            })
+        }
+    }
+
+    /** Sends the files of one add-on to the engine (a zip through a pipe); [done] gets "OK" or "FAILED: ...". */
+    fun installAddon(id: String, stamp: String, dir: File, done: (String) -> Unit) {
+        val pipe = try {
+            ParcelFileDescriptor.createPipe()
+        } catch (e: IOException) {
+            done("FAILED: no pipe to the engine ($e)")
+            return
+        }
+        val extras = Bundle()
+        extras.putString(KEY_ID, id)
+        extras.putString(KEY_STAMP, stamp)
+        extras.putParcelable(KEY_ZIP, pipe[0])
+        // the engine reads one end; the files are written into the other end on a thread of their own
+        thread(name = "evlc-engine-zip", isDaemon = true) {
+            try {
+                ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { KodiEngineZip.write(dir, it) }
+            } catch (e: Exception) {
+                log("the files of $id did not reach the engine: $e")
+            }
+        }
+        request(WHAT_INSTALL, 120_000, extras, done)
+    }
+
+    fun removeAddon(id: String, done: (String) -> Unit) {
+        val extras = Bundle()
+        extras.putString(KEY_ID, id)
+        request(WHAT_REMOVE, 30_000, extras, done)
+    }
+
+    /** The pipe of an install: our own copy of its read end is closed once the message has gone (or never will), else the writer would never learn that the reader is gone. */
+    @Suppress("DEPRECATION")
+    private fun closeHandles(m: Message) {
+        val pipe = try {
+            m.data?.getParcelable<ParcelFileDescriptor>(KEY_ZIP)
+        } catch (e: Exception) {
+            null
+        }
+        try {
+            pipe?.close()
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun dropQueue() {
+        for (m in queue) closeHandles(m)
         queue.clear()
+    }
+
+    fun close() {
+        dropQueue()
         pending.clear()
         service = null
         unbind()
@@ -126,7 +204,9 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         }
         try {
             s.send(m)
+            closeHandles(m)
         } catch (e: Exception) {
+            closeHandles(m)
             log("could not send to the engine: $e")
             service = null
             unbind()
@@ -163,7 +243,7 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
     }
 
     private fun failAll(reason: String) {
-        queue.clear()
+        dropQueue()
         val callbacks = ArrayList<(String) -> Unit>(pending.values)
         pending.clear()
         for (cb in callbacks) cb("FAILED: $reason")
@@ -173,7 +253,7 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
         log(reason)
         service = null
         unbind()
-        queue.clear()
+        dropQueue()
         val ids = ArrayList<Int>(pending.keys)
         // a reply that was already on its way may still arrive a moment after the news that the process ended
         ui.postDelayed({
@@ -207,7 +287,7 @@ class EngineClient(private val context: Context, private val log: (String) -> Un
             log("cannot find the user id of the engine app: no broker handed over")
             return
         }
-        val b = SpikeBroker(uid)
+        val b = SpikeBroker(uid, netStats)
         broker = b
         val m = Message.obtain()
         m.what = WHAT_BROKER
