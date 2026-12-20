@@ -48,7 +48,7 @@ class PythonSpikeService : Service() {
                         put("addons_root", addonsRoot)
                     }
                     py.getModule("kodi_probe")
-                        .callAttr("probe_addon", addonId, addonDir, dataDir, PyObject.fromJava(kwargs))
+                        .callAttr("probe_addon_bundle", addonId, addonDir, dataDir, PyObject.fromJava(kwargs))
                         .toString()
                 } else {
                     py.getModule("evlc_spike").callAttr("selftest").toString()
