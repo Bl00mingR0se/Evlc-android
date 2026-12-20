@@ -101,6 +101,9 @@ class KodiSection(
     private var waiting: KodiPending? = null
     private var confirmDialog: AlertDialog? = null
 
+    /** The window "Details" of an add-on, when it is open */
+    private var detailsDialog: KodiDetailsDialog? = null
+
     /** The question that is open (the address, the choice of a file, the download, the token): at most one */
     private var askDialog: AlertDialog? = null
 
@@ -280,10 +283,16 @@ class KodiSection(
         toggle.isChecked = record.enabled
         toggle.setOnCheckedChangeListener { _, on -> askSwitch(record, on) }
         card.addView(toggle, wide(dp(8)))
+        val actions = LinearLayout(context)
+        actions.orientation = LinearLayout.HORIZONTAL
+        actions.addView(button(context.getString(R.string.evlc_kodi_details_button)) { showDetails(record) })
         val remove = button(context.getString(R.string.evlc_addon_remove)) { askRemove(record) }
-        val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.topMargin = dp(8)
-        card.addView(remove, params)
+        val gap = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        gap.leftMargin = dp(8)
+        actions.addView(remove, gap)
+        val row = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        row.topMargin = dp(8)
+        card.addView(actions, row)
         return card
     }
 
@@ -338,6 +347,18 @@ class KodiSection(
             withContext(Dispatchers.IO) { KodiAddons.handler(app).remove(record.id) }
             refresh()
         }
+    }
+
+    // ---- details ---------------------------------------------------------------------------------------------------------
+
+    /** Opens the window with the languages, settings, skin colours and storage of one add-on (one window at a time) */
+    private fun showDetails(record: KodiRecord) {
+        if (released) return
+        detailsDialog?.dismiss()
+        lateinit var shown: KodiDetailsDialog
+        shown = KodiDetailsDialog(host, record) { if (detailsDialog === shown) detailsDialog = null }
+        detailsDialog = shown
+        shown.show()
     }
 
     // ---- importing a file ------------------------------------------------------------------------------------------------
@@ -903,6 +924,8 @@ class KodiSection(
         progress = null
         askDialog?.dismiss()
         askDialog = null
+        detailsDialog?.dismiss()
+        detailsDialog = null
         // dismissing the question discards what it asks about
         confirmDialog?.dismiss()
         confirmDialog = null

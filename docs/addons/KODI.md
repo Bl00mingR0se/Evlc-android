@@ -105,10 +105,13 @@ to another `addon.xml` (as the repository of some add-ons does) is read through 
 | Archive | 1 GB |
 | One file | 1 GB |
 | All files unpacked | 2 GB |
-| Files in an archive | 20,000 |
-| Add-ons in an archive | 64 |
-| Folder depth | 10 |
+| Files in an archive | 100,000 |
+| Add-ons in an archive | 256 |
+| Folder depth | 16 |
+| What one add-on may save for itself | 2 GB |
 | Free space kept for the phone | 256 MB before starting, 64 MB while writing |
+
+The limits are wide on purpose: some installers unpack a whole Kodi set-up (more than 1 GB, with many thousands of files).
 
 ## Where things are kept
 
@@ -116,13 +119,37 @@ Inside the private files of the app, never in a folder that other apps can read:
 
 ```
 files/kodi/addons/<id>/    the files of each add-on
-files/kodi/data/<id>/      what the add-on stores itself (kept when it is updated, deleted when it is removed)
+files/kodi/data/<id>/      what the add-on stores itself, up to 2 GB (kept when it is updated, deleted when it is removed)
 files/kodi/staging/        archives and unpacked files that wait for your answer (cleaned up when the screen opens)
 files/kodi/index.json      the list: where each add-on came from, its version, whether it is on, what it needs
 ```
 
 An import works in `staging/` and moves the finished folders into place in one step. If anything fails, the old version is put back
 and nothing half-written is left.
+
+## Details
+
+Each add-on has a **Details** button next to **Remove**. It opens a window that shows, read from the files of the add-on (nothing
+of it is run, and nothing is changed by looking):
+
+* **Languages**: the languages that the add-on has texts for (`resources/language`), the one that is shown for this phone, and how
+  many texts that gives.
+* **Settings**: how many settings and categories its settings page has (`resources/settings.xml`), how many were left out because
+  they could not be used, and how many values you have saved. A settings page in the old form of Kodi 17 and before is said to be
+  so; E-VLC does not read that form yet.
+* **Skin colours**: the colours that follow from the add-on's skin, as little squares with their names (background, panels,
+  highlight, text, dimmer text, lines) and whether the skin is dark or light. They come from the skin files as text only. Only the
+  colours that the skin really shows are listed. They are meant for the screens of that add-on alone, never for the rest of E-VLC.
+* **Storage**: how much room the add-on takes, and how much it saved for itself, out of the 2 GB that each add-on may keep. A count
+  that had to stop early (very many files) says so.
+
+Two buttons tidy up what the add-on saved, each after a question, and each only when there is something to delete:
+
+* **Clear saved data** deletes everything in the add-on's data folder except its settings. The add-on itself is not touched.
+* **Reset settings** deletes the saved settings (and the copy of a damaged settings file, if one was kept), so every setting goes
+  back to what the add-on starts with. Other saved data stays.
+
+Neither button ever follows a link out of the data folder.
 
 ## Removing
 

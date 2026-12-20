@@ -236,6 +236,10 @@ class KodiSettingsStore(private val file: File) {
 
     companion object {
         const val MAX_FILE_BYTES = 2 * 1024 * 1024
+
+        /** The name of the file in the data folder of an add-on; a damaged one is kept as this name with ".bad" behind it */
+        const val FILE_NAME = "settings.xml"
+        const val DAMAGED_SUFFIX = ".bad"
     }
 
     @Volatile
@@ -279,7 +283,7 @@ class KodiSettingsStore(private val file: File) {
         return try {
             val folder = file.parentFile
             if (folder != null && !folder.isDirectory && !folder.mkdirs()) return false
-            if (damagedWhenLoaded && file.isFile) file.copyTo(File(folder, file.name + ".bad"), overwrite = true)
+            if (damagedWhenLoaded && file.isFile) file.copyTo(File(folder, file.name + DAMAGED_SUFFIX), overwrite = true)
             val tmp = File(folder, file.name + ".tmp")
             tmp.writeText(text, Charsets.UTF_8)
             // renaming over the old file is one step on the phone; where it is not allowed, the old file is removed first
