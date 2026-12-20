@@ -30,7 +30,7 @@ val packagedAbis: List<String> = requestedAbi?.let { listOf(it) } ?: universalAr
 // EVLC: Python engine test (branch py-spike): CPython for Android by Chaquopy (MIT), no pip packages
 chaquopy {
     defaultConfig {
-        version = "3.13"
+        version = "3.12"
     }
 }
 
