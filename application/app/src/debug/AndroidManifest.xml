@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         EVLC: add-on engine test (branch py-spike), debug builds only. EVLC may talk to the engine app (a second app, no permissions).
@@ -15,6 +16,18 @@
     </queries>
 
     <application>
+        <!--
+            EVLC: the test screens below are launchers too, and Android's Open button (installer, App info) starts the first launcher it finds,
+            so a fresh debug install opened a test screen. The real start screen of the app is declared here first, and it also answers to the
+            "info" category, which Android looks for before any launcher (PackageManager.getLaunchIntentForPackage).
+        -->
+        <activity android:name="org.videolan.vlc.StartActivity" tools:node="merge">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+        </activity>
+
         <!-- EVLC: Python engine test (branch py-spike): its own icon, debug builds only -->
         <activity
             android:name="org.videolan.mobile.app.spike.PythonSpikeActivity"

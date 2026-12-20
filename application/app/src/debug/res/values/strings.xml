@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EVLC: the debug app has its own name in the app list, so it is not mistaken for the stable app (both were "EVLC Media Player") -->
+    <string name="app_name" translatable="false">EVLC debug</string>
+</resources>
