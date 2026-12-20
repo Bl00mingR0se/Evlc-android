@@ -42,7 +42,7 @@ permissions:
   contents: write # push the ci-logs branch and publish the pre-release
 
 concurrency:
-  group: evlc-debug-apk-V2
+  group: evlc-debug-apk-V3
   cancel-in-progress: true
 
 jobs:
