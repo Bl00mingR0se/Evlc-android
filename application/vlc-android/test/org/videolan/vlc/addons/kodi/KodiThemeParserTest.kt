@@ -128,6 +128,37 @@ class KodiThemeParserTest {
     }
 
     @Test
+    fun whenTwoTextColoursAreUsedAsOftenTheSmallerValueDecidesIfTheSkinIsDark() {
+        // black has the smaller number, so the skin is light, in whichever order the colours come
+        for (texts in listOf(uses("textcolor", "FFFFFFFF", 2) + "\n" + uses("textcolor", "FF000000", 2),
+            uses("textcolor", "FF000000", 2) + "\n" + uses("textcolor", "FFFFFFFF", 2))) {
+            val theme = KodiThemeParser.fromTexts(listOf(texts))
+            assertEquals(false, theme.dark)
+            assertEquals(argb(0xFF000000), theme.colors[KodiTheme.TEXT])
+        }
+    }
+
+    @Test
+    fun theSizeOfTwoSoftTextColoursIsComparedWithoutSign() {
+        // only soft text: white at 40% (0x66FFFFFF) against black at 67% (0xAA000000), used as often; as an unsigned number the first
+        // is smaller, as a signed one it is the larger
+        val theme = KodiThemeParser.fromTexts(listOf(uses("textcolor", "AA000000", 2) + "\n" + uses("textcolor", "66FFFFFF", 2)))
+        assertEquals(true, theme.dark)
+    }
+
+    @Test
+    fun softTextThatCanBeReadIsUsedWhenNoSolidTextCan() {
+        // a solid grey that is too faint on white (contrast 2.6) is the most used; black at 60% (grey 666666 on white) can be read, and
+        // black at 20% (CCCCCC) cannot
+        val theme = KodiThemeParser.fromTexts(listOf(
+            uses("textcolor", "FFA0A0A0", 5) + "\n" + uses("textcolor", "99000000", 2) + "\n" + uses("textcolor", "33000000", 3)
+        ))
+        assertEquals(false, theme.dark)
+        assertEquals(argb(0xFF666666), theme.colors[KodiTheme.TEXT])
+        assertNull(theme.colors[KodiTheme.TEXT_SECONDARY])
+    }
+
+    @Test
     fun sixDigitValuesAreSolid() {
         val theme = KodiThemeParser.fromTexts(listOf(uses("textcolor", "EEEEEE", 2) + "\n" + uses("focusedcolor", "00bfff", 1)))
         assertEquals(argb(0xFFEEEEEE), theme.colors[KodiTheme.TEXT])
