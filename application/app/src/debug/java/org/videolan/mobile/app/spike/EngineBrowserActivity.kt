@@ -29,6 +29,7 @@ import org.videolan.vlc.addons.engine.IrHostOpenSettings
 import org.videolan.vlc.addons.engine.IrHostProgress
 import org.videolan.vlc.addons.engine.IrHostResult
 import org.videolan.vlc.addons.engine.IrHostSetting
+import org.videolan.vlc.addons.engine.IrHostWindow
 import org.videolan.vlc.addons.engine.IrItem
 import org.videolan.vlc.addons.engine.IrListing
 import org.videolan.vlc.addons.engine.IrResolve
@@ -462,6 +463,11 @@ class EngineBrowserActivity : Activity() {
                     }
                     is IrHostBuiltin -> {
                         addLog("the add-on asks for the built-in command " + call.name + "(" + call.arg + ")")
+                        answer("null")
+                    }
+                    is IrHostWindow -> {
+                        // EVLC: the screen that shows the windows of an add-on is not here yet (dev8): the add-on is told that this phone cannot show one
+                        addLog("the add-on wants to show a window (" + call.action + "): the app cannot show windows yet")
                         answer("null")
                     }
                 }
