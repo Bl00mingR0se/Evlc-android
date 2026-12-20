@@ -21,7 +21,8 @@ import kotlin.concurrent.thread
  * to host:port, this side applies the policy, resolves the name itself (no DNS rebinding), connects, and hands the worker one
  * end of a socket pair. The worker never needs a network permission of its own.
  */
-class SpikeBroker : Binder() {
+class SpikeBroker(private val allowedUid: Int = -1) : Binder() {
+    // EVLC: add-on engine (a second app): allowedUid is the one user id that may use this broker (-1: any caller, as in the same-app tests)
     companion object {
         const val DESCRIPTOR = "org.videolan.mobile.app.spike.SpikeBroker"
         const val TX_OPEN = IBinder.FIRST_CALL_TRANSACTION
@@ -33,6 +34,11 @@ class SpikeBroker : Binder() {
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code != TX_OPEN || reply == null) return super.onTransact(code, data, reply, flags)
+        // EVLC: the broker is handed to the engine app only: a caller with another user id (a leaked binder) is refused
+        if (allowedUid >= 0 && Binder.getCallingUid() != allowedUid) {
+            reply.writeException(SecurityException("this caller may not use the broker"))
+            return true
+        }
         try {
             data.enforceInterface(DESCRIPTOR)
             val host = data.readString() ?: throw IllegalArgumentException("no host")
