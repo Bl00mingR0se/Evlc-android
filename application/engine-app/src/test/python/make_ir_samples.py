@@ -40,7 +40,7 @@ class Recorder(core.Host):
         return None
 
 
-def run(code, url="plugin://%s/" % ADDON):
+def run(code, url="plugin://%s/" % ADDON, host=None):
     tmp = tempfile.mkdtemp(prefix="evlc-samples-")
     try:
         path = os.path.join(tmp, "addons", ADDON)
@@ -55,10 +55,29 @@ def run(code, url="plugin://%s/" % ADDON):
              "strings": {}, "info": {"author": "tester"}}
         request = {"url": url, "handle": 1, "addon": ADDON, "addons": {ADDON: a},
                    "roots": {"home": os.path.join(tmp, "home"), "temp": os.path.join(tmp, "temp")}}
-        host = Recorder()
+        host = host or Recorder()
         return runner.run_plugin(request, host), host
     finally:
         shutil.rmtree(tmp, True)
+
+
+class WindowRecorder(Recorder):
+    """An app that can show windows: it says yes to open, sends the person's back action with the first sync and records every call."""
+
+    def __init__(self):
+        Recorder.__init__(self)
+        self.syncs = 0
+
+    def call(self, op, args):
+        if op != "window":
+            return Recorder.call(self, op, args)
+        self.calls.append((op, args))
+        if args["action"] == "open":
+            return {"shown": True}
+        if args["action"] == "sync":
+            self.syncs += 1
+            return {"events": [{"type": "action", "id": 92}]} if self.syncs > 1 else {"events": [{"type": "click", "id": 1000, "position": 1}]}
+        return {}
 
 
 class DemoBridge:
@@ -105,8 +124,8 @@ def samples():
     out = []
     questions = []
 
-    def add(name, code, url=None, wrapper=False):
-        result, host = run(code, url) if url else run(code)
+    def add(name, code, url=None, wrapper=False, host=None):
+        result, host = run(code, url, host) if url else run(code, host=host)
         ir = result["ir"]
         if ir.get("detail"):
             ir["detail"] = clean_trace(ir["detail"])
@@ -244,6 +263,32 @@ xbmcplugin.endOfDirectory(handle)
 ''' % ADDON)
     for i, (op, args) in enumerate(host.calls):
         questions.append(("host_misc_%02d_%s" % (i, op), op, dump(args)))
+
+    # ---- a window that the add-on draws itself: what the engine tells EVLC about it (open, sync, close)
+    host = add("listing_after_window", '''
+class W(xbmcgui.WindowXMLDialog):
+    def onInit(self):
+        self.setProperty("release_title", "Title [COLOR red]red[/COLOR]")
+        lst = self.getControl(1000)
+        li = xbmcgui.ListItem("Source one", "2 GB")
+        li.setProperties({"quality": "1080", "provider": "nyaa", "seeders": "12"})
+        lst.addItem(li)
+        lst.addItem(xbmcgui.ListItem("Source two"))
+        self.getControl(2000).setLabel("Trying source one", label2="1 of 2")
+        self.getControl(2001).setText("Some long text")
+        self.getControl(3014).setPercent(40)
+        self.addControl(xbmcgui.ControlButton(0, 0, 10, 10, "Cancel"))
+        self.addControl(xbmcgui.ControlRadioButton(0, 0, 10, 10, "Auto next"))
+        self.setFocusId(1000)
+    def onAction(self, action):
+        if action.getId() in (92, 10):
+            self.close()
+W("resolver.xml", here).doModal()
+xbmcplugin.endOfDirectory(handle)
+''', host=WindowRecorder())
+    for i, (op, args) in enumerate(host.calls):
+        if op == "window":
+            questions.append(("host_window_%02d_%s" % (i, args["action"]), op, dump(args)))
 
     # ---- what the engine sends back after a run: the message and the log
     add("run_listing_full", listing_full + 'xbmc.log("first", xbmc.LOGINFO)\nxbmc.log("second", xbmc.LOGERROR)\n', wrapper=True)

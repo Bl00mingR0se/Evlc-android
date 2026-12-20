@@ -106,6 +106,34 @@ data class IrHostOpenSettings(override val addon: String) : IrHostCall()
 
 data class IrHostBuiltin(override val addon: String, val name: String, val arg: String) : IrHostCall()
 
+/** EVLC: add-on engine, one item of a list in a window that an add-on draws itself. */
+data class IrWindowItem(val label: String, val label2: String, val props: Map<String, String>)
+
+/**
+ * EVLC: add-on engine, one control of a window that an add-on draws itself, as the app shows it. [type] is label, textbox, button, toggle,
+ * progress or list; only the fields that belong to the type are filled.
+ */
+data class IrWindowControl(
+    val id: Int,
+    val type: String,
+    val label: String,
+    val label2: String,
+    val text: String,
+    val percent: Int,
+    val on: Boolean,
+    val position: Int,
+    val items: List<IrWindowItem>
+)
+
+/** EVLC: add-on engine, what a window of an add-on holds. EVLC does not draw Kodi skins: the app shows this in a plain dialog. */
+data class IrWindowState(val title: String, val props: Map<String, String>, val controls: List<IrWindowControl>, val focus: Int)
+
+/**
+ * EVLC: add-on engine, the window calls of a running add-on: open (the window is shown), state (it changed), sync (what changed goes over
+ * and the app answers with what the person did, after at most [wait] milliseconds) and close.
+ */
+data class IrHostWindow(override val addon: String, val action: String, val window: Int, val wait: Int, val state: IrWindowState?) : IrHostCall()
+
 sealed class IrHostResult {
     data class Ok(val call: IrHostCall, val notes: List<String>) : IrHostResult()
 
@@ -171,6 +199,13 @@ object AddonIr {
     private val SETTING_KEY = Regex("[A-Za-z0-9_.:-]{1,128}")
     private val BUILTIN_NAME = Regex("[a-z][a-z0-9.]{0,63}")
     internal val PROGRESS_ACTIONS = setOf("create", "update", "close")
+    internal val WINDOW_ACTIONS = setOf("open", "state", "sync", "close")
+    internal val WINDOW_CONTROL_TYPES = setOf("label", "textbox", "button", "toggle", "progress", "list")
+    const val MAX_WINDOW_CONTROLS = 48
+    const val MAX_WINDOW_ITEMS = 300
+    const val MAX_WINDOW_PROPS = 24
+    const val MAX_WINDOW_ITEM_PROPS = 10
+    const val MAX_WINDOW_WAIT_MS = 1000
     const val MAX_LOG_LINES = 200
 
     /** The one entry point: bytes from the worker in, a checked message (or a rejection) out. Never throws. */
@@ -496,6 +531,77 @@ object AddonIr {
             )
         }
 
+        private fun windowItem(v: Any?): IrWindowItem {
+            val m = obj(v, "item")
+            unknownFields(m, setOf("label", "label2", "props"), "list item")
+            val props = LinkedHashMap<String, String>()
+            lenient("props") {
+                for ((k, raw) in obj(m["props"] ?: emptyMap<String, Any?>(), "props")) {
+                    if (props.size >= MAX_WINDOW_ITEM_PROPS) { note("item properties cut to $MAX_WINDOW_ITEM_PROPS"); break }
+                    if (raw !is String) { note("item property dropped: not text"); continue }
+                    val key = IrText.clean(k, 40)
+                    if (key.isNotEmpty()) props[key] = IrText.clean(raw, 80)
+                }
+                null
+            }
+            return IrWindowItem(lenient("label") { text(m, "label", 512) } ?: "", lenient("label2") { text(m, "label2", 512) } ?: "", props)
+        }
+
+        private fun windowControl(v: Any?): IrWindowControl {
+            val m = obj(v, "control")
+            unknownFields(m, setOf("id", "type", "label", "label2", "text", "percent", "on", "position", "items"), "control")
+            val id = whole(m, "id", 0, 2_000_000_000L) ?: throw IrProblem("'id' is missing")
+            val type = text(m, "type", 16, required = true)!!
+            if (type !in WINDOW_CONTROL_TYPES) throw IrProblem("unknown control type")
+            val items = ArrayList<IrWindowItem>()
+            lenient("items") {
+                for (i in list(m["items"] ?: emptyList<Any?>(), "items")) {
+                    if (items.size >= MAX_WINDOW_ITEMS) { note("list items cut to $MAX_WINDOW_ITEMS"); break }
+                    try { items.add(windowItem(i)) } catch (e: IrProblem) { note("list item dropped: ${e.message}") }
+                }
+                null
+            }
+            val position = lenient("position") { whole(m, "position", -1, 1_000_000L) } ?: -1
+            return IrWindowControl(
+                id, type,
+                lenient("label") { text(m, "label", 2000) } ?: "",
+                lenient("label2") { text(m, "label2", 512) } ?: "",
+                lenient("text") { text(m, "text", 2000, multiline = true) } ?: "",
+                (lenient("percent") { whole(m, "percent", -1_000_000L, 1_000_000L) } ?: 0).coerceIn(0, 100),
+                lenient("on") { bool(m, "on", false) } ?: false,
+                if (position >= items.size) -1 else position,
+                items
+            )
+        }
+
+        private fun windowState(v: Any?): IrWindowState {
+            val m = obj(v, "state")
+            unknownFields(m, setOf("title", "props", "controls", "focus"), "window state")
+            val props = LinkedHashMap<String, String>()
+            lenient("props") {
+                for ((k, raw) in obj(m["props"] ?: emptyMap<String, Any?>(), "props")) {
+                    if (props.size >= MAX_WINDOW_PROPS) { note("window properties cut to $MAX_WINDOW_PROPS"); break }
+                    if (raw !is String) { note("window property dropped: not text"); continue }
+                    val key = IrText.clean(k, 60)
+                    if (key.isNotEmpty()) props[key] = IrText.clean(raw, 200)
+                }
+                null
+            }
+            val controls = ArrayList<IrWindowControl>()
+            val seen = HashSet<Int>()
+            lenient("controls") {
+                for (c in list(m["controls"] ?: emptyList<Any?>(), "controls")) {
+                    if (controls.size >= MAX_WINDOW_CONTROLS) { note("controls cut to $MAX_WINDOW_CONTROLS"); break }
+                    try {
+                        val control = windowControl(c)
+                        if (seen.add(control.id)) controls.add(control) else note("control ${control.id} twice: the second one dropped")
+                    } catch (e: IrProblem) { note("control dropped: ${e.message}") }
+                }
+                null
+            }
+            return IrWindowState(lenient("title") { text(m, "title", 128) } ?: "", props, controls, lenient("focus") { whole(m, "focus", 0, 2_000_000_000L) } ?: 0)
+        }
+
         fun hostCall(op: String, m: Map<String, Any?>): IrHostCall {
             // names are read as they are, never cleaned or cut first: a cleaned name could turn into another valid name
             val addon = m["addon"] as? String ?: throw IrProblem("'addon' is missing")
@@ -518,6 +624,17 @@ object AddonIr {
                         percent,
                         lenient("text") { text(m, "text", 1024, multiline = true) } ?: ""
                     )
+                }
+                "window" -> {
+                    unknownFields(m, setOf("addon", "action", "window", "wait", "state"), "window call")
+                    val action = text(m, "action", 16, required = true)!!
+                    if (action !in WINDOW_ACTIONS) throw IrProblem("unknown window action")
+                    val window = whole(m, "window", 1, 2_000_000_000L) ?: throw IrProblem("'window' is missing")
+                    val asked = lenient("wait") { whole(m, "wait", 0, 3_600_000L) } ?: 0
+                    if (asked > MAX_WINDOW_WAIT_MS) note("'wait' cut to $MAX_WINDOW_WAIT_MS")
+                    val state = if (m["state"] == null) null else windowState(m["state"])
+                    if ((action == "open" || action == "state") && state == null) throw IrProblem("'state' is missing")
+                    IrHostWindow(addon, action, window, asked.coerceAtMost(MAX_WINDOW_WAIT_MS), state)
                 }
                 "setting_set" -> {
                     unknownFields(m, setOf("addon", "key", "value"), "setting call")

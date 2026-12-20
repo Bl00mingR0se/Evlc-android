@@ -183,7 +183,7 @@ class ShimContractTest {
         assertTrue(e.detail.contains("<plugin.video.test>/default.py"))
         assertTrue("the trace keeps its lines", e.detail.lines().size > 3)
         assertFalse(e.detail.contains("/home/"))
-        assertEquals("This add-on needs something that EVLC does not have yet: a window drawn by the add-on.", error("error_unsupported").message)
+        assertEquals("This add-on needs something that EVLC does not have yet: a window that waits for the person (the app cannot show windows here).", error("error_unsupported").message)
         assertEquals("The add-on did not return anything.", error("nothing").message)
     }
 
@@ -299,6 +299,7 @@ class ShimContractTest {
             val expected = when (c.op) {
                 "dialog" -> IrHostDialog::class
                 "progress" -> IrHostProgress::class
+                "window" -> IrHostWindow::class
                 "setting_set" -> IrHostSetting::class
                 "open_settings" -> IrHostOpenSettings::class
                 "builtin" -> IrHostBuiltin::class
@@ -306,7 +307,7 @@ class ShimContractTest {
             }
             assertEquals(c.name, expected, ok.call::class)
         }
-        assertEquals(setOf("dialog", "progress", "setting_set", "open_settings", "builtin"), ShimSamples.hostCalls.map { it.op }.toSet())
+        assertEquals(setOf("dialog", "progress", "window", "setting_set", "open_settings", "builtin"), ShimSamples.hostCalls.map { it.op }.toSet())
     }
 
     @Test
@@ -322,6 +323,21 @@ class ShimContractTest {
         assertEquals(IrHostOpenSettings("plugin.video.test"), call("host_misc_07_open_settings"))
         assertEquals(IrHostBuiltin("plugin.video.test", "container.refresh", ""), call("host_misc_08_builtin"))
         assertEquals(IrHostBuiltin("plugin.video.test", "runplugin", "plugin://plugin.video.test/?a=1"), call("host_misc_09_builtin"))
+        // the window of an add-on: what the shim says about it arrives complete
+        val windowCalls = ShimSamples.hostCalls.filter { it.name.startsWith("host_window_") }.map { c -> (call(c.name) as IrHostWindow) }
+        assertEquals(listOf("open", "sync", "sync", "close"), windowCalls.map { it.action })
+        val shown = windowCalls[1].state!!
+        assertEquals("Resolver", shown.title)
+        assertEquals(mapOf("release_title" to "Title red"), shown.props)
+        assertEquals(1000, shown.focus)
+        assertEquals(listOf("list", "label", "textbox", "progress", "button", "toggle"), shown.controls.map { it.type })
+        val list = shown.controls.first { it.type == "list" }
+        assertEquals(listOf("Source one", "Source two"), list.items.map { it.label })
+        assertEquals(mapOf("provider" to "nyaa", "quality" to "1080", "seeders" to "12"), list.items[0].props)
+        assertEquals(0, list.position)
+        assertEquals(1, windowCalls[2].state!!.controls.first { it.type == "list" }.position)
+        assertEquals(40, shown.controls.first { it.type == "progress" }.percent)
+        assertEquals("Auto next", shown.controls.first { it.type == "toggle" }.label)
         val steps = ShimSamples.hostCalls.filter { it.name.startsWith("host_demo_progress_") }.map { call(it.name) as IrHostProgress }
         assertEquals(listOf("create", "update", "update", "update", "update", "update", "close"), steps.map { it.action })
         assertEquals(listOf(20, 40, 60, 80, 100), steps.filter { it.action == "update" }.map { it.percent })
