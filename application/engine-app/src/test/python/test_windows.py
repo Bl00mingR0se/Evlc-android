@@ -157,7 +157,7 @@ xbmcplugin.endOfDirectory(1)
         self.assertEqual(out["ir"]["items"][0]["label"], "picked 0 view cached")
         opened = host.opened[0]
         self.assertEqual(opened["addon"], "plugin.video.test")
-        self.assertEqual(opened["title"], "Source select")
+        self.assertEqual(opened["state"]["title"], "Source select")
         # what the app shows: the window properties (markup dropped, no pictures), the list with its items and properties, the buttons
         self.assertEqual(host.states[0]["props"], {})   # the window is shown first, onInit runs after that
         first = next(s for s in host.states if s["props"])
@@ -267,7 +267,7 @@ w = Select(''')
         self.assertLess(note["steps"], 40)
         self.assertEqual(len(host.opened), 2)
         resolver_state = host.opened[1]["state"]
-        self.assertEqual(host.opened[1]["title"], "Resolver")
+        self.assertEqual(host.opened[1]["state"]["title"], "Resolver")
         self.assertIn(4001, [c["id"] for c in resolver_state["controls"]])   # the skin's own buttons are there from the start
         # the progress bar and the label that the add-on set while it waited went over
         sent = [{c["id"]: c for c in s["controls"]} for s in host.states]
@@ -501,7 +501,7 @@ class W(xbmcgui.WindowXMLDialog):
         t = threading.Thread(target=self.work)
         t.start()
         for i in range(30):
-            xbmc.sleep(100)
+            xbmc.sleep(300)
             if self.done:
                 break
         t.join()

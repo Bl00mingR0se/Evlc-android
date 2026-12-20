@@ -238,9 +238,10 @@ def _host_open(ctx, win):
     ws = win._ws()
     ws.ensure_skin(ctx)
     state = ws.snapshot()
-    answer = ctx.host.call("window", {"addon": ctx.main_id, "action": "open", "window": ws.wid, "title": ws.title, "state": state})
+    answer = ctx.host.call("window", {"addon": ctx.main_id, "action": "open", "window": ws.wid, "state": state})
     ws.shown = isinstance(answer, dict) and answer.get("shown") is True
     ws.headless = not ws.shown
+    ws.last_sync = time.monotonic()   # onInit follows at once: what it sets is sent with the next sync, not one call per change
     if ws.shown:
         ws.sent = json.dumps(state, sort_keys=True, separators=(",", ":"))
         ws.dirty = False

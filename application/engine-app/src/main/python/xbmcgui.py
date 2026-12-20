@@ -391,7 +391,7 @@ class Control:
                     if v:
                         props[windows.plain(k, 40)] = v
                 out.append({"label": windows.plain(li.getLabel()), "label2": windows.plain(li.getLabel2()), "props": props})
-            return {"id": cid, "type": "list", "items": out, "selected": self._pos}
+            return {"id": cid, "type": "list", "items": out, "position": self._pos}
         if kind in ("progress", "slider"):
             if not self._touched:
                 return None
@@ -407,7 +407,7 @@ class Control:
             return {"id": cid, "type": "button", "label": windows.plain(label) or ("Button " + str(cid))}
         if kind == "toggle":
             label = self._label or (skin_entry[1] if skin_entry else "")
-            return {"id": cid, "type": "toggle", "label": windows.plain(label) or ("Option " + str(cid)), "selected": bool(self._on)}
+            return {"id": cid, "type": "toggle", "label": windows.plain(label) or ("Option " + str(cid)), "on": bool(self._on)}
         return None
 
     def getId(self):
@@ -749,7 +749,7 @@ class WindowXML(Window):
         ws = self._ws()
         ws.skin_args = (core.text_of(scriptPath), core.text_of(defaultSkin), core.text_of(defaultRes), core.text_of(xmlFilename))
         name = os.path.splitext(os.path.basename(core.text_of(xmlFilename)))[0].replace("_", " ").strip()
-        ws.title = name[:1].upper() + name[1:]
+        ws.title = (name[:1].upper() + name[1:])[:64]
 
     # ---- the list of a media window (control 50)
     def _main_list(self):
