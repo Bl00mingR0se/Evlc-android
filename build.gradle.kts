@@ -11,6 +11,8 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
+    // EVLC: the Python plugin (Chaquopy) is declared once, here; application/app and application/engine-app apply it (branch py-spike)
+    id("com.chaquo.python") version "17.2.0" apply false
 }
 
 val vlcMajorVersionVal = 4

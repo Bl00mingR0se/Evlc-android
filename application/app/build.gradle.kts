@@ -4,8 +4,8 @@ plugins {
     id("vlc.android.application")
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
-    // EVLC: Python engine test (branch py-spike)
-    id("com.chaquo.python") version "17.2.0"
+    // EVLC: Python engine test (branch py-spike); the version of the plugin is declared in the root build file
+    id("com.chaquo.python")
 }
 
 val appIdVal = rootProject.extra["appId"].toString()
