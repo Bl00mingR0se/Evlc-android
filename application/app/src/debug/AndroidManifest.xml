@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- EVLC: Python engine test (branch py-spike): its own icon, debug builds only -->
+        <activity
+            android:name="org.videolan.mobile.app.spike.PythonSpikeActivity"
+            android:exported="true"
+            android:label="EVLC Python test"
+            android:theme="@android:style/Theme.Material.Light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="org.videolan.mobile.app.spike.PythonSpikeService"
+            android:exported="false"
+            android:process=":python" />
+    </application>
+</manifest>

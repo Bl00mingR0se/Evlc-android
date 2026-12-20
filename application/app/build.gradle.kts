@@ -4,6 +4,8 @@ plugins {
     id("vlc.android.application")
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    // EVLC: Python engine test (branch py-spike)
+    id("com.chaquo.python") version "17.2.0"
 }
 
 val appIdVal = rootProject.extra["appId"].toString()
@@ -24,6 +26,13 @@ val requestedAbi: String? = providers.gradleProperty("android.injected.build.abi
     ?.map { it.trim() }
     ?.firstOrNull { it in knownAbis }
 val packagedAbis: List<String> = requestedAbi?.let { listOf(it) } ?: universalArmAbis
+
+// EVLC: Python engine test (branch py-spike): CPython for Android by Chaquopy (MIT), no pip packages
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+    }
+}
 
 android {
     namespace = "org.videolan.mobile.app"
