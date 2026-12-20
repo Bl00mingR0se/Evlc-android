@@ -29,6 +29,15 @@ class EngineService : Service() {
         true
     })
 
+    // EVLC: the worker thread (and the watchdog) serve one request at a time: a second one is refused as busy, not mixed up with the first
+    private val working = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun enter(msg: Message): Boolean {
+        if (working.compareAndSet(false, true)) return true
+        EngineReplies.send(msg.replyTo, msg.arg1, "FAILED: the engine is busy with another request", false)
+        return false
+    }
+
     // EVLC: the files of the add-ons that EVLC sent (the demo add-on belongs to the engine itself)
     private val installer by lazy { AddonInstaller(AddonFiles.root(applicationContext), setOf(AddonFiles.DEMO_ID)) }
 
@@ -90,6 +99,7 @@ class EngineService : Service() {
 
     /** One call of a plugin add-on: the request comes from EVLC (JSON), the answer goes back as JSON: {"ir": ..., "log": [...]}. */
     private fun runAddon(msg: Message) {
+        if (!enter(msg)) return
         val reply = msg.replyTo
         val id = msg.arg1
         val callLimitMs = if (msg.arg2 > 0) msg.arg2.toLong() else 60_000L
@@ -110,12 +120,14 @@ class EngineService : Service() {
             }
             EngineHostCalls.end(id)
             EngineWatchdog.disarm(id)
+            working.set(false)
             EngineReplies.send(reply, id, text, false)
         }
     }
 
     /** Work on the one worker thread (the same one that runs Python, so files are never changed while an add-on reads them), with a time limit. */
-    private fun onWorker(msg: Message, limitMs: Long, work: () -> String) {
+    private fun onWorker(msg: Message, limitMs: Long, work: () -> String): Boolean {
+        if (!enter(msg)) return false
         val reply = msg.replyTo
         val id = msg.arg1
         EngineWatchdog.arm(reply, id, limitMs)
@@ -126,8 +138,10 @@ class EngineService : Service() {
                 "FAILED: $e"
             }
             EngineWatchdog.disarm(id)
+            working.set(false)
             EngineReplies.send(reply, id, text, false)
         }
+        return true
     }
 
     /** EVLC sends the files of one add-on: the pipe is read on the worker thread, and closed there whatever happens. */
@@ -141,9 +155,16 @@ class EngineService : Service() {
             EngineReplies.send(msg.replyTo, msg.arg1, "FAILED: no archive came with the request", false)
             return
         }
-        onWorker(msg, if (msg.arg2 > 0) msg.arg2.toLong() else 120_000L) {
+        val taken = onWorker(msg, if (msg.arg2 > 0) msg.arg2.toLong() else 120_000L) {
             val problem = ParcelFileDescriptor.AutoCloseInputStream(pipe).use { installer.install(addonId, stamp, it) }
             if (problem == null) "OK" else "FAILED: $problem"
+        }
+        // a request that was refused (the engine is busy) reads nothing: the pipe is closed so that the writer learns that nobody reads
+        if (!taken) {
+            try {
+                pipe.close()
+            } catch (e: Exception) {
+            }
         }
     }
 
@@ -154,6 +175,7 @@ class EngineService : Service() {
     }
 
     private fun runPython(msg: Message) {
+        if (!enter(msg)) return
         val reply = msg.replyTo
         val id = msg.arg1
         val what = msg.what
@@ -184,6 +206,7 @@ class EngineService : Service() {
                 "FAILED: " + e
             }
             EngineWatchdog.disarm(id)
+            working.set(false)
             EngineReplies.send(reply, id, text, false)
         }
     }
