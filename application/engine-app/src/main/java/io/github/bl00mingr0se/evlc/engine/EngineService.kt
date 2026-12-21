@@ -37,6 +37,7 @@ class EngineService : Service() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         EngineHostCalls.cancelAll()
+        EngineSurface.clear()
         return false
     }
 
@@ -59,7 +60,20 @@ class EngineService : Service() {
                 val addonId = msg.data?.getString(EngineProtocol.KEY_ID) ?: ""
                 onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it" } ?: "OK" }
             }
-            EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
+                                    EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
+            EngineProtocol.WHAT_SURFACE -> {
+                @Suppress("DEPRECATION")
+                val s = msg.data?.getParcelable<android.view.Surface>(EngineProtocol.KEY_SURFACE)
+                val w = msg.data?.getInt(EngineProtocol.KEY_SURFACE_W, 0) ?: 0
+                val h = msg.data?.getInt(EngineProtocol.KEY_SURFACE_H, 0) ?: 0
+                EngineSurface.attach(s, w, h)
+            }
+            EngineProtocol.WHAT_TOUCH -> {
+                val action = msg.data?.getInt(EngineProtocol.KEY_TOUCH_ACTION, -1) ?: -1
+                val x = msg.data?.getFloat(EngineProtocol.KEY_TOUCH_X, 0f) ?: 0f
+                val y = msg.data?.getFloat(EngineProtocol.KEY_TOUCH_Y, 0f) ?: 0f
+                if (action >= 0) EngineSurface.dispatchTouch(action, x, y)
+            }
             else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
         }
     }
@@ -85,7 +99,7 @@ class EngineService : Service() {
         sb.append("PSS ").append(Debug.getPss()).append(" kB, broker from EVLC: ").append(if (EngineBridge.broker != null) "yes" else "not yet")
         return sb.toString()
     }
-    private fun runAddon(msg: Message) {
+        private fun runAddon(msg: Message) {
         if (!enter(msg)) return
         val reply = msg.replyTo
         val id = msg.arg1
@@ -122,23 +136,11 @@ class EngineService : Service() {
                 failure("The engine could not run the add-on.", e.toString())
             }
             EngineHostCalls.end(id)
+            EngineSurface.clear()
             EngineWatchdog.disarm(id)
             working.set(false)
             EngineReplies.send(reply, id, text, false)
         }
-    }
-    private fun onWorker(msg: Message, limitMs: Long, work: () -> String): Boolean {
-        if (!enter(msg)) return false
-        val reply = msg.replyTo
-        val id = msg.arg1
-        EngineWatchdog.arm(reply, id, limitMs)
-        EngineWorker.handler.post {
-            val text = try { work() } catch (e: Throwable) { "FAILED: $e" }
-            EngineWatchdog.disarm(id)
-            working.set(false)
-            EngineReplies.send(reply, id, text, false)
-        }
-        return true
     }
 
     @Suppress("DEPRECATION")
