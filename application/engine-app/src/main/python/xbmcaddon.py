@@ -27,18 +27,18 @@ class Addon:
             name, version = CORE_ADDONS[self._id]
             return {"name": name, "version": version, "path": "", "profile": "", "info": {"summary": name}}
         return a or {}
-
+        
     def getAddonInfo(self, id):
         a = self._a()
         key = core.text_of(id).lower()
         if key == "id":
             return self._id
-                if key in ("path", "profile"):
+        if key in ("path", "profile"):
             val = core.text_of(a.get(key, ""))
             return val if (not val or val.endswith("/")) else val + "/"
         if key in ("name", "version"):
-            return core.text_of(a.get(key, ""))
-
+            return core.text_of((a.get("info") or {}).get(key, ""))
+            
     def getLocalizedString(self, id):
         return core.text_of((self._a().get("strings") or {}).get(core.text_of(core.to_int(id)), ""))
 
