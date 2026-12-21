@@ -2,6 +2,7 @@
 # The app (Kotlin) has read addon.xml, settings.xml and the language files; it hands over what the run needs as plain data (see
 # run_plugin). Python only runs the dynamic part of the add-on: default.py, with the Kodi modules of this shim in place of Kodi's.
 import builtins
+import xml.etree.ElementTree as ET
 import json
 import os
 import sqlite3
@@ -110,6 +111,62 @@ def _purge(before, roots):
         if any(p.startswith(r + os.sep) or p == r for p in places for r in roots):
             del sys.modules[name]
 
+def _run_startup_services(main, ctx):
+    """Runs any <extension point='xbmc.service'> once per add-on version so DBs/tables initialize cleanly."""
+    addon_dir = main.get("path") or ""
+    profile_dir = main.get("profile") or ""
+    if not addon_dir or not profile_dir:
+        return
+    version = str(main.get("version") or "0.0.0")
+    marker = os.path.join(profile_dir, ".evlc_service_ver")
+    try:
+        if os.path.isfile(marker) and open(marker, "r", encoding="utf-8").read().strip() == version:
+            return
+    except OSError:
+        pass
+    xml_path = os.path.join(addon_dir, "addon.xml")
+    if not os.path.isfile(xml_path):
+        return
+    try:
+        raw = open(xml_path, "rb").read(200_000)
+        low = raw.lower()
+        if b"<!doctype" in low or b"<!entity" in low:
+            return
+        root = ET.fromstring(raw)
+    except Exception:
+        return
+    addon_real = os.path.realpath(addon_dir)
+    saved_aborted = ctx.aborted
+    ctx.aborted = True  # Make Monitor.abortRequested() return True so background loops exit after startup
+    try:
+        for ext in root.findall("./extension"):
+            if ext.attrib.get("point") != "xbmc.service":
+                continue
+            lib = ext.attrib.get("library") or ""
+            if not lib:
+                continue
+            svc_path = os.path.realpath(os.path.join(addon_dir, lib))
+            if not svc_path.startswith(addon_real + os.sep) or not os.path.isfile(svc_path):
+                continue
+            try:
+                with open(svc_path, "rb") as f:
+                    svc_code = compile(f.read(), svc_path, "exec")
+                svc_mod = types.ModuleType("__evlc_service__")
+                svc_mod.__file__ = svc_path
+                svc_mod.__builtins__ = builtins
+                exec(svc_code, svc_mod.__dict__)
+                ctx.log(1, "EVLC ran startup service: " + lib)
+            except SystemExit:
+                pass
+            except Exception as e:
+                ctx.log(3, "EVLC startup service error (" + lib + "): " + type(e).__name__ + ": " + str(e)[:200])
+    finally:
+        ctx.aborted = saved_aborted
+    try:
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write(version)
+    except OSError:
+        pass
 
 def run_plugin(request, host=None):
     """request: {"url": "plugin://id/path?query", "handle": 1, "resume": false, "addon": "id", "roots": {"home", "temp"},
@@ -134,6 +191,7 @@ def run_plugin(request, host=None):
         # EVLC: the sockets of the add-on are opened by EVLC for as long as it runs (see evlc_kodi.net)
         net.install(ctx.host)
         _install_sqlite_jail(main, ctx)
+        _run_startup_services(main, ctx)
         entry = os.path.join(main["path"], main.get("entry") or "default.py")
         with open(entry, "rb") as f:
             code = compile(f.read(), entry, "exec")
