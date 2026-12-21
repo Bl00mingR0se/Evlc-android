@@ -150,7 +150,7 @@ class WindowState:
             self.skin = load_skin(ctx, *self.skin_args) if self.skin_args else {}
         return self.skin
 
-    def snapshot(self):
+        def snapshot(self):
         """What the app shows: the properties of the window and the controls that carry something (see Control._snapshot)."""
         skin = self.skin or {}
         ids = set(self.controls)
@@ -173,14 +173,32 @@ class WindowState:
             if len(controls) >= MAX_CONTROLS:
                 break
         props = {}
+        raw_texts = []
+        title = self.title
         for k, v in list(self.props.items()):
             k = core.text_of(k)
-            v = plain(v)
-            if v and not _HIDDEN_PROP.search(k) and not v.startswith(("special://", "/")):
-                props[plain(k, 60)] = v
+            full_v = plain(v, MAX_TEXT)
+            short_v = plain(v)
+            if full_v and not _HIDDEN_PROP.search(k) and not full_v.startswith(("special://", "/")):
+                pk = plain(k, 60)
+                props[pk] = short_v
+                low_k = pk.lower()
+                if not title and ("heading" in low_k or "title" in low_k):
+                    title = short_v
+                else:
+                    raw_texts.append((pk, full_v))
                 if len(props) >= MAX_PROPS:
                     break
-        return {"title": self.title, "props": props, "controls": controls, "focus": int(self.focus)}
+        # Generic fallback: when a WindowXMLDialog sets only properties and no XML controls,
+        # expose them as readable textbox controls so EVLC can render them for any add-on.
+        if not controls and raw_texts:
+            synth_id = self.next_id
+            for _pk, full_v in raw_texts:
+                if len(controls) >= MAX_CONTROLS:
+                    break
+                controls.append({"id": synth_id, "type": "textbox", "text": full_v})
+                synth_id += 1
+        return {"title": title, "props": props, "controls": controls, "focus": int(self.focus)}
 
     def state_to_send(self):
         """The state when it is not the one the app has, None when nothing changed since the last time."""
