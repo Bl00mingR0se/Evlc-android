@@ -110,7 +110,6 @@ def _purge(before, roots):
         places = [getattr(m, "__file__", None) or ""] + list(getattr(m, "__path__", []) or [])
         if any(p.startswith(r + os.sep) or p == r for p in places for r in roots):
             del sys.modules[name]
-
 def _run_startup_services(main, ctx):
     """Runs any <extension point='xbmc.service'> once per add-on version so DBs/tables initialize cleanly."""
     addon_dir = main.get("path") or ""
@@ -138,6 +137,7 @@ def _run_startup_services(main, ctx):
     addon_real = os.path.realpath(addon_dir)
     saved_aborted = ctx.aborted
     ctx.aborted = True  # Make Monitor.abortRequested() return True so background loops exit after startup
+    ok = True
     try:
         for ext in root.findall("./extension"):
             if ext.attrib.get("point") != "xbmc.service":
@@ -159,15 +159,16 @@ def _run_startup_services(main, ctx):
             except SystemExit:
                 pass
             except Exception as e:
+                ok = False
                 ctx.log(3, "EVLC startup service error (" + lib + "): " + type(e).__name__ + ": " + str(e)[:200])
     finally:
         ctx.aborted = saved_aborted
-    try:
-        with open(marker, "w", encoding="utf-8") as f:
-            f.write(version)
-    except OSError:
-        pass
-
+    if ok:
+        try:
+            with open(marker, "w", encoding="utf-8") as f:
+                f.write(version)
+        except OSError:
+            pass
 def run_plugin(request, host=None):
     """request: {"url": "plugin://id/path?query", "handle": 1, "resume": false, "addon": "id", "roots": {"home", "temp"},
     "addons": {id: {"name", "version", "path", "profile", "entry", "library", "settings", {}, "strings", {}, "info", {}}}}
