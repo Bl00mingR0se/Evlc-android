@@ -37,6 +37,7 @@ class EngineService : Service() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         EngineHostCalls.cancelAll()
+        EngineSurface.clear()
         return false
     }
 
@@ -57,12 +58,7 @@ class EngineService : Service() {
             EngineProtocol.WHAT_INSTALL -> installAddon(msg)
             EngineProtocol.WHAT_REMOVE -> {
                 val addonId = msg.data?.getString(EngineProtocol.KEY_ID) ?: ""
-                onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it" } ?: "OK" }
-            }
-            EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
-            else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
-        }
-    }
+                onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it"
     @Suppress("DEPRECATION")
     private fun hello(caller: Int): String {
         val sb = StringBuilder()
@@ -122,6 +118,7 @@ class EngineService : Service() {
                 failure("The engine could not run the add-on.", e.toString())
             }
             EngineHostCalls.end(id)
+            EngineSurface.clear()
             EngineWatchdog.disarm(id)
             working.set(false)
             EngineReplies.send(reply, id, text, false)
