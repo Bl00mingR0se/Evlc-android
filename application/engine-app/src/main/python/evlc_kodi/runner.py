@@ -37,9 +37,17 @@ def _extract_db_path(database, is_uri):
 
 
 def _install_sqlite_jail(main, ctx):
-    """Jails sqlite3 strictly to this add-on's own profile (RW) and addon folder (RO)."""
+    """Jails sqlite3 strictly to this add-on's own profile (RW) and its/dependency addon folders (RO)."""
     profile_real = os.path.realpath(main["profile"]) if main.get("profile") else ""
-    addon_real = os.path.realpath(main["path"]) if main.get("path") else ""
+    addon_roots = [
+        os.path.realpath(a["path"])
+        for a in ctx.addons.values()
+        if a.get("path")
+    ]
+    if main.get("path"):
+        main_real = os.path.realpath(main["path"])
+        if main_real not in addon_roots:
+            addon_roots.append(main_real)
 
     def _authorizer(action, arg1, arg2, dbname, source):
         if action in (_SQLITE_ATTACH, _SQLITE_DETACH):
@@ -55,9 +63,9 @@ def _install_sqlite_jail(main, ctx):
         path, is_mem = _extract_db_path(database, is_uri)
         if not is_mem:
             in_profile = bool(profile_real) and _inside(path, profile_real)
-            in_addon = bool(addon_real) and _inside(path, addon_real)
+            in_addon = any(_inside(path, r) for r in addon_roots)
             if not (in_profile or in_addon):
-                ctx.log(3, "EVLC SQLite jail blocked DB outside sandbox")
+                ctx.log(3, "EVLC SQLite jail blocked DB outside sandbox: " + _short(path, ctx))
                 raise PermissionError("SQLite database path is outside the add-on sandbox")
             if in_addon and not in_profile and not is_uri:
                 ro_uri = "file:" + os.path.realpath(path) + "?mode=ro"
@@ -77,6 +85,8 @@ def _install_sqlite_jail(main, ctx):
 
 def _uninstall_sqlite_jail():
     sqlite3.connect = _ORIG_SQLITE_CONNECT
+
+
 def split_plugin_url(url):
     """plugin://id/path?query  ->  ("plugin://id/path", "?query") as Kodi hands them to the add-on in sys.argv[0] and sys.argv[2]."""
     base, q, query = core.text_of(url).partition("?")
