@@ -13,6 +13,32 @@ object AddonFiles {
 
     fun root(context: Context): File = File(context.filesDir, "kodi")
 
+    fun root(context: Context): File = File(context.filesDir, "kodi")
+
+    fun addonsDir(context: Context): File = File(root(context), "addons").canonicalFile
+    fun userdataDir(context: Context): File = File(root(context), "userdata").canonicalFile
+
+    /** Ensures any path (id or <library>) stays strictly inside parent. */
+    fun resolveJailed(parent: File, relativePath: String): File? {
+        if (relativePath.isBlank()) return null
+        val parentCanon = parent.canonicalFile
+        val candidate = File(parentCanon, relativePath).canonicalFile
+        val prefix = parentCanon.path.trimEnd(File.separatorChar) + File.separatorChar
+        return if (candidate.path == parentCanon.path || candidate.path.startsWith(prefix)) {
+            candidate
+        } else {
+            null
+        }
+    }
+
+    fun addonDir(context: Context, addonId: String): File? =
+        resolveJailed(addonsDir(context), addonId)
+
+    fun addonDataDir(context: Context, addonId: String): File? =
+        resolveJailed(userdataDir(context), addonId)
+
+    /** The demo add-on of the engine tests is part of this app (assets/demo-addon): ... */
+
     /** The demo add-on of the engine tests is part of this app (assets/demo-addon): it is copied to the add-on folder (a few KB). */
     fun installDemo(context: Context) {
         copyAssets(context, "demo-addon/$DEMO_ID", File(root(context), "addons/$DEMO_ID"))
