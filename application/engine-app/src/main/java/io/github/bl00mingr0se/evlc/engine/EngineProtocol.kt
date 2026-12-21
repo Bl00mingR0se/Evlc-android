@@ -30,6 +30,12 @@ object EngineProtocol {
     /** EVLC asks the engine to forget the files of an add-on (its data stays): KEY_ID. The answer is "OK" or "FAILED: why". */
     const val WHAT_REMOVE = 11
 
+    /** EVLC hands over (or clears) a sandboxed Surface for the active add-on window (API 24+): KEY_SURFACE, KEY_SURFACE_W, KEY_SURFACE_H. */
+    const val WHAT_SURFACE = 12
+
+    /** EVLC forwards a touch event inside the add-on's window box: KEY_TOUCH_ACTION, KEY_TOUCH_X, KEY_TOUCH_Y. */
+    const val WHAT_TOUCH = 13
+
     const val REPLY = 100
 
     /** The engine asks EVLC for something while an add-on runs (a dialog, a progress bar...): arg1 = the request number, arg2 = the number of the question, KEY_OP and KEY_ARGS (JSON). */
@@ -48,4 +54,10 @@ object EngineProtocol {
 
     /** WHAT_RUN: the longest the whole call may take in ms (arg2 is the longest it may go without a sign of life, see EngineBudget); default: arg2 */
     const val KEY_TOTAL_MS = "totalMs"
+    const val KEY_SURFACE = "surface"
+    const val KEY_SURFACE_W = "surfaceW"
+    const val KEY_SURFACE_H = "surfaceH"
+    const val KEY_TOUCH_ACTION = "touchAction"
+    const val KEY_TOUCH_X = "touchX"
+    const val KEY_TOUCH_Y = "touchY"
 }
