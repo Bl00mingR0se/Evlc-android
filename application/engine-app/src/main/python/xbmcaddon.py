@@ -29,7 +29,7 @@ class Addon:
         return a or {}
         
         def getAddonInfo(self, id):
-        a = self._a()
+            a = self._a()
         key = core.text_of(id).lower()
         if key == "id":
             return self._id
