@@ -38,7 +38,7 @@ class Addon:
             return val if (not val or val.endswith("/")) else val + "/"
         if key in ("name", "version"):
             return core.text_of(a.get(key, ""))
-        return core.text_of((a.get("info") or {}).get(key, "")
+        return core.text_of((a.get("info") or {}).get(key, ""))
             
     def getLocalizedString(self, id):
         return core.text_of((self._a().get("strings") or {}).get(core.text_of(core.to_int(id)), ""))
