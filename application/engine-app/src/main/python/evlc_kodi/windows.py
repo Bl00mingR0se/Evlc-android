@@ -150,7 +150,7 @@ class WindowState:
             self.skin = load_skin(ctx, *self.skin_args) if self.skin_args else {}
         return self.skin
 
-        def snapshot(self):
+    def snapshot(self):
         """What the app shows: the properties of the window and the controls that carry something (see Control._snapshot)."""
         skin = self.skin or {}
         ids = set(self.controls)
