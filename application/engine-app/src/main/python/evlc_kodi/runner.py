@@ -2,75 +2,80 @@
 # The app (Kotlin) has read addon.xml, settings.xml and the language files; it hands over what the run needs as plain data (see
 # run_plugin). Python only runs the dynamic part of the add-on: default.py, with the Kodi modules of this shim in place of Kodi's.
 import builtins
-import importlib.util
 import json
 import os
+import sqlite3
 import sys
 import traceback
 import types
+from urllib.parse import unquote, urlparse
 
 from evlc_kodi import core, net, windows
 
-_DATABASE_MODULE_NAME = "resources.lib.ui.database"
-_SHIM_ATTR = "_evlc_get_info_patched"
+_SQLITE_ATTACH = getattr(sqlite3, "SQLITE_ATTACH", 24)
+_SQLITE_DETACH = getattr(sqlite3, "SQLITE_DETACH", 25)
+_SQLITE_FUNCTION = getattr(sqlite3, "SQLITE_FUNCTION", 31)
+_ORIG_SQLITE_CONNECT = sqlite3.connect
 
 
-def _normalize_api_info(info):
-    if isinstance(info, dict):
-        if "client_id" not in info:
-            patched = dict(info)
-            patched["client_id"] = ""
-            return patched
-        return info
-    return {"client_id": ""}
+def _inside(path, root_real):
+    real = os.path.realpath(path)
+    return real == root_real or real.startswith(root_real + os.sep)
 
 
-def _patch_database_module(mod):
-    if mod is None or getattr(mod, _SHIM_ATTR, False):
-        return
-    orig_get_info = getattr(mod, "get_info", None)
-    if not callable(orig_get_info):
-        return
+def _extract_db_path(database, is_uri):
+    raw = os.fspath(database)
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8", "surrogateescape")
+    if raw == ":memory:" or raw == "":
+        return raw, True
+    if is_uri or raw.startswith("file:"):
+        parsed = urlparse(raw)
+        return unquote(parsed.path), False
+    return raw, False
 
-    def _safe_get_info(*args, **kwargs):
+
+def _install_sqlite_jail(main, ctx):
+    """Jails sqlite3 strictly to this add-on's own profile (RW) and addon folder (RO)."""
+    profile_real = os.path.realpath(main["profile"]) if main.get("profile") else ""
+    addon_real = os.path.realpath(main["path"]) if main.get("path") else ""
+
+    def _authorizer(action, arg1, arg2, dbname, source):
+        if action in (_SQLITE_ATTACH, _SQLITE_DETACH):
+            ctx.log(3, "EVLC SQLite jail blocked ATTACH/DETACH")
+            return sqlite3.SQLITE_DENY
+        if action == _SQLITE_FUNCTION and isinstance(arg2, str) and arg2.lower() == "load_extension":
+            ctx.log(3, "EVLC SQLite jail blocked load_extension()")
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    def _jailed_connect(database, *args, **kwargs):
+        is_uri = bool(kwargs.get("uri", False))
+        path, is_mem = _extract_db_path(database, is_uri)
+        if not is_mem:
+            in_profile = bool(profile_real) and _inside(path, profile_real)
+            in_addon = bool(addon_real) and _inside(path, addon_real)
+            if not (in_profile or in_addon):
+                ctx.log(3, "EVLC SQLite jail blocked DB outside sandbox")
+                raise PermissionError("SQLite database path is outside the add-on sandbox")
+            if in_addon and not in_profile and not is_uri:
+                ro_uri = "file:" + os.path.realpath(path) + "?mode=ro"
+                kwargs["uri"] = True
+                database = ro_uri
+        conn = _ORIG_SQLITE_CONNECT(database, *args, **kwargs)
         try:
-            res = orig_get_info(*args, **kwargs)
+            if hasattr(conn, "enable_load_extension"):
+                conn.enable_load_extension(False)
         except Exception:
-            res = None
-        return _normalize_api_info(res)
+            pass
+        conn.set_authorizer(_authorizer)
+        return conn
 
-    setattr(_safe_get_info, _SHIM_ATTR, True)
-    mod.get_info = _safe_get_info
-    setattr(mod, _SHIM_ATTR, True)
-
-
-class _DatabasePatchFinder:
-    """Wraps resources.lib.ui.database the first time it finishes importing."""
-
-    def find_spec(self, fullname, path, target=None):
-        if fullname != _DATABASE_MODULE_NAME:
-            return None
-        try:
-            sys.meta_path.remove(self)
-        except ValueError:
-            return None
-        try:
-            spec = importlib.util.find_spec(fullname)
-            if spec is None or spec.loader is None:
-                return None
-            orig_exec = spec.loader.exec_module
-
-            def _exec_and_patch(module):
-                orig_exec(module)
-                _patch_database_module(module)
-
-            spec.loader.exec_module = _exec_and_patch
-            return spec
-        finally:
-            if self not in sys.meta_path:
-                sys.meta_path.insert(0, self)
+    sqlite3.connect = _jailed_connect
 
 
+def _uninstall_sqlite_jail():
+    sqlite3.connect = _ORIG_SQLITE_CONNECT
 def split_plugin_url(url):
     """plugin://id/path?query  ->  ("plugin://id/path", "?query") as Kodi hands them to the add-on in sys.argv[0] and sys.argv[2]."""
     base, q, query = core.text_of(url).partition("?")
@@ -113,8 +118,6 @@ def run_plugin(request, host=None):
     ctx = core.Context(host or core.NullHost(), request)
     saved = (list(sys.path), list(sys.argv), sys.modules.get("__main__"), set(sys.modules))
     roots = [os.path.realpath(a["path"]) for a in ctx.addons.values() if a.get("path")]
-    db_finder = _DatabasePatchFinder()
-    sys.meta_path.insert(0, db_finder)
     core.set_current(ctx)
     try:
         main = ctx.addons.get(ctx.main_id)
@@ -130,7 +133,7 @@ def run_plugin(request, host=None):
         sys.path[:0] = paths
         # EVLC: the sockets of the add-on are opened by EVLC for as long as it runs (see evlc_kodi.net)
         net.install(ctx.host)
-        _patch_database_module(sys.modules.get(_DATABASE_MODULE_NAME))
+        _install_sqlite_jail(main, ctx)
         entry = os.path.join(main["path"], main.get("entry") or "default.py")
         with open(entry, "rb") as f:
             code = compile(f.read(), entry, "exec")
@@ -152,11 +155,8 @@ def run_plugin(request, host=None):
     finally:
         windows.close_all(ctx)   # EVLC: the app shows the windows of the add-on; the ones it left open are closed
         ctx.aborted = True
+        _uninstall_sqlite_jail()
         net.uninstall()
-        try:
-            sys.meta_path.remove(db_finder)
-        except ValueError:
-            pass
         sys.path[:] = saved[0]
         sys.argv = saved[1]
         if saved[2] is not None:
