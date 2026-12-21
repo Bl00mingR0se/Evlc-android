@@ -17,19 +17,12 @@ import com.chaquo.python.android.AndroidPlatform
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * EVLC: add-on engine (branch py-spike). The Python part of the add-on engine, in an app of its own: its own user id (it cannot read
- * the files of EVLC), no permission at all (no network of its own: see EngineBridge), and a watchdog that ends the whole process when
- * a call takes too long or holds too much memory (see EngineWatchdog). EVLC talks to it with messages (a Messenger).
- */
 class EngineService : Service() {
     private val bornAt = SystemClock.elapsedRealtime()
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { msg ->
         handle(msg)
         true
     })
-
-    // EVLC: the worker thread (and the watchdog) serve one request at a time: a second one is refused as busy, not mixed up with the first
     private val working = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private fun enter(msg: Message): Boolean {
@@ -38,13 +31,11 @@ class EngineService : Service() {
         return false
     }
 
-    // EVLC: the files of the add-ons that EVLC sent (the demo add-on belongs to the engine itself)
     private val installer by lazy { AddonInstaller(AddonFiles.root(applicationContext), setOf(AddonFiles.DEMO_ID)) }
 
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
     override fun onUnbind(intent: Intent?): Boolean {
-        // EVLC went away: a question of an add-on that waits for an answer gets "nobody" instead of waiting for ever
         EngineHostCalls.cancelAll()
         return false
     }
@@ -52,7 +43,6 @@ class EngineService : Service() {
     private fun handle(msg: Message) {
         val reply = msg.replyTo
         val id = msg.arg1
-        // EVLC: a second lock after the bind permission: only an app signed with the same key as the engine is answered
         val caller = msg.sendingUid
         if (caller != Process.myUid() && packageManager.checkSignatures(Process.myUid(), caller) != PackageManager.SIGNATURE_MATCH) {
             EngineReplies.send(reply, id, "REFUSED: the caller (uid $caller) is not signed with the key of the engine", false)
@@ -73,7 +63,6 @@ class EngineService : Service() {
             else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
         }
     }
-
     @Suppress("DEPRECATION")
     private fun hello(caller: Int): String {
         val sb = StringBuilder()
@@ -96,25 +85,39 @@ class EngineService : Service() {
         sb.append("PSS ").append(Debug.getPss()).append(" kB, broker from EVLC: ").append(if (EngineBridge.broker != null) "yes" else "not yet")
         return sb.toString()
     }
-
-    /** One call of a plugin add-on: the request comes from EVLC (JSON), the answer goes back as JSON: {"ir": ..., "log": [...]}. */
     private fun runAddon(msg: Message) {
         if (!enter(msg)) return
         val reply = msg.replyTo
         val id = msg.arg1
         val callLimitMs = if (msg.arg2 > 0) msg.arg2.toLong() else 60_000L
         val request = msg.data?.getString(EngineProtocol.KEY_REQUEST) ?: ""
-        // EVLC: arg2 is the longest the add-on may go without a sign of life; the whole call may take KEY_TOTAL_MS (a sign-in waits minutes for the person)
         val totalLimitMs = msg.data?.getLong(EngineProtocol.KEY_TOTAL_MS, callLimitMs) ?: callLimitMs
-        // the start of Python gets 30 s; the call gets its own limit once Python runs, and 512 MB of memory above what the engine holds then
         EngineWatchdog.arm(reply, id, 30_000L)
         EngineWorker.handler.post {
             val text = try {
                 AddonFiles.installDemo(applicationContext)
+                val reqJson = JSONObject(request)
+                val targetId = reqJson.optString("addon").ifBlank {
+                    reqJson.optString("id").ifBlank { reqJson.optString("addon_id") }
+                }
+                if (targetId.isNotBlank()) {
+                    val boot = KodiAddonBroker(AddonFiles.root(applicationContext)).prepareSandbox(targetId)
+                    when (boot) {
+                        is SandboxBootResult.Denied -> {
+                            val missing = boot.missingRequiredDeps.joinToString(", ")
+                            throw IllegalStateException(if (missing.isNotEmpty()) "${boot.reason}: $missing" else boot.reason)
+                        }
+                        is SandboxBootResult.Granted -> {
+                            reqJson.put("dep_lib_paths", JSONArray(boot.orderedReadOnlyLibDirs.map { it.path }))
+                            reqJson.put("missing_optional_deps", JSONArray(boot.missingOptionalDeps))
+                        }
+                    }
+                }
+                val enrichedRequest = reqJson.toString()
                 if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
                 EngineHostCalls.begin(reply, id)
                 EngineWatchdog.startCall(reply, id, callLimitMs, 512L * 1024L, totalLimitMs)
-                Python.getInstance().getModule("evlc_kodi.engine").callAttr("run", request, AddonFiles.root(applicationContext).path).toString()
+                Python.getInstance().getModule("evlc_kodi.engine").callAttr("run", enrichedRequest, AddonFiles.root(applicationContext).path).toString()
             } catch (e: Throwable) {
                 failure("The engine could not run the add-on.", e.toString())
             }
@@ -124,19 +127,13 @@ class EngineService : Service() {
             EngineReplies.send(reply, id, text, false)
         }
     }
-
-    /** Work on the one worker thread (the same one that runs Python, so files are never changed while an add-on reads them), with a time limit. */
     private fun onWorker(msg: Message, limitMs: Long, work: () -> String): Boolean {
         if (!enter(msg)) return false
         val reply = msg.replyTo
         val id = msg.arg1
         EngineWatchdog.arm(reply, id, limitMs)
         EngineWorker.handler.post {
-            val text = try {
-                work()
-            } catch (e: Throwable) {
-                "FAILED: $e"
-            }
+            val text = try { work() } catch (e: Throwable) { "FAILED: $e" }
             EngineWatchdog.disarm(id)
             working.set(false)
             EngineReplies.send(reply, id, text, false)
@@ -144,7 +141,6 @@ class EngineService : Service() {
         return true
     }
 
-    /** EVLC sends the files of one add-on: the pipe is read on the worker thread, and closed there whatever happens. */
     @Suppress("DEPRECATION")
     private fun installAddon(msg: Message) {
         val data = msg.data
@@ -159,16 +155,11 @@ class EngineService : Service() {
             val problem = ParcelFileDescriptor.AutoCloseInputStream(pipe).use { installer.install(addonId, stamp, it) }
             if (problem == null) "OK" else "FAILED: $problem"
         }
-        // a request that was refused (the engine is busy) reads nothing: the pipe is closed so that the writer learns that nobody reads
         if (!taken) {
-            try {
-                pipe.close()
-            } catch (e: Exception) {
-            }
+            try { pipe.close() } catch (e: Exception) {}
         }
     }
 
-    /** An answer in the shape of a run result, for a failure of the engine itself. */
     private fun failure(message: String, detail: String): String {
         val ir = JSONObject().put("v", 1).put("kind", "error").put("message", message).put("detail", detail.take(1000))
         return JSONObject().put("ir", ir).put("log", JSONArray()).toString()
@@ -181,7 +172,6 @@ class EngineService : Service() {
         val what = msg.what
         val callLimitMs = if (msg.arg2 > 0) msg.arg2.toLong() else 30_000L
         val mainPackages = msg.data?.getString(EngineProtocol.KEY_MAIN_PACKAGES) ?: ""
-        // the start of Python gets 30 s; the call itself gets its own limit once Python runs (EngineWatchdog.startCall)
         EngineWatchdog.arm(reply, id, 30_000L)
         EngineWorker.handler.post {
             val t0 = SystemClock.elapsedRealtime()
