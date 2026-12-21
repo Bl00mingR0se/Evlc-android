@@ -17,6 +17,7 @@ _SQLITE_ATTACH = getattr(sqlite3, "SQLITE_ATTACH", 24)
 _SQLITE_DETACH = getattr(sqlite3, "SQLITE_DETACH", 25)
 _SQLITE_FUNCTION = getattr(sqlite3, "SQLITE_FUNCTION", 31)
 _ORIG_SQLITE_CONNECT = sqlite3.connect
+_ORIG_DBAPI2_CONNECT = sqlite3.dbapi2.connect
 
 
 def _inside(path, root_real):
@@ -71,6 +72,9 @@ def _install_sqlite_jail(main, ctx):
                 ro_uri = "file:" + os.path.realpath(path) + "?mode=ro"
                 kwargs["uri"] = True
                 database = ro_uri
+            if "info.db" in str(database):
+            ctx.log(1, f"EVLC info.db -> {database} exists={os.path.exists(path)} size={os.path.getsize(path) if os.path.exists(path) else -1}")
+
         conn = _ORIG_SQLITE_CONNECT(database, *args, **kwargs)
         try:
             if hasattr(conn, "enable_load_extension"):
@@ -79,13 +83,14 @@ def _install_sqlite_jail(main, ctx):
             pass
         conn.set_authorizer(_authorizer)
         return conn
-
+        
     sqlite3.connect = _jailed_connect
-
+    sqlite3.dbapi2.connect = _jailed_connect
 
 def _uninstall_sqlite_jail():
     sqlite3.connect = _ORIG_SQLITE_CONNECT
-
+    sqlite3.dbapi2.connect = _ORIG_DBAPI2_CONNECT
+    
 
 def split_plugin_url(url):
     """plugin://id/path?query  ->  ("plugin://id/path", "?query") as Kodi hands them to the add-on in sys.argv[0] and sys.argv[2]."""
