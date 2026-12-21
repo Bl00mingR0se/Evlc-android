@@ -58,7 +58,25 @@ class EngineService : Service() {
             EngineProtocol.WHAT_INSTALL -> installAddon(msg)
             EngineProtocol.WHAT_REMOVE -> {
                 val addonId = msg.data?.getString(EngineProtocol.KEY_ID) ?: ""
-                onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it"
+                onWorker(msg, 30_000L) { installer.remove(addonId)?.let { "FAILED: $it" } ?: "OK" }
+            }
+            EngineProtocol.WHAT_HOST_ANSWER -> EngineHostCalls.answer(msg.arg2, msg.data?.getString(EngineProtocol.KEY_TEXT) ?: "null")
+            EngineProtocol.WHAT_SURFACE -> {
+                @Suppress("DEPRECATION")
+                val s = msg.data?.getParcelable<android.view.Surface>(EngineProtocol.KEY_SURFACE)
+                val w = msg.data?.getInt(EngineProtocol.KEY_SURFACE_W, 0) ?: 0
+                val h = msg.data?.getInt(EngineProtocol.KEY_SURFACE_H, 0) ?: 0
+                EngineSurface.attach(s, w, h)
+            }
+            EngineProtocol.WHAT_TOUCH -> {
+                val action = msg.data?.getInt(EngineProtocol.KEY_TOUCH_ACTION, -1) ?: -1
+                val x = msg.data?.getFloat(EngineProtocol.KEY_TOUCH_X, 0f) ?: 0f
+                val y = msg.data?.getFloat(EngineProtocol.KEY_TOUCH_Y, 0f) ?: 0f
+                if (action >= 0) EngineSurface.dispatchTouch(action, x, y)
+            }
+            else -> EngineReplies.send(reply, id, "unknown request " + msg.what, false)
+        }
+    }
     @Suppress("DEPRECATION")
     private fun hello(caller: Int): String {
         val sb = StringBuilder()
