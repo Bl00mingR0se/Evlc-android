@@ -13,8 +13,6 @@ object AddonFiles {
 
     fun root(context: Context): File = File(context.filesDir, "kodi")
 
-    fun root(context: Context): File = File(context.filesDir, "kodi")
-
     fun addonsDir(context: Context): File = File(root(context), "addons").canonicalFile
     fun userdataDir(context: Context): File = File(root(context), "userdata").canonicalFile
 
@@ -36,8 +34,6 @@ object AddonFiles {
 
     fun addonDataDir(context: Context, addonId: String): File? =
         resolveJailed(userdataDir(context), addonId)
-
-    /** The demo add-on of the engine tests is part of this app (assets/demo-addon): ... */
 
     /** The demo add-on of the engine tests is part of this app (assets/demo-addon): it is copied to the add-on folder (a few KB). */
     fun installDemo(context: Context) {
