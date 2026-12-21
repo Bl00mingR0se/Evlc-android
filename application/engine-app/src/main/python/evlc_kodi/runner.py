@@ -118,7 +118,7 @@ def _run_startup_services(main, ctx):
     if not addon_dir or not profile_dir:
         return
     version = str(main.get("version") or "0.0.0")
-    marker = os.path.join(profile_dir, ".evlc_service_ver")
+    marker = os.path.join(profile_dir, ".evlc_service_ver2")
     try:
         if os.path.isfile(marker) and open(marker, "r", encoding="utf-8").read().strip() == version:
             return
@@ -151,7 +151,7 @@ def _run_startup_services(main, ctx):
             try:
                 with open(svc_path, "rb") as f:
                     svc_code = compile(f.read(), svc_path, "exec")
-                svc_mod = types.ModuleType("__evlc_service__")
+                svc_mod = types.ModuleType("__main__")
                 svc_mod.__file__ = svc_path
                 svc_mod.__builtins__ = builtins
                 exec(svc_code, svc_mod.__dict__)
