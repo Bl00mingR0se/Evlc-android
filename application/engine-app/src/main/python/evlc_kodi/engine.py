@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import sys
 
 from evlc_kodi import core, runner
 
@@ -53,6 +54,16 @@ def complete(request, files_root):
     request["roots"] = {"home": os.path.join(files_root, "home"), "temp": os.path.join(files_root, "temp")}
     for folder in request["roots"].values():
         os.makedirs(folder, exist_ok=True)
+    addons_real = os.path.realpath(os.path.join(files_root, "addons"))
+    dep_paths = request.get("dep_lib_paths")
+    if isinstance(dep_paths, list):
+        for p in reversed(dep_paths):
+            if not isinstance(p, str):
+                continue
+            real_p = os.path.realpath(p)
+            if real_p.startswith(addons_real + os.sep) and os.path.isdir(real_p):
+                if real_p not in sys.path:
+                    sys.path.insert(0, real_p)
 
 
 def run(request_json, files_root, bridge=None):
