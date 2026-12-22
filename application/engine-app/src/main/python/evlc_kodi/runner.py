@@ -73,7 +73,7 @@ def _install_sqlite_jail(main, ctx):
                 kwargs["uri"] = True
                 database = ro_uri
             if "info.db" in str(database):
-            ctx.log(1, f"EVLC info.db -> {database} exists={os.path.exists(path)} size={os.path.getsize(path) if os.path.exists(path) else -1}")
+                ctx.log(1, f"EVLC info.db -> {database} exists={os.path.exists(path)} size={os.path.getsize(path) if os.path.exists(path) else -1}")
         conn = _ORIG_SQLITE_CONNECT(database, *args, **kwargs)
         try:
             if hasattr(conn, "enable_load_extension"):
