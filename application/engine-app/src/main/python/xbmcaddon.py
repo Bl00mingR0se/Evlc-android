@@ -11,6 +11,7 @@ CORE_ADDONS = {
     "xbmc.json": ("Kodi JSON-RPC API", "13.5.0"),
     "xbmc.metadata": ("Kodi metadata API", "2.1.0"),
     "xbmc.core": ("Kodi core API", "0.1.0"),
+    "inputstream.adaptive": ("InputStream Adaptive (built into EVLC)", "20.3.18"),
 }
 
 
