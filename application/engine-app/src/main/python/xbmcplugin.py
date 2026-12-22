@@ -61,7 +61,7 @@ def setContent(handle, content):
     ctx.content = c if c in core.CONTENT_TYPES else "files"
 
 
-def addSortMethod(handle, sortMethod, label2Mask=""):
+def addSortMethod(handle, sortMethod, labelMask="", label2Mask=""):
     ctx = core.current()
     name = _SORT_NAMES.get(core.to_int(sortMethod, -1))
     if name and name not in ctx.sort:
