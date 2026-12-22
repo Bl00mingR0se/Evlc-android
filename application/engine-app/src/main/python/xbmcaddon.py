@@ -112,13 +112,16 @@ class Settings:
     def setString(self, id, value):
         return self._addon.setSettingString(id, value)
 
-    # EVLC: the list methods of Settings (Kodi 20). A list is kept as one text with "|" between the items, as Kodi writes it in settings.xml.
+    # EVLC: the list methods of Settings (Kodi 20). Kodi defaults to "," as the list delimiter in settings.xml, while some add-ons use "|".
     def _items(self, id):
         text = self._addon.getSetting(id)
-        return text.split("|") if text else []
+        if not text:
+            return []
+        sep = "|" if "|" in text and "," not in text else ","
+        return [part.strip() for part in text.split(sep)]
 
     def _put(self, id, items):
-        return core.current().set_setting(self._addon._id, id, "|".join(items))
+        return core.current().set_setting(self._addon._id, id, ",".join(items))
 
     def getStringList(self, id):
         return self._items(id)
