@@ -121,7 +121,7 @@ object KodiRules {
 
     /**
      * True for what is left out of an add-on instead of being written: the screenshots of the store page, the files of version
-     * control, what a Mac adds to a zip, compiled Python and the databases that an add-on makes itself (.db).
+     * control, what a Mac adds to a zip, compiled Python and Windows thumbnail caches.
      */
     fun isSkipped(path: String): Boolean {
         val parts = path.lowercase(Locale.ROOT).split('/')
@@ -130,7 +130,7 @@ object KodiRules {
             if (index < parts.lastIndex && part in SKIPPED_FOLDERS) return true
         }
         val last = parts.last()
-        return last == ".ds_store" || last == "thumbs.db" || last.endsWith(".db") || last.endsWith(".pyc") || last.endsWith(".pyo")
+        return last == ".ds_store" || last == "thumbs.db" || last.endsWith(".pyc") || last.endsWith(".pyo")
     }
 
     /** The ending of [path] when it is one of a program (".so", ".exe", ".jar" ...), else null */
