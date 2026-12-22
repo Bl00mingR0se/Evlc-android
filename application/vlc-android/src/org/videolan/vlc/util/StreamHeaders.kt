@@ -10,6 +10,7 @@
 package org.videolan.vlc.util
 
 import android.net.Uri
+import android.util.Log
 
 /**
  * Kodi style playlists write the request headers of a stream behind a pipe:
@@ -32,6 +33,7 @@ object StreamHeaders {
      */
     fun split(address: String): Result {
         val url = StreamSafety.stripInvisible(address)
+        Log.d("StreamHeaders", "tail=$tail")
         val bar = url.indexOf('|')
         if (bar <= 0 || !(url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))) return Result(url, emptyList())
         val tail = url.substring(bar + 1)
