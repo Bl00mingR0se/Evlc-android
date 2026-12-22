@@ -33,10 +33,10 @@ object StreamHeaders {
      */
     fun split(address: String): Result {
         val url = StreamSafety.stripInvisible(address)
-        Log.d("StreamHeaders", "tail=$tail")
         val bar = url.indexOf('|')
         if (bar <= 0 || !(url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))) return Result(url, emptyList())
         val tail = url.substring(bar + 1)
+        Log.d("StreamHeaders", "tail=$tail")
         if (!HEADER_PAIR.containsMatchIn(tail)) return Result(url, emptyList())
         val options = ArrayList<String>()
         for (pair in tail.split('&')) {
