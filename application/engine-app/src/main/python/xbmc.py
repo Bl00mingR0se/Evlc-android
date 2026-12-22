@@ -123,10 +123,18 @@ def executeJSONRPC(jsonrpccommand):
         req = json.loads(core.text_of(jsonrpccommand))
         if isinstance(req, dict):
             rid = req.get("id")
+            if req.get("method") == "Addons.GetAddonDetails":
+                params = req.get("params") or {}
+                aid = core.text_of(params.get("addonid", ""))
+                if aid.lower() == "inputstream.adaptive":
+                    return json.dumps({
+                        "jsonrpc": "2.0",
+                        "id": rid,
+                        "result": {"addon": {"addonid": "inputstream.adaptive", "enabled": True, "version": "20.3.18"}},
+                    })
     except ValueError:
         pass
     return json.dumps({"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found."}, "id": rid})
-
 
 _INFO_LABELS = {
     "system.buildversion": "20.5.0 (20.5.0) Git:EVLC",
@@ -147,6 +155,7 @@ def getInfoLabel(cLine):
 
 _COND_ADDON = re.compile(r"^system\.(hasaddon|addonisenabled|hasaddonsetting)\(\s*[\"']?([^\"')]+)[\"']?\s*\)$", re.I)
 _COND_TRUE = ("system.platform.android", "system.platform.linux", "system.platform.unix", "!system.platform.windows")
+_BUILTIN_ADDONS = ("inputstream.adaptive",)
 
 
 def getCondVisibility(condition):
@@ -155,7 +164,7 @@ def getCondVisibility(condition):
         return True
     m = _COND_ADDON.match(c)
     if m:
-        return m.group(2) in core.current().addons
+        return m.group(2) in core.current().addons or m.group(2).lower() in _BUILTIN_ADDONS
     return False
 
 
