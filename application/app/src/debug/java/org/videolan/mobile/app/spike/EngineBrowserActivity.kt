@@ -423,7 +423,7 @@ class EngineBrowserActivity : Activity() {
         }
     }
 
-    private fun playInEvlc(plan: AddonPlaybackPlan.Plan, host: String, rawHeaders: List<Pair<String, String>>) {
+    private fun playInEvlc(plan: AddonPlaybackPlan.Plan, host: String, rawHeaders: Map<String, String>) {
         val localUrl = AddonStreamProxy.start(plan.url, rawHeaders) { line -> ui.post { addLog(line) } }
         val proxiedPlan = AddonPlaybackPlan.Plan(
             url = localUrl,
