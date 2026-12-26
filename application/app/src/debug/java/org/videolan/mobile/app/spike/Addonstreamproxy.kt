@@ -242,7 +242,7 @@ object AddonStreamProxy {
             val code = conn.responseCode
             val contentType = conn.contentType ?: "application/octet-stream"
             val isOk = code in 200..299
-            val stream = if (code >= 400) conn.errorStream else conn.inputStream
+            var stream = if (code >= 400) conn.errorStream else conn.inputStream
 
             val looksLikeM3u8 = isOk && (
                 finalUrl.substringBefore('?').lowercase(Locale.ROOT).endsWith(".m3u8") ||
@@ -289,7 +289,31 @@ object AddonStreamProxy {
             }
 
             if (!isOk) {
-                session.log("proxy: upstream HTTP $code host=${UriHost.of(finalUrl)}")
+                // EVLC: what the host answered, so that a block (a challenge page, a refused header, an address that ran out) can be told from a
+                // broken link: who answered, whether it says it is a challenge, which header names were sent (names only), and the first bytes of
+                // the page. The page still goes on to the player unchanged.
+                val facts = ArrayList<String>()
+                for (name in arrayOf("Server", "Cf-Ray", "Cf-Mitigated", "Content-Type", "Retry-After", "Location")) {
+                    conn.getHeaderField(name)?.let { facts.add("$name=${it.take(80)}") }
+                }
+                facts.add("sent=" + session.baseHeaders.joinToString(",") { it.first })
+                session.log("proxy: upstream HTTP $code host=${UriHost.of(finalUrl)} ${facts.joinToString(" ")}")
+                val body = stream
+                if (body != null) {
+                    val peek = BufferedInputStream(body, 4096)
+                    peek.mark(512)
+                    val head = ByteArray(160)
+                    var got = 0
+                    while (got < head.size) {
+                        val n = peek.read(head, got, head.size - got)
+                        if (n < 0) break
+                        got += n
+                    }
+                    peek.reset()
+                    stream = peek
+                    val text = String(head, 0, got, Charsets.ISO_8859_1).map { if (it.code in 32..126) it else ' ' }.joinToString("").trim()
+                    session.log("proxy: upstream page starts: $text")
+                }
             }
 
             val headers = LinkedHashMap<String, String>()
