@@ -7,6 +7,7 @@ import json
 import os
 import sqlite3
 import sys
+import time
 import traceback
 import types
 from urllib.parse import quote, unquote, urlparse
@@ -151,6 +152,16 @@ def _purge(before, roots):
         places = [getattr(m, "__file__", None) or ""] + list(getattr(m, "__path__", []) or [])
         if any(p.startswith(r + os.sep) or p == r for p in places for r in roots):
             del sys.modules[name]
+def _log_profile_files(ctx, profile_dir):
+    """EVLC: what the profile of an add-on holds after its startup service ran: a database that the service was to download is there, or it is not."""
+    try:
+        names = sorted(n for n in os.listdir(profile_dir) if n.endswith((".db", ".tmp", ".json")))
+        listing = ", ".join("%s %d bytes" % (n, os.path.getsize(os.path.join(profile_dir, n))) for n in names[:12])
+        ctx.log(1, "EVLC profile after the startup service: " + (listing or "no database or json file"))
+    except OSError:
+        pass
+
+
 def _run_startup_services(main, ctx):
     """Runs any <extension point='xbmc.service'> once per add-on version so DBs/tables initialize cleanly."""
     addon_dir = main.get("path") or ""
@@ -161,6 +172,7 @@ def _run_startup_services(main, ctx):
     marker = os.path.join(profile_dir, ".evlc_service_ver2")
     try:
         if os.path.isfile(marker) and open(marker, "r", encoding="utf-8").read().strip() == version:
+            ctx.log(1, "EVLC startup service: ran before for version " + version)
             return
     except OSError:
         pass
@@ -195,15 +207,23 @@ def _run_startup_services(main, ctx):
                 svc_mod = types.ModuleType("__main__")
                 svc_mod.__file__ = svc_path
                 svc_mod.__builtins__ = builtins
+                started = time.monotonic()
                 exec(svc_code, svc_mod.__dict__)
-                ctx.log(1, "EVLC ran startup service: " + lib)
+                ctx.log(1, "EVLC ran startup service: %s (%.1f s)" % (lib, time.monotonic() - started))
             except SystemExit:
                 pass
             except Exception as e:
                 ok = False
-                ctx.log(3, "EVLC startup service error (" + lib + "): " + type(e).__name__ + ": " + str(e)[:200])
+                where = ""
+                try:
+                    frame = traceback.extract_tb(e.__traceback__)[-1]
+                    where = " at " + _short(frame.filename, ctx) + ":" + str(frame.lineno)
+                except Exception:
+                    pass
+                ctx.log(3, "EVLC startup service error (" + lib + "): " + type(e).__name__ + ": " + str(e)[:200] + where)
     finally:
         ctx.aborted = saved_aborted
+        _log_profile_files(ctx, profile_dir)
     if ok:
         try:
             with open(marker, "w", encoding="utf-8") as f:
