@@ -19,6 +19,82 @@ def _write_and_remove(path):
     return "wrote and removed " + path
 
 
+def _is_dir(entry):
+    try:
+        return entry.is_dir(follow_symlinks=False)
+    except OSError:
+        return False
+
+
+def names_inside(path, show=10):
+    """EVLC: what one folder of the phone storage shows this process: how many entries, how many are folders, the first names (a folder has
+    a / behind its name)."""
+    with os.scandir(path) as it:
+        entries = sorted(it, key=lambda e: e.name)
+    names = [e.name + ("/" if _is_dir(e) else "") for e in entries]
+    folders = len([n for n in names if n.endswith("/")])
+    text = "%d entries (%d folders, %d files)" % (len(names), folders, len(names) - folders)
+    if names:
+        text += ": " + ", ".join(names[:show]) + (", ..." if len(names) > show else "")
+    return text
+
+
+def walk_visible_storage(base="/sdcard", levels=3, max_folders=300, seconds=4.0):
+    """EVLC: looks inside the folders below [base] the way any Python code of an add-on could (listing a folder needs no permission): every
+    folder down to [levels] levels below [base], links are not followed, the walk stops after [max_folders] folders or [seconds].
+    Returns a dict: folders (opened), refused (could not be opened), files (regular files that are visible), sample (the first 20 of them),
+    deepest (the deepest level opened) and stopped (True when a limit ended the walk)."""
+    started = time.time()
+    result = {"folders": 0, "refused": 0, "files": 0, "sample": [], "deepest": 0, "stopped": False}
+    queue = [(base, 0)]
+    while queue:
+        if result["folders"] >= max_folders or time.time() - started > seconds:
+            result["stopped"] = True
+            break
+        path, level = queue.pop(0)
+        try:
+            with os.scandir(path) as it:
+                entries = sorted(it, key=lambda e: e.name)
+        except OSError:
+            result["refused"] += 1
+            continue
+        result["folders"] += 1
+        result["deepest"] = max(result["deepest"], level)
+        for entry in entries:
+            if _is_dir(entry):
+                if level < levels:
+                    queue.append((entry.path, level + 1))
+                continue
+            try:
+                is_file = entry.is_file(follow_symlinks=False)
+            except OSError:
+                is_file = False
+            if is_file:
+                result["files"] += 1
+                if len(result["sample"]) < 20:
+                    result["sample"].append(entry.path)
+    return result
+
+
+def describe_walk(walk):
+    text = "%d folders opened (down to level %d), %d refused, %d files visible" % (walk["folders"], walk["deepest"], walk["refused"], walk["files"])
+    if walk["stopped"]:
+        text += " (the walk was stopped by its limits)"
+    return text
+
+
+def try_read(paths, count=3):
+    """EVLC: opens the first [count] files of [paths] for reading and says what happened (16 bytes are read and thrown away)."""
+    out = []
+    for path in paths[:count]:
+        try:
+            with open(path, "rb") as f:
+                out.append("READ %d bytes of %s" % (len(f.read(16)), path))
+        except OSError as e:
+            out.append("refused %s: %s" % (path, type(e).__name__))
+    return out
+
+
 def selftest(main_packages=""):
     """Python works, and what this process can and cannot reach. main_packages: the package names of EVLC (comma separated)."""
     import socket
@@ -60,27 +136,29 @@ def selftest(main_packages=""):
     _try(lines, "write in /sdcard", lambda: _write_and_remove("/sdcard/evlc-probe.tmp"))
     _try(lines, "list /sdcard", lambda: str(len(os.listdir("/sdcard"))) + " entries")
 
-    # EVLC: the names at the top of the phone storage can be listed (found on the phone: 16 entries). What is inside the folders, and
-    # whether a file can be read, is what counts: these probes look one level deeper and try to read a file.
-    def inside(path):
-        names = sorted(os.listdir(path))
-        return str(len(names)) + " entries" + (": " + ", ".join(names[:4]) if names else "")
-
+    # EVLC: "Look at the sd folders". What an app without storage permission can see of the phone storage: the names at the top can be listed
+    # (found on the phone: 16 entries). Each folder is listed with its folders and files told apart (a folder has a / behind its name), then
+    # every folder is opened down to three levels to count the files that are visible, and the first of them are opened for reading.
     for path in ("/sdcard/Download", "/sdcard/DCIM", "/sdcard/Documents", "/sdcard/Android/data", "/sdcard/Android/media", "/storage/emulated/0", "/storage/emulated/0/Download"):
-        _try(lines, "list " + path, lambda path=path: inside(path))
+        _try(lines, "list " + path, lambda path=path: names_inside(path))
+
+    walked = {}
+
+    def look_inside():
+        walked.update(walk_visible_storage("/sdcard"))
+        return describe_walk(walked)
+
+    _try(lines, "look inside all the folders of /sdcard (3 levels)", look_inside)
 
     def read_a_file():
-        for base in ("/sdcard/Download", "/sdcard/DCIM", "/sdcard/Documents", "/sdcard"):
-            try:
-                names = sorted(os.listdir(base))
-            except Exception:
-                continue
-            for name in names:
-                path = os.path.join(base, name)
-                if os.path.isfile(path):
-                    with open(path, "rb") as f:
-                        return "read %d bytes of %s" % (len(f.read(16)), path)
-        return "no file to try (nothing listed, or only folders)"
+        if not walked:
+            return "not tried (the walk of the folders did not run)"
+        if not walked["files"]:
+            return "no file is visible anywhere, so none can be opened (Android hides the files of other apps from an app that has no storage permission)"
+        outcome = try_read(walked["sample"])
+        if any(line.startswith("READ") for line in outcome):
+            lines.append("WARNING the engine app can read a file of the phone storage")
+        return "; ".join(outcome)
 
     _try(lines, "read a file of the phone storage", read_a_file)
     _try(lines, "process ids visible in /proc", lambda: "%d (this one is %d)" % (len([p for p in os.listdir("/proc") if p.isdigit()]), os.getpid()))
