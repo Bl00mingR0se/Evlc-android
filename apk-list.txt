@@ -1,0 +1,207 @@
+total 242M
+-rw-r--r-- 1 runner runner 128M Dec 26 12:32 EVLC-Media-Player-4.1.20-dev35-3920035-debug-arm64-v8a.apk
+-rw-r--r-- 1 runner runner 115M Dec 26 12:32 EVLC-Media-Player-4.1.20-dev35-3920035-debug-armeabi-v7a.apk
+total 37M
+-rw-r--r-- 1 runner runner 21M Dec 26 12:32 EVLC-Add-on-Engine-4.1.20-dev35-3920035-arm64-v8a-debug.apk
+-rw-r--r-- 1 runner runner 16M Dec 26 12:32 EVLC-Add-on-Engine-4.1.20-dev35-3920035-armeabi-v7a-debug.apk
+native library folders in the APK: arm64-v8a
+native library folders in the APK: armeabi-v7a
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-arm64-v8a.apk:
+  lib/arm64-v8a/libvlc.so: REBUILT (build-id 89414cd37c6a53b6dacf697d5acd78a11d88038a)
+  lib/arm64-v8a/libvlcjni.so: REBUILT (build-id b32c1c427037da1573cbca194602a22d3fd09faf)
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-armeabi-v7a.apk:
+  lib/armeabi-v7a/libvlc.so: REBUILT (build-id f2afbe7cfe8f361351fcdc1f590e4dd46ca0a107)
+  lib/armeabi-v7a/libvlcjni.so: REBUILT (build-id af9671955cdf6726bd7517f484997ae62de92454)
+Milkdrop preset engine (libevlc_projectm.so): [arm64-v8a] in this build
+Milkdrop preset engine (libevlc_projectm.so): [arm64-v8a] in this build
+[armeabi-v7a] in this build
+### 16 KB page alignment: NDK 27.3.13750724, build-tools 36.0.0
+ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):
+  ok           lib/arm64-v8a/libandroidx.graphics.path.so   LOAD align 0x4000 
+  ok           lib/arm64-v8a/libc++_shared.so               LOAD align 0x4000 
+  ok           lib/arm64-v8a/libchaquopy_java.so            LOAD align 0x4000 
+  ok           lib/arm64-v8a/libcrypto_chaquopy.so          LOAD align 0x4000 
+  ok           lib/arm64-v8a/libcrypto_python.so            LOAD align 0x4000 
+  ok           lib/arm64-v8a/libevlc_projectm.so            LOAD align 0x4000 
+  ok           lib/arm64-v8a/libmla.so                      LOAD align 0x4000 
+  ok           lib/arm64-v8a/libpython3.13.so               LOAD align 0x4000 
+  ok           lib/arm64-v8a/libpython3.so                  LOAD align 0x4000 
+  ok           lib/arm64-v8a/libquickjs.so                  LOAD align 0x4000 
+  ok           lib/arm64-v8a/libsqlite3_chaquopy.so         LOAD align 0x4000 
+  ok           lib/arm64-v8a/libsqlite3_python.so           LOAD align 0x4000 
+  ok           lib/arm64-v8a/libssl_chaquopy.so             LOAD align 0x4000 
+  ok           lib/arm64-v8a/libssl_python.so               LOAD align 0x4000 
+  ok           lib/arm64-v8a/libvlc.so                      LOAD align 0x4000 
+  ok           lib/arm64-v8a/libvlcjni.so                   LOAD align 0x4000 
+Position of the libraries inside the APK (zipalign -c -P 16):
+  37896192 lib/arm64-v8a/libandroidx.graphics.path.so (OK)
+  37912576 lib/arm64-v8a/libc++_shared.so (OK)
+  39288832 lib/arm64-v8a/libchaquopy_java.so (OK)
+  39452672 lib/arm64-v8a/libcrypto_chaquopy.so (OK)
+  39469056 lib/arm64-v8a/libcrypto_python.so (OK)
+  44023808 lib/arm64-v8a/libevlc_projectm.so (OK)
+  45613056 lib/arm64-v8a/libmla.so (OK)
+  50741248 lib/arm64-v8a/libpython3.13.so (OK)
+  56164352 lib/arm64-v8a/libpython3.so (OK)
+  56180736 lib/arm64-v8a/libquickjs.so (OK)
+  57081856 lib/arm64-v8a/libsqlite3_chaquopy.so (OK)
+  57098240 lib/arm64-v8a/libsqlite3_python.so (OK)
+  58327040 lib/arm64-v8a/libssl_chaquopy.so (OK)
+  58343424 lib/arm64-v8a/libssl_python.so (OK)
+  59310080 lib/arm64-v8a/libvlc.so (OK)
+  111837184 lib/arm64-v8a/libvlcjni.so (OK)
+  111951872 assets/chaquopy/bootstrap-native/arm64-v8a/_bz2.cpython-313-aarch64-linux-android.so (OK)
+  112050176 assets/chaquopy/bootstrap-native/arm64-v8a/_ctypes.cpython-313-aarch64-linux-android.so (OK)
+  112279552 assets/chaquopy/bootstrap-native/arm64-v8a/_datetime.cpython-313-aarch64-linux-android.so (OK)
+  112410624 assets/chaquopy/bootstrap-native/arm64-v8a/_lzma.cpython-313-aarch64-linux-android.so (OK)
+  112656384 assets/chaquopy/bootstrap-native/arm64-v8a/_opcode.cpython-313-aarch64-linux-android.so (OK)
+  112689152 assets/chaquopy/bootstrap-native/arm64-v8a/_random.cpython-313-aarch64-linux-android.so (OK)
+  112705536 assets/chaquopy/bootstrap-native/arm64-v8a/_struct.cpython-313-aarch64-linux-android.so (OK)
+  112754688 assets/chaquopy/bootstrap-native/arm64-v8a/binascii.cpython-313-aarch64-linux-android.so (OK)
+  112787456 assets/chaquopy/bootstrap-native/arm64-v8a/java/chaquopy.so (OK)
+  113573888 assets/chaquopy/bootstrap-native/arm64-v8a/math.cpython-313-aarch64-linux-android.so (OK)
+  113655808 assets/chaquopy/bootstrap-native/arm64-v8a/mmap.cpython-313-aarch64-linux-android.so (OK)
+  113688576 assets/chaquopy/bootstrap-native/arm64-v8a/zlib.cpython-313-aarch64-linux-android.so (OK)
+  120580577 assets/hrtfs/dodeca_and_7channel_3DSL_HRTF.sofa (OK - compressed)
+  Verification successful
+libraries whose ELF segments are not aligned for 16 KB pages: 0
+### 16 KB page alignment: NDK 27.3.13750724, build-tools 36.0.0
+ELF segment alignment of every native library (0x4000 or more is ready for 16 KB pages):
+  ok           lib/armeabi-v7a/libandroidx.graphics.path.so LOAD align 0x4000 
+  NOT-ALIGNED  lib/armeabi-v7a/libc++_shared.so             LOAD align 0x1000 
+  NOT-ALIGNED  lib/armeabi-v7a/libchaquopy_java.so          LOAD align 0x1000 
+  ok           lib/armeabi-v7a/libcrypto_chaquopy.so        LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libcrypto_python.so          LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libevlc_projectm.so          LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libmla.so                    LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libpython3.11.so             LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libpython3.so                LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libquickjs.so                LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libsqlite3_chaquopy.so       LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libsqlite3_python.so         LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libssl_chaquopy.so           LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libssl_python.so             LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libvlc.so                    LOAD align 0x4000 
+  ok           lib/armeabi-v7a/libvlcjni.so                 LOAD align 0x4000 
+Position of the libraries inside the APK (zipalign -c -P 16):
+  37896192 lib/armeabi-v7a/libandroidx.graphics.path.so (OK)
+  37912576 lib/armeabi-v7a/libc++_shared.so (OK)
+  38879232 lib/armeabi-v7a/libchaquopy_java.so (OK)
+  38993920 lib/armeabi-v7a/libcrypto_chaquopy.so (OK)
+  39010304 lib/armeabi-v7a/libcrypto_python.so (OK)
+  41762816 lib/armeabi-v7a/libevlc_projectm.so (OK)
+  42762240 lib/armeabi-v7a/libmla.so (OK)
+  47562752 lib/armeabi-v7a/libpython3.11.so (OK)
+  50839552 lib/armeabi-v7a/libpython3.so (OK)
+  50855936 lib/armeabi-v7a/libquickjs.so (OK)
+  51494912 lib/armeabi-v7a/libsqlite3_chaquopy.so (OK)
+  51511296 lib/armeabi-v7a/libsqlite3_python.so (OK)
+  52314112 lib/armeabi-v7a/libssl_chaquopy.so (OK)
+  52330496 lib/armeabi-v7a/libssl_python.so (OK)
+  52969472 lib/armeabi-v7a/libvlc.so (OK)
+  98271232 lib/armeabi-v7a/libvlcjni.so (OK)
+  98353152 assets/chaquopy/bootstrap-native/armeabi-v7a/_bz2.cpython-311.so (OK)
+  98418688 assets/chaquopy/bootstrap-native/armeabi-v7a/_ctypes.cpython-311.so (OK)
+  98533376 assets/chaquopy/bootstrap-native/armeabi-v7a/_datetime.cpython-311.so (OK)
+  98598912 assets/chaquopy/bootstrap-native/armeabi-v7a/_lzma.cpython-311.so (OK)
+  98746368 assets/chaquopy/bootstrap-native/armeabi-v7a/_random.cpython-311.so (OK)
+  98762752 assets/chaquopy/bootstrap-native/armeabi-v7a/_sha512.cpython-311.so (OK)
+  98795520 assets/chaquopy/bootstrap-native/armeabi-v7a/_struct.cpython-311.so (OK)
+  98828288 assets/chaquopy/bootstrap-native/armeabi-v7a/binascii.cpython-311.so (OK)
+  98844672 assets/chaquopy/bootstrap-native/armeabi-v7a/java/chaquopy.so (OK)
+  99401728 assets/chaquopy/bootstrap-native/armeabi-v7a/math.cpython-311.so (OK)
+  99450880 assets/chaquopy/bootstrap-native/armeabi-v7a/mmap.cpython-311.so (OK)
+  99483648 assets/chaquopy/bootstrap-native/armeabi-v7a/zlib.cpython-311.so (OK)
+  106832093 assets/hrtfs/dodeca_and_7channel_3DSL_HRTF.sofa (OK - compressed)
+  Verification successful
+libraries whose ELF segments are not aligned for 16 KB pages: 2
+### apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-arm64-v8a.apk
+package: name='io.github.bl00mingr0se.evlc.debug' versionCode='13920041' versionName='4.1.20-dev35' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.READ_LOGS' maxSdkVersion='18'
+uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM' maxSdkVersion='32'
+application-label:'EVLC debug'
+native-code: 'arm64-v8a'
+Verifies
+Signer #1 certificate DN: CN=E-VLC Debug, O=E-VLC, C=US
+Signer #1 certificate SHA-256 digest: 4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31
+Signer #1 public key SHA-256 digest: 61ee6a89554e0484b1ef864958021ebf03e9945b9f2babe830387b3bbf02eae7
+### apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-armeabi-v7a.apk
+package: name='io.github.bl00mingr0se.evlc.debug' versionCode='13920040' versionName='4.1.20-dev35' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.READ_LOGS' maxSdkVersion='18'
+uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM' maxSdkVersion='32'
+application-label:'EVLC debug'
+native-code: 'armeabi-v7a'
+Verifies
+Signer #1 certificate DN: CN=E-VLC Debug, O=E-VLC, C=US
+Signer #1 certificate SHA-256 digest: 4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31
+Signer #1 public key SHA-256 digest: 61ee6a89554e0484b1ef864958021ebf03e9945b9f2babe830387b3bbf02eae7
+signing key: the fixed E-VLC debug key (4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31); a new build updates the installed one
+signing key: the fixed E-VLC debug key (4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31); a new build updates the installed one
+### apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-arm64-v8a.apk
+  2352 entries, 133516183 bytes, SHA-256 d768ed5f65f318affebcae8d04e4e999e7624881821dedd21af94c7fa99dd18d
+  resources.arsc: stored, data at 125425900 (offset mod 4 = 0)
+  native libraries: 16 in arm64-v8a
+  signature: v1 files none; signing block pairs ['0x7109871a', '0x42726577']
+  package name in the manifest: io.github.bl00mingr0se.evlc.debug
+  minSdkVersion 24, targetSdkVersion 36
+  components in <application>: 89 (0 with a relative name)
+  permissions the app defines: io.github.bl00mingr0se.evlc.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.debug.MEDIA, io.github.bl00mingr0se.evlc.debug.permission.REMOTE_ACCESS_CONTROL, io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  provider authorities: io.github.bl00mingr0se.evlc.debug.androidx-startup, io.github.bl00mingr0se.evlc.debug.artwork, io.github.bl00mingr0se.evlc.debug.provider, io.github.bl00mingr0se.evlc.debug.thumbprovider
+  custom permissions the app uses: io.github.bl00mingr0se.evlc.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.debug.MEDIA, io.github.bl00mingr0se.evlc.debug.permission.READ_EXTENSION_DATA, io.github.bl00mingr0se.evlc.debug.permission.REMOTE_ACCESS_CONTROL, io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  intent actions of the app's own: io.github.bl00mingr0se.evlc.debug.widget.INIT, io.github.bl00mingr0se.evlc.debug.widget.UPDATE, io.github.bl00mingr0se.evlc.debug.widget.UPDATE_COVER, io.github.bl00mingr0se.evlc.debug.widget.UPDATE_POSITION, io.github.bl00mingr0se.evlc.debug.widget.mini.INIT, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE_COVER, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE_POSITION
+OK: the APK has the expected package name, a sound zip structure and a manifest without clashes
+  app name: EVLC debug
+  apksigner: Verifies
+  apksigner: Verified using v1 scheme (JAR signing): false
+  apksigner: Verified using v2 scheme (APK Signature Scheme v2): true
+  apksigner: Verified using v3 scheme (APK Signature Scheme v3): false
+  apksigner: Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  apksigner: Verified using v4 scheme (APK Signature Scheme v4): false
+  zipalign: aligned on 4 bytes
+### apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-armeabi-v7a.apk
+  2352 entries, 119767517 bytes, SHA-256 ad3b610673d66fcdaf772c7765bd99268d5fb7778dbea2d4fbed4cad736ea8ca
+  resources.arsc: stored, data at 111677416 (offset mod 4 = 0)
+  native libraries: 16 in armeabi-v7a
+  signature: v1 files none; signing block pairs ['0x7109871a', '0x42726577']
+  package name in the manifest: io.github.bl00mingr0se.evlc.debug
+  minSdkVersion 24, targetSdkVersion 36
+  components in <application>: 89 (0 with a relative name)
+  permissions the app defines: io.github.bl00mingr0se.evlc.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.debug.MEDIA, io.github.bl00mingr0se.evlc.debug.permission.REMOTE_ACCESS_CONTROL, io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  provider authorities: io.github.bl00mingr0se.evlc.debug.androidx-startup, io.github.bl00mingr0se.evlc.debug.artwork, io.github.bl00mingr0se.evlc.debug.provider, io.github.bl00mingr0se.evlc.debug.thumbprovider
+  custom permissions the app uses: io.github.bl00mingr0se.evlc.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, io.github.bl00mingr0se.evlc.debug.MEDIA, io.github.bl00mingr0se.evlc.debug.permission.READ_EXTENSION_DATA, io.github.bl00mingr0se.evlc.debug.permission.REMOTE_ACCESS_CONTROL, io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  intent actions of the app's own: io.github.bl00mingr0se.evlc.debug.widget.INIT, io.github.bl00mingr0se.evlc.debug.widget.UPDATE, io.github.bl00mingr0se.evlc.debug.widget.UPDATE_COVER, io.github.bl00mingr0se.evlc.debug.widget.UPDATE_POSITION, io.github.bl00mingr0se.evlc.debug.widget.mini.INIT, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE_COVER, io.github.bl00mingr0se.evlc.debug.widget.mini.UPDATE_POSITION
+OK: the APK has the expected package name, a sound zip structure and a manifest without clashes
+  app name: EVLC debug
+  apksigner: Verifies
+  apksigner: Verified using v1 scheme (JAR signing): false
+  apksigner: Verified using v2 scheme (APK Signature Scheme v2): true
+  apksigner: Verified using v3 scheme (APK Signature Scheme v3): false
+  apksigner: Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  apksigner: Verified using v4 scheme (APK Signature Scheme v4): false
+  zipalign: aligned on 4 bytes
+### EVLC-Add-on-Engine-4.1.20-dev35-3920035-arm64-v8a-debug.apk
+package: name='io.github.bl00mingr0se.evlc.engine.debug' versionCode='13920041' versionName='4.1.20-dev35' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a'
+  aapt2: package: io.github.bl00mingr0se.evlc.engine.debug
+  aapt2: permission: io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  permissions asked for: none
+  signing key: the fixed E-VLC debug key (4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31)
+  apksigner: Verifies
+  zipalign: aligned (4 bytes, native libraries on 16 KB)
+### EVLC-Add-on-Engine-4.1.20-dev35-3920035-armeabi-v7a-debug.apk
+package: name='io.github.bl00mingr0se.evlc.engine.debug' versionCode='13920040' versionName='4.1.20-dev35' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'armeabi-v7a'
+  aapt2: package: io.github.bl00mingr0se.evlc.engine.debug
+  aapt2: permission: io.github.bl00mingr0se.evlc.engine.debug.permission.BIND
+  permissions asked for: none
+  signing key: the fixed E-VLC debug key (4001284f7bb05ead9f4c3d5067b4eb866548d4ecd551688be314bf6f1b068b31)
+  apksigner: Verifies
+  zipalign: aligned (4 bytes, native libraries on 16 KB)

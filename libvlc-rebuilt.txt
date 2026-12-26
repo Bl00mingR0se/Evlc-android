@@ -1,0 +1,18 @@
+The release libvlc-rebuilt-4.0.0-eap29 of Bl00mingR0se/Evlc-android:
+  libvlc-all-4.0.0-eap29.aar: 108959381 bytes, SHA-256 1f49c14e3d09f19c6c149d8a36dacf5559ec39c1f5fb5ae96b5befcf969f760f
+  libvlc-all-4.0.0-eap29.pom: 2237 bytes, SHA-256 8fd693c01182de34911ece2626fd3420364b9d5ea2b4fdaa7551219c45a2047f
+  jni/arm64-v8a/libvlc.so: build-id 89414cd37c6a53b6dacf697d5acd78a11d88038a
+  jni/arm64-v8a/libvlcjni.so: build-id b32c1c427037da1573cbca194602a22d3fd09faf
+  jni/armeabi-v7a/libvlc.so: build-id f2afbe7cfe8f361351fcdc1f590e4dd46ca0a107
+  jni/armeabi-v7a/libvlcjni.so: build-id af9671955cdf6726bd7517f484997ae62de92454
+  jni/x86/libvlc.so: build-id 457af1f7a5e888d7975741330005ce47a07b7732
+  jni/x86/libvlcjni.so: build-id 15b38c4b4b0c28b5042858d440b3800d6213338c
+  jni/x86_64/libvlc.so: build-id 4034620259608e674334e077f6498601b348cc7e
+  jni/x86_64/libvlcjni.so: build-id a3bc4f2f3643ebb7d5ddd5a03d6ef18fc5c9605e
+The rebuilt libvlc 4.0.0-eap29 is in /home/runner/work/Evlc-android/Evlc-android/build/repaired-libvlc (CPU types: arm64-v8a,armeabi-v7a,x86,x86_64).
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-arm64-v8a.apk:
+  lib/arm64-v8a/libvlc.so: REBUILT (build-id 89414cd37c6a53b6dacf697d5acd78a11d88038a)
+  lib/arm64-v8a/libvlcjni.so: REBUILT (build-id b32c1c427037da1573cbca194602a22d3fd09faf)
+libvlc in the APK apk-out/EVLC-Media-Player-4.1.20-dev35-3920035-debug-armeabi-v7a.apk:
+  lib/armeabi-v7a/libvlc.so: REBUILT (build-id f2afbe7cfe8f361351fcdc1f590e4dd46ca0a107)
+  lib/armeabi-v7a/libvlcjni.so: REBUILT (build-id af9671955cdf6726bd7517f484997ae62de92454)
