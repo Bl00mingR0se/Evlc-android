@@ -438,7 +438,10 @@ xbmcplugin.endOfDirectory(handle)
         self.assertEqual([i["label"] for i in out["ir"]["items"]],
                          ["['x', 'y']", "['a', 'b c', 'd']", "[3, 4]", "[True, False]", "[1.5, 2.0]", "[][]"])
         sent = [a for (op, a) in host.calls if op == "setting_set" and a["key"] == "filters"]
-        self.assertEqual([a["value"] for a in sent], ["a|b c|d", ""])
+        # EVLC: a list is written with "," now and read with "," or "|" (commit 2f8eb2e). Otaku declares <delimiter>,</delimiter> for its lists,
+        # but Kodi's own default is "|" (xbmc/settings/lib/Setting.h) and every setting may name its own delimiter in settings.xml: reading it
+        # from there is still to do.
+        self.assertEqual([a["value"] for a in sent], ["a,b c,d", ""])
 
     def test_install_shim_seeds_db_and_patches_database_get_info(self):
         import kodi_shim
