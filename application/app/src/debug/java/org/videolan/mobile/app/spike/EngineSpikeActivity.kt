@@ -29,6 +29,7 @@ class EngineSpikeActivity : Activity() {
     private lateinit var output: TextView
     private lateinit var scroll: ScrollView
     private lateinit var client: EngineClient
+    private lateinit var installer: EngineInstaller
     private var busy: String? = null
     private var busySince = 0L
 
@@ -36,6 +37,7 @@ class EngineSpikeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         client = EngineClient(this) { line -> append(clock.format(Date()) + " " + line) }
+        installer = EngineInstaller(this, ui) { line -> append(clock.format(Date()) + " " + line) }    // EVLC: the install button
 
         val page = LinearLayout(this)
         page.orientation = LinearLayout.VERTICAL
@@ -84,6 +86,10 @@ class EngineSpikeActivity : Activity() {
         button("G. Real add-ons (imported Kodi add-ons run in the engine)") {
             startActivity(Intent(this, EngineAddonsActivity::class.java))
         }
+        // EVLC: installs or updates the engine app from the latest test release (no more hand-made downloads from the release page)
+        button("H. Install or update the engine app (from the latest test release)") {
+            installer.start()
+        }
         // EVLC: the Python test no longer has an icon of its own (a debug install showed three icons); it opens from here
         button("Python test (older: Python inside EVLC itself)") {
             startActivity(Intent(this, PythonSpikeActivity::class.java))
@@ -98,7 +104,7 @@ class EngineSpikeActivity : Activity() {
         status.text = if (installed != null) {
             "Engine app installed (version $installed). Tap A first."
         } else {
-            "The engine app is NOT installed. Install EVLC-Add-on-Engine-...-debug-<cpu>.apk from the release page, then tap A."
+            "The engine app is NOT installed. Tap H to install it from the latest test release, then tap A."
         }
         page.addView(status)
 
@@ -113,6 +119,7 @@ class EngineSpikeActivity : Activity() {
 
     override fun onDestroy() {
         ui.removeCallbacksAndMessages(null)
+        installer.stop()
         client.close()
         super.onDestroy()
     }
