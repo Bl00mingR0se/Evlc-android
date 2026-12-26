@@ -9,13 +9,20 @@ import sqlite3
 import sys
 import traceback
 import types
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 from evlc_kodi import core, net, windows
 
 _SQLITE_ATTACH = getattr(sqlite3, "SQLITE_ATTACH", 24)
 _SQLITE_DETACH = getattr(sqlite3, "SQLITE_DETACH", 25)
 _SQLITE_FUNCTION = getattr(sqlite3, "SQLITE_FUNCTION", 31)
+_SQLITE_PRAGMA = getattr(sqlite3, "SQLITE_PRAGMA", 19)
+_SQLITE_IGNORE = getattr(sqlite3, "SQLITE_IGNORE", 2)
+# EVLC: the PRAGMAs that change the file itself or how it is kept (journal, locking, header numbers, checkpoints). An add-on written for Kodi runs
+# them on every database it opens (Otaku: journal_mode = WAL, on info.db of its context add-on). On a database that the jail opens read-only they
+# do nothing, instead of ending the add-on with "attempt to write a readonly database".
+_RO_IGNORED_PRAGMAS = frozenset({"journal_mode", "locking_mode", "user_version", "application_id", "auto_vacuum", "page_size",
+                                 "wal_checkpoint", "incremental_vacuum"})
 _ORIG_SQLITE_CONNECT = sqlite3.connect
 _ORIG_DBAPI2_CONNECT = sqlite3.dbapi2.connect
 
@@ -37,6 +44,13 @@ def _extract_db_path(database, is_uri):
     return raw, False
 
 
+def _ro_uri(real_path):
+    """EVLC: the address under which the files of an add-on are opened: read-only and immutable. Nothing is written next to the file (no -wal and
+    -shm files), no lock is taken, and the folder need not be writable. The path is percent-encoded: a name with a space, '#', '?' or '%' in it
+    would otherwise open another file (or none) without an error that says so."""
+    return "file:" + quote(real_path, safe="/") + "?mode=ro&immutable=1"
+
+
 def _install_sqlite_jail(main, ctx):
     """Jails sqlite3 strictly to this add-on's own profile (RW) and its/dependency addon folders (RO)."""
     profile_real = os.path.realpath(main["profile"]) if main.get("profile") else ""
@@ -50,37 +64,50 @@ def _install_sqlite_jail(main, ctx):
         if main_real not in addon_roots:
             addon_roots.append(main_real)
 
-    def _authorizer(action, arg1, arg2, dbname, source):
-        if action in (_SQLITE_ATTACH, _SQLITE_DETACH):
-            ctx.log(3, "EVLC SQLite jail blocked ATTACH/DETACH")
-            return sqlite3.SQLITE_DENY
-        if action == _SQLITE_FUNCTION and isinstance(arg2, str) and arg2.lower() == "load_extension":
-            ctx.log(3, "EVLC SQLite jail blocked load_extension()")
-            return sqlite3.SQLITE_DENY
-        return sqlite3.SQLITE_OK
+    seen = set()   # EVLC: each database is named once in the log of a run
+
+    def _make_authorizer(read_only):
+        def _authorizer(action, arg1, arg2, dbname, source):
+            if action in (_SQLITE_ATTACH, _SQLITE_DETACH):
+                ctx.log(3, "EVLC SQLite jail blocked ATTACH/DETACH")
+                return sqlite3.SQLITE_DENY
+            if action == _SQLITE_FUNCTION and isinstance(arg2, str) and arg2.lower() == "load_extension":
+                ctx.log(3, "EVLC SQLite jail blocked load_extension()")
+                return sqlite3.SQLITE_DENY
+            if read_only and action == _SQLITE_PRAGMA and arg2 is not None and isinstance(arg1, str) and arg1.lower() in _RO_IGNORED_PRAGMAS:
+                return _SQLITE_IGNORE   # EVLC: the PRAGMA is skipped, not refused (see _RO_IGNORED_PRAGMAS)
+            return sqlite3.SQLITE_OK
+        return _authorizer
 
     def _jailed_connect(database, *args, **kwargs):
         is_uri = bool(kwargs.get("uri", False))
         path, is_mem = _extract_db_path(database, is_uri)
+        read_only = False
         if not is_mem:
             in_profile = bool(profile_real) and _inside(path, profile_real)
             in_addon = any(_inside(path, r) for r in addon_roots)
             if not (in_profile or in_addon):
                 ctx.log(3, "EVLC SQLite jail blocked DB outside sandbox: " + _short(path, ctx))
                 raise PermissionError("SQLite database path is outside the add-on sandbox")
-            if in_addon and not in_profile and not is_uri:
-                ro_uri = "file:" + os.path.realpath(path) + "?mode=ro"
+            real = os.path.realpath(path)
+            if in_addon and not in_profile:
+                # EVLC: a database in the folder of an add-on is read-only, also when the add-on asks for a URI with another mode
+                if not os.path.isfile(real):
+                    ctx.log(3, "EVLC SQLite jail: there is no database file " + _short(real, ctx) + " (files of the add-on missing? import the add-on again)")
+                database = _ro_uri(real)
                 kwargs["uri"] = True
-                database = ro_uri
-            if "info.db" in str(database):
-                ctx.log(1, f"EVLC info.db -> {database} exists={os.path.exists(path)} size={os.path.getsize(path) if os.path.exists(path) else -1}")
+                read_only = True
+            if real not in seen:
+                seen.add(real)
+                ctx.log(1, "EVLC SQLite " + ("read-only " if read_only else "") + _short(real, ctx) +
+                        (" (%d bytes)" % os.path.getsize(real) if os.path.isfile(real) else " (new file)"))
         conn = _ORIG_SQLITE_CONNECT(database, *args, **kwargs)
         try:
             if hasattr(conn, "enable_load_extension"):
                 conn.enable_load_extension(False)
         except Exception:
             pass
-        conn.set_authorizer(_authorizer)
+        conn.set_authorizer(_make_authorizer(read_only))
         return conn
         
     sqlite3.connect = _jailed_connect
