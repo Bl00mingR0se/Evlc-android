@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.Pattern
+import org.videolan.vlc.BuildConfig
 
 /**
  * EVLC: Loopback-only HTTP stream proxy for add-on playback.
@@ -34,6 +35,14 @@ object AddonStreamProxy {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 30_000
     private const val MAX_REDIRECTS = 5
+
+    // EVLC: what this app says it is to the host of a stream when the add-on sent no User-Agent of its own: the app, its version and the
+    // system. Without it Android sends its generic default, which names the device model and build. A User-Agent (or any other header)
+    // that the add-on does send goes through unchanged: the proxy never invents or swaps those.
+    private val APP_USER_AGENT = "EVLC/" + BuildConfig.VLC_VERSION_NAME + " (Android)"
+
+    private fun hasUserAgent(headers: List<Pair<String, String>>): Boolean =
+        headers.any { it.first.equals("User-Agent", ignoreCase = true) }
     private const val MAX_PLAYLIST_BYTES = 2 * 1024 * 1024
     private const val COPY_BUF_SIZE = 64 * 1024
 
@@ -134,7 +143,9 @@ object AddonStreamProxy {
 
         val host = try { UriHost.of(upstreamUrl) } catch (_: Exception) { "?" }
         val keysLabel = if (headerNames.isEmpty()) "none" else headerNames.distinct().joinToString(",")
-        log("proxy: 127.0.0.1:$port upstream=$host headers=$keysLabel")
+        // EVLC: tell in the log when the User-Agent is the one of the app and not the one of the add-on
+        val uaNote = if (headerNames.any { it.equals("User-Agent", ignoreCase = true) }) "" else " user-agent=$APP_USER_AGENT"
+        log("proxy: 127.0.0.1:$port upstream=$host headers=$keysLabel$uaNote")
         return localUrl
     }
 
@@ -296,7 +307,9 @@ object AddonStreamProxy {
                 for (name in arrayOf("Server", "Cf-Ray", "Cf-Mitigated", "Content-Type", "Retry-After", "Location")) {
                     conn.getHeaderField(name)?.let { facts.add("$name=${it.take(80)}") }
                 }
-                facts.add("sent=" + session.baseHeaders.joinToString(",") { it.first })
+                val sentNames = session.baseHeaders.map { it.first }.toMutableList()
+                if (!hasUserAgent(session.baseHeaders)) sentNames.add("User-Agent(EVLC)")
+                facts.add("sent=" + sentNames.joinToString(","))
                 session.log("proxy: upstream HTTP $code host=${UriHost.of(finalUrl)} ${facts.joinToString(" ")}")
                 val body = stream
                 if (body != null) {
@@ -358,6 +371,8 @@ object AddonStreamProxy {
                 for ((k, v) in baseHeaders) {
                     setRequestProperty(k, v)
                 }
+                // EVLC: no User-Agent from the add-on: say plainly that this is EVLC (APP_USER_AGENT)
+                if (!hasUserAgent(baseHeaders)) setRequestProperty("User-Agent", APP_USER_AGENT)
                 if (rangeHeader != null) setRequestProperty("Range", rangeHeader)
             }
             val code = conn.responseCode
