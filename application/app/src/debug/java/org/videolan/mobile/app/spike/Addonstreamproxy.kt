@@ -29,6 +29,9 @@ import org.videolan.vlc.BuildConfig
  * directly with GnuTLS. Forwards all captured add-on headers (User-Agent, Referer, Origin,
  * Cookie, etc.), passes Range/206 through for seeking, and rewrites HLS .m3u8 playlists so
  * child playlists, keys, maps, and segments all route back through this proxy.
+ *
+ * EVLC: this is not the default way any more. EngineBrowserActivity plays a stream directly in the player, and uses this proxy when the
+ * add-on asks for headers that the player cannot send, or when the person has switched it on.
  */
 object AddonStreamProxy {
 

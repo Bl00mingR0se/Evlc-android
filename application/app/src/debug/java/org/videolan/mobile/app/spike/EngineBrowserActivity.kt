@@ -13,6 +13,7 @@ import android.text.InputType
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -131,6 +132,16 @@ class EngineBrowserActivity : Activity() {
         }
         bar.addView(back)
         bar.addView(start)
+        // EVLC: a stream plays directly in the player; with this box on it goes through the local proxy (AddonStreamProxy) instead
+        val viaProxy = CheckBox(this)
+        viaProxy.text = "Proxy"
+        viaProxy.isChecked = streamProxyOn()
+        viaProxy.setOnCheckedChangeListener { _, on ->
+            getSharedPreferences("evlc_engine_browser", Context.MODE_PRIVATE).edit().putBoolean("stream_via_proxy", on).apply()
+            addLog(if (on) "streams go through the local proxy from now on"
+            else "streams play directly in the player from now on (the proxy is still used when the add-on asks for headers that the player cannot send)")
+        }
+        bar.addView(viaProxy)
         page.addView(bar)
 
         titleView = TextView(this)
@@ -423,7 +434,23 @@ class EngineBrowserActivity : Activity() {
         }
     }
 
+    /** EVLC: whether the person switched the local proxy on for the streams (the box in the bar above) */
+    private fun streamProxyOn(): Boolean =
+        getSharedPreferences("evlc_engine_browser", Context.MODE_PRIVATE).getBoolean("stream_via_proxy", false)
+
     private fun playInEvlc(plan: AddonPlaybackPlan.Plan, host: String, rawHeaders: Map<String, String>) {
+        // EVLC: a stream goes straight to EVLC's own player, which sends the User-Agent and the Referer that the add-on asked for. The local
+        // proxy (AddonStreamProxy) is the other way: it is used for a stream whose add-on asks for headers that the player cannot send
+        // (Origin, Cookie...), and when the person has switched it on. Nothing here tries again by itself after a stream was refused.
+        val needsProxy = plan.ignoredHeaders.isNotEmpty()
+        if (!needsProxy && !streamProxyOn()) {
+            val sent = if (plan.headers.isEmpty()) "none of the headers of the add-on" else plan.headers.joinToString(", ") { it.first }
+            addLog("playing \"" + plan.title + "\" from " + host + " directly in EVLC's player, in landscape; the player sends: " + sent +
+                (if (plan.subtitle != null) "; with a subtitle" else ""))
+            AddonPlayback.play(this, plan)
+            return
+        }
+        val reason = if (needsProxy) "the add-on asks for headers that the player cannot send: " + plan.ignoredHeaders.distinct().joinToString(", ") else "switched on"
         val localUrl = AddonStreamProxy.start(plan.url, rawHeaders) { line -> ui.post { addLog(line) } }
         val proxiedPlan = AddonPlaybackPlan.Plan(
             url = localUrl,
@@ -433,7 +460,7 @@ class EngineBrowserActivity : Activity() {
             title = plan.title,
             onLocalNetwork = true
         )
-        addLog("playing \"" + plan.title + "\" from " + host + " via local proxy in EVLC's player, in landscape" + (if (plan.subtitle != null) ", with a subtitle" else ""))
+        addLog("playing \"" + plan.title + "\" from " + host + " via the local proxy (" + reason + ") in EVLC's player, in landscape" + (if (plan.subtitle != null) ", with a subtitle" else ""))
         AddonPlayback.play(this, proxiedPlan)
     }
 
